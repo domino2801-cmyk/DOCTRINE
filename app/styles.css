@@ -1,10 +1,14 @@
 :root {
         --primary-blue: #0b2240;
         --accent-red: #a82025;
-        --bg-light: #f4f6f9;
-        --text-dark: #333333;
+        --bg-light: #edf1f6;
+        --text-dark: #233247;
         --white: #ffffff;
-        --overlay: rgba(0, 0, 0, 0.5);
+        --overlay: rgba(8, 26, 49, 0.58);
+        --surface-soft: #f3f6fa;
+        --border-soft: #d5deea;
+        --text-muted: #526075;
+        --shadow-soft: 0 8px 24px rgba(11, 34, 64, 0.08);
     }
 
     /* Base globale */
@@ -2852,4 +2856,85 @@ body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button:focus-visible
         max-width: 980px;
         margin-inline: auto;
     }
+}
+
+
+/* Identité visuelle commune DOCTRINE — harmonisation de toute l'application.
+   La palette et la typographie de l'accueil Officier Guide deviennent
+   les références des écrans, modules, formulaires et tableaux. */
+:root {
+    color-scheme: light;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+html, body {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+body {
+    font-size: 15px;
+    line-height: 1.5;
+}
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--primary-blue);
+    font-weight: 750;
+    letter-spacing: .015em;
+}
+h1 {
+    letter-spacing: .045em;
+}
+h2 {
+    border-bottom-color: var(--accent-red);
+}
+p, li, label, small, summary {
+    color: inherit;
+}
+a {
+    color: #174b78;
+    text-underline-offset: 2px;
+}
+a:hover {
+    color: var(--accent-red);
+}
+button, input, select, textarea {
+    font-family: inherit;
+}
+button {
+    border-radius: 7px;
+}
+input, select, textarea {
+    color: var(--text-dark);
+    border-color: #b9c6d5;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+button:focus-visible, a:focus-visible {
+    outline-color: var(--accent-red);
+}
+.preface-section, .study-dashboard, .modal-content,
+#corpusPreface, .guide-dashboard-card, .og-dashboard-card {
+    border-color: var(--border-soft);
+    box-shadow: var(--shadow-soft);
+}
+.preface-box {
+    background-color: var(--surface-soft);
+    color: #334155;
+    border-left-color: var(--accent-red);
+}
+nav {
+    background-color: #fff;
+    border-bottom: 1px solid var(--border-soft);
+}
+nav button {
+    color: var(--primary-blue);
+}
+nav button:hover:not(:disabled),
+nav button.is-active {
+    background-color: var(--primary-blue);
+    color: #fff;
+}
+::selection {
+    background: rgba(168, 32, 37, .16);
+    color: var(--primary-blue);
 }
