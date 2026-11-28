@@ -2939,3 +2939,170 @@ body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button:focus-visible
         font-family: inherit;
     }
 }
+
+
+/* Accueil ANC — habillage vert forêt et or inspiré du tableau de bord Officier Guide.
+   Portée exclusivement à l'écran d'accueil Officier Guide sur ordinateur. */
+@media (min-width: 769px) {
+  body.og-guide-entry-only {
+    min-height: 100vh;
+    background: #101c17 !important;
+    color: #e8efe8 !important;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+  }
+  body.og-guide-entry-only .main-wrapper {
+    background: #101c17 !important;
+    box-shadow: none !important;
+  }
+  body.og-guide-entry-only > .main-wrapper > header {
+    background: #1d342a !important;
+    color: #f2f5ee !important;
+    border-bottom: 3px solid #d8b85b !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.24) !important;
+  }
+  body.og-guide-entry-only > .main-wrapper > header .brand-kicker,
+  body.og-guide-entry-only > .main-wrapper > header .brand-title-row,
+  body.og-guide-entry-only > .main-wrapper > header h1 {
+    color: #f2f5ee !important;
+    font-family: 'Helvetica Neue', Arial, sans-serif !important;
+  }
+  body.og-guide-entry-only > .main-wrapper > header .brand-kicker {
+    color: #d8b85b !important;
+  }
+  body.og-guide-entry-only > .main-wrapper > header .c-blue,
+  body.og-guide-entry-only > .main-wrapper > header .c-red,
+  body.og-guide-entry-only > .main-wrapper > header .c-white {
+    color: #f2f5ee !important;
+  }
+  body.og-guide-entry-only > .main-wrapper > header .c-red {
+    color: #e6c96f !important;
+  }
+  body.og-guide-entry-only > .main-wrapper > header .anc-exit-button {
+    color: #f2f5ee !important;
+    background: #293d32 !important;
+    border: 1px solid rgba(216,184,91,.48) !important;
+  }
+  body.og-guide-entry-only .content-container {
+    background: #101c17 !important;
+    color: #e8efe8 !important;
+  }
+  body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card {
+    border: 1px solid rgba(183,207,185,.28) !important;
+    border-radius: 10px !important;
+    background: #1d342a !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.22) !important;
+    animation: none !important;
+  }
+  body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button {
+    min-height: 104px !important;
+    background: linear-gradient(110deg,#1d342a 0%,#293f33 50%,#1d342a 100%) !important;
+    border: 1px solid rgba(183,207,185,.32) !important;
+    color: #f2f5ee !important;
+    box-shadow: inset 0 0 18px rgba(216,184,91,.07) !important;
+  }
+  body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button::after {
+    display: none !important;
+    animation: none !important;
+  }
+  body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button::before {
+    background: linear-gradient(90deg,#d8b85b,#e6c96f) !important;
+    box-shadow: 0 0 8px rgba(216,184,91,.35) !important;
+    animation: none !important;
+  }
+  body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button:hover {
+    background: #30483a !important;
+    border-color: #d8b85b !important;
+    filter: none !important;
+  }
+  body.og-guide-entry-only #corpusPreface {
+    margin-top: 12px !important;
+    padding: 18px 20px 20px !important;
+    border: 1px solid rgba(183,207,185,.24) !important;
+    border-left: 3px solid #d8b85b !important;
+    border-radius: 10px !important;
+    background: #182820 !important;
+    color: #e8efe8 !important;
+    text-align: left !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18) !important;
+  }
+  body.og-guide-entry-only #corpusPreface .preface-title {
+    margin: 0 0 12px !important;
+    padding: 0 0 10px !important;
+    border-bottom: 1px solid rgba(216,184,91,.34) !important;
+    color: #e6c96f !important;
+    font-family: 'Helvetica Neue', Arial, sans-serif !important;
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+  }
+  body.og-guide-entry-only #corpusPreface .preface-title::before {
+    background: #d8b85b !important;
+  }
+  body.og-guide-entry-only #corpusPreface .preface-box {
+    width: 100% !important;
+    padding: 16px 18px !important;
+    border: 1px solid rgba(183,207,185,.16) !important;
+    border-left: 3px solid #d8b85b !important;
+    border-radius: 8px !important;
+    background: #1d342a !important;
+    color: #d5dfd4 !important;
+    text-align: left !important;
+    font-family: 'Helvetica Neue', Arial, sans-serif !important;
+    line-height: 1.65 !important;
+  }
+  body.og-guide-entry-only #corpusPreface .preface-box p,
+  body.og-guide-entry-only #corpusPreface .preface-box li {
+    color: #d5dfd4 !important;
+  }
+  body.og-guide-entry-only #corpusPreface .preface-box strong {
+    color: #e6c96f !important;
+  }
+  body.og-guide-entry-only #corpusPreface .preface-box ul {
+    display: block !important;
+    margin: 10px 0 10px 22px !important;
+    text-align: left !important;
+  }
+  body.og-guide-entry-only #corpusPreface .preface-box p[style*="text-align: center"] {
+    color: #e6c96f !important;
+  }
+  body.og-guide-entry-only .anc-legal-footer {
+    margin-top: 16px !important;
+    padding: 14px 18px 18px !important;
+    color: #b8c8bb !important;
+    border-top: 1px solid rgba(183,207,185,.2) !important;
+  }
+  body.og-guide-entry-only .anc-legal-disclosures {
+    justify-content: stretch !important;
+    gap: 12px !important;
+  }
+  body.og-guide-entry-only .anc-legal-disclosure {
+    flex: 1 1 0 !important;
+    max-width: none !important;
+  }
+  body.og-guide-entry-only .anc-legal-disclosure summary {
+    display: flex !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    color: #f2f5ee !important;
+    background: #1d342a !important;
+    border: 1px solid rgba(183,207,185,.25) !important;
+    border-radius: 8px !important;
+  }
+  body.og-guide-entry-only .anc-legal-disclosure summary:hover,
+  body.og-guide-entry-only .anc-legal-disclosure[open] summary {
+    color: #e6c96f !important;
+    background: #293d32 !important;
+    border-color: rgba(216,184,91,.55) !important;
+  }
+  body.og-guide-entry-only .anc-legal-content {
+    color: #d5dfd4 !important;
+    background: #1d342a !important;
+    border: 1px solid rgba(183,207,185,.24) !important;
+  }
+  body.og-guide-entry-only .anc-legal-content h2 {
+    color: #e6c96f !important;
+  }
+  body.og-guide-entry-only .anc-legal-copyright {
+    color: #91a397 !important;
+  }
+}
