@@ -874,3 +874,12 @@ test('l’accueil Officier Guide remplace le titre par la bannière responsive f
     assert.match(css, /\.og-dashboard-banner \{[^}]*width:100%[^}]*height:clamp\(88px, 11vw, 132px\)[^}]*object-fit:cover/s);
     assert.match(css, /@media \(max-width: 600px\) \{\s*\.og-dashboard-banner \{[^}]*height:clamp\(76px, 21vw, 98px\)/s);
 });
+
+
+test('l’accueil Officier Guide utilise une mise en page ordinateur en deux colonnes sans défilement vertical', () => {
+    assert.match(css, /@media \(min-width: 1000px\) and \(min-height: 680px\)/);
+    assert.match(css, /body\.og-guide-entry-only \{[\s\S]*?height: 100vh[\s\S]*?overflow: hidden/);
+    assert.match(css, /grid-template-columns: minmax\(0, 1\.12fr\) minmax\(340px, \.88fr\)/);
+    assert.match(css, /#guideDashboardNav \.og-guide-entry-banner \{[\s\S]*?object-fit: cover/);
+    assert.match(css, /\.anc-legal-disclosure:not\(\[open\]\) > \.anc-legal-content \{[\s\S]*?display: block/);
+});
