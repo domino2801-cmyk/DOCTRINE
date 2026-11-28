@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'bm4-shell-v166';
+const CACHE_NAME = 'bm4-shell-v167';
 
 const APP_SHELL_URL = new URL('./index.html', self.location.href).toString();
 const LEGACY_APP_URL = new URL('./INDEX%20BM4V2.HTML', self.location.href).toString();
@@ -17,8 +17,8 @@ const SHELL_ASSETS = [
   new URL('./app/app.js', self.location.href).toString(),
   new URL('./app/push-notifications.js', self.location.href).toString(),
   new URL('./app/push-notifications.js?v=20261127-PUSH-SINGLE-FLOW-12', self.location.href).toString(),
-  new URL('./app/guide-dashboard.css?v=20261128-HALO-DEVANT-1', self.location.href).toString(),
-  new URL('./app/guide-dashboard.js?v=20261128-HALO-DEVANT-1', self.location.href).toString(),
+  new URL('./app/guide-dashboard.css?v=20261128-SANS-HALO-1', self.location.href).toString(),
+  new URL('./app/guide-dashboard.js?v=20261128-SANS-HALO-1', self.location.href).toString(),
   new URL('./app/module2-documents.js?v=20261125-3', self.location.href).toString(),
   new URL('./app/guide-module8.html', self.location.href).toString(),
   new URL('./app/guide-module8.css', self.location.href).toString(),
