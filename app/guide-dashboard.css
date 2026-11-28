@@ -1257,11 +1257,9 @@ body.og-guide-entry-only #guideDashboardNav > button {
 
 
 /* La bannière JPG remplit la carte avec une hauteur renforcée pour être mieux lisible. */
-.og-guide-entry-button {
+.og-guide-entry-button { height:112px; min-height:112px;
   position:relative !important;
   isolation:isolate !important;
-  height:112px !important;
-  min-height:112px !important;
   padding:0 !important;
   font-size:0 !important;
   overflow:visible !important;
