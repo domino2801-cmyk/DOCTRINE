@@ -2504,17 +2504,22 @@ body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button:focus-visible
     body.og-guide-entry-only {
         height: 100vh;
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1080px);
         grid-template-rows: auto minmax(0, 1fr) auto;
+        justify-content: center;
         row-gap: 0;
-        padding: 0 28px 8px;
+        padding: 0 20px 8px;
         box-sizing: border-box;
     }
     body.og-guide-entry-only > .main-wrapper { display: contents; }
     body.og-guide-entry-only > .main-wrapper > header {
         grid-column: 1;
         grid-row: 1;
+        width: 100%;
+        box-sizing: border-box;
         padding: 7px 20px;
+        border-radius: 0 0 12px 12px;
+        box-shadow: 0 5px 18px rgba(11, 34, 64, .12);
     }
     body.og-guide-entry-only > .main-wrapper > nav { display: none !important; }
     body.og-guide-entry-only > .main-wrapper > .content-container {
@@ -2527,11 +2532,11 @@ body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button:focus-visible
         align-items: stretch;
         gap: 5px;
         width: 100%;
-        max-width: none;
+        max-width: 1080px;
         min-width: 0;
         min-height: 0;
-        margin: 0;
-        padding: 5px 0 0;
+        margin: 0 auto;
+        padding: 10px 0 0;
         box-sizing: border-box;
         overflow: hidden;
     }
@@ -2570,10 +2575,14 @@ body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button:focus-visible
         width: 100%;
         max-width: none;
         margin: 0 !important;
-        padding: 5px 12px;
+        padding: 12px 18px;
         overflow: hidden;
         box-sizing: border-box;
         text-align: left;
+        border: 1px solid #d7e0e9;
+        border-radius: 12px;
+        background: linear-gradient(145deg, #ffffff 0%, #f7f9fc 100%);
+        box-shadow: 0 8px 24px rgba(11, 34, 64, .08);
     }
     body.og-guide-entry-only #corpusPreface .preface-title {
         flex: 0 0 auto;
@@ -2607,8 +2616,8 @@ body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button:focus-visible
         display: block;
         min-width: 0;
         width: 100%;
-        max-width: none;
-        margin: 0;
+        max-width: 1080px;
+        margin: 0 auto;
         padding: 5px 12px 0;
         box-sizing: border-box;
         border-top: 0;
