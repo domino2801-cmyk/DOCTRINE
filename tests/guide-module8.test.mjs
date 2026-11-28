@@ -314,7 +314,7 @@ test("le catalogue commun est administré par admin et consultable en téléchar
 test("l’entrée Module 8 est conditionnelle et la page propose les parcours demandés", () => {
     assert.match(index, /id="guideModule8Nav" hidden/);
     assert.match(index, /id="btn-mod8"[^>]*onclick="openModal\('module8'\)"/);
-    assert.match(index, /id="modal-module8"[\s\S]*navigateModule\('module7'\)[\s\S]*<h2 id="module8-title" class="module8-title-banner"><img src="espace-officier-guide\.jpg" alt="Espace Officier Guide"[^>]*><\/h2>[\s\S]*data-src="app\/guide-module8\.html\?embedded=1"/);
+    assert.match(index, /id="modal-module8"[\s\S]*navigateModule\('module7'\)[\s\S]*<h2 id="module8-title" class="module8-title-banner"><img src="\.\/?espace-officier-guide\.jpg(?:\?v=[^"]*)?" alt="Espace Officier Guide"[^>]*><\/h2>[\s\S]*data-src="app\/guide-module8\.html\?embedded=1"/);
     assert.match(index, /onclick="navigateModule\('module8'\)"><span>Suivant<\/span>/);
     assert.match(index, /app\/guide-module8\.js/);
     assert.match(appScript, /module8: 'btn-mod8'/);
@@ -322,7 +322,7 @@ test("l’entrée Module 8 est conditionnelle et la page propose les parcours de
     assert.match(appScript, /if \(id === 'module8'\) \{\s+const guideFrame = document\.getElementById\('guideModule8Frame'\);[\s\S]*guideFrame\.src = guideFrame\.dataset\.src/);
     assert.match(appScript, /if \(id !== 'module8'\) enregistrerEvenementProgression\('module_started'/);
     assert.match(script, /doctrine:guide-access-change/);
-    assert.match(page, /<h1 class="guide-header-title"><img class="guide-header-banner" src="\.\.\/espace-officier-guide\.jpg" alt="Espace Officier Guide"><\/h1>/);
+    assert.match(page, /<h1 class="guide-header-title"><img class="guide-header-banner" src="\.\.\/espace-officier-guide\.jpg(?:\?v=[^"]*)?" alt="Espace Officier Guide"><\/h1>/);
     assert.doesNotMatch(page, /Suivi de Cohortes BM4/);
     assert.match(styles, /\.guide-module8-page\.is-embedded \.guide-header\s*\{\s*display:\s*none;/);
     assert.match(script, /GUIDE_ROLES = new Set\(\['guide', 'officier_guide'\]\)/);
