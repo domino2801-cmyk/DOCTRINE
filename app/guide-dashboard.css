@@ -13,8 +13,8 @@
 .og-dashboard-header { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; padding-bottom:18px; border-bottom:1px solid rgba(183,207,185,.2); }
 .og-dashboard-kicker { margin:0 0 7px; color:#d8b85b; font-size:11px; font-weight:800; letter-spacing:.13em; }
 .og-dashboard-intro h2 { margin:0; color:#f2f5ee; font-size:clamp(22px,3vw,30px); }
-.og-dashboard-banner { display:block; width:100%; max-width:none; height:clamp(96px, 13vw, 150px); object-fit:cover; object-position:center; margin:10px auto 0; border:1px solid rgba(111,177,255,.55); border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.22); }
-@media (max-width: 600px) { .og-dashboard-banner { height:clamp(84px, 24vw, 112px); } }
+.og-dashboard-banner { display:block; width:100%; max-width:none; height:clamp(88px, 11vw, 132px); object-fit:cover; object-position:center; margin:10px auto 0; border:1px solid rgba(111,177,255,.55); border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.22); }
+@media (max-width: 600px) { .og-dashboard-banner { height:clamp(76px, 21vw, 98px); } }
 .og-dashboard-subtitle { margin:7px 0 0; color:#b8c8bb; }
 .og-dashboard-header-actions {
     display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex:0 0 auto;
