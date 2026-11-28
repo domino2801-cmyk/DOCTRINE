@@ -1257,10 +1257,55 @@ body.og-guide-entry-only #guideDashboardNav > button {
 
 
 /* La bannière JPG remplit la carte avec une hauteur renforcée pour être mieux lisible. */
-.og-guide-entry-button { position:relative; isolation:isolate; height:112px; min-height:112px; padding:0; font-size:0; overflow:hidden; }
-.og-guide-entry-button::after { content:""; position:absolute; z-index:5; inset:0; border:3px solid #55baff; border-radius:7px; pointer-events:none; box-shadow:inset 0 0 8px 3px rgba(100,190,255,.98), inset 0 0 22px 9px rgba(35,128,255,.72), 0 0 16px 4px rgba(55,155,255,.95); }
-.og-guide-entry-banner { position:relative; z-index:0; display:block; width:100%; height:100%; min-height:112px; max-width:none; max-height:none; margin:0; object-fit:fill; object-position:center; }
+.og-guide-entry-button {
+  position:relative !important;
+  isolation:isolate !important;
+  height:112px !important;
+  min-height:112px !important;
+  padding:0 !important;
+  font-size:0 !important;
+  overflow:visible !important;
+  border:0 !important;
+  border-radius:9px !important;
+  background:transparent !important;
+  box-shadow:0 0 0 2px #55baff, 0 0 10px 4px rgba(40,150,255,.98), 0 0 24px 9px rgba(20,115,255,.88), 0 0 42px 14px rgba(0,95,255,.62) !important;
+}
+.og-guide-entry-button::before {
+  content:"";
+  position:absolute;
+  z-index:4;
+  inset:0;
+  border-radius:9px;
+  pointer-events:none;
+  background:linear-gradient(90deg,rgba(65,175,255,.42),transparent 13%,transparent 87%,rgba(65,175,255,.42)),
+             linear-gradient(0deg,rgba(65,175,255,.3),transparent 18%,transparent 82%,rgba(65,175,255,.3));
+  box-shadow:inset 0 0 12px 4px rgba(105,200,255,1),inset 0 0 30px 12px rgba(30,130,255,.92);
+}
+.og-guide-entry-button::after {
+  content:"";
+  position:absolute;
+  z-index:5;
+  inset:-2px;
+  border:3px solid #70caff;
+  border-radius:10px;
+  pointer-events:none;
+  box-shadow:0 0 8px 3px #55baff,0 0 20px 8px rgba(35,145,255,.98),inset 0 0 10px 3px rgba(130,215,255,.95);
+}
+.og-guide-entry-banner {
+  position:relative !important;
+  z-index:1 !important;
+  display:block;
+  width:100%;
+  height:112px;
+  min-height:112px;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  border-radius:7px;
+  object-fit:fill;
+  object-position:center;
+}
 @media(max-width:600px) {
-  .og-guide-entry-button { height:100px; min-height:100px; padding:0; }
-  .og-guide-entry-banner { width:100%; height:100%; min-height:100px; }
+  .og-guide-entry-button { height:100px !important; min-height:100px !important; }
+  .og-guide-entry-banner { width:100%; height:100px; min-height:100px; }
 }
