@@ -47,7 +47,7 @@ test('l’espace Officier Guide est chargé séparément des modules existants',
     assert.match(css, /\.og-guide-entry-button \{[\s\S]*?text-align:center/);
     assert.match(script, /var button = node\('button', 'og-guide-entry-button'\);[\s\S]*buttonBanner\.src = 'espace-officier-guide\.jpg\?v=20261128-5';[\s\S]*button\.append\(buttonBanner\)/);
     assert.match(css, /\.og-guide-entry-banner \{[\s\S]*object-fit:fill/);
-    assert.match(css, /\.og-guide-entry-button \{[^}]*height:64px; min-height:64px/);
+    assert.match(css, /\.og-guide-entry-button \{[^}]*height:96px; min-height:96px/);
     assert.match(css, /\.og-guide-entry-button \{ height:56px; min-height:56px/);
     assert.match(css, /\.main-wrapper > nav\[hidden\] \{ display:none !important; \}/);
     assert.match(script, /setGuideModulesHidden\(false\)/);
