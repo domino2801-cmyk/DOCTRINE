@@ -876,11 +876,13 @@ test('l’accueil Officier Guide remplace le titre par la bannière responsive f
 });
 
 
-test('l’accueil Officier Guide utilise une mise en page ordinateur en deux colonnes sans défilement vertical', async () => {
+test('l’accueil Officier Guide utilise une seule colonne sur ordinateur sans défilement et conserve les notices repliables', async () => {
     const appStyles = await readFile(new URL('../app/styles.css', import.meta.url), 'utf8');
     assert.match(appStyles, /@media \(min-width: 1000px\) and \(min-height: 680px\)/);
     assert.match(appStyles, /body\.og-guide-entry-only \{[\s\S]*?height: 100vh[\s\S]*?overflow: hidden/);
-    assert.match(appStyles, /grid-template-columns: minmax\(0, 1\.12fr\) minmax\(340px, \.88fr\)/);
+    assert.match(appStyles, /grid-template-columns: minmax\(0, 1fr\)/);
     assert.match(appStyles, /#guideDashboardNav \.og-guide-entry-banner \{[\s\S]*?object-fit: cover/);
-    assert.match(appStyles, /\.anc-legal-disclosure:not\(\[open\]\) > \.anc-legal-content \{[\s\S]*?display: block/);
+    assert.match(appStyles, /\.anc-legal-disclosure:not\(\[open\]\) > \.anc-legal-content \{[\s\S]*?display: none !important/);
+    assert.match(appStyles, /\.anc-legal-disclosure\[open\] > \.anc-legal-content \{[\s\S]*?display: block/);
+    assert.match(appStyles, /grid-template-rows: 48px minmax\(0, 1fr\)/);
 });
