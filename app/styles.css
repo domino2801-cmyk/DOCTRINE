@@ -2190,14 +2190,23 @@ background-color: #0056b3; /* Effet de survol sur le bouton */
     font-size: 13px;
 }
 .anc-legal-disclosures {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: 10px 22px;
 }
 .anc-legal-disclosure {
-    min-width: min(100%, 230px);
-    max-width: 760px;
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+}
+.anc-legal-disclosure summary {
+    box-sizing: border-box;
+    width: 100%;
+    justify-content: center;
+}
+.anc-legal-copyright {
+    display: none;
 }
 .anc-legal-disclosure summary {
     cursor: pointer;
@@ -2250,8 +2259,8 @@ background-color: #0056b3; /* Effet de survol sur le bouton */
 }
 @media (max-width: 600px) {
     .anc-legal-footer { width: calc(100% - 20px); padding-inline: 8px; }
-    .anc-legal-disclosures { flex-direction: column; align-items: center; }
-    .anc-legal-disclosure { width: 100%; }
+     .anc-legal-disclosures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+     .anc-legal-disclosure { width: 100%; }
     .anc-legal-disclosure summary { width: 100%; justify-content: center; box-sizing: border-box; }
 }
 
