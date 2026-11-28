@@ -3662,8 +3662,15 @@
         var header = node('header', 'og-dashboard-header');
         var intro = node('div', 'og-dashboard-intro');
         intro.append(node('p', 'og-dashboard-kicker', 'DOCTRINE / ACCOMPAGNEMENT PÉDAGOGIQUE'));
-        dashboardTitleNode = node('h2', '', dashboardMode === 'admin' ? 'Espace Administrateur' : 'Espace Officier Guide');
+        dashboardTitleNode = node('h2', '', dashboardMode === 'admin' ? 'Espace Administrateur' : '');
         dashboardTitleNode.id = 'guideDashboardTitle';
+        if (dashboardMode === 'guide') {
+            var guideBanner = node('img', 'og-dashboard-banner');
+            guideBanner.src = 'espace-officier-guide.webp';
+            guideBanner.alt = 'Espace Officier Guide';
+            guideBanner.decoding = 'async';
+            dashboardTitleNode.append(guideBanner);
+        }
         dashboardSubtitleNode = node('p', 'og-dashboard-subtitle', dashboardMode === 'admin' ? 'Tous les candidats, leurs suivis et les ressources pédagogiques.' : 'Votre cohorte, vos suivis et vos supports.');
         intro.append(dashboardTitleNode, dashboardSubtitleNode);
         var closeButton = node('button', 'og-dashboard-close', 'Fermer');
