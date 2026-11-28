@@ -2632,7 +2632,11 @@ body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button:focus-visible
         justify-content: flex-start;
         font-size: 12px;
     }
-    body.og-guide-entry-only .anc-legal-content {
+    body.og-guide-entry-only .anc-legal-disclosure:not([open]) > .anc-legal-content {
+        display: none !important;
+    }
+    body.og-guide-entry-only .anc-legal-disclosure[open] > .anc-legal-content {
+        display: block;
         margin: 4px 0 0;
         padding: 6px 9px;
         font-size: 10px;
