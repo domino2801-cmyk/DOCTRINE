@@ -273,9 +273,9 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.ok(script.includes('/storage/v1/object/authenticated/doctrine-candidate-cv/'));
     assert.ok(script.includes("'/storage/v1/object/authenticated/doctrine-candidate-cv/' + path"));
     assert.match(script, /URL\.createObjectURL\(fileBlob\)/);
-    assert.match(script, /localStorage\.getItem\(downloadedCvStorageKey/);
-    assert.match(script, /localStorage\.setItem\(downloadedCvStorageKey/);
-    assert.match(script, /rememberDownloadedCv\(candidateId, cv\)/);
+    assert.doesNotMatch(script, /doctrine-og-downloaded-cvs-v1|localStorage\.getItem\(downloadedCvStorageKey/);
+    assert.match(script, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by/);
+    assert.match(script, /function hasDownloadedCv\(candidateId, cv\)/);
     assert.match(script, /hasDownloadedCv\(candidateId, candidateCvs\[candidateId\]\)/);
     assert.match(script, /remainingCvCount === 0/);
     assert.doesNotMatch(script, /ccpm_date\s*:/);
@@ -504,7 +504,7 @@ test('l’Officier Guide peut télécharger le CV transmis depuis la fiche candi
     assert.ok(download.includes('link.click()'));
     assert.ok(download.includes("api('rpc/doctrine_mark_candidate_cv_downloaded'"));
     assert.ok(download.includes('p_candidate_id: candidateId'));
-    assert.ok(download.includes('cv.downloaded_at = new Date().toISOString()'));
+    assert.ok(download.includes('candidateCvDownloads[candidateId] = {'));
     assert.ok(download.includes('hasDownloadedCv(id, candidateCvs[id])'));
     assert.ok(script.includes('doctrine_candidate_cv_downloads?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by&candidate_id=in.('));
     assert.doesNotMatch(script, /doctrine-og-downloaded-cvs-v1|localStorage\.getItem\(downloadedCvStorageKey/);
