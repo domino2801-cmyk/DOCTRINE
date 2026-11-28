@@ -24,21 +24,9 @@
     var loading = false;
     var moduleEventsAvailable = true;
     var candidateCvs = Object.create(null);
-    var downloadedCandidateCvs = Object.create(null);
-    var downloadedCvStorageKey = 'doctrine-og-downloaded-cvs-v1';
-    try {
-        var savedDownloadedCvs = JSON.parse(window.localStorage.getItem(downloadedCvStorageKey) || '{}');
-        if (savedDownloadedCvs && typeof savedDownloadedCvs === 'object' && !Array.isArray(savedDownloadedCvs)) {
-            downloadedCandidateCvs = savedDownloadedCvs;
-        }
-    } catch (_) { downloadedCandidateCvs = Object.create(null); }
+    // Le statut de téléchargement est partagé via Supabase entre l'Officier Guide et l'administration.
     function hasDownloadedCv(candidateId, cv) {
-        return !!candidateId && !!cv && downloadedCandidateCvs[candidateId] === String(cv.storage_path || '');
-    }
-    function rememberDownloadedCv(candidateId, cv) {
-        if (!candidateId || !cv || !cv.storage_path) return;
-        downloadedCandidateCvs[candidateId] = String(cv.storage_path);
-        try { window.localStorage.setItem(downloadedCvStorageKey, JSON.stringify(downloadedCandidateCvs)); } catch (_) {}
+        return !!candidateId && !!cv && !!cv.downloaded_at;
     }
     var adminCohortAssignments = [];
     var cvStatusAvailable = true;
@@ -2213,6 +2201,16 @@
             }
             var fileBlob = await fileResponse.blob();
             if (!fileBlob || !fileBlob.size) throw new Error('Le fichier CV téléchargé est vide.');
+            var candidateId = String(candidate && candidate.candidate && candidate.candidate.id || cv.candidate_id || '');
+            if (!candidateId) throw new Error('Identifiant du candidat manquant : téléchargement non enregistré.');
+            // Le marqueur est centralisé dans Supabase afin que l'interface administrateur
+            // masque elle aussi la pastille, même depuis un autre navigateur.
+            await api('rpc/doctrine_mark_candidate_cv_downloaded', {
+                method: 'POST',
+                body: { p_candidate_id: candidateId, p_storage_path: cv.storage_path }
+            });
+            cv.downloaded_at = new Date().toISOString();
+            cv.downloaded_by = cv.downloaded_by || null;
             var objectUrl = URL.createObjectURL(fileBlob);
             var link = node('a');
             link.href = objectUrl;
@@ -2222,8 +2220,6 @@
             link.click();
             link.remove();
             window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1000);
-            var candidateId = String(candidate && candidate.candidate && candidate.candidate.id || cv.candidate_id || '');
-            if (candidateId) rememberDownloadedCv(candidateId, cv);
             var remainingCvCount = Object.keys(candidateCvs).filter(function (id) {
                 return !hasDownloadedCv(id, candidateCvs[id]);
             }).length;
@@ -3435,7 +3431,7 @@
         });
         var cvRequest = idsRequest.then(function (ids) {
             if (!ids.length) return [];
-            return api('doctrine_candidate_cvs?select=candidate_id,storage_path,original_filename,uploaded_at&candidate_id=in.(' +
+            return api('doctrine_candidate_cvs?select=candidate_id,storage_path,original_filename,uploaded_at,downloaded_at,downloaded_by&candidate_id=in.(' +
                 ids.map(encodeURIComponent).join(',') + ')&order=uploaded_at.desc');
         });
         var reviewRequest = candidateRequest.then(function (payload) {
