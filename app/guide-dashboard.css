@@ -1308,3 +1308,67 @@ body.og-guide-entry-only #guideDashboardNav > button {
   .og-guide-entry-button { height:56px; min-height:56px; padding:0; }
   .og-guide-entry-banner { width:100%; height:56px; min-height:56px; }
 }
+
+
+/* Accueil Officier Guide — reproduction du bandeau de référence sur ordinateur.
+   Les règles mobiles existantes restent inchangées. */
+@media (min-width: 761px) {
+  #guideDashboard .og-dashboard-header {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 219px;
+    padding: 15px 20px 16px;
+    align-items: flex-start;
+    background: #1d342a;
+    border: 0;
+  }
+  #guideDashboard .og-dashboard-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  #guideDashboard .og-dashboard-kicker {
+    margin: 0 0 9px;
+    color: #d8b85b;
+    font-size: 11px;
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: .13em;
+  }
+  #guideDashboard .og-dashboard-accessible-title {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0,0,0,0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  #guideDashboard .og-dashboard-banner {
+    display: block;
+    width: 318px;
+    max-width: min(318px, 42vw);
+    height: 131px;
+    margin: 0;
+    object-fit: cover;
+    object-position: center;
+    border: 1px solid rgba(111,177,255,.7);
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.24);
+  }
+  #guideDashboard .og-dashboard-subtitle {
+    margin: 13px 0 0 28px;
+    color: #b8c8bb;
+    font-size: 14px;
+    font-style: italic;
+  }
+  #guideDashboard .og-dashboard-close {
+    margin: 0;
+    min-width: 76px;
+    min-height: 38px;
+    background: #24382d;
+  }
+}
