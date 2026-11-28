@@ -314,7 +314,7 @@ test("le catalogue commun est administré par admin et consultable en téléchar
 test("l’entrée Module 8 est conditionnelle et la page propose les parcours demandés", () => {
     assert.match(index, /id="guideModule8Nav" hidden/);
     assert.match(index, /id="btn-mod8"[^>]*onclick="openModal\('module8'\)"/);
-    assert.match(index, /id="modal-module8"[\s\S]*navigateModule\('module7'\)[\s\S]*id="module8-title"[\s\S]*data-src="app\/guide-module8\.html\?embedded=1"/);
+    assert.match(index, /id="modal-module8"[\s\S]*navigateModule\('module7'\)[\s\S]*<h2 id="module8-title" class="module8-title-banner"><img src="espace-officier-guide\.jpg" alt="Espace Officier Guide"[^>]*><\/h2>[\s\S]*data-src="app\/guide-module8\.html\?embedded=1"/);
     assert.match(index, /onclick="navigateModule\('module8'\)"><span>Suivant<\/span>/);
     assert.match(index, /app\/guide-module8\.js/);
     assert.match(appScript, /module8: 'btn-mod8'/);
