@@ -727,3 +727,16 @@ test("la correction IA complète automatiquement les points forts et axes priori
     assert.match(correctionAiFunction, /L’analyse ne permet pas d’établir un point fort suffisamment étayé/);
     assert.match(correctionAiFunction, /Poursuivre l’entraînement en vérifiant la précision des arguments/);
 });
+
+
+test("la notation de la fiche de proposition intègre les conseils de rédaction dans les cinq critères sans modifier les barèmes", () => {
+    assert.match(correctionAiFunction, /CALCUL DÉTAILLÉ DES NOTES/);
+    assert.match(correctionAiFunction, /Forme, présentation et langue \(\/6\)[\s\S]*orthographe, grammaire et syntaxe/);
+    assert.match(correctionAiFunction, /Introduction \(\/3\)[\s\S]*idée maîtresse répondant directement à la question/);
+    assert.match(correctionAiFunction, /Problématique et données \(\/3\)[\s\S]*idée directrice \(ID\) et idées secondaires \(IS\)/);
+    assert.match(correctionAiFunction, /Solutions réalisables \(\/4\)[\s\S]*regroupées par grands types au-delà de trois solutions/);
+    assert.match(correctionAiFunction, /Avis et conclusion \(\/4\)[\s\S]*La conclusion séparée est facultative/);
+    assert.match(correctionAiFunction, /ne pas contredire les orientations explicites du chef/);
+    assert.match(correctionAiFunction, /sans appliquer le coefficient de 70 %/);
+    assert.match(correctionAiFunction, /const ORAL_RUBRIC_PROMPT/);
+});
