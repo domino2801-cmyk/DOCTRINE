@@ -3409,10 +3409,14 @@
         var header = node('header', 'og-dashboard-header');
         var intro = node('div', 'og-dashboard-intro');
         intro.append(node('p', 'og-dashboard-kicker', 'DOCTRINE / ACCOMPAGNEMENT PÉDAGOGIQUE'));
-        dashboardTitleNode = node('h2', '', dashboardMode === 'admin' ? 'Espace Administrateur' : 'Espace Officier Guide');
+        dashboardTitleNode = node('h2', 'og-dashboard-accessible-title', dashboardMode === 'admin' ? 'Espace Administrateur' : 'Espace Officier Guide');
         dashboardTitleNode.id = 'guideDashboardTitle';
+        var banner = node('img', 'og-dashboard-banner');
+        banner.src = 'espace-officier-guide.jpg';
+        banner.alt = 'Espace Officier Guide';
+        banner.decoding = 'async';
         dashboardSubtitleNode = node('p', 'og-dashboard-subtitle', dashboardMode === 'admin' ? 'Tous les candidats, leurs suivis et les ressources pédagogiques.' : 'Votre cohorte, vos suivis et vos supports.');
-        intro.append(dashboardTitleNode, dashboardSubtitleNode);
+        intro.append(dashboardTitleNode, banner, dashboardSubtitleNode);
         var closeButton = node('button', 'og-dashboard-close', 'Fermer');
         closeButton.type = 'button';
         closeButton.addEventListener('click', close);
