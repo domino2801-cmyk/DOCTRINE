@@ -2794,3 +2794,62 @@ body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button:focus-visible
     }
 }
 
+
+
+/* Accueil ANC — adaptation ordinateur du rendu mobile, limitée à cet écran.
+   Le mobile conserve strictement ses règles existantes. */
+@media (min-width: 1000px) and (min-height: 680px) {
+    html:has(body.og-guide-entry-only),
+    body.og-guide-entry-only {
+        width: 100%;
+        overflow-x: hidden;
+    }
+    body.og-guide-entry-only {
+        grid-template-columns: minmax(0, 980px);
+        padding-inline: 20px;
+    }
+    body.og-guide-entry-only > .main-wrapper > header {
+        width: 100%;
+        max-width: 980px;
+        margin-inline: auto;
+    }
+    body.og-guide-entry-only > .main-wrapper > .content-container {
+        grid-template-rows: 104px minmax(0, 1fr) !important;
+        width: 100%;
+        max-width: 980px;
+        overflow: hidden;
+    }
+    body.og-guide-entry-only .content-container > #guideDashboardNav,
+    body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button {
+        width: 100%;
+        height: 104px !important;
+        min-height: 104px !important;
+        max-height: 104px;
+    }
+    body.og-guide-entry-only #guideDashboardNav .og-guide-entry-banner {
+        width: 100%;
+        height: 100%;
+        max-height: 104px;
+        object-fit: contain;
+        object-position: center;
+        padding: 5px 16px;
+        box-sizing: border-box;
+    }
+    body.og-guide-entry-only .content-container > #corpusPreface {
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+    body.og-guide-entry-only #corpusPreface .preface-box {
+        min-width: 0;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+    body.og-guide-entry-only > .anc-legal-footer {
+        width: 100%;
+        max-width: 980px;
+        margin-inline: auto;
+    }
+}
