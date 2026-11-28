@@ -3666,7 +3666,7 @@
         dashboardTitleNode.id = 'guideDashboardTitle';
         if (dashboardMode === 'guide') {
             var guideBanner = node('img', 'og-dashboard-banner');
-            guideBanner.src = '../espace-officier-guide.jpg';
+            guideBanner.src = 'espace-officier-guide.jpg';
             guideBanner.alt = 'Espace Officier Guide';
             guideBanner.decoding = 'async';
             dashboardTitleNode.append(guideBanner);
