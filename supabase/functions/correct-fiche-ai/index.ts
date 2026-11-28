@@ -194,6 +194,43 @@ function parseCriterion(value: unknown, label: string, maxGrade: number): Criter
     };
 }
 
+function isEmptyFeedback(value: unknown): boolean {
+    if (!Array.isArray(value) || value.length === 0) return true;
+    return value.every((item) => typeof item !== "string" ||
+        !item.trim() || /^(non renseigné(?:e)?s?|non précisé(?:e)?s?|aucun|aucune|n\\/?a)$/i.test(item.trim()));
+}
+
+function completeFeedback(
+    strengths: string[],
+    improvements: string[],
+    criteria: CriterionResult[],
+    overallComment: string,
+    limitations: string
+) {
+    const positive = criteria
+        .filter((criterion) => criterion.grade >= criterion.max_grade * 0.6)
+        .sort((a, b) => (b.grade / b.max_grade) - (a.grade / a.max_grade))
+        .map((criterion) => criterion.label + " : " + criterion.observation);
+    const priorities = criteria
+        .filter((criterion) => criterion.grade < criterion.max_grade * 0.85)
+        .sort((a, b) => (a.grade / a.max_grade) - (b.grade / b.max_grade))
+        .map((criterion) => criterion.label + " : " + criterion.observation);
+
+    const completedStrengths = isEmptyFeedback(strengths)
+        ? (positive.length ? positive.slice(0, 5) : [
+            "L’analyse ne permet pas d’établir un point fort suffisamment étayé à ce stade. Les éléments favorables devront être confirmés lors de la relecture par l’Officier Guide."
+        ])
+        : strengths;
+    const completedImprovements = isEmptyFeedback(improvements)
+        ? (priorities.length ? priorities.slice(0, 5) : [
+            overallComment.trim() || limitations.trim() ||
+            "Poursuivre l’entraînement en vérifiant la précision des arguments, leur justification par des éléments du dossier et la cohérence de la conclusion."
+        ])
+        : improvements;
+
+    return { strengths: completedStrengths, improvements: completedImprovements };
+}
+
 function parseCorrection(value: unknown) {
     if (!isRecord(value) || typeof value.readable !== "boolean") {
         throw new Error("Réponse Gemini invalide.");
@@ -220,6 +257,13 @@ function parseCorrection(value: unknown) {
         throw new Error("Observation ou indice documentaire absent pour un critère de la fiche de proposition.");
     }
     const strings = (items: unknown[], field: string) => items.map((item) => boundedText(item, field, 300));
+    const rawStrengths = strings(value.strengths, "points forts");
+    const rawImprovements = strings(value.improvements, "axes de progrès");
+    const overallComment = boundedText(value.overall_comment, "synthèse", 800);
+    const feedback = completeFeedback(rawStrengths, rawImprovements, [
+        { label: "Forme, présentation et langue", grade: boundedGrade(value.form_grade, "forme", 6), max_grade: 6, observation: formObservations, evidence: formEvidence },
+        ...criteria
+    ], overallComment, boundedText(value.limitations, "limitations", 500));
     const confidence = value.confidence;
     if (confidence !== "faible" && confidence !== "moyenne" && confidence !== "élevée") {
         throw new Error("Réponse Gemini invalide : confiance.");
@@ -233,9 +277,9 @@ function parseCorrection(value: unknown) {
         form_evidence: formEvidence,
         content_grade: Math.round(criteria.reduce((sum, item) => sum + item.grade, 0) * 100) / 100,
         criteria,
-        strengths: strings(value.strengths, "points forts"),
-        improvements: strings(value.improvements, "axes de progrès"),
-        overall_comment: boundedText(value.overall_comment, "synthèse", 800),
+        strengths: feedback.strengths,
+        improvements: feedback.improvements,
+        overall_comment: overallComment,
         confidence
     };
 }
@@ -265,6 +309,12 @@ function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
         throw new Error("Réponse Gemini orale invalide : confiance.");
     }
     const strings = (items: unknown[], field: string) => items.map((item) => boundedText(item, field, 300));
+    const rawStrengths = strings(value.strengths, "points forts");
+    const rawImprovements = strings(value.improvements, "axes de progrès");
+    const overallComment = boundedText(value.overall_comment, "synthèse", 800);
+    const feedback = completeFeedback(rawStrengths, rawImprovements,
+        [operatoire, introduction, argumentaire, conclusion],
+        overallComment, boundedText(value.limitations, "limitations", 500));
     return {
         readable: value.readable,
         limitations: boundedText(value.limitations, "limitations", 500),
@@ -282,9 +332,9 @@ function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
         content_max_grade: 14,
         reference_written_found: referenceWrittenFound,
         anti_copy_analysis: boundedText(value.anti_copy_analysis, "comparaison écrit/oral", 800),
-        strengths: strings(value.strengths, "points forts"),
-        improvements: strings(value.improvements, "axes de progrès"),
-        overall_comment: boundedText(value.overall_comment, "synthèse", 800),
+        strengths: feedback.strengths,
+        improvements: feedback.improvements,
+        overall_comment: overallComment,
         confidence
     };
 }
