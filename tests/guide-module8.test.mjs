@@ -322,7 +322,7 @@ test("l’entrée Module 8 est conditionnelle et la page propose les parcours de
     assert.match(appScript, /if \(id === 'module8'\) \{\s+const guideFrame = document\.getElementById\('guideModule8Frame'\);[\s\S]*guideFrame\.src = guideFrame\.dataset\.src/);
     assert.match(appScript, /if \(id !== 'module8'\) enregistrerEvenementProgression\('module_started'/);
     assert.match(script, /doctrine:guide-access-change/);
-    assert.match(page, /<h1>ESPACE OFFICIER GUIDE<\/h1>/);
+    assert.match(page, /<h1 class="guide-header-title"><img class="guide-header-banner" src="\.\.\/espace-officier-guide\.jpg" alt="Espace Officier Guide"><\/h1>/);
     assert.doesNotMatch(page, /Suivi de Cohortes BM4/);
     assert.match(styles, /\.guide-module8-page\.is-embedded \.guide-header\s*\{\s*display:\s*none;/);
     assert.match(script, /GUIDE_ROLES = new Set\(\['guide', 'officier_guide'\]\)/);
