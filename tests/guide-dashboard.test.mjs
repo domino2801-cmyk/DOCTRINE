@@ -862,3 +862,10 @@ test('le lancement de la correction IA annonce le croisement avec le dossier et 
     assert.match(script, /dossier d’exercice et des rapports du jury 2023, 2024 et 2025 à Google Gemini/);
     assert.match(script, /Analyse croisée de la fiche avec le dossier d’exercice et les trois rapports officiels du jury/);
 });
+
+
+test('l’accueil Officier Guide remplace le titre par la bannière responsive fournie', () => {
+    assert.match(script, /guideBanner\.src = 'espace-officier-guide\.webp'/);
+    assert.match(script, /guideBanner\.alt = 'Espace Officier Guide'/);
+    assert.match(css, /\.og-dashboard-banner \{[^}]*width:min\(100%,900px\)[^}]*height:auto/s);
+});
