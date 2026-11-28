@@ -3987,7 +3987,8 @@
                     dashboardMode = 'guide';
                     trigger = button;
                     build();
-                    if (dashboardTitleNode) dashboardTitleNode.textContent = 'Espace Officier Guide';
+                    // Conserver la bannière image construite dans build() : ne pas remplacer son contenu par du texte.
+                    if (dashboardTitleNode) dashboardTitleNode.setAttribute('aria-label', 'Espace Officier Guide');
                     if (dashboardSubtitleNode) dashboardSubtitleNode.textContent = 'Votre cohorte, vos suivis et vos supports.';
                     root.hidden = false;
                     document.body.classList.add('og-dashboard-open');
