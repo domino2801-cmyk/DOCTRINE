@@ -715,3 +715,15 @@ test("la correction IA exploite obligatoirement le dossier d’exercice et les r
     assert.match(correctionAiFunction, /inaccessible dans Google Drive/);
     assert.match(correctionAiFunction, /n’est pas un PDF exploitable/);
 });
+
+
+test("la correction IA complète automatiquement les points forts et axes prioritaires à partir des critères notés", () => {
+    assert.match(correctionAiFunction, /function isEmptyFeedback\(value: unknown\)/);
+    assert.match(correctionAiFunction, /function completeFeedback\(/);
+    assert.match(correctionAiFunction, /const positive = criteria[\s\S]*criterion\.grade >= criterion\.max_grade \* 0\.6/);
+    assert.match(correctionAiFunction, /const priorities = criteria[\s\S]*criterion\.grade < criterion\.max_grade \* 0\.85/);
+    assert.match(correctionAiFunction, /strengths: feedback\.strengths/);
+    assert.match(correctionAiFunction, /improvements: feedback\.improvements/);
+    assert.match(correctionAiFunction, /L’analyse ne permet pas d’établir un point fort suffisamment étayé/);
+    assert.match(correctionAiFunction, /Poursuivre l’entraînement en vérifiant la précision des arguments/);
+});
