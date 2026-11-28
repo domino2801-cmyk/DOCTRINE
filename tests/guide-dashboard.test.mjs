@@ -871,5 +871,6 @@ test('le lancement de la correction IA annonce le croisement avec le dossier et 
 test('l’accueil Officier Guide remplace le titre par la bannière responsive fournie', () => {
     assert.match(script, /guideBanner\.src = 'espace-officier-guide\.jpg'/);
     assert.match(script, /guideBanner\.alt = 'Espace Officier Guide'/);
-    assert.match(css, /\.og-dashboard-banner \{[^}]*width:min\(100%,900px\)[^}]*height:auto/s);
+    assert.match(css, /\.og-dashboard-banner \{[^}]*width:min\(100%,520px\)[^}]*max-height:88px[^}]*height:auto/s);
+    assert.match(css, /@media \(min-width: 900px\) \{\s*\.og-dashboard-banner \{[^}]*width:min\(100%,480px\)[^}]*max-height:76px/s);
 });
