@@ -3971,8 +3971,14 @@
             item = node('div', 'og-guide-entry-card');
             item.id = 'guideDashboardNav';
             item.hidden = true;
-            var button = node('button', 'og-guide-entry-button', 'Espace Officier Guide');
+            var button = node('button', 'og-guide-entry-button');
             button.type = 'button';
+            button.setAttribute('aria-label', 'Espace Officier Guide');
+            var buttonBanner = node('img', 'og-guide-entry-banner');
+            buttonBanner.src = 'espace-officier-guide.jpg?v=20261128-5';
+            buttonBanner.alt = 'Espace Officier Guide';
+            buttonBanner.decoding = 'async';
+            button.append(buttonBanner);
             button.addEventListener('click', function () {
                 // Le contrôle est répété au clic : un candidat ne peut pas ouvrir
                 // le tableau de bord même si l'élément a été rendu visible par erreur.
