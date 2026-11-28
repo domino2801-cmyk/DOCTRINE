@@ -1254,3 +1254,9 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .og-dashboard-admin-unassigned .og-qcm-candidate-list {
     padding:6px;
 }
+
+
+/* Le bouton d'accès affiche la bannière JPG à la place du libellé texte. */
+.og-guide-entry-button { font-size:0; }
+.og-guide-entry-banner { display:block; width:min(440px,100%); max-width:100%; max-height:52px; height:auto; object-fit:contain; }
+.og-guide-entry-button { overflow:hidden; }
