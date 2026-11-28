@@ -3126,3 +3126,15 @@ body.og-guide-entry-only #corpusPreface .preface-box li {
         line-height: 1.65 !important;
     }
 }
+
+
+/* Accueil Officier Guide : réduire légèrement le texte de présentation du corpus. */
+body.og-guide-entry-only #corpusPreface .preface-box,
+body.og-guide-entry-only #corpusPreface .preface-box p,
+body.og-guide-entry-only #corpusPreface .preface-box li {
+    font-size: 12.5px !important;
+    line-height: 1.6;
+}
+body.og-guide-entry-only #corpusPreface .preface-box p[style*="1.1rem"] {
+    font-size: 12.5px !important;
+}
