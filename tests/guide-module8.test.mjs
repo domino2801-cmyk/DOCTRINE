@@ -731,7 +731,7 @@ test("la correction IA complète automatiquement les points forts et axes priori
 
 test("la notation de la fiche de proposition intègre les conseils de rédaction dans les cinq critères sans modifier les barèmes", () => {
     assert.match(correctionAiFunction, /CALCUL DÉTAILLÉ DES NOTES/);
-    assert.match(correctionAiFunction, /Forme, présentation et langue \(\/6\)[\s\S]*orthographe, grammaire et syntaxe/);
+    assert.match(correctionAiFunction, /Forme, présentation et langue \(\/6\)[\s\S]*l'orthographe, la grammaire et la syntaxe/);
     assert.match(correctionAiFunction, /Introduction \(\/3\)[\s\S]*idée maîtresse répondant directement à la question/);
     assert.match(correctionAiFunction, /Problématique et données \(\/3\)[\s\S]*idée directrice \(ID\) et idées secondaires \(IS\)/);
     assert.match(correctionAiFunction, /Solutions réalisables \(\/4\)[\s\S]*regroupées par grands types au-delà de trois solutions/);
