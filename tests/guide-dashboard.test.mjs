@@ -827,6 +827,7 @@ test('COMPTES UTILISATEURS affiche les pastilles IA et CV dans les interfaces ad
     assert.match(script, /card\.append\(pendingAiBadge\)/);
     assert.match(script, /card\.append\(pendingCvBadge\)/);
     assert.match(script, /doctrine_candidate_cvs\?select=candidate_id,storage_path,original_filename,uploaded_at&candidate_id=in\.\(/);
+    assert.match(script, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by&candidate_id=in\.\(/);
     assert.match(script, /pendingAiBadge\.hidden = pendingFicheCount === 0/);
     assert.match(script, /pendingCvBadge\.hidden = pendingCvCount === 0/);
 });
