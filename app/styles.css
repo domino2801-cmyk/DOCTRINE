@@ -3110,13 +3110,13 @@ body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button:focus-visible
 
 /* Accueil ANC — meilleure lisibilité du texte de présentation du rôle Officier Guide. */
 body.og-guide-entry-only #corpusPreface .preface-box {
-    font-size: 15px !important;
-    line-height: 1.75 !important;
+    font-size: 14.5px !important;
+    line-height: 1.7 !important;
 }
 body.og-guide-entry-only #corpusPreface .preface-box p,
 body.og-guide-entry-only #corpusPreface .preface-box li {
-    font-size: 15px !important;
-    line-height: 1.75 !important;
+    font-size: 14.5px !important;
+    line-height: 1.7 !important;
 }
 @media (max-width: 768px) {
     body.og-guide-entry-only #corpusPreface .preface-box,
