@@ -506,13 +506,15 @@ test('l’Officier Guide peut télécharger le CV transmis depuis la fiche candi
     assert.ok(download.includes('p_candidate_id: candidateId'));
     assert.ok(download.includes('cv.downloaded_at = new Date().toISOString()'));
     assert.ok(download.includes('hasDownloadedCv(id, candidateCvs[id])'));
-    assert.ok(script.includes('downloaded_at,downloaded_by&candidate_id=in.('));
+    assert.ok(script.includes('doctrine_candidate_cv_downloads?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by&candidate_id=in.('));
     assert.doesNotMatch(script, /doctrine-og-downloaded-cvs-v1|localStorage\.getItem\(downloadedCvStorageKey/);
-    assert.match(cvDownloadMigration, /add column if not exists downloaded_at timestamptz/i);
+    assert.match(script, /String\(download\.cv_uploaded_at \|\| ''\) === String\(cv\.uploaded_at \|\| ''\)/);
+    assert.match(cvDownloadMigration, /create table if not exists public\.doctrine_candidate_cv_downloads/i);
+    assert.match(cvDownloadMigration, /cv_uploaded_at timestamptz not null/i);
     assert.match(cvDownloadMigration, /doctrine_mark_candidate_cv_downloaded/i);
     assert.match(cvDownloadMigration, /public\.doctrine_is_guide\(\)/i);
     assert.match(cvDownloadMigration, /public\.doctrine_can_access_candidate\(p_candidate_id\)/i);
-    assert.match(cvDownloadMigration, /grant execute on function public\.doctrine_mark_candidate_cv_downloaded/i);
+    assert.match(cvDownloadMigration, /grant execute on function public\.doctrine_mark_candidate_cv_downloaded\(uuid, text, timestamptz\)/i);
     assert.ok(download.includes('URL.createObjectURL(fileBlob)'));
     assert.ok(download.includes('fileResponse = await fetch(auth().url'));
     assert.ok(download.includes('fileResponse = await fetch(auth().url'));
