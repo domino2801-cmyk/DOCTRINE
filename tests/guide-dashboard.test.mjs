@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [html, script, css, seed, viewerScript, viewerCss, appScript, cohortDashboardScript, authScript, adminRoleSql, guideModuleSql] = await Promise.all([
+const [html, script, css, seed, viewerScript, viewerCss, appScript, cohortDashboardScript, authScript, adminRoleSql, guideModuleSql, cvDownloadMigration] = await Promise.all([
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.css', import.meta.url), 'utf8'),
@@ -13,7 +13,8 @@ const [html, script, css, seed, viewerScript, viewerCss, appScript, cohortDashbo
     readFile(new URL('../admin/cohort-dashboard.js', import.meta.url), 'utf8'),
     readFile(new URL('../auth/auth.js', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/admin-role-qcm-major-compatibility.sql', import.meta.url), 'utf8'),
-    readFile(new URL('../supabase/guide_module8.sql', import.meta.url), 'utf8')
+    readFile(new URL('../supabase/guide_module8.sql', import.meta.url), 'utf8'),
+    readFile(new URL('../supabase/patches/2026-11-28-track-og-cv-downloads.sql', import.meta.url), 'utf8')
 ]);
 
 test('l’espace Officier Guide est chargé séparément des modules existants', () => {
@@ -501,8 +502,17 @@ test('l’Officier Guide peut télécharger le CV transmis depuis la fiche candi
     assert.ok(!download.includes('object/sign/candidate-cvs/'));
     assert.ok(download.includes("Authorization: 'Bearer ' + token"));
     assert.ok(download.includes('link.click()'));
-    assert.ok(download.includes('rememberDownloadedCv(candidateId, cv)'));
+    assert.ok(download.includes("api('rpc/doctrine_mark_candidate_cv_downloaded'"));
+    assert.ok(download.includes('p_candidate_id: candidateId'));
+    assert.ok(download.includes('cv.downloaded_at = new Date().toISOString()'));
     assert.ok(download.includes('hasDownloadedCv(id, candidateCvs[id])'));
+    assert.ok(script.includes('downloaded_at,downloaded_by&candidate_id=in.('));
+    assert.doesNotMatch(script, /doctrine-og-downloaded-cvs-v1|localStorage\.getItem\(downloadedCvStorageKey/);
+    assert.match(cvDownloadMigration, /add column if not exists downloaded_at timestamptz/i);
+    assert.match(cvDownloadMigration, /doctrine_mark_candidate_cv_downloaded/i);
+    assert.match(cvDownloadMigration, /public\.doctrine_is_guide\(\)/i);
+    assert.match(cvDownloadMigration, /public\.doctrine_can_access_candidate\(p_candidate_id\)/i);
+    assert.match(cvDownloadMigration, /grant execute on function public\.doctrine_mark_candidate_cv_downloaded/i);
     assert.ok(download.includes('URL.createObjectURL(fileBlob)'));
     assert.ok(download.includes('fileResponse = await fetch(auth().url'));
     assert.ok(download.includes('fileResponse = await fetch(auth().url'));
