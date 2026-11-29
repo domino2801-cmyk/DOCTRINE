@@ -11,7 +11,7 @@
         proposition: {
             label: 'Fiche de proposition',
             coefficient: 5,
-            weight: 5 / 7 * 100,
+            weight: 71.43,
             formLabel: 'En-tête, Cadrage & Présentation',
             contentLabel: 'Expression, introduction, problématique, solutions, avis et conclusion',
             criteria: [
@@ -27,7 +27,7 @@
         support_oral: {
             label: 'Fiche support oral',
             coefficient: 2,
-            weight: 2 / 7 * 100,
+            weight: 28.57,
             formLabel: 'Format « Opératoire » & Structuration',
             contentLabel: 'Introduction, plaidoyer, conclusion, clarté et langue',
             criteria: [
@@ -938,8 +938,7 @@
         }
         const weight = document.getElementById('guideReviewWeight');
         if (weight) {
-            weight.textContent = 'Cette fiche compte pour ' + rubric.weight +
-                ' % de la synthèse BM4 ; l’autre fiche doit également être évaluée pour calculer la moyenne pondérée.';
+            weight.textContent = 'Coefficient ' + rubric.coefficient + ' sur 7 pour cette fiche. La synthèse est calculée ainsi : (note écrite × 5 + note orale × 2) / 7.';
         }
     }
 
