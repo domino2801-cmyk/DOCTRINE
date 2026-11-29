@@ -247,62 +247,8 @@ function applyJuryChecklist(form, evaluation, type) {
 
 export async function createOfficialBm4Pdf(report, options = {}) {
     const PDFLib = options.PDFLib || globalThis.PDFLib;
-    const updatedRubricKeys = new Set([
-        "expression_ecrite_posture", "problematique_criteres", "avis_redacteur", "conclusion_suites",
-        "oral_introduction", "oral_argumentaire", "oral_clarte_transitions_langue"
-    ]);
-    const usesUpdatedRubrics = Array.isArray(report.evaluations) &&
-        report.evaluations.some((evaluation) => Array.isArray(evaluation.criteria) &&
-            evaluation.criteria.some((criterion) => updatedRubricKeys.has(criterion.key)));
-    if (usesUpdatedRubrics) {
-        const reportModule = await import('./evaluation-report.mjs');
-        const hasBothEvaluations = report.weightedGrade !== null && report.weightedGrade !== undefined &&
-            report.evaluations.some((evaluation) => evaluation.type === "proposition") &&
-            report.evaluations.some((evaluation) => evaluation.type === "support_oral");
-        const selectedEvaluations = hasBothEvaluations ? report.evaluations : [report.evaluations[0]];
-        const criteria = selectedEvaluations.flatMap((evaluation) =>
-            evaluation.criteria.map((criterion) => ({
-                label: evaluation.label + " — " + criterion.label,
-                grade: formatGrade(evaluation.rubricScores?.[criterion.key]),
-                maxGrade: criterion.max,
-                observation: evaluation.rubricObservations?.[criterion.key] || "",
-                justification: evaluation.rubricObservations?.[criterion.key] || "",
-                evidence: evaluation.rubricEvidence?.[criterion.key] || "",
-                weaknesses: "",
-                annotation: "",
-                improvedWording: "",
-                scoreRange: "",
-                factualStatus: "Évaluation relue et validée par l’Officier Guide."
-            }))
-        );
-        const comments = selectedEvaluations.map((evaluation) =>
-            evaluation.label + "\\n" + (evaluation.comment || "")
-        ).join("\\n\\n");
-        const currentEvaluation = selectedEvaluations[0];
-        return reportModule.createEvaluationPdf({
-            finalReport: hasBothEvaluations,
-            rubricReport: !hasBothEvaluations,
-            detailedReport: true,
-            submissionLabel: hasBothEvaluations ? "Synthèse finale BM4" : currentEvaluation.label,
-            candidateName: report.candidateName,
-            dossier: report.dossier,
-            guideName: report.guideName,
-            exportedAt: report.exportedAt || new Date().toLocaleString('fr-FR'),
-            reviewedAt: report.exportedAt || new Date().toLocaleString('fr-FR'),
-            finalGrade: formatGrade(hasBothEvaluations ? report.weightedGrade : currentEvaluation.grade),
-            formGrade: "",
-            contentGrade: "",
-            formLabel: hasBothEvaluations ? "Fiche de proposition — coefficient 5" :
-                (currentEvaluation.type === "proposition" ? "Fiche de proposition — coefficient 5" : "Fichette orale — coefficient 2"),
-            contentLabel: "",
-            weightedGrade: null,
-            weightedPoints: hasBothEvaluations ? report.weightedPoints ?? null : null,
-            weightingLabel: hasBothEvaluations ? "COEFFICIENTS 5 / 2" :
-                (currentEvaluation.type === "proposition" ? "COEFFICIENT 5" : "COEFFICIENT 2"),
-            criteria,
-            comment: [comments, (report.strengths || []).join("\\n"), (report.improvements || []).join("\\n")].filter(Boolean).join("\\n\\n")
-        });
-    }
+    // Les deux barèmes sont désormais alignés sur les champs de la grille AcroForm officielle.
+    // Aucun rapport PDF annexe ne doit être généré pour les évaluations IA.
     if (!PDFLib?.PDFDocument) {
         throw new Error('La bibliothèque PDF n’est pas chargée. Vérifiez le chargement de pdf-lib puis réessayez.');
     }
