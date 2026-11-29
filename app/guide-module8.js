@@ -556,11 +556,6 @@
             button.addEventListener('click', function () { openSubmission(candidate, submission); });
             const actions = element('div', 'guide-row-actions');
             actions.appendChild(button);
-            const reviewButton = element('button', 'guide-button', 'Évaluer');
-            reviewButton.type = 'button';
-            reviewButton.disabled = !submission.storage_path;
-            reviewButton.addEventListener('click', function () { openReview(candidate, submission); });
-            actions.appendChild(reviewButton);
             const aiButton = element('button', 'guide-button',
                 'ÉVALUATION IA');
             aiButton.type = 'button';
