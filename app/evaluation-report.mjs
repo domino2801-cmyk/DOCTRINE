@@ -113,7 +113,7 @@ export function createEvaluationPdf(report) {
 
     newPage();
     rectangle(0, 0, PAGE_WIDTH, 112, COLORS.green);
-    text(MARGIN, 26, 19, "COMPTE RENDU D’ÉVALUATION", true, COLORS.white);
+    text(MARGIN, 26, 19, report.aiGenerated ? "RAPPORT D’ÉVALUATION IA" : "COMPTE RENDU D’ÉVALUATION", true, COLORS.white);
     text(MARGIN, 58, 11, `${report.submissionLabel || "Fiche de proposition"} — BM4`, false, COLORS.white);
     text(MARGIN, 82, 9, `Édité le ${report.exportedAt}`, false, COLORS.white);
     cursor = 136;
@@ -138,12 +138,12 @@ export function createEvaluationPdf(report) {
     const hasWeightedGrade = Boolean(report.weightedGrade);
     const resultHeight = hasWeightedGrade ? 78 : 62;
     rectangle(MARGIN, cursor, PAGE_WIDTH - MARGIN * 2, resultHeight, COLORS.paleGreen);
-    text(MARGIN + 14, cursor + 10, 9, `NOTE DE LA FICHE (${report.weightPercent || 70} % DU TOTAL)`, true, COLORS.green);
+    text(MARGIN + 14, cursor + 10, 9, report.aiGenerated ? "NOTE INDICATIVE PROPOSÉE PAR L’IA" : `NOTE DE LA FICHE (${report.weightPercent || 70} % DU TOTAL)`, true, COLORS.green);
     text(MARGIN + 14, cursor + 28, 17, `${report.finalGrade} / 20`, true, COLORS.green);
     if (hasWeightedGrade) {
-        text(310, cursor + 12, 9, "SYNTHÈSE PONDÉRÉE 70/30", true, COLORS.green);
+        text(310, cursor + 12, 9, report.weightingLabel || "SYNTHÈSE PONDÉRÉE", true, COLORS.green);
         text(310, cursor + 30, 13, `${report.weightedGrade} / 20`, true, COLORS.green);
-        text(310, cursor + 50, 9, `Décision sur cette fiche : ${report.decision}`, true, COLORS.ink);
+        text(310, cursor + 50, 9, report.aiGenerated ? "Aucune décision — contrôle humain requis" : `Décision sur cette fiche : ${report.decision}`, true, COLORS.ink);
     } else {
         text(310, cursor + 20, 11, report.decision, true, COLORS.ink);
     }
@@ -161,18 +161,50 @@ export function createEvaluationPdf(report) {
     cursor += 8;
 
     if (Array.isArray(report.criteria) && report.criteria.length) {
-        sectionHeading("DÉTAIL DE LA GRILLE BM4");
+        sectionHeading(report.aiGenerated ? "ANALYSE DÉTAILLÉE — CRITÈRE PAR CRITÈRE" : "DÉTAIL DE LA GRILLE BM4");
         report.criteria.forEach((criterion) => {
-            ensureRoom(24);
+            ensureRoom(28);
             text(MARGIN, cursor, 9, criterion.label, true);
             text(PAGE_WIDTH - MARGIN - 70, cursor, 9, `${criterion.grade} / ${criterion.maxGrade}`);
-            cursor += 20;
+            cursor += 18;
+            if (report.aiGenerated) {
+                [
+                    ["Justification de la note", criterion.justification || criterion.observation],
+                    ["Éléments précis de la fiche", criterion.evidence],
+                    ["Insuffisances et conséquences", criterion.weaknesses],
+                    ["Annotation proposée à l’Officier Guide", criterion.annotation],
+                    ["Rédaction améliorée", criterion.improvedWording],
+                    ["Fourchette indicative", criterion.scoreRange],
+                    ["Statut factuel", criterion.factualStatus]
+                ].forEach(([label, value]) => {
+                    if (!value) return;
+                    paragraph(label + " : " + value, 8);
+                });
+                cursor += 8;
+            }
         });
         cursor += 8;
     }
 
-    sectionHeading("COMMENTAIRES DE L’OFFICIER GUIDE");
-    paragraph(report.comment);
+    if (report.aiGenerated && Array.isArray(report.referenceSources)) {
+        sectionHeading("RÉFÉRENCES DOCUMENTAIRES EFFECTIVEMENT TRANSMISES");
+        report.referenceSources.forEach((source) => paragraph(
+            (source.category ? source.category + " — " : "") + source.name, 8
+        ));
+        cursor += 8;
+    }
+    if (report.aiGenerated && report.limitations) {
+        sectionHeading("LIMITES ET RÉSERVES DE L’ANALYSE");
+        paragraph(report.limitations, 9);
+        cursor += 8;
+    }
+
+    sectionHeading(report.aiGenerated ? "SYNTHÈSE DE L’ÉVALUATION INDICATIVE" : "COMMENTAIRES DE L’OFFICIER GUIDE");
+    paragraph(report.aiGenerated ? report.comment : report.comment);
+    if (report.aiGenerated) {
+        cursor += 10;
+        paragraph("ÉVALUATION INDICATIVE GÉNÉRÉE PAR IA — VALIDATION FINALE EXCLUSIVEMENT RÉSERVÉE À L’OFFICIER GUIDE. Les notes et annotations sont des propositions d’aide à la décision ; elles ne constituent ni une validation ni une décision d’admissibilité.", 9);
+    }
     cursor += 12;
 
     ensureRoom(42);
