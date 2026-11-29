@@ -722,7 +722,7 @@ test("la notation IA applique exactement cinq critères écrits et quatre critè
     assert.match(correctionAiFunction, /annotation directement utilisable par l’Officier Guide/);
     assert.match(correctionAiFunction, /rédaction améliorée/i);
     assert.match(correctionAiFunction, /fourchette de note indicative/);
-    assert.match(correctionAiFunction, /totalisant \/20/);
+    assert.match(correctionAiFunction, /somme arithmétique vérifiée \/20/);
     assert.match(correctionAiFunction, /EEM_REFERENCE_FILES/);
     assert.match(correctionAiFunction, /ORAL_REFERENCE_FILES/);
     assert.match(correctionAiFunction, /PRELIMINARY_CHECKS_SCHEMA/);
