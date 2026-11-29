@@ -405,10 +405,15 @@ async function uploadGeminiFile(
             );
             if (!statusResponse.ok) throw new Error("Vérification du document Gemini impossible (HTTP " + statusResponse.status + ").");
             const statusPayload: unknown = await statusResponse.json();
-            if (!isRecord(statusPayload) || !isRecord(statusPayload.file)) {
+            // Le endpoint Files retourne directement la ressource File (sans enveloppe « file »).
+            // Accepte aussi une réponse enveloppée pour rester compatible avec les variantes API.
+            const statusResource = isRecord(statusPayload) && isRecord(statusPayload.file)
+                ? statusPayload.file
+                : statusPayload;
+            if (!isRecord(statusResource) || typeof statusResource.name !== "string") {
                 throw new Error("État du document Gemini illisible.");
             }
-            fileResource = statusPayload.file;
+            fileResource = statusResource;
         }
     }
     if (fileResource.state === "FAILED") throw new Error("Gemini n’a pas pu préparer le document transmis.");
