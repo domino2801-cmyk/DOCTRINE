@@ -737,3 +737,21 @@ test("la notation IA applique exactement cinq critères écrits et quatre critè
     assert.match(correctionAiFunction, /Exercice MRG — CDEC \/ EEM \/ FEMO/);
 
 });
+
+
+test("une évaluation IA enregistrée grise le bouton et la grille complète attend les deux fiches", async () => {
+    const [module, page] = await Promise.all([
+        read("app/guide-module8.js"),
+        read("app/guide-module8.html")
+    ]);
+    assert.match(module, /function hasSavedAiEvaluation\(review\)/);
+    assert.match(module, /review\.comment \|\| ''\)\.includes\(AI_REVIEW_MARKER\)/);
+    assert.match(module, /aiAlreadySaved \? 'ÉVALUATION IA — EFFECTUÉE' : 'ÉVALUATION IA'/);
+    assert.match(module, /aiButton\.disabled = !submission\.storage_path \|\| aiAlreadySaved/);
+    assert.match(module, /propositionSaved && oralSaved/);
+    assert.match(module, /Grille_Evaluation_BM4_/);
+    assert.match(module, /candidatePseudonym\(currentCandidate\.candidate\)/);
+    assert.match(module, /PROPOSITION IA — À VÉRIFIER ET À VALIDER PAR L’OFFICIER GUIDE/);
+    assert.match(page, /id="guideDownloadAiCombinedGrid"[^>]*hidden/);
+    assert.match(page, /guideExportFinalCandidate/);
+});
