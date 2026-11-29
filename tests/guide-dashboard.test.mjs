@@ -239,7 +239,7 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /fiche de proposition \(coefficient 5\)/);
     assert.match(script, /fichette orale \(coefficient 2\)/);
     assert.match(script, /La moyenne pondérée est calculée sur 7/);
-    assert.match(script, /formulations améliorées/);
+    assert.match(script, /points forts et les axes d’amélioration propres à chaque fiche/);
     assert.match(script, /Aucune fiche de rapport annexe n’est produite/);
     assert.match(script, /grille-evaluation-synthese-bm4-interactive\.pdf/);
     assert.match(css, /\.og-dashboard-ai-grid-card/);
