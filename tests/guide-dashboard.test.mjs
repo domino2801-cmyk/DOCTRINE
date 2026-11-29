@@ -234,13 +234,13 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /Date du prochain oral/);
     assert.match(script, /Suivi du CCPM/);
     assert.match(script, /Suivi d’admission/);
-    assert.match(script, /Correction assistée par IA/);
+    assert.match(script, /L’ÉVALUATION IA analyse les deux types de fiches/);
     assert.match(script, /Grille interactive d’évaluation BM4/);
     assert.match(script, /fiche de proposition \(coefficient 5\)/);
     assert.match(script, /fichette orale \(coefficient 2\)/);
-    assert.match(script, /moyenne pondérée de l’épreuve/);
-    assert.match(script, /axes d’amélioration selon la grille officielle/);
-    assert.match(script, /Le compte rendu PDF officiel est généré après son enregistrement/);
+    assert.match(script, /La moyenne pondérée est calculée sur 7/);
+    assert.match(script, /formulations améliorées/);
+    assert.match(script, /Un rapport détaillé est téléchargeable en PDF/);
     assert.match(script, /grille-evaluation-synthese-bm4-interactive\.pdf/);
     assert.match(css, /\.og-dashboard-ai-grid-card/);
     assert.match(css, /\.og-dashboard-ai-grid-link/);
@@ -406,7 +406,7 @@ test('le dossier candidat Officier Guide propose les deux exports PDF BM4 avec l
     assert.match(script, /data-rubric-evidence/);
     assert.match(script, /rubric_observations: totals\.observations/);
     assert.match(script, /rubric_evidence: totals\.evidence/);
-    assert.match(script, /var displayCriteria = isOral/);
+    assert.match(script, /var displayCriteria = Array\.isArray\(suggestion\.criteria\)/);
     assert.match(css, /\.og-dashboard-review-criterion-feedback/);
     assert.match(script, /form_observations: isOral \? null : totals\.observations\.form/);
     assert.match(script, /form_evidence: isOral \? null : totals\.evidence\.form/);
@@ -863,8 +863,8 @@ test('le compte rendu de correction IA affiche les documents réellement transmi
 
 
 test('le lancement de la correction IA annonce le croisement avec le dossier et les trois rapports de jury', () => {
-    assert.match(script, /dossier d’exercice et des rapports du jury 2023, 2024 et 2025 à Google Gemini/);
-    assert.match(script, /Analyse croisée de la fiche avec le dossier d’exercice et les trois rapports officiels du jury/);
+    assert.match(script, /Analyse détaillée de la fiche avec le dossier d’exercice, les référentiels EEM\/oral et les rapports du jury/);
+    assert.match(script, /Analyse critère par critère et vérification des références documentaires/);
 });
 
 
