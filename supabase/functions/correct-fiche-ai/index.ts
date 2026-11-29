@@ -250,7 +250,10 @@ function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
         parseCriterion(value.oral_conclusion, "Conclusion et ouverture", 3),
         parseCriterion(value.oral_clarte_transitions_langue, "Clarté, transitions et langue", 3)
     ];
-    if (value.readable && criteria.some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
+    if (value.readable && (!criteria[0].observation || !criteria[0].evidence || !criteria[0].annotation)) {
+        throw new Error("Annotation ou justification du premier critère oral absente.");
+    }
+    if (value.readable && criteria.slice(1).some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
         throw new Error("Analyse, preuve ou annotation absente pour un critère de la fichette orale.");
     }
     const confidence = value.confidence;
