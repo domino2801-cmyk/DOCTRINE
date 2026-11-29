@@ -289,16 +289,29 @@ function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
 
 function extractOutputText(value: unknown) {
     if (!isRecord(value)) throw new Error("Réponse Gemini absente.");
-    if (typeof value.output_text === "string") return value.output_text;
-    if (!Array.isArray(value.output)) throw new Error("Texte de correction absent de la réponse Gemini.");
+    if (typeof value.output_text === "string" && value.output_text.trim()) {
+        return value.output_text.trim();
+    }
 
-    const text = value.output.flatMap((step) => {
+    // Depuis la révision Interactions API du 20 mai 2026, la réponse REST
+    // expose les sorties dans « steps » (et non plus dans « output »).
+    // Garder les anciens champs en lecture pour compatibilité.
+    const steps = Array.isArray(value.steps) ? value.steps
+        : Array.isArray(value.output) ? value.output
+        : Array.isArray(value.outputs) ? value.outputs
+        : [];
+    const text = steps.flatMap((step) => {
         if (!isRecord(step) || step.type !== "model_output" || !Array.isArray(step.content)) return [];
         return step.content.flatMap((part) =>
             isRecord(part) && part.type === "text" && typeof part.text === "string" ? [part.text] : []
         );
-    }).join("\n");
-    if (!text) throw new Error("Texte de correction absent de la réponse Gemini.");
+    }).join("\n").trim();
+
+    if (!text) {
+        const status = typeof value.status === "string" ? value.status : "inconnu";
+        throw new Error("Texte de correction absent de la réponse Gemini (statut : " + status +
+            ", étapes : " + steps.length + ").");
+    }
     return text;
 }
 
