@@ -247,55 +247,61 @@ begin
 
     if new.rubric_scores <> '{}'::jsonb then
         if submission_type = 'proposition' then
-            required_keys := array['form', 'introduction', 'problematique_donnees', 'solutions', 'avis_conclusion'];
+            required_keys := array['form', 'expression_ecrite_posture', 'introduction',
+                'problematique_criteres', 'solutions', 'avis_redacteur', 'conclusion_suites'];
             if not (new.rubric_scores ?& required_keys) or exists (
-                select 1
-                from jsonb_each(new.rubric_scores) score
+                select 1 from jsonb_each(new.rubric_scores) score
                 where not (score.key = any(required_keys))
                    or jsonb_typeof(score.value) is distinct from 'number'
             ) then
-                raise exception 'Les critères de la fiche de proposition sont incomplets ou invalides.'
+                raise exception 'Les sept critères de la fiche de proposition sont incomplets ou invalides.'
                     using errcode = '22023';
             end if;
-            if (new.rubric_scores ->> 'form')::numeric not between 0 and 6
+            if (new.rubric_scores ->> 'form')::numeric not between 0 and 2
+               or (new.rubric_scores ->> 'expression_ecrite_posture')::numeric not between 0 and 3
                or (new.rubric_scores ->> 'introduction')::numeric not between 0 and 3
-               or (new.rubric_scores ->> 'problematique_donnees')::numeric not between 0 and 3
+               or (new.rubric_scores ->> 'problematique_criteres')::numeric not between 0 and 3
                or (new.rubric_scores ->> 'solutions')::numeric not between 0 and 4
-               or (new.rubric_scores ->> 'avis_conclusion')::numeric not between 0 and 4 then
-                raise exception 'Une note de la fiche de proposition dépasse le barème.'
+               or (new.rubric_scores ->> 'avis_redacteur')::numeric not between 0 and 3.5
+               or (new.rubric_scores ->> 'conclusion_suites')::numeric not between 0 and 1.5 then
+                raise exception 'Une note de la fiche de proposition dépasse le barème /20.'
                     using errcode = '22023';
             end if;
             new.form_grade := round((new.rubric_scores ->> 'form')::numeric, 2);
             new.content_grade := round(
-                (new.rubric_scores ->> 'introduction')::numeric
-                + (new.rubric_scores ->> 'problematique_donnees')::numeric
+                (new.rubric_scores ->> 'expression_ecrite_posture')::numeric
+                + (new.rubric_scores ->> 'introduction')::numeric
+                + (new.rubric_scores ->> 'problematique_criteres')::numeric
                 + (new.rubric_scores ->> 'solutions')::numeric
-                + (new.rubric_scores ->> 'avis_conclusion')::numeric,
+                + (new.rubric_scores ->> 'avis_redacteur')::numeric
+                + (new.rubric_scores ->> 'conclusion_suites')::numeric,
                 2
             );
         elsif submission_type = 'support_oral' then
-            required_keys := array['operatoire_forme', 'introduction', 'argumentaire', 'conclusion'];
+            required_keys := array['operatoire_forme', 'oral_introduction', 'oral_argumentaire',
+                'oral_conclusion', 'oral_clarte_transitions_langue'];
             if not (new.rubric_scores ?& required_keys) or exists (
-                select 1
-                from jsonb_each(new.rubric_scores) score
+                select 1 from jsonb_each(new.rubric_scores) score
                 where not (score.key = any(required_keys))
                    or jsonb_typeof(score.value) is distinct from 'number'
             ) then
-                raise exception 'Les critères du support oral sont incomplets ou invalides.'
+                raise exception 'Les cinq critères du support oral sont incomplets ou invalides.'
                     using errcode = '22023';
             end if;
-            if (new.rubric_scores ->> 'operatoire_forme')::numeric not between 0 and 6
-               or (new.rubric_scores ->> 'introduction')::numeric not between 0 and 4
-               or (new.rubric_scores ->> 'argumentaire')::numeric not between 0 and 7
-               or (new.rubric_scores ->> 'conclusion')::numeric not between 0 and 3 then
-                raise exception 'Une note du support oral dépasse le barème.'
+            if (new.rubric_scores ->> 'operatoire_forme')::numeric not between 0 and 4
+               or (new.rubric_scores ->> 'oral_introduction')::numeric not between 0 and 4
+               or (new.rubric_scores ->> 'oral_argumentaire')::numeric not between 0 and 6
+               or (new.rubric_scores ->> 'oral_conclusion')::numeric not between 0 and 3
+               or (new.rubric_scores ->> 'oral_clarte_transitions_langue')::numeric not between 0 and 3 then
+                raise exception 'Une note du support oral dépasse le barème /20.'
                     using errcode = '22023';
             end if;
             new.form_grade := round((new.rubric_scores ->> 'operatoire_forme')::numeric, 2);
             new.content_grade := round(
-                (new.rubric_scores ->> 'introduction')::numeric
-                + (new.rubric_scores ->> 'argumentaire')::numeric
-                + (new.rubric_scores ->> 'conclusion')::numeric,
+                (new.rubric_scores ->> 'oral_introduction')::numeric
+                + (new.rubric_scores ->> 'oral_argumentaire')::numeric
+                + (new.rubric_scores ->> 'oral_conclusion')::numeric
+                + (new.rubric_scores ->> 'oral_clarte_transitions_langue')::numeric,
                 2
             );
         else
