@@ -251,8 +251,7 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /'ÉVALUATION IA'/);
     assert.match(script, /max: 6, group: 'form'/);
     assert.match(script, /max: 7, group: 'content'/);
-    assert.match(script, /createOfficialBm4Pdf\(aiReport\)/);
-    assert.match(script, /Grille_BM4_Evaluation_IA_/);
+    assert.doesNotMatch(script.slice(script.indexOf('async function runAi'), script.indexOf('form.addEventListener', script.indexOf('async function runAi'))), /createOfficialBm4Pdf|officialLink\.click\(\)/);
     assert.doesNotMatch(script, /Télécharger le rapport détaillé \(PDF\)/);
 
     assert.match(script, /Évaluation indicative générée par IA/);
@@ -261,6 +260,17 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /openDashboardReview\(candidate, submission, true, correctionButton\)/);
     assert.match(script, /functionsApi\('\/functions\/v1\/correct-fiche-ai'/);
     assert.match(script, /fiche_reviews\?on_conflict=submission_id/);
+    const aiRunStart = script.indexOf('async function runAi');
+    const aiRunEnd = script.indexOf('form.addEventListener', aiRunStart);
+    const aiRun = script.slice(aiRunStart, aiRunEnd);
+    assert.match(aiRun, /ÉVALUATION IA EN COURS…/);
+    assert.match(aiRun, /status: review\.status === 'valide' \? 'valide' : 'en_attente'/);
+    assert.match(aiRun, /ÉVALUATION IA — EFFECTUÉE/);
+    assert.match(aiRun, /submission\.reviews = \[savedReview\]/);
+    assert.match(script, /function hasSavedAiEvaluation\(review\)/);
+    assert.match(script, /aiAlreadySaved \? 'ÉVALUATION IA — EFFECTUÉE' : 'ÉVALUATION IA'/);
+    assert.match(script, /correctionButton\.disabled = !submission\.storage_path \|\| aiAlreadySaved/);
+    assert.match(script, /À vérifier par l’Officier Guide/);
     assert.match(script, /ogDashboardReviewDialog/);
     assert.match(script, /relativeStorageUrl\(signedUrl\)/);
     assert.match(script, /window\.top\.DoctrineViewer/);
@@ -428,7 +438,7 @@ test('le dossier candidat Officier Guide propose les deux exports PDF BM4 avec l
     assert.match(script, /rubricObservations: review\.rubric_observations/);
     assert.match(script, /rubricEvidence: review\.rubric_evidence/);
     assert.match(script, /var reviewRequest = candidateRequest\.then/);
-    assert.match(script, /fiche_reviews\?select=submission_id,guide_id,form_observations,form_evidence,rubric_observations,rubric_evidence/);
+    assert.match(script, /fiche_reviews\?select=submission_id,guide_id,grade,form_grade,content_grade,status,comment,rubric_scores,jury_checklist,reviewed_at,form_observations,form_evidence,rubric_observations,rubric_evidence/);
     assert.match(script, /structuredReviews\.get\(String\(submission\.id\)/);
     assert.match(script, /review\.rubric_observations = structured\.rubric_observations/);
     assert.match(script, /review\.rubric_evidence = structured\.rubric_evidence/);
