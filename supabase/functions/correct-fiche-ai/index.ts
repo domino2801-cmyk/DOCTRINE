@@ -26,138 +26,93 @@ const SYSTEM_INSTRUCTION = [
     "Toute note, observation et conclusion générée est une proposition d’aide au contrôle. L’Officier Guide conserve l’entière responsabilité de l’analyse finale, de la notation et de la validation."
 ].join(" ");
 
+const DETAILED_CRITERION_SCHEMA = {
+    type: "object",
+    properties: {
+        grade: { type: "number", minimum: 0 },
+        observation: { type: "string" },
+        evidence: { type: "string" },
+        justification: { type: "string" },
+        weaknesses: { type: "string" },
+        annotation: { type: "string" },
+        improved_wording: { type: "string" },
+        score_range: { type: "string" },
+        factual_status: { type: "string" }
+    },
+    required: ["grade", "observation", "evidence", "justification", "weaknesses", "annotation", "improved_wording", "score_range", "factual_status"]
+};
 const RESPONSE_SCHEMA = {
     type: "object",
     properties: {
-        readable: { type: "boolean" },
-        limitations: { type: "string" },
-        form_grade: { type: "number", minimum: 0, maximum: 6 },
-        form_observations: { type: "string" },
-        form_evidence: { type: "string" },
-        introduction: {
-            type: "object",
-            properties: {
-                grade: { type: "number", minimum: 0, maximum: 3 },
-                observation: { type: "string" },
-                evidence: { type: "string" }
-            },
-            required: ["grade", "observation", "evidence"]
-        },
-        problematique_donnees: {
-            type: "object",
-            properties: {
-                grade: { type: "number", minimum: 0, maximum: 3 },
-                observation: { type: "string" },
-                evidence: { type: "string" }
-            },
-            required: ["grade", "observation", "evidence"]
-        },
-        solutions: {
-            type: "object",
-            properties: {
-                grade: { type: "number", minimum: 0, maximum: 4 },
-                observation: { type: "string" },
-                evidence: { type: "string" }
-            },
-            required: ["grade", "observation", "evidence"]
-        },
-        avis_conclusion: {
-            type: "object",
-            properties: {
-                grade: { type: "number", minimum: 0, maximum: 4 },
-                observation: { type: "string" },
-                evidence: { type: "string" }
-            },
-            required: ["grade", "observation", "evidence"]
-        },
+        readable: { type: "boolean" }, limitations: { type: "string" },
+        form_grade: { type: "number", minimum: 0, maximum: 2 },
+        form_observations: { type: "string" }, form_evidence: { type: "string" },
+        form_justification: { type: "string" }, form_weaknesses: { type: "string" },
+        form_annotation: { type: "string" }, form_improved_wording: { type: "string" },
+        form_score_range: { type: "string" }, form_factual_status: { type: "string" },
+        expression_ecrite_posture: DETAILED_CRITERION_SCHEMA,
+        introduction: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3 } } },
+        problematique_criteres: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3 } } },
+        solutions: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 4 } } },
+        avis_redacteur: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3.5 } } },
+        conclusion_suites: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 1.5 } } },
         strengths: { type: "array", items: { type: "string" } },
         improvements: { type: "array", items: { type: "string" } },
-        overall_comment: { type: "string" },
-        confidence: { type: "string", enum: ["faible", "moyenne", "élevée"] }
+        overall_comment: { type: "string" }, confidence: { type: "string", enum: ["faible", "moyenne", "élevée"] }
     },
-    required: [
-        "readable",
-        "limitations",
-        "form_grade",
-        "form_observations",
-        "form_evidence",
-        "introduction",
-        "problematique_donnees",
-        "solutions",
-        "avis_conclusion",
-        "strengths",
-        "improvements",
-        "overall_comment",
-        "confidence"
-    ]
+    required: ["readable", "limitations", "form_grade", "form_observations", "form_evidence", "form_justification",
+        "form_weaknesses", "form_annotation", "form_improved_wording", "form_score_range", "form_factual_status",
+        "expression_ecrite_posture", "introduction", "problematique_criteres", "solutions", "avis_redacteur",
+        "conclusion_suites", "strengths", "improvements", "overall_comment", "confidence"]
 };
-
 const ORAL_RESPONSE_SCHEMA = {
     type: "object",
     properties: {
-        readable: { type: "boolean" },
-        limitations: { type: "string" },
-        oral_operatoire: { type: "object", properties: {
-            grade: { type: "number", minimum: 0, maximum: 6 },
-            observation: { type: "string" }, evidence: { type: "string" }
-        }, required: ["grade", "observation", "evidence"] },
-        oral_introduction: { type: "object", properties: {
-            grade: { type: "number", minimum: 0, maximum: 4 },
-            observation: { type: "string" }, evidence: { type: "string" }
-        }, required: ["grade", "observation", "evidence"] },
-        oral_argumentaire: { type: "object", properties: {
-            grade: { type: "number", minimum: 0, maximum: 7 },
-            observation: { type: "string" }, evidence: { type: "string" }
-        }, required: ["grade", "observation", "evidence"] },
-        oral_conclusion: { type: "object", properties: {
-            grade: { type: "number", minimum: 0, maximum: 3 },
-            observation: { type: "string" }, evidence: { type: "string" }
-        }, required: ["grade", "observation", "evidence"] },
+        readable: { type: "boolean" }, limitations: { type: "string" },
+        oral_operatoire: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 4 } } },
+        oral_introduction: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 4 } } },
+        oral_argumentaire: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 6 } } },
+        oral_conclusion: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3 } } },
+        oral_clarte_transitions_langue: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3 } } },
         anti_copy_analysis: { type: "string" },
         strengths: { type: "array", items: { type: "string" } },
         improvements: { type: "array", items: { type: "string" } },
-        overall_comment: { type: "string" },
-        confidence: { type: "string", enum: ["faible", "moyenne", "élevée"] }
+        overall_comment: { type: "string" }, confidence: { type: "string", enum: ["faible", "moyenne", "élevée"] }
     },
-    required: ["readable","limitations","oral_operatoire","oral_introduction","oral_argumentaire",
-        "oral_conclusion","anti_copy_analysis","strengths","improvements","overall_comment","confidence"]
+    required: ["readable", "limitations", "oral_operatoire", "oral_introduction", "oral_argumentaire",
+        "oral_conclusion", "oral_clarte_transitions_langue", "anti_copy_analysis", "strengths", "improvements",
+        "overall_comment", "confidence"]
 };
 
 const ORAL_RUBRIC_PROMPT = [
-    "Rédige toutes les observations, preuves expliquées, limitations, points forts, axes de progrès et la synthèse exclusivement en français. Aucun commentaire en anglais. Seule une courte citation originale d’un document peut rester dans sa langue, avec une explication en français.",
-    "Analyse le premier PDF fourni : il s’agit de la fiche support pour la présentation orale (fichette).",
-    "Évalue exclusivement cette fichette selon la grille suivante :",
-    "- Caractère opératoire et respect du gabarit en 5 cases : /6.",
-    "- Introduction structurée en cinq points : /4.",
-    "- Argumentaire de conviction ID1 / ID2 / ID3, étayé par des preuves et données vérifiables : /7.",
-    "- Conclusion : /3.",
-    "Pour chaque critère, donne une observation concise et un indice vérifiable (page ou courte citation). Écris « non repéré » si aucun indice fiable n’existe.",
-    "Si un second PDF est fourni, il s’agit de la fiche de proposition écrite du même candidat et du même dossier. Compare les deux documents pour repérer une éventuelle réduction ou reprise littérale de la fiche écrite dans la fichette.",
-    "Ne considère pas comme copier-coller une simple cohérence de sujet ou la reprise légitime d’idées. Décris les passages réellement similaires, leur nature et leur importance. Ne conclus pas à une fraude : formule uniquement un constat factuel à vérifier par l’Officier Guide.",
-    "Si aucun second PDF n’est fourni, indique explicitement que la comparaison avec la fiche écrite n’a pas pu être réalisée.",
-    "Si la fichette est absente, incomplète ou illisible, mets readable à false et explique la limite. Reste factuel, bienveillant et exigeant."
+    "Analyse la fichette comme un outil opératoire destiné à soutenir une présentation orale persuasive. Elle ne doit pas être un résumé condensé de la fiche de proposition.",
+    "Références obligatoires : dossier d’exercice du sujet, Fiche Support « L’art de cartographier sa future présentation », Présentation de la fichette orale, consignes orales intégrées à DOCTRINE et rapports officiels du jury BM4 2023, 2024 et 2025. Distingue les prescriptions explicites des recommandations méthodologiques.",
+    "Applique exclusivement les cinq critères et plafonds suivants, total /20 : 1) Format « Opératoire » et structuration /4 ; 2) Introduction en cinq temps — tension /4 ; 3) Posture de plaidoyer et argumentation ID1/ID2/ID3 /6 ; 4) Conclusion et ouverture /3 ; 5) Clarté, transitions et langue /3. Ne crée, ne supprime et ne fusionne aucun critère.",
+    "Pour chaque critère, donne obligatoirement : note proposée, justification détaillée, extrait ou emplacement précis de la fichette, comparaison aux attendus des documents de référence, insuffisances et conséquences, annotation directement réutilisable par l’Officier Guide, rédaction améliorée si utile, fourchette de note indicative et statut des faits (confirmé, non corroboré, contradictoire ou non vérifiable). Si aucun extrait fiable n’est disponible, écris « non repéré ».",
+    "Critère 1 /4 : vérifier un support visuel immédiatement exploitable sans lecture, structuré en tableau ou hiérarchie ID/IS ; titre court ; absence d’en-tête administratif ; phrases rédigées pour l’introduction, l’IM et l’ouverture ; mots-clés et faits pour le développement. Relever notamment le résumé de la fiche écrite, la réduction A5, les rubriques OBJET/RÉF, les paragraphes trop longs et le support inutilisable.",
+    "Critère 2 /4 : contrôler les cinq temps obligatoires : accroche construite sur deux faits contradictoires ; question-problème ; limites ; idée maîtresse comprenant la solution choisie et l’argument principal ; annonce du plan I(ID1)/II(ID2)/III(ID3). Décrire chaque élément présent ou absent et sa cohérence.",
+    "Critère 3 /6 : évaluer la posture de plaidoyer destinée à convaincre le chef, non un résumé neutre. ID1 expose la situation et écarte rapidement les options non retenues ; ID2 développe l’argument d’appui, les risques et leurs mesures de maîtrise ; ID3 porte l’argument décisif. Chaque ID doit s’appuyer sur des IS factuelles : chiffres, références ou exemples du dossier. Signaler les affirmations génériques, risques omis et détails techniques excessifs.",
+    "Critère 4 /3 : vérifier le rappel des idées principales de chaque partie, le rappel percutant de l’IM, l’ouverture prospective et les suites immédiates. Contrôler l’absence de contradiction avec la fiche écrite lorsqu’elle est disponible.",
+    "Critère 5 /3 : examiner les transitions logiques explicites, le développement des sigles, le vocabulaire militaire précis, l’orthographe et la lisibilité matérielle du document.",
+    "Si la fiche écrite du même candidat et du même sujet est fournie, effectuer une comparaison factuelle : cohérence de la problématique, de l’IM, de la solution, des chiffres et des suites ; repérer les reprises littérales sans assimiler une cohérence normale à du plagiat. Ne jamais conclure à une fraude.",
+    "Termine par une synthèse complète : forces, priorités de progrès, total des cinq critères, vérification arithmétique du barème /20 et limites documentaires. Le résultat est une proposition indicative, jamais une décision.",
+    "Si la fichette est illisible ou incomplète, mets readable à false et explique précisément ce qui ne peut être évalué. Rédige intégralement en français."
 ].join("\n");
 
 const RUBRIC_PROMPT = [
-    "Rédige toutes les observations, preuves expliquées, limitations, points forts, axes de progrès et la synthèse exclusivement en français. Aucun commentaire en anglais. Seule une courte citation originale d’un document peut rester dans sa langue, avec une explication en français.",
-    "Analyse le PDF fourni et propose une évaluation argumentée selon cette grille :",
-    "- Forme, présentation et langue : /6.",
-    "Pour ce premier critère, obligatoire et doté d’une note sur 6, fournis impérativement une annotation précise et un indice vérifiable (page ou courte citation). Analyse la structure, la lisibilité, la mise en page, l’orthographe, la grammaire, la syntaxe et le registre professionnel. N’omets jamais ce critère ; si un élément ne peut pas être vérifié, indique-le explicitement.",
-    "- Introduction : /3.",
-    "- Problématique et données : /3.",
-    "- Solutions réalisables : /4.",
-    "- Avis et conclusion : /4.",
-    "CALCUL DÉTAILLÉ DES NOTES — conserve strictement les cinq plafonds (/6, /3, /3, /4, /4), soit /20 au total. Décompose mentalement chaque critère en éléments observables, attribue les points selon leur qualité réelle, puis additionne les sous-points sans dépasser le plafond. Ne donne pas de points pour un élément absent ou non démontré et n'invente aucune preuve.",
-    "Forme, présentation et langue (/6) : apprécie la structure générale et le respect du canevas (/1,5), la lisibilité et la mise en page (/1), la clarté et la concision (/1), l'orthographe, la grammaire et la syntaxe (/1,5), le registre professionnel et l'absence d'originalité déplacée (/1). Vérifie la limite de quatre pages uniquement si le nombre de pages est effectivement connu.",
-    "Introduction (/3) : préambule identifiant clairement l'objet, le problème, son contexte, ses références, échéances et limites disponibles (/1) ; idée maîtresse répondant directement à la question par une phrase simple et courte (/1) ; annonce d'un plan clair, ensuite respecté (/1).",
-    "Problématique et données (/3) : analyse objective, complète et fidèle de la situation et du problème (/1) ; éléments factuels et critères d'étude présentés sans interprétation non étayée (/1) ; organisation logique en idée directrice (ID) et idées secondaires (IS), avec enchaînement compréhensible (/1).",
-    "Solutions réalisables (/4) : solutions réellement faisables et conformes aux buts recherchés, sans développer inutilement les options impossibles (/1) ; solutions identifiées par numéro, titre et description synthétique, regroupées par grands types au-delà de trois solutions (/1) ; avantages, inconvénients, risques et commentaires utiles exposés (/1) ; présentation généralement de la moins avisée à la plus judicieuse, selon des critères différenciés (/1).",
-    "Avis et conclusion (/4) : avis affirmé et solution préconisée clairement reliée à l'idée maîtresse (/1) ; démonstration que les avantages l'emportent et que les inconvénients peuvent être corrigés (/1) ; risques identifiés honnêtement et mesures de limitation ou d'évitement exposées (/1) ; cohérence avec l'analyse, sans simple répétition, et suites à donner utiles si nécessaires (/1). La conclusion séparée est facultative : ne retire aucun point pour son absence si la troisième partie expose clairement l'avis et, le cas échéant, les suites à donner.",
-    "Conseils transversaux à intégrer dans l'appréciation : ne pas contredire les orientations explicites du chef ; ne pas inventer d'orientations si elles ne figurent pas dans les pièces ; suivre le plan proposé ou imposé ; faire apparaître les éléments de l'analyse sans interprétation ; assurer un enchaînement argumentatif lisible (contraste, progression, convergence). Si un point dépend d'une consigne ou d'une donnée absente du dossier, le signaler comme non vérifiable et ne pas pénaliser le candidat sur cette seule absence.",
-    "Le fond vaut la somme des quatre derniers critères (/14) et la note de la fiche est forme + fond (/20), sans appliquer le coefficient de 70 %.",
-    "Évalue la pertinence, la cohérence, la précision et la faisabilité à partir du seul contenu lisible. Pour chacun des cinq critères, y compris Forme, Présentation & Langue, donne une note, une annotation concise et un indice vérifiable ; écris « non repéré » si aucun indice fiable n’existe. L'observation doit expliquer les sous-éléments qui justifient la note et mentionner les points à renforcer.",
-    "Si la fiche est absente, incomplète ou illisible au point de ne pas pouvoir être évaluée, mets readable à false et explique la limite. Dans ce cas, les notes numériques ne seront pas reprises dans le formulaire.",
-    "Reste factuel, bienveillant et exigeant. Ne décide jamais si la fiche est validée."
+    "Analyse la fiche de proposition de type État-Major. Applique exclusivement les sept critères ci-dessous, sans en créer, supprimer, fusionner ou modifier, pour un total exact de /20.",
+    "Références obligatoires : dossier d’exercice correspondant au sujet, corpus collectif de la Norme EEM (fiche type État-Major, présentation de la MRG, canevas de la MRG, conseils pour la MRG) et rapports officiels du jury BM4 2023, 2024 et 2025. Distingue exigences propres au sujet, règles transversales EEM et observations des jurys.",
+    "Pour chaque critère, fournis note proposée, justification détaillée, extraits précis de la fiche, confrontation aux références, insuffisances et conséquences, annotation directement réutilisable par l’Officier Guide, rédaction améliorée si pertinente, fourchette de note indicative et statut factuel (confirmé, non corroboré, contradictoire ou non vérifiable). Aucun extrait, fait, page ou référence ne doit être inventé.",
+    "1. En-tête, Cadrage & Présentation /2 : vérifier quatre pages maximum si le nombre de pages est connu ; présentation aérée ; titres soulignés et éléments tactiques en gras ; en-tête exact (timbre, lieu/date, destinataire réel, objet précis) sur 1,5 ligne maximum ; distinguer références, annexes et pièces jointes. Relever texte monolithique, mauvais destinataire, devise hors sujet, unité inventée, confusion annexe/PJ et liste exhaustive inutile du dossier.",
+    "2. Expression écrite & Posture /3 : langue irréprochable ; style militaire direct, concis et impersonnel ; phrases courtes sujet-verbe-objet ; connecteurs logiques ; absence de je/nous/on, fragments, oralité, envolées lyriques et contradictions avec les orientations explicites du chef.",
+    "3. Introduction en entonnoir /3 : préambule de 3 à 4 lignes ; idée maîtresse de 4 à 5 lignes donnant directement la solution et ses raisons ; annonce de plan de 2 à 3 lignes. Vérifier la cohérence entre IM et développement.",
+    "4. Partie 1 — Problématique & Critères /3 : structure ID/IS ; faits objectifs ; problème posé au bon niveau ; critères explicites et pertinents, notamment coût, délais, cadre légal/réglementaire/pénal, patrimoine et résilience.",
+    "5. Partie 2 — Solutions Réalisables /4 : trois solutions distinctes et réalistes ; classement de la moins à la plus recommandable ; réponse aux critères ; regroupement si plus de trois solutions ; numérotation, titre et description ; modalités, ressources, coûts et délais ; avantages, inconvénients et risques.",
+    "6. Partie 3 — Avis du Rédacteur /3,5 : engagement explicite cohérent avec l’IM, sans copier-coller de la partie 2 ; démonstration de la supériorité de l’option retenue et du rejet des autres ; correction des inconvénients ; maîtrise des risques.",
+    "7. Conclusion & Suites à donner /1,5 : reformulation concise de la solution privilégiée et prochaines étapes immédiates, concrètes et attribuables.",
+    "Le premier critère est obligatoire : une note, une justification, une annotation et un indice doivent être fournis si la fiche est lisible. Pour les autres critères aussi, aucune analyse sommaire n’est admise.",
+    "Termine par les points forts, les axes prioritaires, le récapitulatif des sept notes, la somme arithmétique vérifiée /20 et les limites documentaires. N’applique pas le coefficient de pondération à la note de la fiche.",
+    "Ne décide jamais si la fiche est validée. Toute note est indicative et reste soumise à l’appréciation de l’Officier Guide. Rédige intégralement en français."
 ].join("\n");
 
 type CriterionResult = {
