@@ -258,7 +258,7 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /Évaluation indicative générée par IA/);
     assert.match(script, /openCandidatePdf\(candidate, submission/);
     assert.doesNotMatch(script, /openDashboardReview\(candidate, submission, false\)/);
-    assert.match(script, /openDashboardReview\(candidate, submission, true\)/);
+    assert.match(script, /openDashboardReview\(candidate, submission, true, correctionButton\)/);
     assert.match(script, /functionsApi\('\/functions\/v1\/correct-fiche-ai'/);
     assert.match(script, /fiche_reviews\?on_conflict=submission_id/);
     assert.match(script, /ogDashboardReviewDialog/);
