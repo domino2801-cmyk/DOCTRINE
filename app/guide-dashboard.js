@@ -313,13 +313,18 @@
             return (submission.reviews || []).some(function (review) { return review.status === 'valide'; });
         }).length;
     }
+    function hasSavedAiEvaluation(review) {
+        return Boolean(review && String(review.comment || '').includes('ÉVALUATION IA — SYNTHÈSE') &&
+            review.grade !== null && review.grade !== undefined && review.grade !== '');
+    }
     function pendingAiCorrectionCount(candidate) {
         return submissions(candidate).filter(function (submission) {
             if (submission.submission_type !== 'proposition' && submission.submission_type !== 'support_oral') return false;
             var reviews = Array.isArray(submission.reviews) ? submission.reviews : [];
-            return !reviews.length || reviews.some(function (review) {
-                return !review.status || review.status === 'en_attente';
-            });
+            return !hasSavedAiEvaluation(reviews[0]) &&
+                (!reviews.length || reviews.some(function (review) {
+                    return !review.status || review.status === 'en_attente';
+                }));
         }).length;
     }
     function candidateFollowUpStatus(candidate) {
@@ -2357,10 +2362,11 @@
         var total = node('p', 'og-dashboard-review-total', 'Note calculée : à compléter / 20');
         var decisionLabel = node('label', 'og-dashboard-review-field', 'Décision');
         var decision = node('select');
-        [['valide','Validé'],['a_reprendre','À reprendre']].forEach(function (option) {
+        [['en_attente','À vérifier par l’Officier Guide'],['valide','Validé'],['a_reprendre','À reprendre']].forEach(function (option) {
             var item = node('option', '', option[1]); item.value = option[0]; decision.append(item);
         });
-        decision.value = review.status === 'a_reprendre' ? 'a_reprendre' : 'valide';
+        decision.value = ['valide', 'a_reprendre', 'en_attente'].includes(review.status)
+            ? review.status : 'en_attente';
         decisionLabel.append(decision);
         var formObservationLabel = node('label', 'og-dashboard-review-field', isOral ? 'Observation du critère Format opératoire — obligatoire' : 'Observation du critère Forme — obligatoire');
         var formObservation = node('textarea'); formObservation.rows = 3; formObservation.maxLength = 3000;
@@ -2489,9 +2495,17 @@
             // Aucun rapport annexe ni copie du rapport dans les commentaires : la grille officielle est l’unique document.
         }
         async function runAi() {
+            if (hasSavedAiEvaluation((submission.reviews || [])[0])) {
+                if (triggerButton) {
+                    triggerButton.disabled = true;
+                    triggerButton.textContent = 'ÉVALUATION IA — EFFECTUÉE';
+                    triggerButton.classList.add('is-ai-completed');
+                }
+                return;
+            }
             if (triggerButton) {
                 triggerButton.disabled = true;
-                triggerButton.textContent = 'ÉVALUATION IA en cours…';
+                triggerButton.textContent = 'ÉVALUATION IA EN COURS…';
             }
             status.textContent = 'Analyse détaillée de la fiche avec le dossier d’exercice, les référentiels EEM/oral et les rapports du jury…';
             aiPanel.hidden = false;
@@ -2535,73 +2549,81 @@
                 }
                 renderAiSuggestion(suggestion);
                 if (suggestion.readable) {
-                    try {
-                        var aiScores = {}, aiObservations = {}, aiEvidence = {};
-                        rubric.forEach(function (item, index) {
-                            var proposed = (suggestion.criteria || [])[index] || {};
-                            aiScores[item.key] = Number(proposed.grade || 0);
-                            aiObservations[item.key] = String(proposed.observation || '').trim();
-                            aiEvidence[item.key] = String(proposed.evidence || '').trim();
-                        });
-                        var isOralEvaluation = submission.submission_type === 'support_oral';
-                        var aiLabel = isOralEvaluation ? 'FICHE SUPPORT ORAL' : 'FICHE DE PROPOSITION';
-                        var aiEvaluation = {
-                            type: submission.submission_type,
-                            label: isOralEvaluation ? 'Fichette orale' : 'Fiche de proposition',
-                            grade: Number(suggestion.total_grade || 0),
-                            rubricScores: aiScores,
-                            rubricObservations: aiObservations,
-                            rubricEvidence: aiEvidence,
-                            criteria: rubric.map(function (item) {
-                                return { key: item.key, label: item.label, max_grade: item.max };
-                            }),
-                            formObservations: suggestion.form_observations || '',
-                            formEvidence: suggestion.form_evidence || '',
-                            comment: 'ÉVALUATION INDICATIVE IA — validation finale réservée à l’Officier Guide.\\n' +
-                                (suggestion.overall_comment || '')
-                        };
-                        var aiReport = {
-                            candidateName: candidateName(candidate),
-                            specialty: candidate.candidate?.specialty || '',
-                            dossier: String(submission.dossier || ''),
-                            subject: submission.subject || submission.title || 'Évaluation BM4',
-                            guideName: 'Officier Guide',
-                            evaluations: [aiEvaluation],
-                            weightedGrade: null,
-                            strengths: 'FICHE DR — ' + aiLabel + '\\n' + (suggestion.strengths || []).join('\\n'),
-                            improvements: 'FICHE DR — ' + aiLabel + '\\n' + (suggestion.improvements || []).join('\\n'),
-                            exportedAt: new Date().toLocaleString('fr-FR')
-                        };
-                        var officialPdfModule = await import('./bm4-official-pdf.mjs');
-                        var officialPdf = await officialPdfModule.createOfficialBm4Pdf(aiReport);
-                        var officialUrl = URL.createObjectURL(officialPdf);
-                        var officialLink = node('a');
-                        var safeName = String(aiReport.candidateName || 'candidat')
-                            .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-');
-                        officialLink.href = officialUrl;
-                        officialLink.download = 'Grille_BM4_Evaluation_IA_' + safeName + '_Dossier_' + aiReport.dossier + '.pdf';
-                        document.body.appendChild(officialLink);
-                        officialLink.click();
-                        officialLink.remove();
-                        setTimeout(function () { URL.revokeObjectURL(officialUrl); }, 2000);
-                    } catch (pdfError) {
-                        status.textContent = 'Évaluation IA réalisée, mais le remplissage de la grille PDF officielle a échoué : ' +
-                            (pdfError.message || pdfError);
-                        return;
+                    var totals = collectScores();
+                    var firstCriterion = rubric.find(function (item) { return item.group === 'form'; });
+                    if (!totals.complete || (firstCriterion &&
+                        (!totals.observations[firstCriterion.key] || !totals.evidence[firstCriterion.key]))) {
+                        throw new Error('Évaluation IA non enregistrée : les notes, l’annotation et l’indice documentaire du premier critère sont obligatoires.');
                     }
+                    var token = await auth().jeton();
+                    var claims = token && decodeClaims(token);
+                    if (!claims || !claims.sub) throw new Error('Identité Officier Guide introuvable. Reconnectez-vous.');
+                    var aiCommentText = String(comment.value || '').trim();
+                    if (!aiCommentText.includes('ÉVALUATION IA — SYNTHÈSE')) {
+                        aiCommentText = (aiCommentText ? aiCommentText + '\n\n' : '') +
+                            'ÉVALUATION IA — SYNTHÈSE\nÉvaluation indicative — validation finale réservée à l’Officier Guide.';
+                    }
+                    var allowedChecklist = isOral
+                        ? ['oral_operatoire', 'oral_introduction', 'oral_argumentaire', 'oral_conclusion']
+                        : ['p_form_pages', 'p_form_header', 'p_form_references', 'p_form_style',
+                            'p_intro_context', 'p_intro_solution', 'p_intro_plan',
+                            'p_problem_facts', 'p_problem_level', 'p_problem_criteria',
+                            'p_solutions_three', 'p_solutions_details', 'p_solutions_risks',
+                            'p_opinion', 'p_risk_mitigation', 'p_conclusion'];
+                    var savedReviews = await api('fiche_reviews?on_conflict=submission_id%2Cguide_id', {
+                        method: 'POST',
+                        prefer: 'resolution=merge-duplicates,return=representation',
+                        body: {
+                            submission_id: submission.id,
+                            guide_id: claims.sub,
+                            form_grade: totals.formGrade,
+                            content_grade: totals.contentGrade,
+                            grade: totals.grade,
+                            rubric_scores: totals.scores,
+                            rubric_observations: totals.observations,
+                            rubric_evidence: totals.evidence,
+                            form_observations: isOral ? null : totals.observations.form,
+                            form_evidence: isOral ? null : totals.evidence.form,
+                            jury_checklist: Object.keys(review.jury_checklist || {}).reduce(function (clean, key) {
+                                if (allowedChecklist.indexOf(key) !== -1 &&
+                                    typeof review.jury_checklist[key] === 'boolean') {
+                                    clean[key] = review.jury_checklist[key];
+                                }
+                                return clean;
+                            }, {}),
+                            status: review.status === 'valide' ? 'valide' : 'en_attente',
+                            comment: aiCommentText
+                        }
+                    });
+                    var savedReview = Array.isArray(savedReviews) ? savedReviews[0] : null;
+                    if (!savedReview || String(savedReview.submission_id) !== String(submission.id) ||
+                        !String(savedReview.comment || '').includes('ÉVALUATION IA — SYNTHÈSE') ||
+                        savedReview.grade === null || savedReview.grade === undefined) {
+                        throw new Error('Gemini a répondu, mais Supabase n’a pas confirmé l’enregistrement. Le bouton reste réactivable.');
+                    }
+                    submission.reviews = [savedReview];
+                    submission.rubricFeedbackLoaded = true;
+                    if (triggerButton) {
+                        triggerButton.textContent = 'ÉVALUATION IA — EFFECTUÉE';
+                        triggerButton.disabled = true;
+                        triggerButton.classList.add('is-ai-completed');
+                        triggerButton.title = 'Évaluation IA enregistrée ; validation finale réservée à l’Officier Guide.';
+                    }
+                    status.textContent = 'Évaluation IA enregistrée. Vérification et validation finale réservées à l’Officier Guide. Aucun document n’a été téléchargé.';
+                } else {
+                    status.textContent = 'Le PDF ne peut pas être évalué automatiquement. Vérifiez-le manuellement.';
                 }
-                status.textContent = suggestion.readable
-                    ? 'Proposition générée. Vérifiez les critères, puis enregistrez si vous la confirmez.'
-                    : 'Le PDF ne peut pas être évalué automatiquement. Vérifiez-le manuellement.';
+
             } catch (error) {
                 status.textContent = error.status === 502 || error.status === 503
                     ? "Service IA temporairement indisponible. Votre fiche n'a pas été corrigée. Vous pouvez réessayer ultérieurement."
                     : 'Correction IA impossible : ' + error.message;
                 aiPanel.hidden = true;
             } finally {
-                if (triggerButton) {
+                if (triggerButton && !hasSavedAiEvaluation((submission.reviews || [])[0])) {
                     triggerButton.disabled = false;
                     triggerButton.textContent = 'ÉVALUATION IA';
+                    triggerButton.classList.remove('is-ai-completed');
                 }
             }
         }
@@ -2915,13 +2937,16 @@
                 var openButton = node('button', 'og-dashboard-ai-action is-primary',
                     isOral ? 'Ouvrir la fiche support oral' : 'Ouvrir la fiche de proposition');
                 openButton.type = 'button';
-                var correctionButton = node('button', 'og-dashboard-ai-action',
-                    'ÉVALUATION IA');
+                var aiAlreadySaved = hasSavedAiEvaluation((submission.reviews || [])[0]);
+                var correctionButton = node('button', 'og-dashboard-ai-action' + (aiAlreadySaved ? ' is-ai-completed' : ''),
+                    aiAlreadySaved ? 'ÉVALUATION IA — EFFECTUÉE' : 'ÉVALUATION IA');
                 correctionButton.type = 'button';
                 [openButton, correctionButton].forEach(function (button) {
                     button.disabled = !submission.storage_path;
                     button.title = submission.storage_path ? button.textContent : 'Aucun PDF archivé pour cette fiche.';
                 });
+                correctionButton.disabled = !submission.storage_path || aiAlreadySaved;
+                if (aiAlreadySaved) correctionButton.title = 'Évaluation IA enregistrée ; validation finale réservée à l’Officier Guide.';
                 openButton.addEventListener('click', function () {
                     openCandidatePdf(candidate, submission, openButton);
                 });
@@ -3512,7 +3537,7 @@
                     .map(function (submission) { return submission.id; }).filter(Boolean));
             }, []);
             if (!submissionIds.length) return [];
-            return api('fiche_reviews?select=submission_id,guide_id,form_observations,form_evidence,rubric_observations,rubric_evidence&submission_id=in.(' +
+            return api('fiche_reviews?select=submission_id,guide_id,grade,form_grade,content_grade,status,comment,rubric_scores,jury_checklist,reviewed_at,form_observations,form_evidence,rubric_observations,rubric_evidence&submission_id=in.(' +
                 submissionIds.map(encodeURIComponent).join(',') + ')');
         });
         var blockedAccountsRequest = dashboardMode === 'admin'
@@ -3563,25 +3588,42 @@
                 }
             }
             if (results[4].status === 'fulfilled') {
-                var structuredReviews = new Map((Array.isArray(results[4].value) ? results[4].value : []).map(function (review) {
-                    return [String(review.submission_id) + ':' + String(review.guide_id), review];
-                }));
+                var structuredRows = Array.isArray(results[4].value) ? results[4].value : [];
+                var structuredReviews = new Map();
+                structuredRows.forEach(function (review) {
+                    var key = String(review.submission_id);
+                    if (!structuredReviews.has(key)) structuredReviews.set(key, []);
+                    structuredReviews.get(key).push(review);
+                });
                 candidates.forEach(function (candidate) {
                     (candidate.doctrine && candidate.doctrine.submissions || []).forEach(function (submission) {
-                        var reviews = submission.reviews || [];
-                        var missingStructuredReview = reviews.some(function (review) {
-                            return !structuredReviews.has(String(submission.id) + ':' + String(review.guide_id));
-                        });
-                        submission.rubricFeedbackLoaded = !missingStructuredReview;
-                        reviews.forEach(function (review) {
-                            var structured = structuredReviews.get(String(submission.id) + ':' + String(review.guide_id));
-                            if (structured) {
-                                review.form_observations = structured.form_observations || '';
-                                review.form_evidence = structured.form_evidence || '';
-                                review.rubric_observations = structured.rubric_observations || {};
-                                review.rubric_evidence = structured.rubric_evidence || {};
-                            }
-                        });
+                        var rows = structuredReviews.get(String(submission.id)) || [];
+                        var reviews = Array.isArray(submission.reviews) ? submission.reviews : [];
+                        if (!reviews.length && rows.length) {
+                            submission.reviews = rows.slice();
+                            reviews = submission.reviews;
+                        } else {
+                            reviews.forEach(function (review) {
+                                var structured = rows.find(function (row) {
+                                    return String(row.guide_id) === String(review.guide_id);
+                                }) || (rows.length === 1 ? rows[0] : null);
+                                if (structured) {
+                                    ['grade', 'form_grade', 'content_grade', 'status', 'comment',
+                                        'rubric_scores', 'jury_checklist', 'reviewed_at']
+                                        .forEach(function (key) {
+                                            if (structured[key] !== undefined && structured[key] !== null) {
+                                                review[key] = structured[key];
+                                            }
+                                        });
+                                    review.guide_id = review.guide_id || structured.guide_id;
+                                    review.form_observations = structured.form_observations || '';
+                                    review.form_evidence = structured.form_evidence || '';
+                                    review.rubric_observations = structured.rubric_observations || {};
+                                    review.rubric_evidence = structured.rubric_evidence || {};
+                                }
+                            });
+                        }
+                        submission.rubricFeedbackLoaded = rows.length > 0 || reviews.length === 0;
                     });
                 });
                 var incompleteReviews = candidates.some(function (candidate) {
