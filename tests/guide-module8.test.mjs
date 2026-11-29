@@ -163,8 +163,8 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
         read("supabase/config.toml")
     ]);
 
-    assert.match(page, /L’ÉVALUATION IA analyse les deux types de fiches/);
-    assert.match(page, /Un rapport détaillé peut être téléchargé/);
+    assert.match(page, /5 critères \/20 pour la fiche de proposition et 4 critères \/20 pour la fiche support oral/);
+    assert.match(page, /Aucune annexe ni aucun rapport séparé n’est généré/);
     assert.match(page, /id="guideAiCorrectionResult"[^>]*hidden/);
     assert.match(script, /'ÉVALUATION IA'/);
     assert.match(script, /1\. En-tête, Cadrage & Présentation/);
@@ -250,7 +250,7 @@ test("les deux types de fiches sont identifiés, enregistrés séparément et li
         assert.match(script, /Fiche support oral/);
         assert.match(script, /isOralSupport \? 'Ouvrir le support oral' : 'Ouvrir la fiche de proposition'/);
         assert.match(script, /openSubmission\(candidate, submission\)/);
-        assert.match(script, /reviewButton = element\('button', 'guide-button', 'Évaluer'\)/);
+        assert.doesNotMatch(script, /reviewButton = element\('button', 'guide-button', 'Évaluer'\)/);
         assert.match(script, /viewer\.openSignedPdf\(relativeStorageUrl\(signedUrl\), title, '8'\)/);
         assert.match(script, /window\.top && window\.top\.DoctrineViewer/);
         assert.match(page, /viewer\/viewer\.css/);
@@ -260,8 +260,8 @@ test("les deux types de fiches sont identifiés, enregistrés séparément et li
         assert.match(page, /id="guideReviewCriteria" class="guide-review-criteria"/);
         assert.match(script, /coefficient: 5/);
         assert.match(script, /coefficient: 2/);
-        assert.match(script, /key: 'form', label: '1. En-tête, Cadrage & Présentation', max: 2/);
-        assert.match(script, /key: 'oral_argumentaire', label: '3. Posture de Plaidoyer & Argumentation ID1\/ID2\/ID3', max: 6/);
+        assert.match(script, /key: 'form', label: '1. Forme, présentation, cadrage, expression écrite & posture', max: 6/);
+        assert.match(script, /key: 'oral_argumentaire', label: '3. Plaidoyer & argumentation ID1\/ID2\/ID3', max: 7/);
         assert.match(script, /propositionGrade \* 5 \+ oralGrade \* 2/);
         assert.match(script, /rubric_scores: totals\.rubricScores/);
         assert.match(script, /weightedSynthesisGrade\(submissions, submission\.dossier\)/);
@@ -507,30 +507,26 @@ test("l’export final candidat est distinct et conditionné à la validation de
     assert.match(script, /guideExportFinalCandidate'\)\?\.addEventListener\('click', exportFinalCandidateEvaluation\)/);
 });
 
-test("l’évaluation IA de la fichette affiche les cinq critères du nouveau barème /20", () => {
+test("l’évaluation IA de la fichette affiche exactement quatre critères /20", () => {
     const helperMatch = script.match(/function aiCriteriaForDisplay\(suggestion\) \{[\s\S]*?\n    \}/);
     assert.ok(helperMatch, "le helper de présentation des critères IA doit exister");
     const buildCriteria = vm.runInNewContext('(' + helperMatch[0] + ')');
     const suggestion = {
         submission_type: "support_oral",
         criteria: [
-            { label: "Format opératoire", grade: 3, max_grade: 4, annotation: "Rendre le support plus visuel." },
+            { label: "Format opératoire", grade: 4, max_grade: 6 },
             { label: "Introduction en cinq temps", grade: 3, max_grade: 4 },
-            { label: "Plaidoyer ID1/ID2/ID3", grade: 4, max_grade: 6 },
-            { label: "Conclusion et ouverture", grade: 2, max_grade: 3 },
-            { label: "Clarté, transitions et langue", grade: 2, max_grade: 3 }
+            { label: "Plaidoyer ID1/ID2/ID3", grade: 5, max_grade: 7 },
+            { label: "Conclusion et ouverture", grade: 2, max_grade: 3 }
         ]
     };
     const displayed = buildCriteria(suggestion);
-    assert.equal(displayed.length, 5);
-    assert.equal(displayed[0].max_grade, 4);
-    assert.equal(displayed[2].max_grade, 6);
-    assert.deepEqual(Array.from(displayed, item => item.max_grade), [4, 4, 6, 3, 3]);
+    assert.equal(displayed.length, 4);
+    assert.deepEqual(Array.from(displayed, item => item.max_grade), [6, 4, 7, 3]);
     assert.match(script, /Justification de la note/);
-    assert.doesNotMatch(script, /Insuffisances|Annotation Officier Guide|Annotation proposée|Rédaction améliorée|Fourchette indicative|Statut factuel/);
-    assert.match(script, /Télécharger le rapport détaillé \(PDF\)/);
+    assert.doesNotMatch(script, /Télécharger le rapport détaillé \(PDF\)/);
     assert.match(script, /validation finale réservée à l’Officier Guide/);
-});
+});;
 
 test("les axes d’amélioration sont séparés et exclus des synthèses et comparaisons", () => {
     assert.ok(script.includes("const propositionImprovements = proposition"));
@@ -711,45 +707,29 @@ test("la correction IA complète automatiquement les points forts et axes priori
 });
 
 
-test("la notation IA applique les sept critères écrits et les cinq critères oraux sans les modifier", () => {
-    assert.match(correctionAiFunction, /En-tête, Cadrage & Présentation \/2/);
-    assert.match(correctionAiFunction, /Expression écrite & Posture \/3/);
+test("la notation IA applique exactement cinq critères écrits et quatre critères oraux sur 20", () => {
+    assert.match(correctionAiFunction, /Forme, présentation, cadrage, expression écrite et posture \/6/);
     assert.match(correctionAiFunction, /Introduction en entonnoir \/3/);
-    assert.match(correctionAiFunction, /Partie 1 — Problématique & Critères \/3/);
-    assert.match(correctionAiFunction, /Partie 2 — Solutions Réalisables \/4/);
-    assert.match(correctionAiFunction, /Partie 3 — Avis du Rédacteur \/3,5/);
-    assert.match(correctionAiFunction, /Conclusion & Suites à donner \/1,5/);
-    assert.match(correctionAiFunction, /Format « Opératoire » et structuration \/4/);
+    assert.match(correctionAiFunction, /Problématique, faits et critères de décision \/3/);
+    assert.match(correctionAiFunction, /Solutions réalisables \/4/);
+    assert.match(correctionAiFunction, /Avis du rédacteur, conclusion et suites à donner \/4/);
+    assert.match(correctionAiFunction, /Format opératoire, structuration, clarté, transitions et langue \/6/);
     assert.match(correctionAiFunction, /Introduction en cinq temps — tension \/4/);
-    assert.match(correctionAiFunction, /Posture de plaidoyer et argumentation ID1\/ID2\/ID3 \/6/);
+    assert.match(correctionAiFunction, /Plaidoyer et argumentation ID1\/ID2\/ID3 \/7/);
     assert.match(correctionAiFunction, /Conclusion et ouverture \/3/);
-    assert.match(correctionAiFunction, /Clarté, transitions et langue \/3/);
+    assert.match(correctionAiFunction, /maximum: 6/);
+    assert.match(correctionAiFunction, /maximum: 7/);
     assert.match(correctionAiFunction, /annotation directement réutilisable par l’Officier Guide/);
     assert.match(correctionAiFunction, /rédaction améliorée/i);
     assert.match(correctionAiFunction, /fourchette de note indicative/);
-    assert.match(correctionAiFunction, /total exact de \/20/);
+    assert.match(correctionAiFunction, /totalisant \/20/);
     assert.match(correctionAiFunction, /EEM_REFERENCE_FILES/);
-    assert.match(correctionAiFunction, /id: "1utq1-TQPjo7u06JCXSUwkCOx0BUKJGwF"/);
-    assert.match(correctionAiFunction, /id: "1Q_a-bTHTv9LIISx8XlpZ2Qh8Fg0KKfCi"/);
-    assert.match(correctionAiFunction, /id: "1nLkM3s2DJ6bDEptaklyTLBgGwbltdOL5"/);
-    assert.match(correctionAiFunction, /id: "1hxgHEmSTQCGcOgGP7oCejvyIMpLY8cpb"/);
     assert.match(correctionAiFunction, /ORAL_REFERENCE_FILES/);
-    assert.match(correctionAiFunction, /id: "1bBU1tVmsDlqOytDa5cntRUmcvP1mQ2mv"/);
-    assert.match(correctionAiFunction, /ORAL_PRESENTATION_REFERENCE/);
-    assert.match(correctionAiFunction, /id: "1KVGDa829SW7MsuLH1wU2Bjd_2eqI3S3W"/);
-    assert.match(correctionAiFunction, /EEM_APPLICATION_EXAMPLE/);
     assert.match(correctionAiFunction, /PRELIMINARY_CHECKS_SCHEMA/);
-    assert.match(correctionAiFunction, /anonymity: \{ type: "string" \}/);
-    assert.match(correctionAiFunction, /completeness: \{ type: "string" \}/);
-    assert.match(correctionAiFunction, /similarity: \{ type: "string" \}/);
     assert.match(correctionAiFunction, /function parsePreliminaryChecks/);
-    assert.match(correctionAiFunction, /CONTRÔLES PRÉALABLES/);
-    assert.match(correctionAiFunction, /ne prononce jamais l’élimination/i);
-    assert.match(script, /suggestion\.preliminary_checks/);
-    assert.match(script, /Télécharger le rapport détaillé \(PDF\)/);
-    assert.match(script, /preliminaryChecks: suggestion\.preliminary_checks/);
-    assert.match(script, /weightedPoints/);
-    assert.match(script, /\/ 140/);
-    assert.match(script, /moyenne pondérée/);
+    assert.match(script, /downloadAiOfficialGrid/);
+    assert.match(script, /createOfficialBm4Pdf/);
+    assert.doesNotMatch(script, /Télécharger le rapport détaillé \\(PDF\\)/);
     assert.match(correctionAiFunction, /Exercice MRG — CDEC \/ EEM \/ FEMO/);
+
 });
