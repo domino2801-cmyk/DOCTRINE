@@ -162,6 +162,18 @@ export function createEvaluationPdf(report) {
         cursor += 8;
     }
 
+    if (report.aiGenerated && report.preliminaryChecks) {
+        sectionHeading("CONTRÔLES PRÉALABLES ET ALERTES À VÉRIFIER");
+        [
+            ["Anonymat", report.preliminaryChecks.anonymity],
+            ["Complétude", report.preliminaryChecks.completeness],
+            ["Similitudes et reprises", report.preliminaryChecks.similarity],
+            ["Autres alertes", report.preliminaryChecks.other_alerts]
+        ].forEach(([label, value]) => paragraph(label + " : " + (value || "Non renseigné"), 8));
+        paragraph("Ces alertes sont des éléments de vigilance. Elles ne constituent ni une sanction, ni une décision d’élimination, ni une conclusion définitive de plagiat.", 8);
+        cursor += 8;
+    }
+
     if (Array.isArray(report.criteria) && report.criteria.length) {
         sectionHeading(report.aiGenerated || report.finalReport ? "ANALYSE DÉTAILLÉE — CRITÈRE PAR CRITÈRE" : "DÉTAIL DE LA GRILLE BM4");
         report.criteria.forEach((criterion) => {
