@@ -318,6 +318,21 @@ begin
     else
         new.grade := null;
     end if;
+    if new.status <> 'en_attente' then
+        if submission_type = 'proposition' and (
+            nullif(pg_catalog.btrim(coalesce(new.rubric_observations ->> 'form', '')), '') is null
+            or nullif(pg_catalog.btrim(coalesce(new.rubric_evidence ->> 'form', '')), '') is null
+        ) then
+            raise exception 'Annotation ou justification du critère de cadrage et présentation absente.'
+                using errcode = '22023';
+        elsif submission_type = 'support_oral' and (
+            nullif(pg_catalog.btrim(coalesce(new.rubric_observations ->> 'operatoire_forme', '')), '') is null
+            or nullif(pg_catalog.btrim(coalesce(new.rubric_evidence ->> 'operatoire_forme', '')), '') is null
+        ) then
+            raise exception 'Annotation ou justification du premier critère oral absente.'
+                using errcode = '22023';
+        end if;
+    end if;
     new.reviewed_at := now();
     return new;
 end;
