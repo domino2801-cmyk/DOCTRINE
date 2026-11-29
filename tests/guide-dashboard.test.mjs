@@ -856,6 +856,9 @@ test('le suivi global administrateur affiche les cohortes par pseudo Officier Gu
 
 test('le compte rendu de correction IA affiche les documents réellement transmis comme références', () => {
     assert.match(script, /Références documentaires effectivement transmises à l’IA/);
+    assert.match(script, /Contrôles préalables et alertes à vérifier/);
+    assert.match(script, /suggestion\.preliminary_checks/);
+    assert.match(script, /Télécharger le rapport détaillé \(PDF\)/);
     assert.match(script, /suggestion\.reference_sources/);
     assert.match(script, /reference\.category/);
     assert.match(script, /reference\.name/);
