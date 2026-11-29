@@ -2603,6 +2603,8 @@
                     }
                     submission.reviews = [savedReview];
                     submission.rubricFeedbackLoaded = true;
+                    var completedCard = triggerButton && triggerButton.closest('details.og-dashboard-ai-details');
+                    if (completedCard) completedCard.open = false;
                     if (triggerButton) {
                         triggerButton.textContent = 'ÉVALUATION IA — EFFECTUÉE';
                         triggerButton.disabled = true;
@@ -2916,14 +2918,20 @@
                 var review = (submission.reviews || [])[0] || null;
                 var card = node('article', 'og-dashboard-ai-card');
                 var title = isOral ? 'FICHE SUPPORT ORAL' : 'FICHE DE PROPOSITION';
-                card.append(node('strong', '', title));
-                var state = !review || !review.status || review.status === 'en_attente'
-                    ? 'En attente d’évaluation'
-                    : review.status === 'valide' ? 'Validée par l’Officier Guide'
-                    : review.status === 'a_reprendre' ? 'À reprendre' : 'Évaluation enregistrée';
+                var aiAlreadySaved = hasSavedAiEvaluation(review);
+                var state = review && review.status === 'valide'
+                    ? 'Validée par l’Officier Guide'
+                    : aiAlreadySaved ? 'À vérifier par l’Officier Guide'
+                    : !review || !review.status || review.status === 'en_attente'
+                        ? 'En attente d’évaluation'
+                        : review.status === 'a_reprendre' ? 'À reprendre' : 'Évaluation enregistrée';
                 var grade = review && review.grade !== null && review.grade !== undefined
                     ? ' · ' + Number(review.grade).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' / 20' : '';
-                card.append(node('p', 'og-dashboard-ai-state', state + grade));
+                var details = node('details', 'og-dashboard-ai-details');
+                details.open = !aiAlreadySaved;
+                var summary = node('summary', 'og-dashboard-ai-summary');
+                summary.append(node('strong', '', title), node('span', 'og-dashboard-ai-state', state + grade));
+                details.append(summary);
                 if (review && review.comment) {
                     var commentHeading = node('strong', 'og-dashboard-ai-comment-heading',
                         'Commentaires de l’Officier Guide');
@@ -2931,13 +2939,12 @@
                     // Afficher le commentaire enregistré en entier, pour les deux types de fiche.
                     // white-space: pre-wrap dans le CSS conserve les paragraphes et retours à la ligne.
                     result.textContent = String(review.comment);
-                    card.append(commentHeading, result);
+                    details.append(commentHeading, result);
                 }
                 var actions = node('div', 'og-dashboard-ai-actions');
                 var openButton = node('button', 'og-dashboard-ai-action is-primary',
                     isOral ? 'Ouvrir la fiche support oral' : 'Ouvrir la fiche de proposition');
                 openButton.type = 'button';
-                var aiAlreadySaved = hasSavedAiEvaluation((submission.reviews || [])[0]);
                 var correctionButton = node('button', 'og-dashboard-ai-action' + (aiAlreadySaved ? ' is-ai-completed' : ''),
                     aiAlreadySaved ? 'ÉVALUATION IA — EFFECTUÉE' : 'ÉVALUATION IA');
                 correctionButton.type = 'button';
@@ -2954,7 +2961,8 @@
                     openDashboardReview(candidate, submission, true, correctionButton);
                 });
                 actions.append(openButton, correctionButton);
-                card.append(actions);
+                details.append(actions);
+                card.append(details);
                 group.append(card);
             });
             content.append(group);
