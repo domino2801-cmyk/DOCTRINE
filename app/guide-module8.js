@@ -1545,10 +1545,10 @@
                 .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
                 .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '') || 'candidat';
             const suffix = savedReviewReport.weightedGrade === null
-                ? (savedReviewReport.evaluations[0].type === 'proposition' ? 'Ecrit_70' : 'Oral_30')
-                : 'Complet_70_30';
+                ? (savedReviewReport.evaluations[0].type === 'proposition' ? 'Ecrit_C5' : 'Oral_C2')
+                : 'Complet_C5_C2';
             link.href = url;
-            link.download = 'Grille_BM4_Dossier_' + filename + '_' + savedReviewReport.dossier + '_' + suffix + '.pdf';
+            link.download = 'Compte_rendu_BM4_Dossier_' + filename + '_' + savedReviewReport.dossier + '_' + suffix + '.pdf';
             document.body.appendChild(link);
             link.click();
             link.remove();
