@@ -566,6 +566,22 @@
     white-space: pre-wrap;
 }
 
+.guide-ai-preliminary-checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 8px;
+    margin: 8px 0 14px;
+}
+.guide-ai-preliminary-check {
+    min-width: 0;
+    padding: 10px 12px;
+    background: rgba(45, 59, 49, .48);
+    border: 1px solid rgba(165, 190, 170, .2);
+    border-radius: 8px;
+}
+.guide-ai-preliminary-check strong { color: var(--guide-olive); }
+.guide-ai-preliminary-check p { margin: 6px 0 0; white-space: pre-wrap; }
+
 .guide-ai-criteria {
     display: grid;
     gap: 8px;
