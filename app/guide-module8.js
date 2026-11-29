@@ -1141,11 +1141,6 @@
                 criterion.label + ' : ' + criterion.grade + ' / ' + criterion.max_grade,
                 'Justification : ' + (criterion.justification || criterion.observation || 'Non renseignée'),
                 'Éléments de la fiche : ' + (criterion.evidence || 'non repéré'),
-                'Insuffisances : ' + (criterion.weaknesses || 'Non précisées'),
-                'Annotation Officier Guide : ' + (criterion.annotation || 'Non renseignée'),
-                'Rédaction améliorée : ' + (criterion.improved_wording || 'Non nécessaire ou non proposée'),
-                'Fourchette indicative : ' + (criterion.score_range || 'Non précisée'),
-                'Statut factuel : ' + (criterion.factual_status || 'Non précisé')
             ].join('\n');
         });
         if (suggestion.preliminary_checks) {
@@ -1220,11 +1215,6 @@
             [
                 ['Justification de la note', criterion.justification || criterion.observation],
                 ['Éléments précis de la fiche', criterion.evidence],
-                ['Insuffisances et conséquences', criterion.weaknesses],
-                ['Annotation proposée à l’Officier Guide', criterion.annotation],
-                ['Rédaction améliorée', criterion.improved_wording],
-                ['Fourchette indicative', criterion.score_range],
-                ['Statut des faits', criterion.factual_status]
             ].forEach(function (entry) {
                 if (!entry[1]) return;
                 item.appendChild(element('h5', '', entry[0]));
