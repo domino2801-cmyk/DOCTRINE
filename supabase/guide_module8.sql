@@ -150,8 +150,8 @@ create table if not exists public.fiche_reviews (
     id uuid primary key default gen_random_uuid(),
     submission_id uuid not null references public.doctrine_fiche_submissions (id) on delete cascade,
     guide_id uuid not null references auth.users (id) on delete cascade,
-    form_grade numeric(4, 2) check (form_grade is null or form_grade between 0 and 4),
-    content_grade numeric(4, 2) check (content_grade is null or content_grade between 0 and 18),
+    form_grade numeric(4, 2) check (form_grade is null or form_grade between 0 and 6),
+    content_grade numeric(4, 2) check (content_grade is null or content_grade between 0 and 14),
     grade numeric(4, 2) check (grade is null or grade between 0 and 20),
     rubric_scores jsonb not null default '{}'::jsonb,
     jury_checklist jsonb not null default '{}'::jsonb,
@@ -163,17 +163,17 @@ create table if not exists public.fiche_reviews (
 );
 
 -- Les plafonds agrégés évoluent avec les nouvelles grilles :
--- premier critère /4 au maximum (oral), autres critères /18 au maximum (écrit).
+-- premier critère /6 au maximum, autres critères /14 au maximum.
 alter table public.fiche_reviews
     drop constraint if exists fiche_reviews_form_grade_check;
 alter table public.fiche_reviews
     add constraint fiche_reviews_form_grade_check
-    check (form_grade is null or form_grade between 0 and 4);
+    check (form_grade is null or form_grade between 0 and 6);
 alter table public.fiche_reviews
     drop constraint if exists fiche_reviews_content_grade_check;
 alter table public.fiche_reviews
     add constraint fiche_reviews_content_grade_check
-    check (content_grade is null or content_grade between 0 and 18);
+    check (content_grade is null or content_grade between 0 and 14);
 
 alter table public.fiche_reviews
     add column if not exists rubric_scores jsonb not null default '{}'::jsonb;
@@ -204,6 +204,7 @@ begin
     if auth.uid() is not null then
         new.guide_id := auth.uid();
     end if;
+
     select submission.submission_type
     into submission_type
     from public.doctrine_fiche_submissions submission
@@ -217,19 +218,18 @@ begin
         raise exception 'Le détail des critères doit être un objet JSON.'
             using errcode = '22023';
     end if;
-
     if jsonb_typeof(new.jury_checklist) is distinct from 'object' then
         raise exception 'La liste des points clés du jury doit être un objet JSON.'
             using errcode = '22023';
     end if;
     if exists (
-        select 1
-        from jsonb_each(new.jury_checklist) item
+        select 1 from jsonb_each(new.jury_checklist) item
         where jsonb_typeof(item.value) is distinct from 'boolean'
     ) then
         raise exception 'Chaque point clé du jury doit être coché ou décoché.'
             using errcode = '22023';
     end if;
+
     if submission_type = 'proposition' then
         allowed_checklist_keys := array[
             'p_form_pages', 'p_form_header', 'p_form_references', 'p_form_style',
@@ -240,21 +240,16 @@ begin
         ];
     elsif submission_type = 'support_oral' then
         allowed_checklist_keys := array[
-            'oral_operatoire',
-            'oral_introduction',
-            'oral_argumentaire',
-            'oral_conclusion',
-            'oral_clarte',
-            'oral_transitions',
-            'oral_langue'
+            'oral_operatoire', 'oral_introduction', 'oral_argumentaire', 'oral_conclusion',
+            'oral_clarte', 'oral_transitions', 'oral_langue'
         ];
     else
         raise exception 'Type de fiche non évaluable.'
             using errcode = '22023';
     end if;
+
     if exists (
-        select 1
-        from jsonb_each(new.jury_checklist) item
+        select 1 from jsonb_each(new.jury_checklist) item
         where not (item.key = any(allowed_checklist_keys))
     ) then
         raise exception 'La liste des points clés ne correspond pas au type de fiche.'
@@ -263,52 +258,48 @@ begin
 
     if new.rubric_scores <> '{}'::jsonb then
         if submission_type = 'proposition' then
-            required_keys := array['form', 'expression_ecrite_posture', 'introduction',
-                'problematique_criteres', 'solutions', 'avis_redacteur', 'conclusion_suites'];
+            required_keys := array[
+                'form', 'introduction', 'problematique_donnees', 'solutions', 'avis_conclusion'
+            ];
             if not (new.rubric_scores ?& required_keys) or exists (
                 select 1 from jsonb_each(new.rubric_scores) score
                 where not (score.key = any(required_keys))
                    or jsonb_typeof(score.value) is distinct from 'number'
             ) then
-                raise exception 'Les sept critères de la fiche de proposition sont incomplets ou invalides.'
+                raise exception 'Les cinq critères de la fiche de proposition sont incomplets ou invalides.'
                     using errcode = '22023';
             end if;
-            if (new.rubric_scores ->> 'form')::numeric not between 0 and 2
-               or (new.rubric_scores ->> 'expression_ecrite_posture')::numeric not between 0 and 3
+            if (new.rubric_scores ->> 'form')::numeric not between 0 and 6
                or (new.rubric_scores ->> 'introduction')::numeric not between 0 and 3
-               or (new.rubric_scores ->> 'problematique_criteres')::numeric not between 0 and 3
+               or (new.rubric_scores ->> 'problematique_donnees')::numeric not between 0 and 3
                or (new.rubric_scores ->> 'solutions')::numeric not between 0 and 4
-               or (new.rubric_scores ->> 'avis_redacteur')::numeric not between 0 and 3.5
-               or (new.rubric_scores ->> 'conclusion_suites')::numeric not between 0 and 1.5 then
+               or (new.rubric_scores ->> 'avis_conclusion')::numeric not between 0 and 4 then
                 raise exception 'Une note de la fiche de proposition dépasse le barème /20.'
                     using errcode = '22023';
             end if;
             new.form_grade := round((new.rubric_scores ->> 'form')::numeric, 2);
             new.content_grade := round(
-                (new.rubric_scores ->> 'expression_ecrite_posture')::numeric
-                + (new.rubric_scores ->> 'introduction')::numeric
-                + (new.rubric_scores ->> 'problematique_criteres')::numeric
+                (new.rubric_scores ->> 'introduction')::numeric
+                + (new.rubric_scores ->> 'problematique_donnees')::numeric
                 + (new.rubric_scores ->> 'solutions')::numeric
-                + (new.rubric_scores ->> 'avis_redacteur')::numeric
-                + (new.rubric_scores ->> 'conclusion_suites')::numeric,
-                2
+                + (new.rubric_scores ->> 'avis_conclusion')::numeric, 2
             );
         elsif submission_type = 'support_oral' then
-            required_keys := array['operatoire_forme', 'oral_introduction', 'oral_argumentaire',
-                'oral_conclusion', 'oral_clarte_transitions_langue'];
+            required_keys := array[
+                'operatoire_forme', 'oral_introduction', 'oral_argumentaire', 'oral_conclusion'
+            ];
             if not (new.rubric_scores ?& required_keys) or exists (
                 select 1 from jsonb_each(new.rubric_scores) score
                 where not (score.key = any(required_keys))
                    or jsonb_typeof(score.value) is distinct from 'number'
             ) then
-                raise exception 'Les cinq critères du support oral sont incomplets ou invalides.'
+                raise exception 'Les quatre critères du support oral sont incomplets ou invalides.'
                     using errcode = '22023';
             end if;
-            if (new.rubric_scores ->> 'operatoire_forme')::numeric not between 0 and 4
+            if (new.rubric_scores ->> 'operatoire_forme')::numeric not between 0 and 6
                or (new.rubric_scores ->> 'oral_introduction')::numeric not between 0 and 4
-               or (new.rubric_scores ->> 'oral_argumentaire')::numeric not between 0 and 6
-               or (new.rubric_scores ->> 'oral_conclusion')::numeric not between 0 and 3
-               or (new.rubric_scores ->> 'oral_clarte_transitions_langue')::numeric not between 0 and 3 then
+               or (new.rubric_scores ->> 'oral_argumentaire')::numeric not between 0 and 7
+               or (new.rubric_scores ->> 'oral_conclusion')::numeric not between 0 and 3 then
                 raise exception 'Une note du support oral dépasse le barème /20.'
                     using errcode = '22023';
             end if;
@@ -316,9 +307,7 @@ begin
             new.content_grade := round(
                 (new.rubric_scores ->> 'oral_introduction')::numeric
                 + (new.rubric_scores ->> 'oral_argumentaire')::numeric
-                + (new.rubric_scores ->> 'oral_conclusion')::numeric
-                + (new.rubric_scores ->> 'oral_clarte_transitions_langue')::numeric,
-                2
+                + (new.rubric_scores ->> 'oral_conclusion')::numeric, 2
             );
         else
             raise exception 'Type de fiche non évaluable.'
@@ -334,12 +323,13 @@ begin
     else
         new.grade := null;
     end if;
+
     if new.status <> 'en_attente' then
         if submission_type = 'proposition' and (
             nullif(pg_catalog.btrim(coalesce(new.rubric_observations ->> 'form', '')), '') is null
             or nullif(pg_catalog.btrim(coalesce(new.rubric_evidence ->> 'form', '')), '') is null
         ) then
-            raise exception 'Annotation ou justification du critère de cadrage et présentation absente.'
+            raise exception 'Annotation ou justification du premier critère écrit absente.'
                 using errcode = '22023';
         elsif submission_type = 'support_oral' and (
             nullif(pg_catalog.btrim(coalesce(new.rubric_observations ->> 'operatoire_forme', '')), '') is null
@@ -349,6 +339,7 @@ begin
                 using errcode = '22023';
         end if;
     end if;
+
     new.reviewed_at := now();
     return new;
 end;
