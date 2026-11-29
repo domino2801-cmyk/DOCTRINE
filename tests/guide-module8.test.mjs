@@ -264,6 +264,8 @@ test("les deux types de fiches sont identifiés, enregistrés séparément et li
         assert.match(script, /propositionGrade \* 5 \+ oralGrade \* 2/);
         assert.match(script, /rubric_scores: totals\.rubricScores/);
         assert.match(script, /weightedSynthesisGrade\(submissions, submission\.dossier\)/);
+    assert.match(script, /weightedPoints: weightedPoints/);
+    assert.match(script, /weightedPoints = proposition && oral/);
         assert.match(sql, /'rubric_scores', review\.rubric_scores/);
         assert.doesNotMatch(page, /guidePdfPreview|guidePdfStatus/);
         assert.match(styles, /--guide-paper: #141c19/);
