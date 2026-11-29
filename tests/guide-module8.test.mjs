@@ -727,7 +727,14 @@ test("la notation IA applique les sept critères écrits et les cinq critères o
     assert.match(correctionAiFunction, /fourchette de note indicative/);
     assert.match(correctionAiFunction, /total exact de \/20/);
     assert.match(correctionAiFunction, /EEM_REFERENCE_FILES/);
+    assert.match(correctionAiFunction, /id: "1utq1-TQPjo7u06JCXSUwkCOx0BUKJGwF"/);
+    assert.match(correctionAiFunction, /id: "1Q_a-bTHTv9LIISx8XlpZ2Qh8Fg0KKfCi"/);
+    assert.match(correctionAiFunction, /id: "1nLkM3s2DJ6bDEptaklyTLBgGwbltdOL5"/);
+    assert.match(correctionAiFunction, /id: "1hxgHEmSTQCGcOgGP7oCejvyIMpLY8cpb"/);
     assert.match(correctionAiFunction, /ORAL_REFERENCE_FILES/);
+    assert.match(correctionAiFunction, /id: "1bBU1tVmsDlqOytDa5cntRUmcvP1mQ2mv"/);
+    assert.match(correctionAiFunction, /ORAL_PRESENTATION_REFERENCE/);
+    assert.match(correctionAiFunction, /id: "1KVGDa829SW7MsuLH1wU2Bjd_2eqI3S3W"/);
     assert.match(correctionAiFunction, /EEM_APPLICATION_EXAMPLE/);
     assert.match(correctionAiFunction, /Exercice MRG — CDEC \/ EEM \/ FEMO/);
 });
