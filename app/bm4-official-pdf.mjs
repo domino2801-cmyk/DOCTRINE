@@ -318,7 +318,7 @@ export async function createOfficialBm4Pdf(report, options = {}) {
             setFieldText('obs_oral_' + number, observation);
         });
         setFieldText('total_oral', formatGrade(oral.grade));
-        // Dans le débriefing, bilan_oral est la case de note (30 %), pas le commentaire.
+        // Dans le débriefing, bilan_oral est la note de la fichette orale, pas le commentaire.
         setFieldText('bilan_oral', formatGrade(oral.grade));
     } else {
         setFieldText('bilan_oral', 'Fichette orale non encore validée.');
