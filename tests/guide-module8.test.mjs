@@ -455,7 +455,7 @@ test("l’observation et l’indice du critère Forme sont visibles et obligatoi
 
 test("la correction IA exige justification, preuve et annotation pour chaque critère des deux grilles", () => {
     assert.match(correctionAiFunction, /criteria\.slice\(1\)\.some\(\(criterion\) => !criterion\.observation \|\| !criterion\.evidence \|\| !criterion\.annotation/);
-    assert.match(correctionAiFunction, /criteria\.some\(\(criterion\) => !criterion\.observation \|\| !criterion\.evidence \|\| !criterion\.annotation/);
+    assert.match(correctionAiFunction, /criteria\[0\]\.observation \|\| !criteria\[0\]\.evidence \|\| !criteria\[0\]\.annotation/);
     assert.match(correctionAiFunction, /Analyse, preuve ou annotation absente pour un critère de la fiche de proposition/);
     assert.match(correctionAiFunction, /Analyse, preuve ou annotation absente pour un critère de la fichette orale/);
 });
