@@ -88,7 +88,7 @@ test("la grille interactive BM4 est ouvrable, téléchargeable et précachée", 
     const rubricContent = rubric.toString("latin1");
 
     assert.match(page, /class="guide-rubric-card"[\s\S]*Grille interactive d’évaluation BM4/);
-    assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" target="_blank" rel="noopener">Consulter la grille PDF historique \(ancienne version\)/);
+    assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" target="_blank" rel="noopener">Consulter la grille PDF officielle/);
     assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" download>Télécharger la grille officielle vierge/);
     assert.ok(rubricContent.startsWith("%PDF-"), "the integrated file must be a PDF");
     assert.match(rubricContent, /\/AcroForm\b/, "the PDF must retain its interactive form");
@@ -223,7 +223,7 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(aiFunction, /contrôle complet/);
     assert.match(aiFunction, /dossier incomplet/);
     assert.match(aiFunction, /from\("guide_candidates"\)[\s\S]*eq\("guide_id", userData\.user\.id\)[\s\S]*eq\("candidate_id", submission\.user_id\)/);
-    assert.match(aiFunction, /form_grade: { type: "number", minimum: 0, maximum: 6 }/);
+    assert.match(aiFunction, /form: \{[\s\S]*grade: \{ type: "number", minimum: 0, maximum: 6 \}/);
     assert.match(aiFunction, /form:[\s\S]*problematique_donnees:[\s\S]*avis_conclusion:/);
     assert.match(aiFunction, /store: false/);
     assert.match(aiFunction, /Deno\.env\.get\("GEMINI_MODEL"\)\s*\|\|\s*DEFAULT_MODEL/);
