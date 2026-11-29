@@ -252,6 +252,7 @@ test("les deux types de fiches sont identifiés, enregistrés séparément et li
         assert.match(script, /openSubmission\(candidate, submission\)/);
         assert.match(script, /reviewButton = element\('button', 'guide-button', 'Évaluer'\)/);
         assert.match(script, /viewer\.openSignedPdf\(relativeStorageUrl\(signedUrl\), title, '8'\)/);
+        assert.match(script, /window\.top && window\.top\.DoctrineViewer/);
         assert.match(page, /viewer\/viewer\.css/);
         assert.match(page, /viewer\/viewer\.js/);
         assert.match(page, /theme-color" content="#20352b"/);
