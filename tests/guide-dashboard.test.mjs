@@ -263,9 +263,13 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     const openPdf = script.slice(openPdfStart, openPdfEnd);
     assert.ok(openPdf.indexOf('window.top && window.top.DoctrineViewer') < openPdf.indexOf('window.parent && window.parent.DoctrineViewer'));
     assert.match(openPdf, /await viewer\.openSignedPdf\(relativeStorageUrl\(signedUrl\), title, '8'\)/);
-    assert.match(viewerScript, /panneau\.style\.zIndex = '2147483647'/);
+    assert.match(viewerScript, /panneau = element\('dialog'\)/);
+    assert.match(viewerScript, /panneau\.showModal\(\)/);
+    assert.match(viewerScript, /panneau\.close\(\)/);
+    assert.doesNotMatch(viewerScript, /panneau\.hidden\s*=\s*(?:true|false)/);
     assert.match(viewerScript, /panneau\.focus\(\{ preventScroll: true \}\)/);
-    assert.match(viewerCss, /z-index:\s*2147483647/);
+    assert.match(viewerCss, /#doc-viewer::backdrop/);
+    assert.match(viewerCss, /#doc-viewer:not\(\[open\]\)/);
     assert.match(script, /og-dashboard-review-criteria/);
     assert.match(script, /accordion\('Suivi d’admission'[\s\S]*?content\.append\(renderOralTracking\(candidate\)\);[\s\S]*?content\.append\(renderCcpmTracking\(candidate\)\)/);
 
