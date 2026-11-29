@@ -421,7 +421,7 @@ test('le dossier candidat Officier Guide propose les deux exports PDF BM4 avec l
     assert.match(script, /createOfficialBm4Pdf\(report\)/);
     assert.match(script, /Télécharger la grille BM4 officielle/);
     assert.match(script, /Exporter l’évaluation finale pour le candidat/);
-    assert.match(script, /proposition\.grade \* 0\.7 \+ oral\.grade \* 0\.3/);
+    assert.match(script, /proposition\.grade \* 5 \+ oral\.grade \* 2/);
     assert.match(script, /if \(hasProposition && hasOral && dossierReport\.weightedGrade !== null\)/);
     assert.match(script, /Evaluation_finale_BM4_/);
     assert.match(script, /Grille_BM4_Dossier_/);
