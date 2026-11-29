@@ -474,6 +474,14 @@ test('le tableau Officier Guide bloque la modification si les observations struc
 
 test('les cartes proposition et support oral affichent les commentaires complets de l’Officier Guide', () => {
     assert.match(script, /var title = isOral \? 'FICHE SUPPORT ORAL' : 'FICHE DE PROPOSITION'/);
+    assert.match(script, /var details = node\('details', 'og-dashboard-ai-details'\)/);
+    assert.match(script, /details\.open = !aiAlreadySaved/);
+    assert.match(script, /'Validée par l’Officier Guide'/);
+    assert.match(script, /'À vérifier par l’Officier Guide'/);
+    assert.match(script, /completedCard\.open = false/);
+    assert.match(script, /details\.append\(actions\)/);
+    assert.match(css, /\.og-dashboard-ai-details/);
+    assert.match(css, /\.og-dashboard-ai-summary/);
     assert.match(script, /'Commentaires de l’Officier Guide'/);
     assert.match(script, /result\.textContent = String\(review\.comment\)/);
     assert.doesNotMatch(script, /commentText\.length > 360/);
