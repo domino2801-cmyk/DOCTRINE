@@ -59,10 +59,13 @@
             { key: 'p_conclusion', label: 'Conclusion et suites : idée maîtresse reformulée et actions immédiates pour initier la décision.' }
         ],
         support_oral: [
-            { key: 'oral_operatoire', label: '1. Caractère opératoire et respect du gabarit des cinq cases (/6).' },
-            { key: 'oral_introduction', label: '2. Introduction structurée selon les cinq points attendus (/4).' },
-            { key: 'oral_argumentaire', label: '3. Argumentaire : articulation des ID1 / ID2 / ID3 et preuves vérifiables (/7).' },
-            { key: 'oral_conclusion', label: '4. Conclusion cohérente avec l’argumentaire et orientée vers la décision ou les suites à donner (/3).' }
+            { key: 'oral_operatoire', label: '1. Format opératoire : support visuel immédiatement exploitable, structuré et non résumé de la fiche écrite.' },
+            { key: 'oral_introduction', label: '2. Introduction en cinq temps : accroche contradictoire, question-problème, limites, IM et plan.' },
+            { key: 'oral_argumentaire', label: '3. Plaidoyer ID1 / ID2 / ID3 étayé par des faits, chiffres et preuves du dossier.' },
+            { key: 'oral_conclusion', label: '4. Conclusion : synthèse des parties, rappel de l’IM, ouverture et suites immédiates.' },
+            { key: 'oral_clarte', label: '5. Transitions logiques explicites et enchaînement cohérent des idées.' },
+            { key: 'oral_transitions', label: 'Sigles développés et vocabulaire militaire précis.' },
+            { key: 'oral_langue', label: 'Orthographe, langue et lisibilité matérielle maîtrisées.' }
         ]
     };
     const JURY_CHECKLIST_SCORE_MAP = {
