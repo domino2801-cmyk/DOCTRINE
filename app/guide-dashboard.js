@@ -2493,38 +2493,24 @@
         }
         async function runAi() {
             correction.disabled = true;
-            correction.textContent = 'Analyse Gemini en cours…';
-            status.textContent = 'Transmission de la fiche, du dossier d’exercice et des rapports du jury 2023, 2024 et 2025 à Google Gemini…';
+            correction.textContent = 'Évaluation détaillée en cours…';
+            status.textContent = 'Analyse détaillée de la fiche avec le dossier d’exercice, les référentiels EEM/oral et les rapports du jury…';
             aiPanel.hidden = false;
-            aiPanel.replaceChildren(node('p', '', 'Analyse croisée de la fiche avec le dossier d’exercice et les trois rapports officiels du jury…'));
+            aiPanel.replaceChildren(node('p', '', 'Analyse critère par critère et vérification des références documentaires…'));
             try {
                 var suggestion = await functionsApi('/functions/v1/correct-fiche-ai', {
                     method: 'POST', body: { submission_id: submission.id }
                 });
                 if (suggestion.readable) {
-                    var formCriterion = rubric.find(function (item) { return item.group === 'form'; });
-                    var formInput = formCriterion && criteria.querySelector('[data-rubric-score="' + formCriterion.key + '"]');
-                    if (formInput) formInput.value = String(suggestion.form_grade);
-                    rubric.filter(function (item) { return item.group === 'content'; }).forEach(function (item, index) {
+                    rubric.forEach(function (item, index) {
                         var input = criteria.querySelector('[data-rubric-score="' + item.key + '"]');
                         var proposed = (suggestion.criteria || [])[index];
                         if (input && proposed) input.value = String(proposed.grade);
                     });
+                    var structured = rubric.map(function (item, index) {
+                        return { key: item.key, item: (suggestion.criteria || [])[index] || {} };
+                    });
                     updateTotal();
-                    var structured = isOral
-                        ? [
-                            { key: 'operatoire_forme', item: suggestion.oral_operatoire },
-                            { key: 'introduction', item: suggestion.oral_introduction || suggestion.criteria?.[0] },
-                            { key: 'argumentaire', item: suggestion.oral_argumentaire || suggestion.criteria?.[1] },
-                            { key: 'conclusion', item: suggestion.oral_conclusion || suggestion.criteria?.[2] }
-                        ]
-                        : [
-                            { key: 'form', item: { observation: suggestion.form_observations, evidence: suggestion.form_evidence } },
-                            { key: 'introduction', item: suggestion.criteria?.[0] },
-                            { key: 'problematique_donnees', item: suggestion.criteria?.[1] },
-                            { key: 'solutions', item: suggestion.criteria?.[2] },
-                            { key: 'avis_conclusion', item: suggestion.criteria?.[3] }
-                        ];
                     structured.forEach(function (entry) {
                         var observation = criteria.querySelector('[data-rubric-observation="' + entry.key + '"]');
                         var proof = criteria.querySelector('[data-rubric-evidence="' + entry.key + '"]');
@@ -2550,7 +2536,7 @@
                 aiPanel.hidden = true;
             } finally {
                 correction.disabled = false;
-                correction.textContent = 'Relancer la correction IA';
+                correction.textContent = 'Relancer l’évaluation IA';
             }
         }
         form.addEventListener('submit', function (event) {
