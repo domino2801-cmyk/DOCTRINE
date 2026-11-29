@@ -236,8 +236,8 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /Suivi d’admission/);
     assert.match(script, /Correction assistée par IA/);
     assert.match(script, /Grille interactive d’évaluation BM4/);
-    assert.match(script, /fiche de proposition \(70 %\)/);
-    assert.match(script, /support oral \(30 %\)/);
+    assert.match(script, /fiche de proposition \(coefficient 5\)/);
+    assert.match(script, /fichette orale \(coefficient 2\)/);
     assert.match(script, /moyenne pondérée de l’épreuve/);
     assert.match(script, /axes d’amélioration selon la grille officielle/);
     assert.match(script, /Le compte rendu PDF officiel est généré après son enregistrement/);
