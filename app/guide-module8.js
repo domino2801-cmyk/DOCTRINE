@@ -1148,6 +1148,14 @@
                 'Statut factuel : ' + (criterion.factual_status || 'Non précisé')
             ].join('\n');
         });
+        if (suggestion.preliminary_checks) {
+            lines.unshift(
+                'Contrôles préalables — anonymat : ' + suggestion.preliminary_checks.anonymity,
+                'Contrôles préalables — complétude : ' + suggestion.preliminary_checks.completeness,
+                'Contrôles préalables — similitudes : ' + suggestion.preliminary_checks.similarity,
+                'Autres alertes : ' + suggestion.preliminary_checks.other_alerts
+            );
+        }
         lines.push('Points forts : ' + (suggestion.strengths || []).join('; '));
         lines.push('Axes de progrès : ' + (suggestion.improvements || []).join('; '));
         lines.push('Synthèse : ' + suggestion.overall_comment);
