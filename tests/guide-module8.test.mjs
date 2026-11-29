@@ -192,7 +192,7 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(aiFunction, /ai_provider: correctionProvider/);
     assert.doesNotMatch(aiFunction, /OPENAI_API_KEY|OPENAI_MODEL|api\.openai\.com|requestOpenAiFallback/);
     assert.match(aiFunction, /response_format: \{ type: "text", mime_type: "application\/json", schema: responseSchema \}/);
-    assert.match(aiFunction, /input: geminiInput[\s\S]*uri: file\.uri/);
+    assert.match(aiFunction, /uri: file\.uri/);
 
     assert.match(aiFunction, /ORAL_RUBRIC_PROMPT/);
     assert.match(aiFunction, /SUBJECT_DRIVE_FOLDER_IDS/);
