@@ -145,7 +145,7 @@ export function createEvaluationPdf(report) {
         text(310, cursor + 30, 13, `${report.weightedGrade} / 20`, true, COLORS.green);
         text(310, cursor + 50, 9, report.aiGenerated ? (report.weightedPoints !== null && report.weightedPoints !== undefined ? `Total pondéré : ${report.weightedPoints} / 140 · indicatif` : "Synthèse pondérée en attente de l’autre fiche") : (report.finalReport ? "Évaluation validée par l’Officier Guide" : `Décision sur cette fiche : ${report.decision}`), true, COLORS.ink);
     } else {
-        text(310, cursor + 20, 11, report.aiGenerated ? "Aucune décision — contrôle humain requis" : (report.finalReport ? "COEFFICIENTS 5 / 2" : report.decision), true, COLORS.ink);
+        text(310, cursor + 20, 11, report.aiGenerated ? "Aucune décision — contrôle humain requis" : (report.finalReport ? (report.weightedPoints !== null && report.weightedPoints !== undefined ? `Total pondéré : ${report.weightedPoints} / 140` : "COEFFICIENTS 5 / 2") : report.decision), true, COLORS.ink);
     }
     cursor += resultHeight + 16;
 
