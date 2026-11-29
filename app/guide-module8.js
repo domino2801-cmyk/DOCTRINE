@@ -1172,6 +1172,25 @@
         panel.hidden = false;
         panel.appendChild(element('h3', '', 'ÉVALUATION IA — ' +
             (suggestion.submission_type === 'support_oral' ? 'Fichette orale' : 'Fiche de proposition')));
+        panel.appendChild(element('p', 'guide-ai-disclaimer',
+            'Dossier ' + (activeReviewSubmission?.dossier || 'non renseigné') + ' · Candidat : ' +
+            candidateName(activeReviewCandidate)));
+        if (suggestion.preliminary_checks) {
+            panel.appendChild(element('h4', '', 'Contrôles préalables et alertes à vérifier'));
+            const checks = element('div', 'guide-ai-preliminary-checks');
+            [
+                ['Anonymat', suggestion.preliminary_checks.anonymity],
+                ['Complétude', suggestion.preliminary_checks.completeness],
+                ['Similitudes et reprises', suggestion.preliminary_checks.similarity],
+                ['Autres alertes', suggestion.preliminary_checks.other_alerts]
+            ].forEach(function (entry) {
+                const card = element('article', 'guide-ai-preliminary-check');
+                card.appendChild(element('strong', '', entry[0]));
+                card.appendChild(element('p', '', entry[1] || 'Non renseigné'));
+                checks.appendChild(card);
+            });
+            panel.appendChild(checks);
+        }
         if (Array.isArray(suggestion.reference_sources)) {
             panel.appendChild(element('h4', '', 'Références documentaires effectivement transmises'));
             const refs = element('ul', 'guide-ai-reference-list');
@@ -1265,6 +1284,7 @@
                     weightedGrade: null,
                     comment: formatAiFeedback(suggestion) + '\\n\\n' + (suggestion.overall_comment || ''),
                     limitations: suggestion.limitations || '',
+                    preliminaryChecks: suggestion.preliminary_checks || null,
                     referenceSources: suggestion.reference_sources || [],
                     criteria: aiCriteriaForDisplay(suggestion).map(function (criterion) {
                         return {
