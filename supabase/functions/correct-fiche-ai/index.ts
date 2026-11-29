@@ -394,9 +394,27 @@ async function uploadGeminiFile(
         typeof payload.file.name !== "string" || typeof payload.file.uri !== "string") {
         throw new Error("Gemini n’a pas confirmé l’enregistrement du document.");
     }
+    let fileResource = payload.file;
+    if (fileResource.state === "PROCESSING") {
+        for (let attempt = 0; attempt < 15 && fileResource.state === "PROCESSING"; attempt++) {
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            const statusResponse = await fetch(
+                "https://generativelanguage.googleapis.com/v1beta/" + fileResource.name +
+                    "?key=" + encodeURIComponent(apiKey),
+                { signal: AbortSignal.timeout(10000) }
+            );
+            if (!statusResponse.ok) throw new Error("Vérification du document Gemini impossible (HTTP " + statusResponse.status + ").");
+            const statusPayload: unknown = await statusResponse.json();
+            if (!isRecord(statusPayload) || !isRecord(statusPayload.file)) {
+                throw new Error("État du document Gemini illisible.");
+            }
+            fileResource = statusPayload.file;
+        }
+    }
+    if (fileResource.state === "FAILED") throw new Error("Gemini n’a pas pu préparer le document transmis.");
     return {
-        name: payload.file.name,
-        uri: payload.file.uri,
+        name: fileResource.name,
+        uri: fileResource.uri,
         mimeType
     };
 }
@@ -932,12 +950,16 @@ Deno.serve(async (request) => {
             const uploadConcurrency = 3;
             for (let offset = 0; offset < filesToUpload.length; offset += uploadConcurrency) {
                 const batch = filesToUpload.slice(offset, offset + uploadConcurrency);
-                const uploadedBatch = await Promise.all(batch.map(async (item) => {
+                const uploadResults = await Promise.allSettled(batch.map(async (item) => {
                     const uploaded = await uploadGeminiFile(apiKey, item.name, item.mimeType, item.bytes);
                     item.bytes = new Uint8Array(0);
                     return { ...uploaded, kind: item.kind };
                 }));
-                uploadedFiles.push(...uploadedBatch);
+                for (const result of uploadResults) {
+                    if (result.status === "fulfilled") uploadedFiles.push(result.value);
+                }
+                const uploadFailure = uploadResults.find((result) => result.status === "rejected");
+                if (uploadFailure?.status === "rejected") throw uploadFailure.reason;
             }
 
             const geminiInput: GeminiInput[] = [
