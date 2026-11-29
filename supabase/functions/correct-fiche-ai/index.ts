@@ -116,11 +116,9 @@ const RUBRIC_PROMPT = [
 ].join("\n");
 
 type CriterionResult = {
-    label: string;
-    grade: number;
-    max_grade: number;
-    observation: string;
-    evidence: string;
+    label: string; grade: number; max_grade: number; observation: string; evidence: string;
+    justification: string; weaknesses: string; annotation: string; improved_wording: string;
+    score_range: string; factual_status: string;
 };
 
 function jsonResponse(body: Record<string, unknown>, status = 200) {
@@ -151,8 +149,14 @@ function parseCriterion(value: unknown, label: string, maxGrade: number): Criter
         label,
         grade: boundedGrade(value.grade, label, maxGrade),
         max_grade: maxGrade,
-        observation: boundedText(value.observation, label, 500),
-        evidence: boundedText(value.evidence, label, 300)
+        observation: boundedText(value.observation, label, 1500),
+        evidence: boundedText(value.evidence, label + " — preuve", 1000),
+        justification: boundedText(value.justification, label + " — justification", 1800),
+        weaknesses: boundedText(value.weaknesses, label + " — insuffisances", 1400),
+        annotation: boundedText(value.annotation, label + " — annotation", 1200),
+        improved_wording: boundedText(value.improved_wording, label + " — rédaction améliorée", 1600),
+        score_range: boundedText(value.score_range, label + " — fourchette indicative", 80),
+        factual_status: boundedText(value.factual_status, label + " — statut factuel", 300)
     };
 }
 
@@ -163,11 +167,8 @@ function isEmptyFeedback(value: unknown): boolean {
 }
 
 function completeFeedback(
-    strengths: string[],
-    improvements: string[],
-    criteria: CriterionResult[],
-    overallComment: string,
-    limitations: string
+    strengths: string[], improvements: string[], criteria: CriterionResult[],
+    overallComment: string, limitations: string
 ) {
     const positive = criteria
         .filter((criterion) => criterion.grade >= criterion.max_grade * 0.6)
@@ -176,128 +177,107 @@ function completeFeedback(
     const priorities = criteria
         .filter((criterion) => criterion.grade < criterion.max_grade * 0.85)
         .sort((a, b) => (a.grade / a.max_grade) - (b.grade / b.max_grade))
-        .map((criterion) => criterion.label + " : " + criterion.observation);
-
-    const completedStrengths = isEmptyFeedback(strengths)
-        ? (positive.length ? positive.slice(0, 5) : [
-            "L’analyse ne permet pas d’établir un point fort suffisamment étayé à ce stade. Les éléments favorables devront être confirmés lors de la relecture par l’Officier Guide."
-        ])
-        : strengths;
-    const completedImprovements = isEmptyFeedback(improvements)
-        ? (priorities.length ? priorities.slice(0, 5) : [
-            overallComment.trim() || limitations.trim() ||
-            "Poursuivre l’entraînement en vérifiant la précision des arguments, leur justification par des éléments du dossier et la cohérence de la conclusion."
-        ])
-        : improvements;
-
+        .map((criterion) => criterion.label + " : " + criterion.weaknesses);
+    const completedStrengths = isEmptyFeedback(strengths) ? positive.slice(0, 5) : strengths;
+    const completedImprovements = isEmptyFeedback(improvements) ? priorities.slice(0, 5) : improvements;
+    if (!completedStrengths.length && limitations) completedStrengths.push("Analyse limitée : " + limitations);
+    if (!completedImprovements.length && overallComment) completedImprovements.push(overallComment);
     return { strengths: completedStrengths, improvements: completedImprovements };
 }
 
 function parseCorrection(value: unknown) {
-    if (!isRecord(value) || typeof value.readable !== "boolean") {
-        throw new Error("Réponse Gemini invalide.");
-    }
+    if (!isRecord(value) || typeof value.readable !== "boolean") throw new Error("Réponse Gemini invalide.");
     if (!Array.isArray(value.strengths) || !Array.isArray(value.improvements) ||
-        value.strengths.length > 5 || value.improvements.length > 5) {
-        throw new Error("Réponse Gemini invalide : observations.");
-    }
+        value.strengths.length > 8 || value.improvements.length > 8) throw new Error("Réponse Gemini invalide : observations.");
 
     const criteria = [
-        parseCriterion(value.introduction, "Introduction", 3),
-        parseCriterion(value.problematique_donnees, "Problématique et données", 3),
-        parseCriterion(value.solutions, "Solutions réalisables", 4),
-        parseCriterion(value.avis_conclusion, "Avis et conclusion", 4)
+        parseCriterion(value.expression_ecrite_posture, "Expression écrite & Posture", 3),
+        parseCriterion(value.introduction, "Introduction en entonnoir", 3),
+        parseCriterion(value.problematique_criteres, "Problématique & Critères", 3),
+        parseCriterion(value.solutions, "Solutions Réalisables", 4),
+        parseCriterion(value.avis_redacteur, "Avis du Rédacteur", 3.5),
+        parseCriterion(value.conclusion_suites, "Conclusion & Suites à donner", 1.5)
     ];
-    const formObservations = boundedText(value.form_observations, "forme", 500);
-    const formEvidence = boundedText(value.form_evidence, "justification de la forme", 300);
-    if (value.readable && (!formObservations.trim() || !formEvidence.trim())) {
-        throw new Error("Annotation ou justification du critère Forme absente.");
+    const formGrade = boundedGrade(value.form_grade, "En-tête, Cadrage & Présentation", 2);
+    const formObservations = boundedText(value.form_observations, "forme", 1500);
+    const formEvidence = boundedText(value.form_evidence, "preuve de forme", 1000);
+    const formDetails = {
+        label: "En-tête, Cadrage & Présentation", grade: formGrade, max_grade: 2,
+        observation: formObservations, evidence: formEvidence,
+        justification: boundedText(value.form_justification, "justification de forme", 1800),
+        weaknesses: boundedText(value.form_weaknesses, "insuffisances de forme", 1400),
+        annotation: boundedText(value.form_annotation, "annotation de forme", 1200),
+        improved_wording: boundedText(value.form_improved_wording, "rédaction améliorée de forme", 1600),
+        score_range: boundedText(value.form_score_range, "fourchette de forme", 80),
+        factual_status: boundedText(value.form_factual_status, "statut factuel de forme", 300)
+    };
+    if (value.readable && (!formObservations || !formEvidence || !formDetails.annotation)) {
+        throw new Error("Annotation ou justification du premier critère écrit absente.");
     }
-    if (value.readable && criteria.some((criterion) =>
-        !criterion.observation.trim() || !criterion.evidence.trim()
-    )) {
-        throw new Error("Observation ou indice documentaire absent pour un critère de la fiche de proposition.");
+    if (value.readable && criteria.some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
+        throw new Error("Analyse, preuve ou annotation absente pour un critère de la fiche de proposition.");
     }
-    const strings = (items: unknown[], field: string) => items.map((item) => boundedText(item, field, 300));
-    const rawStrengths = strings(value.strengths, "points forts");
-    const rawImprovements = strings(value.improvements, "axes de progrès");
-    const overallComment = boundedText(value.overall_comment, "synthèse", 800);
-    const feedback = completeFeedback(rawStrengths, rawImprovements, [
-        { label: "Forme, présentation et langue", grade: boundedGrade(value.form_grade, "forme", 6), max_grade: 6, observation: formObservations, evidence: formEvidence },
-        ...criteria
-    ], overallComment, boundedText(value.limitations, "limitations", 500));
+    const rawStrengths = value.strengths.map((item) => boundedText(item, "points forts", 500));
+    const rawImprovements = value.improvements.map((item) => boundedText(item, "axes de progrès", 500));
+    const overallComment = boundedText(value.overall_comment, "synthèse", 1800);
+    const feedback = completeFeedback(rawStrengths, rawImprovements, [formDetails, ...criteria],
+        overallComment, boundedText(value.limitations, "limitations", 1000));
     const confidence = value.confidence;
-    if (confidence !== "faible" && confidence !== "moyenne" && confidence !== "élevée") {
-        throw new Error("Réponse Gemini invalide : confiance.");
-    }
-
+    if (confidence !== "faible" && confidence !== "moyenne" && confidence !== "élevée") throw new Error("Réponse Gemini invalide : confiance.");
+    const total = Math.round(([formDetails, ...criteria].reduce((sum, item) => sum + item.grade, 0)) * 100) / 100;
+    if (total > 20) throw new Error("La somme des notes dépasse le barème écrit /20.");
     return {
-        readable: value.readable,
-        limitations: boundedText(value.limitations, "limitations", 500),
-        form_grade: boundedGrade(value.form_grade, "forme", 6),
-        form_observations: formObservations,
-        form_evidence: formEvidence,
+        readable: value.readable, limitations: boundedText(value.limitations, "limitations", 1000),
+        form_grade: formGrade, form_observations: formObservations, form_evidence: formEvidence,
+        form_justification: formDetails.justification, form_weaknesses: formDetails.weaknesses,
+        form_annotation: formDetails.annotation, form_improved_wording: formDetails.improved_wording,
+        form_score_range: formDetails.score_range, form_factual_status: formDetails.factual_status,
         content_grade: Math.round(criteria.reduce((sum, item) => sum + item.grade, 0) * 100) / 100,
-        criteria,
-        strengths: feedback.strengths,
-        improvements: feedback.improvements,
-        overall_comment: overallComment,
-        confidence
+        criteria: [formDetails, ...criteria], total_grade: total, total_max_grade: 20,
+        strengths: feedback.strengths, improvements: feedback.improvements,
+        overall_comment: overallComment, confidence
     };
 }
 
 function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
     if (!isRecord(value) || typeof value.readable !== "boolean") throw new Error("Réponse Gemini orale invalide.");
     if (!Array.isArray(value.strengths) || !Array.isArray(value.improvements) ||
-        value.strengths.length > 5 || value.improvements.length > 5) {
-        throw new Error("Réponse Gemini orale invalide : observations.");
-    }
-    const operatoire = parseCriterion(value.oral_operatoire, "Caractère opératoire et gabarit 5 cases", 6);
-    const introduction = parseCriterion(value.oral_introduction, "Introduction structurée en cinq points", 4);
-    const argumentaire = parseCriterion(value.oral_argumentaire, "Argumentaire ID1 / ID2 / ID3 et preuves", 7);
-    const conclusion = parseCriterion(value.oral_conclusion, "Conclusion", 3);
-    const formObservations = operatoire.observation;
-    const formEvidence = operatoire.evidence;
-    if (value.readable && (!formObservations.trim() || !formEvidence.trim())) {
-        throw new Error("Annotation ou justification du premier critère oral absente.");
-    }
-    if (value.readable && [operatoire, introduction, argumentaire, conclusion].some((criterion) =>
-        !criterion.observation.trim() || !criterion.evidence.trim()
-    )) {
-        throw new Error("Observation ou indice documentaire absent pour un critère de la fichette orale.");
+        value.strengths.length > 8 || value.improvements.length > 8) throw new Error("Réponse Gemini orale invalide : observations.");
+    const criteria = [
+        parseCriterion(value.oral_operatoire, "Format opératoire et structuration", 4),
+        parseCriterion(value.oral_introduction, "Introduction en cinq temps — tension", 4),
+        parseCriterion(value.oral_argumentaire, "Posture de plaidoyer et argumentation ID1/ID2/ID3", 6),
+        parseCriterion(value.oral_conclusion, "Conclusion et ouverture", 3),
+        parseCriterion(value.oral_clarte_transitions_langue, "Clarté, transitions et langue", 3)
+    ];
+    if (value.readable && criteria.some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
+        throw new Error("Analyse, preuve ou annotation absente pour un critère de la fichette orale.");
     }
     const confidence = value.confidence;
-    if (confidence !== "faible" && confidence !== "moyenne" && confidence !== "élevée") {
-        throw new Error("Réponse Gemini orale invalide : confiance.");
-    }
-    const strings = (items: unknown[], field: string) => items.map((item) => boundedText(item, field, 300));
-    const rawStrengths = strings(value.strengths, "points forts");
-    const rawImprovements = strings(value.improvements, "axes de progrès");
-    const overallComment = boundedText(value.overall_comment, "synthèse", 800);
-    const feedback = completeFeedback(rawStrengths, rawImprovements,
-        [operatoire, introduction, argumentaire, conclusion],
-        overallComment, boundedText(value.limitations, "limitations", 500));
+    if (confidence !== "faible" && confidence !== "moyenne" && confidence !== "élevée") throw new Error("Réponse Gemini orale invalide : confiance.");
+    const rawStrengths = value.strengths.map((item) => boundedText(item, "points forts", 500));
+    const rawImprovements = value.improvements.map((item) => boundedText(item, "axes de progrès", 500));
+    const overallComment = boundedText(value.overall_comment, "synthèse", 1800);
+    const limitations = boundedText(value.limitations, "limitations", 1000);
+    const feedback = completeFeedback(rawStrengths, rawImprovements, criteria, overallComment, limitations);
+    const total = Math.round(criteria.reduce((sum, item) => sum + item.grade, 0) * 100) / 100;
+    if (total > 20) throw new Error("La somme des notes dépasse le barème oral /20.");
     return {
-        readable: value.readable,
-        limitations: boundedText(value.limitations, "limitations", 500),
-        form_grade: operatoire.grade,
-        form_observations: formObservations,
-        form_evidence: formEvidence,
-        content_grade: Math.round((introduction.grade + argumentaire.grade + conclusion.grade) * 100) / 100,
-        criteria: [introduction, argumentaire, conclusion],
-        oral_operatoire: operatoire,
-        oral_introduction: introduction,
-        oral_argumentaire: argumentaire,
-        oral_conclusion: conclusion,
-        form_label: "Caractère opératoire et gabarit 5 cases",
-        form_max_grade: 6,
-        content_max_grade: 14,
+        readable: value.readable, limitations,
+        form_grade: criteria[0].grade, form_observations: criteria[0].observation,
+        form_evidence: criteria[0].evidence, form_justification: criteria[0].justification,
+        form_weaknesses: criteria[0].weaknesses, form_annotation: criteria[0].annotation,
+        form_improved_wording: criteria[0].improved_wording,
+        form_score_range: criteria[0].score_range, form_factual_status: criteria[0].factual_status,
+        form_label: "Format opératoire et structuration", form_max_grade: 4,
+        content_grade: Math.round(criteria.slice(1).reduce((sum, item) => sum + item.grade, 0) * 100) / 100,
+        content_max_grade: 16, criteria, total_grade: total, total_max_grade: 20,
+        oral_operatoire: criteria[0], oral_introduction: criteria[1], oral_argumentaire: criteria[2],
+        oral_conclusion: criteria[3], oral_clarte_transitions_langue: criteria[4],
         reference_written_found: referenceWrittenFound,
-        anti_copy_analysis: boundedText(value.anti_copy_analysis, "comparaison écrit/oral", 800),
-        strengths: feedback.strengths,
-        improvements: feedback.improvements,
-        overall_comment: overallComment,
-        confidence
+        anti_copy_analysis: boundedText(value.anti_copy_analysis, "comparaison écrit/oral", 1400),
+        strengths: feedback.strengths, improvements: feedback.improvements,
+        overall_comment: overallComment, confidence
     };
 }
 
