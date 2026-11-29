@@ -2490,6 +2490,63 @@
                 comment.focus();
             });
             aiPanel.append(addComment);
+            var downloadReport = node('button', 'og-dashboard-ai-action', 'Télécharger le rapport détaillé (PDF)');
+            downloadReport.type = 'button';
+            downloadReport.addEventListener('click', async function () {
+                downloadReport.disabled = true;
+                downloadReport.textContent = 'Génération du rapport…';
+                try {
+                    var reportModule = await import('./evaluation-report.mjs');
+                    var pdf = reportModule.createEvaluationPdf({
+                        aiGenerated: true,
+                        submissionLabel: isOral ? 'Fichette orale' : 'Fiche de proposition',
+                        candidateName: candidateName(candidate),
+                        dossier: submission.dossier,
+                        guideName: 'Officier Guide',
+                        exportedAt: new Date().toLocaleString('fr-FR'),
+                        reviewedAt: new Date().toLocaleString('fr-FR'),
+                        finalGrade: String(suggestion.total_grade ?? 0).replace('.', ','),
+                        formGrade: String(suggestion.form_grade ?? 0).replace('.', ','),
+                        contentGrade: String(suggestion.content_grade ?? 0).replace('.', ','),
+                        weightedGrade: null,
+                        comment: (suggestion.overall_comment || '') + '\\n\\n' +
+                            'Points forts : ' + (suggestion.strengths || []).join('; ') + '\\n' +
+                            'Axes de progrès : ' + (suggestion.improvements || []).join('; '),
+                        limitations: suggestion.limitations || '',
+                        referenceSources: suggestion.reference_sources || [],
+                        criteria: displayCriteria.map(function (criterion) {
+                            return {
+                                label: criterion.label,
+                                grade: String(criterion.grade).replace('.', ','),
+                                maxGrade: criterion.max_grade,
+                                justification: criterion.justification || criterion.observation,
+                                evidence: criterion.evidence,
+                                weaknesses: criterion.weaknesses,
+                                annotation: criterion.annotation,
+                                improvedWording: criterion.improved_wording,
+                                scoreRange: criterion.score_range,
+                                factualStatus: criterion.factual_status
+                            };
+                        })
+                    });
+                    var url = URL.createObjectURL(pdf);
+                    var link = node('a');
+                    var safeName = String(candidateName(candidate) || 'candidat')
+                        .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-');
+                    link.href = url;
+                    link.download = 'Rapport_evaluation_IA_' + safeName + '_Dossier_' + submission.dossier + '.pdf';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+                } catch (error) {
+                    status.textContent = 'Génération du rapport PDF impossible : ' + (error.message || error);
+                } finally {
+                    downloadReport.disabled = false;
+                    downloadReport.textContent = 'Télécharger le rapport détaillé (PDF)';
+                }
+            });
+            aiPanel.append(downloadReport);
         }
         async function runAi() {
             correction.disabled = true;
