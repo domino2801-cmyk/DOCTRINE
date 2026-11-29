@@ -145,20 +145,22 @@ export function createEvaluationPdf(report) {
         text(310, cursor + 30, 13, `${report.weightedGrade} / 20`, true, COLORS.green);
         text(310, cursor + 50, 9, report.aiGenerated ? "Aucune décision — contrôle humain requis" : (report.finalReport ? "Évaluation validée par l’Officier Guide" : `Décision sur cette fiche : ${report.decision}`), true, COLORS.ink);
     } else {
-        text(310, cursor + 20, 11, report.finalReport ? "COEFFICIENTS 5 / 2" : report.decision, true, COLORS.ink);
+        text(310, cursor + 20, 11, report.aiGenerated ? "Aucune décision — contrôle humain requis" : (report.finalReport ? "COEFFICIENTS 5 / 2" : report.decision), true, COLORS.ink);
     }
     cursor += resultHeight + 16;
 
-    [
-        [report.formLabel || "Forme", `${report.formGrade} / 6`],
-        [report.contentLabel || "Fond", `${report.contentGrade} / 14`]
-    ].forEach(([label, value]) => {
-        ensureRoom(25);
-        text(MARGIN, cursor, 10, label, true);
-        text(210, cursor, 10, value);
-        cursor += 25;
-    });
-    cursor += 8;
+    if (!report.aiGenerated && !report.finalReport) {
+        [
+            [report.formLabel || "Forme", `${report.formGrade} / 6`],
+            [report.contentLabel || "Fond", `${report.contentGrade} / 14`]
+        ].forEach(([label, value]) => {
+            ensureRoom(25);
+            text(MARGIN, cursor, 10, label, true);
+            text(210, cursor, 10, value);
+            cursor += 25;
+        });
+        cursor += 8;
+    }
 
     if (Array.isArray(report.criteria) && report.criteria.length) {
         sectionHeading(report.aiGenerated || report.finalReport ? "ANALYSE DÉTAILLÉE — CRITÈRE PAR CRITÈRE" : "DÉTAIL DE LA GRILLE BM4");
