@@ -1237,6 +1237,67 @@
             comment.focus();
         });
         panel.appendChild(addCommentButton);
+
+        const downloadReportButton = element('button', 'guide-button guide-button-primary', 'Télécharger le rapport détaillé (PDF)');
+        downloadReportButton.type = 'button';
+        downloadReportButton.addEventListener('click', async function () {
+            downloadReportButton.disabled = true;
+            downloadReportButton.textContent = 'Génération du rapport…';
+            try {
+                const reportModule = await import('./evaluation-report.mjs');
+                const rubric = rubricFor(activeReviewSubmission);
+                const pdf = reportModule.createEvaluationPdf({
+                    aiGenerated: true,
+                    submissionLabel: rubric.label,
+                    candidateName: candidateName(activeReviewCandidate),
+                    dossier: activeReviewSubmission?.dossier || '',
+                    guideName: document.getElementById('guideIdentityBadge')?.textContent || 'Officier Guide',
+                    exportedAt: new Date().toLocaleString('fr-FR'),
+                    reviewedAt: new Date().toLocaleString('fr-FR'),
+                    finalGrade: String(suggestion.total_grade ?? 0).replace('.', ','),
+                    formGrade: String(suggestion.form_grade ?? 0).replace('.', ','),
+                    contentGrade: String(suggestion.content_grade ?? 0).replace('.', ','),
+                    formLabel: rubric.criteria[0]?.label || 'Premier critère',
+                    contentLabel: 'Autres critères',
+                    weightPercent: rubric.weight,
+                    weightedGrade: null,
+                    comment: formatAiFeedback(suggestion) + '\\n\\n' + (suggestion.overall_comment || ''),
+                    limitations: suggestion.limitations || '',
+                    referenceSources: suggestion.reference_sources || [],
+                    criteria: aiCriteriaForDisplay(suggestion).map(function (criterion) {
+                        return {
+                            label: criterion.label,
+                            grade: String(criterion.grade).replace('.', ','),
+                            maxGrade: criterion.max_grade,
+                            justification: criterion.justification || criterion.observation,
+                            evidence: criterion.evidence,
+                            weaknesses: criterion.weaknesses,
+                            annotation: criterion.annotation,
+                            improvedWording: criterion.improved_wording,
+                            scoreRange: criterion.score_range,
+                            factualStatus: criterion.factual_status
+                        };
+                    })
+                });
+                const url = URL.createObjectURL(pdf);
+                const link = element('a');
+                const candidateFile = String(candidateName(activeReviewCandidate) || 'candidat')
+                    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-');
+                link.href = url;
+                link.download = 'Rapport_evaluation_IA_' + candidateFile + '_Dossier_' +
+                    String(activeReviewSubmission?.dossier || '') + '.pdf';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+            } catch (error) {
+                setStatus(status, 'Génération du rapport PDF impossible : ' + (error.message || error), 'error');
+            } finally {
+                downloadReportButton.disabled = false;
+                downloadReportButton.textContent = 'Télécharger le rapport détaillé (PDF)';
+            }
+        });
+        panel.appendChild(downloadReportButton);
     }
 
     async function runAiCorrection(candidate, submission, button) {
