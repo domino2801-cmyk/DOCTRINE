@@ -2501,6 +2501,15 @@
                     method: 'POST', body: { submission_id: submission.id }
                 });
                 if (suggestion.readable) {
+                    var existingGuideComment = String(comment.value || '').split('ÉVALUATION IA — SYNTHÈSE')[0].trim();
+                    var aiFeedbackComment = [
+                        'ÉVALUATION IA — SYNTHÈSE',
+                        'Points forts : ' + (suggestion.strengths || []).join('\\n- '),
+                        'Axes de progrès : ' + (suggestion.improvements || []).join('\\n- '),
+                        'Synthèse : ' + (suggestion.overall_comment || ''),
+                        'Évaluation indicative — validation finale réservée à l’Officier Guide.'
+                    ].join('\\n\\n');
+                    comment.value = (existingGuideComment ? existingGuideComment + '\\n\\n' : '') + aiFeedbackComment;
                     rubric.forEach(function (item, index) {
                         var input = criteria.querySelector('[data-rubric-score="' + item.key + '"]');
                         var proposed = (suggestion.criteria || [])[index];
