@@ -106,6 +106,7 @@ const RUBRIC_PROMPT = [
     "Références : dossier d’exercice, corpus collectif de la Norme EEM (fiche type État-Major, présentation de la MRG, canevas et conseils pour la MRG) et rapports des jurys BM4 2023, 2024 et 2025. Distingue les prescriptions du sujet des règles transversales.",
     "Applique exclusivement : 1) Forme, présentation, cadrage, expression écrite et posture /6 ; 2) Introduction en entonnoir /3 ; 3) Problématique, faits et critères de décision /3 ; 4) Solutions réalisables /4 ; 5) Avis du rédacteur, conclusion et suites à donner /4.",
     "Pour chaque critère : note proposée, justification détaillée, extraits précis, confrontation aux références, insuffisances et conséquences, annotation directement réutilisable, rédaction améliorée si pertinente, fourchette indicative et statut factuel. N’invente aucun fait, extrait, page ou référence.",
+    "Le premier critère est obligatoire : une note, une justification, une annotation et un indice documentaire vérifiable doivent être fournis si la fiche est lisible. Les quatre autres critères exigent aussi une analyse détaillée, une preuve et une annotation.",
     "Critère 1 /6 : en-tête exact, timbre, destinataire réel, objet précis, références et pièces jointes ; présentation aérée ; langue irréprochable ; style militaire direct, concis et impersonnel ; phrases courtes ; connecteurs logiques ; absence de je/nous/on et de contradictions.",
     "Critère 2 /3 : préambule de 3 à 4 lignes, idée maîtresse donnant la solution et ses raisons, annonce de plan personnalisée ; cohérence entre IM et développement.",
     "Critère 3 /3 : structure ID/IS, faits objectifs, problème posé au bon niveau, critères explicites et pertinents (coût, délais, légalité, efficacité, patrimoine, résilience).",
@@ -212,7 +213,10 @@ function parseCorrection(value: unknown) {
         parseCriterion(value.solutions, "Solutions réalisables", 4),
         parseCriterion(value.avis_conclusion, "Avis du rédacteur, conclusion et suites à donner", 4)
     ];
-    if (value.readable && criteria.some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
+    if (value.readable && (!criteria[0].observation || !criteria[0].evidence || !criteria[0].annotation)) {
+        throw new Error("Annotation ou justification du premier critère écrit absente.");
+    }
+    if (value.readable && criteria.slice(1).some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
         throw new Error("Analyse, preuve ou annotation absente pour un critère de la fiche de proposition.");
     }
     const rawStrengths = value.strengths.map((item) => boundedText(item, "points forts", 500));
@@ -249,7 +253,10 @@ function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
         parseCriterion(value.oral_argumentaire, "Plaidoyer et argumentation ID1/ID2/ID3", 7),
         parseCriterion(value.oral_conclusion, "Conclusion et ouverture", 3)
     ];
-    if (value.readable && criteria.some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
+    if (value.readable && (!criteria[0].observation || !criteria[0].evidence || !criteria[0].annotation)) {
+        throw new Error("Annotation ou justification du premier critère oral absente.");
+    }
+    if (value.readable && criteria.slice(1).some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
         throw new Error("Analyse, preuve ou annotation absente pour un critère de la fichette orale.");
     }
     const confidence = value.confidence;
