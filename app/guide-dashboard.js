@@ -2745,15 +2745,23 @@
         var weightedGrade = proposition && oral
             ? Math.round(((proposition.grade * 5 + oral.grade * 2) / 7) * 100) / 100
             : null;
+        var propositionStrengths = proposition && exportFeedbackSection(proposition.comment, 'Points forts', ['Axes de progrès', 'Axes d’amélioration', 'Synthèse']);
+        var oralStrengths = oral && exportFeedbackSection(oral.comment, 'Points forts', ['Axes de progrès', 'Axes d’amélioration', 'Synthèse']);
         var strengths = [
-            proposition && exportFeedbackSection(proposition.comment, 'Points forts', ['Axes de progrès', 'Axes d’amélioration', 'Synthèse']),
-            oral && exportFeedbackSection(oral.comment, 'Points forts', ['Axes de progrès', 'Axes d’amélioration', 'Synthèse'])
+            propositionStrengths && 'FICHE DR — FICHE DE PROPOSITION\\n' + propositionStrengths,
+            oralStrengths && 'FICHE DR — FICHE SUPPORT ORAL\\n' + oralStrengths
         ].filter(Boolean);
+        var propositionImprovements = proposition && (
+            exportFeedbackSection(proposition.comment, 'Axes de progrès', ['Synthèse', 'Comparaison avec la fiche écrite']) ||
+            exportFeedbackSection(proposition.comment, 'Axes d’amélioration', ['Synthèse', 'Comparaison avec la fiche écrite'])
+        );
+        var oralImprovements = oral && (
+            exportFeedbackSection(oral.comment, 'Axes de progrès', ['Synthèse', 'Comparaison avec la fiche écrite']) ||
+            exportFeedbackSection(oral.comment, 'Axes d’amélioration', ['Synthèse', 'Comparaison avec la fiche écrite'])
+        );
         var improvements = [
-            proposition && exportFeedbackSection(proposition.comment, 'Axes de progrès', ['Synthèse', 'Comparaison avec la fiche écrite']),
-            proposition && exportFeedbackSection(proposition.comment, 'Axes d’amélioration', ['Synthèse', 'Comparaison avec la fiche écrite']),
-            oral && exportFeedbackSection(oral.comment, 'Axes de progrès', ['Synthèse', 'Comparaison avec la fiche écrite']),
-            oral && exportFeedbackSection(oral.comment, 'Axes d’amélioration', ['Synthèse', 'Comparaison avec la fiche écrite'])
+            propositionImprovements && 'FICHE DR — FICHE DE PROPOSITION\\n' + propositionImprovements,
+            oralImprovements && 'FICHE DR — FICHE SUPPORT ORAL\\n' + oralImprovements
         ].filter(Boolean);
         var identity = candidate.candidate || {};
         var subjectItem = dossierItems.find(function (item) { return item.subject || item.title; }) || {};
