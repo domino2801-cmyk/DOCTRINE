@@ -341,83 +341,105 @@ function strictJsonSchema(schema: Record<string, unknown>): Record<string, unkno
     return clone;
 }
 
-const GEMINI_FALLBACK_MAX_ATTEMPTS = 3;
-const GEMINI_FALLBACK_RETRY_DELAYS_MS = [1200, 3000];
+const GEMINI_FALLBACK_MAX_ATTEMPTS = 1;
 const GEMINI_RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 
-function wait(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, milliseconds));
+type GeminiInput = Record<string, unknown>;
+type UploadedGeminiFile = { name: string; uri: string; mimeType: string };
+
+async function uploadGeminiFile(
+    apiKey: string,
+    displayName: string,
+    mimeType: string,
+    bytes: Uint8Array
+): Promise<UploadedGeminiFile> {
+    const startResponse = await fetch(
+        "https://generativelanguage.googleapis.com/upload/v1beta/files?key=" + encodeURIComponent(apiKey),
+        {
+            method: "POST",
+            headers: {
+                "X-Goog-Upload-Protocol": "resumable",
+                "X-Goog-Upload-Command": "start",
+                "X-Goog-Upload-Header-Content-Length": String(bytes.length),
+                "X-Goog-Upload-Header-Content-Type": mimeType,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ file: { display_name: displayName.slice(0, 512) } }),
+            signal: AbortSignal.timeout(45000)
+        }
+    );
+    if (!startResponse.ok) {
+        const detail = await startResponse.text().catch(() => "");
+        throw new Error("Initialisation du transfert Gemini impossible (HTTP " + startResponse.status + "). " + detail.slice(0, 500));
+    }
+    const uploadUrl = startResponse.headers.get("x-goog-upload-url");
+    if (!uploadUrl) throw new Error("Gemini n’a pas fourni l’URL de transfert du document.");
+
+    const uploadResponse = await fetch(uploadUrl, {
+        method: "POST",
+        headers: {
+            "Content-Length": String(bytes.length),
+            "X-Goog-Upload-Offset": "0",
+            "X-Goog-Upload-Command": "upload, finalize"
+        },
+        body: bytes,
+        signal: AbortSignal.timeout(45000)
+    });
+    if (!uploadResponse.ok) {
+        const detail = await uploadResponse.text().catch(() => "");
+        throw new Error("Transfert du document vers Gemini impossible (HTTP " + uploadResponse.status + "). " + detail.slice(0, 500));
+    }
+    const payload: unknown = await uploadResponse.json();
+    if (!isRecord(payload) || !isRecord(payload.file) ||
+        typeof payload.file.name !== "string" || typeof payload.file.uri !== "string") {
+        throw new Error("Gemini n’a pas confirmé l’enregistrement du document.");
+    }
+    return {
+        name: payload.file.name,
+        uri: payload.file.uri,
+        mimeType
+    };
+}
+
+async function deleteGeminiFiles(apiKey: string, files: UploadedGeminiFile[]) {
+    await Promise.allSettled(files.map(async (file) => {
+        await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/" + file.name +
+                "?key=" + encodeURIComponent(apiKey),
+            { method: "DELETE", signal: AbortSignal.timeout(8000) }
+        );
+    }));
 }
 
 async function requestGeminiFallback(
     apiKey: string,
     model: string,
-    pdfBytes: Uint8Array,
-    referenceWrittenBytes: Uint8Array | null,
-    referenceDocuments: DriveReference[],
-    analysisPrompt: string,
+    input: GeminiInput[],
     schema: Record<string, unknown>
 ): Promise<string> {
-    const parts = [
-        { inlineData: { mimeType: "application/pdf", data: encodeBase64(pdfBytes) } },
-        ...(referenceWrittenBytes
-            ? [{ inlineData: { mimeType: "application/pdf", data: encodeBase64(referenceWrittenBytes) } }]
-            : []),
-        ...referenceDocuments.map((item) => ({
-            inlineData: { mimeType: item.mimeType, data: encodeBase64(item.bytes) }
-        })),
-        { text: analysisPrompt }
-    ];
-    const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
-        encodeURIComponent(model) + ":generateContent";
-    const requestBody = JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-        contents: [{ role: "user", parts }],
-        generationConfig: { responseMimeType: "application/json", responseSchema: schema }
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+            "Api-Revision": "2026-05-20"
+        },
+        body: JSON.stringify({
+            model,
+            input,
+            system_instruction: SYSTEM_INSTRUCTION,
+            response_format: { type: "text", mime_type: "application/json", schema },
+            store: false
+        }),
+        signal: AbortSignal.timeout(55000)
     });
-
-    for (let attempt = 1; attempt <= GEMINI_FALLBACK_MAX_ATTEMPTS; attempt++) {
-        let response: Response;
-        try {
-            response = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-                body: requestBody,
-                signal: AbortSignal.timeout(60000)
-            });
-        } catch (error) {
-            if (attempt >= GEMINI_FALLBACK_MAX_ATTEMPTS) throw error;
-            const delay = GEMINI_FALLBACK_RETRY_DELAYS_MS[attempt - 1];
-            console.warn("Gemini secondary model request failed; retrying:", model,
-                "attempt:", attempt, "of", GEMINI_FALLBACK_MAX_ATTEMPTS,
-                "delay_ms:", delay, "error:", error);
-            await wait(delay);
-            continue;
-        }
-
-        if (response.ok) {
-            const payload: unknown = await response.json();
-            return extractGenerateContentText(payload);
-        }
-
+    if (!response.ok) {
         const detail = await response.text().catch(() => "");
         console.error("Gemini secondary model returned HTTP", response.status, "model:", model,
-            "attempt:", attempt, "of", GEMINI_FALLBACK_MAX_ATTEMPTS,
-            "detail:", detail.slice(0, 2000));
-
-        if (!GEMINI_RETRYABLE_STATUSES.has(response.status) ||
-            attempt >= GEMINI_FALLBACK_MAX_ATTEMPTS) {
-            throw new Error("Gemini de secours indisponible (HTTP " + response.status + ").");
-        }
-
-        const delay = GEMINI_FALLBACK_RETRY_DELAYS_MS[attempt - 1];
-        console.warn("Retrying Gemini secondary model after transient HTTP error:",
-            response.status, "model:", model, "next_attempt:", attempt + 1,
-            "delay_ms:", delay);
-        await wait(delay);
+            "detail:", detail.slice(0, 1200));
+        throw new Error("Gemini de secours indisponible (HTTP " + response.status + ").");
     }
-
-    throw new Error("Gemini de secours indisponible après plusieurs tentatives.");
+    return extractOutputText(await response.json());
 }
 
 // Identifiants des 16 dossiers Google Drive de référence, un par sujet.
@@ -440,7 +462,7 @@ const SUBJECT_DRIVE_FOLDER_IDS: Record<number, string> = {
     16: "13VVCZiKzxgW8Rldm1i2addC868scJELl"
 };
 const MAX_REFERENCE_FILES = 40;
-const MAX_REFERENCE_TOTAL_BYTES = 30 * 1024 * 1024;
+const MAX_REFERENCE_TOTAL_BYTES = 30 * 1024 * 1024; // plafond documentaire conservé : aucune référence n’est supprimée pour contourner la limite mémoire.
 let cachedDriveToken: { value: string; expires: number } | null = null;
 
 type DriveReference = {
@@ -888,101 +910,100 @@ Deno.serve(async (request) => {
         let outputText: string | null = null;
         let correctionProvider: "Gemini" | null = null;
         let geminiFailure = "Gemini principal indisponible.";
-        if (apiKey && validGeminiModel) {
-            let geminiResponse: Response | null = null;
-            let geminiApi: "interactions" | "generateContent" = "interactions";
-            try {
-                geminiResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey, "Api-Revision": "2026-05-20" },
-                    body: JSON.stringify({
-                        model,
-                        input: [
-                            { type: "document", data: encodeBase64(pdfBytes), mime_type: "application/pdf" },
-                            ...(referenceWrittenBytes ? [{ type: "document", data: encodeBase64(referenceWrittenBytes), mime_type: "application/pdf" }] : []),
-                            ...referenceDocuments.map((item) => ({ type: item.kind, data: encodeBase64(item.bytes), mime_type: item.mimeType })),
-                            { type: "text", text: analysisPrompt }
-                        ],
-                        system_instruction: SYSTEM_INSTRUCTION,
-                        response_format: { type: "text", mime_type: "application/json", schema: responseSchema },
-                        store: false
-                    }),
-                    signal: AbortSignal.timeout(60000)
-                });
-            } catch (error) {
-                console.error("Gemini correction request failed.", error);
-                geminiFailure = "Gemini principal ne répond pas.";
+        const filesToUpload: Array<{ name: string; mimeType: string; kind: "document" | "image"; bytes: Uint8Array }> = [
+            { name: isOral ? "Fichette orale candidate" : "Fiche de proposition candidate", mimeType: "application/pdf", kind: "document", bytes: pdfBytes },
+            ...(referenceWrittenBytes ? [{
+                name: "Fiche de proposition écrite du même candidat",
+                mimeType: "application/pdf",
+                kind: "document" as const,
+                bytes: referenceWrittenBytes
+            }] : []),
+            ...referenceDocuments.map((item) => ({
+                name: item.name,
+                mimeType: item.mimeType,
+                kind: item.kind,
+                bytes: item.bytes
+            }))
+        ];
+        const uploadedFiles: UploadedGeminiFile[] = [];
+        try {
+            // Les pièces sont transférées séparément à Gemini : aucun PDF n’est encodé en Base64
+            // ni recopié dans un énorme corps JSON conservé simultanément en mémoire.
+            const uploadConcurrency = 3;
+            for (let offset = 0; offset < filesToUpload.length; offset += uploadConcurrency) {
+                const batch = filesToUpload.slice(offset, offset + uploadConcurrency);
+                const uploadedBatch = await Promise.all(batch.map(async (item) => {
+                    const uploaded = await uploadGeminiFile(apiKey, item.name, item.mimeType, item.bytes);
+                    item.bytes = new Uint8Array(0);
+                    return { ...uploaded, kind: item.kind };
+                }));
+                uploadedFiles.push(...uploadedBatch);
             }
 
-            if (geminiResponse && !geminiResponse.ok) {
-                const responseDetail = await geminiResponse.text().catch(() => "");
-                console.error("Gemini correction API returned HTTP", geminiResponse.status, "model:", model,
-                    "detail:", responseDetail.slice(0, 2000));
-                geminiFailure = "Gemini principal indisponible (HTTP " + geminiResponse.status + ", modèle " + model + ").";
-                if (geminiResponse.status !== 429) {
-                    try {
-                        geminiResponse = await fetch(
-                            "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
-                            {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-                                body: JSON.stringify({
-                                    systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-                                    contents: [{
-                                        role: "user",
-                                        parts: [
-                                            { inlineData: { mimeType: "application/pdf", data: encodeBase64(pdfBytes) } },
-                                            ...(referenceWrittenBytes ? [{ inlineData: { mimeType: "application/pdf", data: encodeBase64(referenceWrittenBytes) } }] : []),
-                                            ...referenceDocuments.map((item) => ({ inlineData: { mimeType: item.mimeType, data: encodeBase64(item.bytes) } })),
-                                            { text: analysisPrompt }
-                                        ]
-                                    }],
-                                    generationConfig: { responseMimeType: "application/json", responseSchema }
-                                }),
-                                signal: AbortSignal.timeout(60000)
-                            }
-                        );
-                        geminiApi = "generateContent";
-                    } catch (error) {
-                        console.error("Gemini generateContent retry failed.", error);
-                        geminiResponse = null;
+            const geminiInput: GeminiInput[] = [
+                ...uploadedFiles.map((file) => ({
+                    type: file.mimeType.startsWith("image/") ? "image" : "document",
+                    uri: file.uri,
+                    mime_type: file.mimeType
+                })),
+                { type: "text", text: analysisPrompt }
+            ];
+
+            if (apiKey && validGeminiModel) {
+                try {
+                    const geminiResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "x-goog-api-key": apiKey,
+                            "Api-Revision": "2026-05-20"
+                        },
+                        body: JSON.stringify({
+                            model,
+                            input: geminiInput,
+                            system_instruction: SYSTEM_INSTRUCTION,
+                            response_format: { type: "text", mime_type: "application/json", schema: responseSchema },
+                            store: false
+                        }),
+                        signal: AbortSignal.timeout(55000)
+                    });
+                    if (!geminiResponse.ok) {
+                        const detail = await geminiResponse.text().catch(() => "");
+                        geminiFailure = "Gemini principal indisponible (HTTP " + geminiResponse.status + ", modèle " + model + ").";
+                        console.error("Gemini correction API returned HTTP", geminiResponse.status,
+                            "model:", model, "detail:", detail.slice(0, 1500));
+                    } else {
+                        outputText = extractOutputText(await geminiResponse.json());
+                        correctionProvider = "Gemini";
                     }
+                } catch (error) {
+                    console.error("Gemini correction request failed.", error);
+                    geminiFailure = "Gemini principal ne répond pas ou sa réponse est invalide.";
                 }
             }
 
-            if (geminiResponse?.ok) {
+            if (!outputText && apiKey && validGeminiFallbackModel) {
                 try {
-                    const payload: unknown = await geminiResponse.json();
-                    outputText = geminiApi === "generateContent" ? extractGenerateContentText(payload) : extractOutputText(payload);
+                    console.warn("Using Gemini secondary model after primary model failed:", model, "->", fallbackModel);
+                    outputText = await requestGeminiFallback(apiKey, fallbackModel, geminiInput, responseSchema);
                     correctionProvider = "Gemini";
                 } catch (error) {
-                    console.error("Gemini primary model response could not be read.", error);
-                    geminiFailure = "La réponse du modèle Gemini principal est incomplète ou invalide.";
-                    outputText = null;
+                    console.error("Gemini secondary model fallback failed.", error);
+                    return jsonResponse({
+                        error: geminiFailure + " Le modèle Gemini de secours (" + fallbackModel +
+                            ") a également échoué. Vérifiez les quotas et la disponibilité des deux modèles."
+                    }, 502);
                 }
-            } else if (geminiResponse) {
-                const detail = await geminiResponse.text().catch(() => "");
-                geminiFailure = "Gemini principal indisponible (HTTP " + geminiResponse.status + ").";
-                console.error("Gemini primary model retry returned HTTP", geminiResponse.status, "model:", model,
-                    "detail:", detail.slice(0, 2000));
             }
-        }
-
-        if (!outputText && apiKey && validGeminiFallbackModel) {
-            try {
-                console.warn("Using Gemini secondary model after primary model failed:", model, "->", fallbackModel);
-                outputText = await requestGeminiFallback(
-                    apiKey, fallbackModel, pdfBytes, referenceWrittenBytes,
-                    referenceDocuments, analysisPrompt, responseSchema
-                );
-                correctionProvider = "Gemini";
-            } catch (error) {
-                console.error("Gemini secondary model fallback failed.", error);
-                return jsonResponse({
-                    error: geminiFailure + " Le modèle Gemini de secours (" + fallbackModel +
-                        ") a également échoué. Vérifiez les quotas gratuits et la disponibilité des deux modèles, puis réessayez."
-                }, 502);
-            }
+        } catch (error) {
+            console.error("Gemini document upload failed.", error);
+            return jsonResponse({
+                error: "Transmission sécurisée des documents à Gemini impossible : " +
+                    (error instanceof Error ? error.message : "erreur inconnue") +
+                    " Aucune pièce de référence n’a été volontairement écartée."
+            }, 502);
+        } finally {
+            if (uploadedFiles.length) await deleteGeminiFiles(apiKey, uploadedFiles);
         }
         if (!outputText || !correctionProvider) {
             return jsonResponse({
