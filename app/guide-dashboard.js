@@ -2505,7 +2505,7 @@
                     var aiFeedbackComment = [
                         'ÉVALUATION IA — SYNTHÈSE',
                         'Points forts : ' + (suggestion.strengths || []).join('\n- '),
-                        'Axes de progrès : ' + (suggestion.improvements || []).join('\\n- '),
+                        'Axes de progrès : ' + (suggestion.improvements || []).join('\n- '),
                         'Synthèse : ' + (suggestion.overall_comment || ''),
                         'Évaluation indicative — validation finale réservée à l’Officier Guide.'
                     ].join('\n\n');
