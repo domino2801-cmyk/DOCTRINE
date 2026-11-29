@@ -1811,7 +1811,9 @@
                 }
                 setStatus(status, finalReview.status === 'valide'
                     ? 'Évaluation validée et enregistrée.'
-                    : 'Évaluation enregistrée comme « à reprendre ». Aucun PDF officiel ne peut être édité avant validation.', 'success');
+                    : finalReview.status === 'en_attente'
+                        ? 'Évaluation enregistrée en attente de vérification et de validation par l’Officier Guide.'
+                        : 'Évaluation enregistrée comme « à reprendre ». Aucun PDF officiel ne peut être édité avant validation.', 'success');
 
             } else if (contextGeneration === reviewContextGeneration) {
                 setStatus(status, 'Évaluation enregistrée. Enregistrez les modifications en cours pour télécharger le compte rendu.', 'success');
