@@ -2814,7 +2814,7 @@
             link.href = url;
             link.download = finalOnly
                 ? 'Evaluation_finale_BM4_' + filename + '_Dossier_' + report.dossier + '.pdf'
-                : 'Grille_BM4_Dossier_' + filename + '_' + report.dossier +
+                : 'Compte_rendu_BM4_Dossier_' + filename + '_' + report.dossier +
                     (report.weightedGrade === null ? '_Partielle' : '_Complet_70_30') + '.pdf';
             document.body.appendChild(link);
             link.click();
@@ -2885,7 +2885,7 @@
             var hasOral = dossierReport.evaluations.some(function (item) { return item.type === 'support_oral'; });
             if (dossierReport.evaluations.length) {
                 var dossierExports = node('div', 'og-dashboard-ai-actions og-dashboard-dossier-exports');
-                var officialGridButton = node('button', 'og-dashboard-ai-action', 'Télécharger la grille BM4 officielle');
+                var officialGridButton = node('button', 'og-dashboard-ai-action', 'Télécharger le compte rendu BM4');
                 officialGridButton.type = 'button';
                 officialGridButton.addEventListener('click', function () {
                     exportDossierBm4(candidate, dossierItems, officialGridButton, false);
