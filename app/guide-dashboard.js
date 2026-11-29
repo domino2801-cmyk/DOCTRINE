@@ -2157,20 +2157,17 @@
     }
     function reviewRubric(submission) {
         if (submission.submission_type === 'support_oral') return [
-            { key: 'operatoire_forme', label: '1. Format « Opératoire » & Structuration', max: 4, group: 'form' },
-            { key: 'oral_introduction', label: '2. Introduction en cinq temps — Tension', max: 4, group: 'content' },
-            { key: 'oral_argumentaire', label: '3. Posture de Plaidoyer & Argumentation ID1/ID2/ID3', max: 6, group: 'content' },
-            { key: 'oral_conclusion', label: '4. Conclusion & Ouverture', max: 3, group: 'content' },
-            { key: 'oral_clarte_transitions_langue', label: '5. Clarté, Transitions & Langue', max: 3, group: 'content' }
+            { key: 'operatoire_forme', label: '1. Format opératoire, structuration, clarté, transitions & langue', max: 6, group: 'form' },
+            { key: 'oral_introduction', label: '2. Introduction en cinq temps — tension', max: 4, group: 'content' },
+            { key: 'oral_argumentaire', label: '3. Plaidoyer & argumentation ID1/ID2/ID3', max: 7, group: 'content' },
+            { key: 'oral_conclusion', label: '4. Conclusion & ouverture', max: 3, group: 'content' }
         ];
         return [
-            { key: 'form', label: '1. En-tête, Cadrage & Présentation', max: 2, group: 'form' },
-            { key: 'expression_ecrite_posture', label: '2. Expression écrite & Posture', max: 3, group: 'content' },
-            { key: 'introduction', label: '3. Introduction en entonnoir', max: 3, group: 'content' },
-            { key: 'problematique_criteres', label: '4. Partie 1 — Problématique & Critères', max: 3, group: 'content' },
-            { key: 'solutions', label: '5. Partie 2 — Solutions Réalisables', max: 4, group: 'content' },
-            { key: 'avis_redacteur', label: '6. Partie 3 — Avis du Rédacteur', max: 3.5, group: 'content' },
-            { key: 'conclusion_suites', label: '7. Conclusion & Suites à donner', max: 1.5, group: 'content' }
+            { key: 'form', label: '1. Forme, présentation, cadrage, expression écrite & posture', max: 6, group: 'form' },
+            { key: 'introduction', label: '2. Introduction en entonnoir', max: 3, group: 'content' },
+            { key: 'problematique_donnees', label: '3. Problématique, faits & critères de décision', max: 3, group: 'content' },
+            { key: 'solutions', label: '4. Solutions réalisables', max: 4, group: 'content' },
+            { key: 'avis_conclusion', label: '5. Avis du rédacteur, conclusion & suites à donner', max: 4, group: 'content' }
         ];
     }
     function relativeStorageUrl(signedUrl) {
@@ -2921,25 +2918,20 @@
                 var openButton = node('button', 'og-dashboard-ai-action is-primary',
                     isOral ? 'Ouvrir la fiche support oral' : 'Ouvrir la fiche de proposition');
                 openButton.type = 'button';
-                var evaluateButton = node('button', 'og-dashboard-ai-action', 'Évaluer avec la grille BM4');
-                evaluateButton.type = 'button';
                 var correctionButton = node('button', 'og-dashboard-ai-action',
                     'ÉVALUATION IA');
                 correctionButton.type = 'button';
-                [openButton, evaluateButton, correctionButton].forEach(function (button) {
+                [openButton, correctionButton].forEach(function (button) {
                     button.disabled = !submission.storage_path;
                     button.title = submission.storage_path ? button.textContent : 'Aucun PDF archivé pour cette fiche.';
                 });
                 openButton.addEventListener('click', function () {
                     openCandidatePdf(candidate, submission, openButton);
                 });
-                evaluateButton.addEventListener('click', function () {
-                    openDashboardReview(candidate, submission, false);
-                });
                 correctionButton.addEventListener('click', function () {
                     openDashboardReview(candidate, submission, true);
                 });
-                actions.append(openButton, evaluateButton, correctionButton);
+                actions.append(openButton, correctionButton);
                 card.append(actions);
                 group.append(card);
             });
