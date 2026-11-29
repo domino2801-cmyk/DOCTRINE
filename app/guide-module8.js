@@ -1343,6 +1343,20 @@
                 method: 'POST',
                 body: { submission_id: submission.id }
             });
+            if (suggestion.readable) {
+                const commentField = document.getElementById('guideReviewComment');
+                if (commentField) {
+                    const existingComment = String(commentField.value || '').split('ÉVALUATION IA — SYNTHÈSE')[0].trim();
+                    const aiFeedbackComment = [
+                        'ÉVALUATION IA — SYNTHÈSE',
+                        'Points forts : ' + (suggestion.strengths || []).join('\\n- '),
+                        'Axes de progrès : ' + (suggestion.improvements || []).join('\\n- '),
+                        'Synthèse : ' + (suggestion.overall_comment || ''),
+                        'Évaluation indicative — validation finale réservée à l’Officier Guide.'
+                    ].join('\\n\\n');
+                    commentField.value = (existingComment ? existingComment + '\\n\\n' : '') + aiFeedbackComment;
+                }
+            }
             if (generation !== aiCorrectionGeneration || !dialog.open ||
                 document.getElementById('guideReviewSubmissionId').value !== submission.id) return;
             if (suggestion.readable) {
