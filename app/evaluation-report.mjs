@@ -145,7 +145,7 @@ export function createEvaluationPdf(report) {
         text(310, cursor + 30, 13, `${report.weightedGrade} / 20`, true, COLORS.green);
         text(310, cursor + 50, 9, report.aiGenerated ? "Aucune décision — contrôle humain requis" : (report.finalReport ? "Évaluation validée par l’Officier Guide" : `Décision sur cette fiche : ${report.decision}`), true, COLORS.ink);
     } else {
-        text(310, cursor + 20, 11, report.decision, true, COLORS.ink);
+        text(310, cursor + 20, 11, report.finalReport ? "COEFFICIENTS 5 / 2" : report.decision, true, COLORS.ink);
     }
     cursor += resultHeight + 16;
 
@@ -161,7 +161,7 @@ export function createEvaluationPdf(report) {
     cursor += 8;
 
     if (Array.isArray(report.criteria) && report.criteria.length) {
-        sectionHeading(report.aiGenerated ? "ANALYSE DÉTAILLÉE — CRITÈRE PAR CRITÈRE" : "DÉTAIL DE LA GRILLE BM4");
+        sectionHeading(report.aiGenerated || report.finalReport ? "ANALYSE DÉTAILLÉE — CRITÈRE PAR CRITÈRE" : "DÉTAIL DE LA GRILLE BM4");
         report.criteria.forEach((criterion) => {
             ensureRoom(28);
             text(MARGIN, cursor, 9, criterion.label, true);
@@ -213,9 +213,11 @@ export function createEvaluationPdf(report) {
     ensureRoom(42);
     line(MARGIN, cursor, PAGE_WIDTH - MARGIN);
     cursor += 12;
-    const summaryText = hasWeightedGrade
-        ? `Évaluation enregistrée le ${report.reviewedAt}. La synthèse BM4 combine la fiche de proposition avec un coefficient 5 et la fichette orale avec un coefficient 2.`
-        : `Évaluation enregistrée le ${report.reviewedAt}. La synthèse pondérée sur coefficients 5 et 2 sera disponible après l’évaluation de l’autre fiche du dossier.`;
+    const summaryText = report.finalReport
+        ? `Synthèse finale BM4 exportée le ${report.exportedAt}. Les deux fiches ont été validées par l’Officier Guide ; pondération par coefficients 5 et 2.`
+        : hasWeightedGrade
+            ? `Évaluation enregistrée le ${report.reviewedAt}. La synthèse BM4 combine la fiche de proposition avec un coefficient 5 et la fichette orale avec un coefficient 2.`
+            : `Évaluation enregistrée le ${report.reviewedAt}. La synthèse pondérée sur coefficients 5 et 2 sera disponible après l’évaluation de l’autre fiche du dossier.`;
     paragraph(summaryText, 8);
 
     pages.forEach((page, index) => {
