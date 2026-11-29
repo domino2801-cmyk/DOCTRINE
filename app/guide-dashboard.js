@@ -2333,25 +2333,25 @@
             var feedback = node('div', 'og-dashboard-review-criterion-feedback');
             var observation = node('textarea');
             observation.rows = 2; observation.maxLength = 500;
-            observation.placeholder = criterion.key === 'form'
+            observation.placeholder = criterion.group === 'form'
                 ? 'Observation du critère Forme — obligatoire'
                 : 'Observation du critère';
             observation.dataset.rubricObservation = criterion.key;
-            observation.setAttribute('aria-label', criterion.key === 'form'
+            observation.setAttribute('aria-label', criterion.group === 'form'
                 ? 'Observation du critère Forme — obligatoire'
                 : 'Observation — ' + criterion.label);
-            observation.required = criterion.key === 'form';
+            observation.required = criterion.group === 'form';
             observation.value = String(review.rubric_observations && review.rubric_observations[criterion.key] || '');
             var evidence = node('textarea');
             evidence.rows = 2; evidence.maxLength = 300;
-            evidence.placeholder = criterion.key === 'form'
+            evidence.placeholder = criterion.group === 'form'
                 ? 'Indice documentaire du critère Forme — obligatoire (page, passage, référence)'
                 : 'Indice documentaire vérifiable';
             evidence.dataset.rubricEvidence = criterion.key;
-            evidence.setAttribute('aria-label', criterion.key === 'form'
+            evidence.setAttribute('aria-label', criterion.group === 'form'
                 ? 'Indice documentaire du critère Forme — obligatoire'
                 : 'Indice documentaire — ' + criterion.label);
-            evidence.required = criterion.key === 'form';
+            evidence.required = criterion.group === 'form';
             evidence.value = String(review.rubric_evidence && review.rubric_evidence[criterion.key] || '');
             feedback.append(observation, evidence);
             label.append(feedback);
@@ -2410,8 +2410,8 @@
                 observations[criterion.key] = String(observation && observation.value || '').trim();
                 evidence[criterion.key] = String(proof && proof.value || '').trim();
             });
-            var formFeedbackComplete = isOral ||
-                (Boolean(observations.form) && Boolean(evidence.form));
+            var firstCriterion = rubric.find(function (criterion) { return criterion.group === 'form'; });
+            var formFeedbackComplete = Boolean(firstCriterion && observations[firstCriterion.key] && evidence[firstCriterion.key]);
             return { scores: scores, observations: observations, evidence: evidence,
                 formGrade: formGrade, contentGrade: contentGrade,
                 grade: Math.round((formGrade + contentGrade) * 100) / 100,
