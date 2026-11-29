@@ -859,6 +859,9 @@ test('le compte rendu de correction IA affiche les documents réellement transmi
     assert.match(script, /Contrôles préalables et alertes à vérifier/);
     assert.match(script, /suggestion\.preliminary_checks/);
     assert.match(script, /Télécharger le rapport détaillé \(PDF\)/);
+    assert.match(script, /weightedPoints/);
+    assert.match(script, /\/ 140/);
+    assert.match(script, /moyenne pondérée/);
     assert.match(script, /suggestion\.reference_sources/);
     assert.match(script, /reference\.category/);
     assert.match(script, /reference\.name/);
