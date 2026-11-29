@@ -1374,3 +1374,12 @@ body.og-guide-entry-only #guideDashboardNav > button {
     background: #24382d;
   }
 }
+
+/* Les fiches dont l’évaluation IA est enregistrée sont repliées ; le résumé reste visible. */
+.og-dashboard-ai-details { min-width:0; }
+.og-dashboard-ai-summary { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; cursor:pointer; list-style:none; }
+.og-dashboard-ai-summary::-webkit-details-marker { display:none; }
+.og-dashboard-ai-summary::after { content:'＋'; color:#b9c9bb; font-size:14px; }
+.og-dashboard-ai-details[open] > .og-dashboard-ai-summary::after { content:'−'; }
+.og-dashboard-ai-summary > strong { color:#f2f5ee; letter-spacing:.04em; }
+.og-dashboard-ai-summary .og-dashboard-ai-state { margin-left:auto; }
