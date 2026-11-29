@@ -2288,7 +2288,7 @@
             button.textContent = originalLabel;
         }
     }
-    function openDashboardReview(candidate, submission, runCorrection) {
+    function openDashboardReview(candidate, submission, runCorrection, triggerButton) {
         if (submission.rubricFeedbackLoaded !== true) {
             setStatus('Évaluation non modifiable : les observations BM4 n’ont pas été relues intégralement. Actualisez le tableau avant de réessayer.', true);
             return;
@@ -2489,7 +2489,10 @@
             // Aucun rapport annexe ni copie du rapport dans les commentaires : la grille officielle est l’unique document.
         }
         async function runAi() {
-            status.textContent = 'Évaluation IA en cours…';
+            if (triggerButton) {
+                triggerButton.disabled = true;
+                triggerButton.textContent = 'ÉVALUATION IA en cours…';
+            }
             status.textContent = 'Analyse détaillée de la fiche avec le dossier d’exercice, les référentiels EEM/oral et les rapports du jury…';
             aiPanel.hidden = false;
             aiPanel.replaceChildren(node('p', '', 'Analyse critère par critère et vérification des références documentaires…'));
@@ -2587,8 +2590,10 @@
                     : 'Correction IA impossible : ' + error.message;
                 aiPanel.hidden = true;
             } finally {
-                correction.disabled = false;
-                correction.textContent = 'Relancer l’évaluation IA';
+                if (triggerButton) {
+                    triggerButton.disabled = false;
+                    triggerButton.textContent = 'ÉVALUATION IA';
+                }
             }
         }
         form.addEventListener('submit', function (event) {
@@ -2904,7 +2909,7 @@
                     openCandidatePdf(candidate, submission, openButton);
                 });
                 correctionButton.addEventListener('click', function () {
-                    openDashboardReview(candidate, submission, true);
+                    openDashboardReview(candidate, submission, true, correctionButton);
                 });
                 actions.append(openButton, correctionButton);
                 card.append(actions);
