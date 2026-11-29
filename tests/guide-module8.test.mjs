@@ -422,7 +422,7 @@ test("l’observation et l’indice du critère Forme sont persistés séparéme
     assert.match(script, /form_observations: formObservations/);
     assert.match(script, /form_evidence: formEvidence/);
     assert.match(script, /fiche_reviews\?select=submission_id,guide_id,grade,form_grade,content_grade,status,comment,form_observations,form_evidence/);
-    assert.match(script, /reviewByKey\.get\(String\(submission\.id\)/);
+    assert.match(script, /reviewsBySubmission\.get\(String\(submission\.id\)/);
     assert.match(script, /formObservations: saved\.form_observations/);
     assert.match(script, /formEvidence: saved\.form_evidence/);
     assert.match(script, /rubric_observations: totals\.rubricObservations/);
@@ -748,6 +748,7 @@ test("une évaluation IA enregistrée grise le bouton et la grille complète att
     assert.match(module, /function hasSavedAiEvaluation\(review\)/);
     assert.match(module, /review\.comment \|\| ''\)\.includes\(AI_REVIEW_MARKER\)/);
     assert.match(module, /select=submission_id,guide_id,grade,form_grade,content_grade,status,comment/);
+    assert.match(module, /submission\.reviews = rows\.slice\(\)/);
     assert.match(module, /review\[key\] = structured\[key\]/);
     assert.match(module, /aiAlreadySaved \? 'ÉVALUATION IA — EFFECTUÉE' : 'ÉVALUATION IA'/);
     assert.match(module, /aiButton\.disabled = !submission\.storage_path \|\| aiAlreadySaved/);
