@@ -731,7 +731,8 @@ test("la notation IA applique exactement cinq critères écrits et quatre critè
     assert.match(correctionAiFunction, /ORAL_REFERENCE_FILES/);
     assert.match(correctionAiFunction, /PRELIMINARY_CHECKS_SCHEMA/);
     assert.match(correctionAiFunction, /function parsePreliminaryChecks/);
-    assert.match(script, /downloadAiOfficialGrid/);
+    assert.match(script, /downloadAiCombinedGrid/);
+    assert.doesNotMatch(script, /downloadAiOfficialGrid/);
     assert.match(script, /createOfficialBm4Pdf/);
     assert.doesNotMatch(script, /Télécharger le rapport détaillé \\(PDF\\)/);
     assert.doesNotMatch(correctionAiFunction, /Exercice MRG — CDEC \/ EEM \/ FEMO/);
