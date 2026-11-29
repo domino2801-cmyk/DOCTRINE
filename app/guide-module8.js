@@ -1482,9 +1482,12 @@
         }).filter(Boolean);
         const proposition = evaluations.find(function (item) { return item.type === 'proposition'; });
         const oral = evaluations.find(function (item) { return item.type === 'support_oral'; });
-        const weightedGrade = proposition && oral
-            ? Math.round(((proposition.grade * 5 + oral.grade * 2) / 7) * 100) / 100
+        const weightedPoints = proposition && oral
+            ? Math.round((proposition.grade * 5 + oral.grade * 2) * 100) / 100
             : null;
+        const weightedGrade = weightedPoints === null
+            ? null
+            : Math.round((weightedPoints / 7) * 100) / 100;
         // Les points forts restent rattachés à leur fiche d'origine :
         // fiche de proposition (fiche DR) et fichette orale sont présentées séparément.
         const propositionStrengths = proposition
@@ -1518,6 +1521,7 @@
             guideName: guideBadge ? guideBadge.textContent.replace(/^Guide\s*:\s*/i, '').trim() : 'Non renseigné',
             evaluations: evaluations,
             weightedGrade: weightedGrade,
+            weightedPoints: weightedPoints,
             strengths: strengths,
             improvements: improvements,
             exportedAt: formatDate(new Date().toISOString())
