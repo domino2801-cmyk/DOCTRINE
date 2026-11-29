@@ -223,7 +223,7 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(aiFunction, /contrôle complet/);
     assert.match(aiFunction, /dossier incomplet/);
     assert.match(aiFunction, /from\("guide_candidates"\)[\s\S]*eq\("guide_id", userData\.user\.id\)[\s\S]*eq\("candidate_id", submission\.user_id\)/);
-    assert.match(aiFunction, /form_grade: \{ type: "number", minimum: 0, maximum: 2 \}/);
+    assert.match(aiFunction, /form_grade: { type: "number", minimum: 0, maximum: 6 }/);
     assert.match(aiFunction, /expression_ecrite_posture:[\s\S]*problematique_criteres:[\s\S]*avis_redacteur:[\s\S]*conclusion_suites:/);
     assert.match(aiFunction, /store: false/);
     assert.match(aiFunction, /Deno\.env\.get\("GEMINI_MODEL"\)\s*\|\|\s*DEFAULT_MODEL/);
