@@ -1243,7 +1243,7 @@
             Math.round((total * currentCoefficient + otherGrade * (7 - currentCoefficient)) * 100) / 100;
         const weightedGrade = weightedPoints === null ? null :
             Math.round((weightedPoints / 7) * 100) / 100;
-        const maxFirst = suggestion.submission_type === 'support_oral' ? 4 : 2;
+        const maxFirst = 6;
         panel.append(
             element('p', 'guide-ai-disclaimer',
                 'Évaluation indicative générée par IA — validation finale réservée à l’Officier Guide. Aucune décision définitive n’est prise par l’IA.'),
