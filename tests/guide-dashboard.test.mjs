@@ -248,8 +248,8 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /Ouvrir la fiche de proposition/);
     assert.match(script, /Ouvrir la fiche support oral/);
     assert.match(script, /Évaluer avec la grille BM4/);
-    assert.match(script, /Correction IA — Proposition/);
-    assert.match(script, /Correction IA — Fichette orale/);
+    assert.match(script, /'ÉVALUATION IA'/);
+    assert.match(script, /Évaluation indicative générée par IA/);
     assert.match(script, /openCandidatePdf\(candidate, submission/);
     assert.match(script, /openDashboardReview\(candidate, submission, false\)/);
     assert.match(script, /openDashboardReview\(candidate, submission, true\)/);
