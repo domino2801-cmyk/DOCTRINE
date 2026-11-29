@@ -12,30 +12,27 @@
             label: 'Fiche de proposition',
             coefficient: 5,
             weight: 71.43,
-            formLabel: 'En-tête, Cadrage & Présentation',
-            contentLabel: 'Expression, introduction, problématique, solutions, avis et conclusion',
+            formLabel: 'Forme, présentation, cadrage, expression écrite & posture',
+            contentLabel: 'Introduction, problématique, solutions, avis et conclusion',
             criteria: [
-                { key: 'form', label: '1. En-tête, Cadrage & Présentation', max: 2, group: 'form' },
-                { key: 'expression_ecrite_posture', label: '2. Expression écrite & Posture', max: 3, group: 'content' },
-                { key: 'introduction', label: '3. Introduction en entonnoir', max: 3, group: 'content' },
-                { key: 'problematique_criteres', label: '4. Partie 1 — Problématique & Critères', max: 3, group: 'content' },
-                { key: 'solutions', label: '5. Partie 2 — Solutions Réalisables', max: 4, group: 'content' },
-                { key: 'avis_redacteur', label: '6. Partie 3 — Avis du Rédacteur', max: 3.5, group: 'content' },
-                { key: 'conclusion_suites', label: '7. Conclusion & Suites à donner', max: 1.5, group: 'content' }
+                { key: 'form', label: '1. Forme, présentation, cadrage, expression écrite & posture', max: 6, group: 'form' },
+                { key: 'introduction', label: '2. Introduction en entonnoir', max: 3, group: 'content' },
+                { key: 'problematique_donnees', label: '3. Problématique, faits & critères de décision', max: 3, group: 'content' },
+                { key: 'solutions', label: '4. Solutions réalisables', max: 4, group: 'content' },
+                { key: 'avis_conclusion', label: '5. Avis du rédacteur, conclusion & suites à donner', max: 4, group: 'content' }
             ]
         },
         support_oral: {
             label: 'Fiche support oral',
             coefficient: 2,
             weight: 28.57,
-            formLabel: 'Format « Opératoire » & Structuration',
-            contentLabel: 'Introduction, plaidoyer, conclusion, clarté et langue',
+            formLabel: 'Format opératoire, structuration, clarté, transitions & langue',
+            contentLabel: 'Introduction, plaidoyer et conclusion',
             criteria: [
-                { key: 'operatoire_forme', label: '1. Format « Opératoire » & Structuration', max: 4, group: 'form' },
-                { key: 'oral_introduction', label: '2. Introduction en cinq temps — Tension', max: 4, group: 'content' },
-                { key: 'oral_argumentaire', label: '3. Posture de Plaidoyer & Argumentation ID1/ID2/ID3', max: 6, group: 'content' },
-                { key: 'oral_conclusion', label: '4. Conclusion & Ouverture', max: 3, group: 'content' },
-                { key: 'oral_clarte_transitions_langue', label: '5. Clarté, Transitions & Langue', max: 3, group: 'content' }
+                { key: 'operatoire_forme', label: '1. Format opératoire, structuration, clarté, transitions & langue', max: 6, group: 'form' },
+                { key: 'oral_introduction', label: '2. Introduction en cinq temps — tension', max: 4, group: 'content' },
+                { key: 'oral_argumentaire', label: '3. Plaidoyer & argumentation ID1/ID2/ID3', max: 7, group: 'content' },
+                { key: 'oral_conclusion', label: '4. Conclusion & ouverture', max: 3, group: 'content' }
             ]
         }
     };
