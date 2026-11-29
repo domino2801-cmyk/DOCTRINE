@@ -584,12 +584,12 @@ test("les points clés du jury sont cochables manuellement et conservés pour le
 
 
 test("les cases du jury sont précochées selon les notes et restent modifiables par le guide", () => {
-    assert.match(script, /form: \['p_form_pages', 'p_form_header', 'p_form_references', 'p_form_style'\]/);
+    assert.match(script, /form: \['p_form_pages', 'p_form_header', 'p_form_references'\]/);
     assert.match(script, /introduction: \['p_intro_context', 'p_intro_solution', 'p_intro_plan'\]/);
     assert.match(script, /operatoire_forme: \['oral_operatoire'\]/);
-    assert.match(script, /introduction: \['oral_introduction'\]/);
-    assert.match(script, /argumentaire: \['oral_argumentaire'\]/);
-    assert.match(script, /conclusion: \['oral_conclusion'\]/);
+    assert.match(script, /oral_introduction: \['oral_introduction'\]/);
+    assert.match(script, /oral_argumentaire: \['oral_argumentaire'\]/);
+    assert.match(script, /oral_conclusion: \['oral_conclusion'\]/);
     const oralChecklist = script.match(/support_oral: \[([\s\S]*?)\n        \]/);
     assert.ok(oralChecklist, "la checklist orale doit être définie");
     assert.equal([...oralChecklist[1].matchAll(/\{ key:/g)].length, 7,
