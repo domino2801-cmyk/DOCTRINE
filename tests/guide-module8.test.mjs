@@ -677,7 +677,7 @@ test("Gemini doit rédiger toutes les corrections écrites et orales en françai
     assert.match(correctionAiFunction, /Rédige intégralement en français/);
     assert.match(correctionAiFunction, /const RUBRIC_PROMPT = \[/);
     assert.match(correctionAiFunction, /const ORAL_RUBRIC_PROMPT = \[/);
-    assert.match(correctionAiFunction, /courte citation originale d’un document peut rester dans sa langue, avec une explication en français/i);
+    assert.match(correctionAiFunction, /Si un document source contient un passage en langue étrangère, conserve uniquement la courte citation originale strictement nécessaire comme preuve/);
 });
 
 
@@ -723,7 +723,7 @@ test("la notation IA applique les sept critères écrits et les cinq critères o
     assert.match(correctionAiFunction, /Conclusion et ouverture \/3/);
     assert.match(correctionAiFunction, /Clarté, transitions et langue \/3/);
     assert.match(correctionAiFunction, /annotation directement réutilisable par l’Officier Guide/);
-    assert.match(correctionAiFunction, /Rédaction améliorée/);
+    assert.match(correctionAiFunction, /rédaction améliorée/i);
     assert.match(correctionAiFunction, /fourchette de note indicative/);
     assert.match(correctionAiFunction, /total exact de \/20/);
     assert.match(correctionAiFunction, /EEM_REFERENCE_FILES/);
