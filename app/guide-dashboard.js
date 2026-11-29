@@ -2429,6 +2429,21 @@
             aiPanel.replaceChildren();
             aiPanel.hidden = false;
             aiPanel.append(node('h3', '', 'ÉVALUATION IA — ' + (isOral ? 'Fichette orale' : 'Fiche de proposition')));
+            aiPanel.append(node('p', 'og-dashboard-review-warning',
+                'Dossier ' + (submission.dossier || 'non renseigné') + ' · Candidat : ' + candidateName(candidate)));
+            if (suggestion.preliminary_checks) {
+                aiPanel.append(node('h4', '', 'Contrôles préalables et alertes à vérifier'));
+                [
+                    ['Anonymat', suggestion.preliminary_checks.anonymity],
+                    ['Complétude', suggestion.preliminary_checks.completeness],
+                    ['Similitudes et reprises', suggestion.preliminary_checks.similarity],
+                    ['Autres alertes', suggestion.preliminary_checks.other_alerts]
+                ].forEach(function (entry) {
+                    var check = node('article', 'og-dashboard-review-ai-criterion');
+                    check.append(node('strong', '', entry[0]), node('p', '', entry[1] || 'Non renseigné'));
+                    aiPanel.append(check);
+                });
+            }
             if (Array.isArray(suggestion.reference_sources)) {
                 aiPanel.append(node('h4', '', 'Références documentaires effectivement transmises à l’IA'));
                 var referencesList = node('ul', 'og-dashboard-ai-reference-list');
@@ -2513,6 +2528,7 @@
                             'Points forts : ' + (suggestion.strengths || []).join('; ') + '\\n' +
                             'Axes de progrès : ' + (suggestion.improvements || []).join('; '),
                         limitations: suggestion.limitations || '',
+                        preliminaryChecks: suggestion.preliminary_checks || null,
                         referenceSources: suggestion.reference_sources || [],
                         criteria: displayCriteria.map(function (criterion) {
                             return {
