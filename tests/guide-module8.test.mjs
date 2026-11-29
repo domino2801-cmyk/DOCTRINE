@@ -450,11 +450,11 @@ test("l’observation et l’indice du critère Forme sont visibles et obligatoi
     assert.match(dashboardScript, /form_evidence: isOral \? null : totals\.evidence\.form/);
 });
 
-test("la correction IA exige observation et indice pour chacun des neuf critères BM4", () => {
-    assert.match(correctionAiFunction, /criteria\.some\(\(criterion\) =>[\s\S]*!criterion\.observation\.trim\(\) \|\| !criterion\.evidence\.trim\(\)/);
-    assert.match(correctionAiFunction, /\[operatoire, introduction, argumentaire, conclusion\]\.some\(\(criterion\) =>[\s\S]*!criterion\.observation\.trim\(\) \|\| !criterion\.evidence\.trim\(\)/);
-    assert.match(correctionAiFunction, /Observation ou indice documentaire absent pour un critère de la fiche de proposition/);
-    assert.match(correctionAiFunction, /Observation ou indice documentaire absent pour un critère de la fichette orale/);
+test("la correction IA exige justification, preuve et annotation pour chaque critère des deux grilles", () => {
+    assert.match(correctionAiFunction, /criteria\.some\(\(criterion\) => !criterion\.observation \|\| !criterion\.evidence \|\| !criterion\.annotation/);
+    assert.match(correctionAiFunction, /criteria\.some\(\(criterion\) => !criterion\.observation \|\| !criterion\.evidence \|\| !criterion\.annotation/);
+    assert.match(correctionAiFunction, /Analyse, preuve ou annotation absente pour un critère de la fiche de proposition/);
+    assert.match(correctionAiFunction, /Analyse, preuve ou annotation absente pour un critère de la fichette orale/);
 });
 
 test("la migration dédiée crée les deux dictionnaires et reprend les anciennes observations Forme", async () => {
@@ -689,9 +689,9 @@ test("la correction IA exploite obligatoirement le dossier d’exercice et les r
     assert.match(correctionAiFunction, /async function getJuryReferenceDocuments/);
     assert.match(correctionAiFunction, /getSubjectReferenceDocuments\(Number\(submission\.dossier\)\)/);
     assert.match(correctionAiFunction, /juryReferences = await getJuryReferenceDocuments\(\)/);
-    assert.match(correctionAiFunction, /referenceDocuments = subjectReferences\.concat\(juryReferences\)/);
+    assert.match(correctionAiFunction, /referenceDocuments = subjectReferences\.concat\(juryReferences, eemReferences, oralReferences\)/);
     assert.match(correctionAiFunction, /reference_sources: referenceSources/);
-    assert.match(correctionAiFunction, /Exploite les trois rapports du jury pour confronter la méthode/);
+    assert.match(correctionAiFunction, /La Norme EEM est constituée collectivement des quatre documents transmis/);
     assert.match(correctionAiFunction, /inaccessible dans Google Drive/);
     assert.match(correctionAiFunction, /n’est pas un PDF exploitable/);
 });
@@ -704,8 +704,8 @@ test("la correction IA complète automatiquement les points forts et axes priori
     assert.match(correctionAiFunction, /const priorities = criteria[\s\S]*criterion\.grade < criterion\.max_grade \* 0\.85/);
     assert.match(correctionAiFunction, /strengths: feedback\.strengths/);
     assert.match(correctionAiFunction, /improvements: feedback\.improvements/);
-    assert.match(correctionAiFunction, /L’analyse ne permet pas d’établir un point fort suffisamment étayé/);
-    assert.match(correctionAiFunction, /Poursuivre l’entraînement en vérifiant la précision des arguments/);
+    assert.match(correctionAiFunction, /if \(!completedStrengths\.length && limitations\)/);
+    assert.match(correctionAiFunction, /if \(!completedImprovements\.length && overallComment\)/);
 });
 
 
