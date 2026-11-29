@@ -2815,8 +2815,7 @@
         gridContent.append(node('p', 'og-dashboard-ai-grid-kicker', 'RÉFÉRENTIEL OFFICIEL · BM4'));
         gridContent.append(node('h4', '', 'Grille interactive d’évaluation BM4'));
         gridContent.append(node('p', '', 'Évaluez la fiche de proposition (coefficient 5) et la fichette orale (coefficient 2). La moyenne pondérée est calculée sur 7 lorsque les deux fiches sont évaluées.'));
-        gridContent.append(node('p', '', 'La correction assistée par IA est disponible pour les fiches de proposition et les fichette(s) orales. Elle propose une analyse, des notes, des annotations et des axes d’amélioration selon la grille officielle.'));
-        gridContent.append(node('p', '', 'L’Officier Guide vérifie, ajuste et valide toujours l’évaluation finale. Le compte rendu PDF officiel est généré après son enregistrement.'));
+        gridContent.append(node('p', '', 'L’ÉVALUATION IA analyse les deux types de fiches selon leur grille respective. Elle justifie chaque note, cite les éléments observés, explique les insuffisances et propose des annotations et des formulations améliorées. Un rapport détaillé est téléchargeable en PDF. Cette évaluation reste indicative : la validation finale appartient exclusivement à l’Officier Guide.'));
         var gridActions = node('div', 'og-dashboard-ai-grid-actions');
         var gridOpen = node('a', 'og-dashboard-ai-grid-link is-primary', 'Ouvrir la grille (PDF)');
         gridOpen.href = 'https://domino2801-cmyk.github.io/DOCTRINE/app/grille-evaluation-synthese-bm4-interactive.pdf';
