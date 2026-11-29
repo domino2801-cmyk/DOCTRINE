@@ -163,10 +163,10 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
         read("supabase/config.toml")
     ]);
 
-    assert.match(page, /correction assistée par IA est disponible pour les fiches de proposition et les fichette/);
-    assert.match(page, /compte rendu PDF officiel est généré après son enregistrement/);
+    assert.match(page, /L’ÉVALUATION IA analyse les deux types de fiches/);
+    assert.match(page, /Un rapport détaillé peut être téléchargé/);
     assert.match(page, /id="guideAiCorrectionResult"[^>]*hidden/);
-    assert.match(script, /isOralSupport \? 'Correction IA — Fichette orale' : 'Correction IA — Proposition'/);
+    assert.match(script, /'ÉVALUATION IA'/);
     assert.match(script, /1\. Forme, Présentation & Langue/);
     assert.match(script, /suggestion\.form_evidence/);
     assert.match(script, /\/functions\/v1\/correct-fiche-ai/);
@@ -175,8 +175,8 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(aiFunction, /Deno\.env\.get\("GOOGLE_API_KEY"\)\s*\|\|\s*Deno\.env\.get\("GEMINI_API_KEY"\)/);
     assert.match(aiFunction, /submission\.submission_type !== "proposition" && submission\.submission_type !== "support_oral"/);
     assert.match(aiFunction, /form_evidence/);
-    assert.match(aiFunction, /Pour ce premier critère, obligatoire et doté d’une note sur 6/);
-    assert.match(aiFunction, /Annotation ou justification du critère Forme absente/);
+    assert.match(aiFunction, /Le premier critère est obligatoire/);
+    assert.match(aiFunction, /Annotation ou justification du premier critère écrit absente/);
     assert.match(aiFunction, /Annotation ou justification du premier critère oral absente/);
     assert.match(aiFunction, /const isOral = submission\.submission_type === "support_oral"/);
     assert.match(aiFunction, /Deno\.env\.get\("GEMINI_FALLBACK_MODEL"\)/);
@@ -257,11 +257,11 @@ test("les deux types de fiches sont identifiés, enregistrés séparément et li
         assert.match(page, /theme-color" content="#20352b"/);
         assert.match(page, /id="guideReviewForm" class="guide-review-form"/);
         assert.match(page, /id="guideReviewCriteria" class="guide-review-criteria"/);
-        assert.match(script, /weight: 70/);
-        assert.match(script, /weight: 30/);
-        assert.match(script, /key: 'form', label: '1. Forme, Présentation & Langue', max: 6/);
-        assert.match(script, /key: 'argumentaire', label: 'Argumentaire ID1 \/ ID2 \/ ID3 et preuves', max: 7/);
-        assert.match(script, /propositionGrade \* 0\.7 \+ oralGrade \* 0\.3/);
+        assert.match(script, /coefficient: 5/);
+        assert.match(script, /coefficient: 2/);
+        assert.match(script, /key: 'form', label: '1. En-tête, Cadrage & Présentation', max: 2/);
+        assert.match(script, /key: 'oral_argumentaire', label: '3. Posture de Plaidoyer & Argumentation ID1\/ID2\/ID3', max: 6/);
+        assert.match(script, /propositionGrade \* 5 \+ oralGrade \* 2/);
         assert.match(script, /rubric_scores: totals\.rubricScores/);
         assert.match(script, /weightedSynthesisGrade\(submissions, submission\.dossier\)/);
         assert.match(sql, /'rubric_scores', review\.rubric_scores/);
@@ -504,50 +504,30 @@ test("l’export final candidat est distinct et conditionné à la validation de
     assert.match(script, /guideExportFinalCandidate'\)\?\.addEventListener\('click', exportFinalCandidateEvaluation\)/);
 });
 
-test("les observations IA de la fichette affichent réellement les quatre critères, dont opératoire /6", () => {
+test("l’évaluation IA de la fichette affiche les cinq critères du nouveau barème /20", () => {
     const helperMatch = script.match(/function aiCriteriaForDisplay\(suggestion\) \{[\s\S]*?\n    \}/);
-    assert.ok(helperMatch, "le helper utilisé par le rendu des observations IA doit exister");
+    assert.ok(helperMatch, "le helper de présentation des critères IA doit exister");
     const buildCriteria = vm.runInNewContext('(' + helperMatch[0] + ')');
     const suggestion = {
         submission_type: "support_oral",
-        form_grade: 5,
-        form_observations: "Les cinq cases sont présentes, mais deux actions manquent de responsables.",
-        form_evidence: "Case 3 : absence de responsable désigné.",
-        oral_operatoire: {
-            label: "Caractère opératoire et gabarit 5 cases",
-            grade: 5,
-            max_grade: 6,
-            observation: "Les cinq cases sont présentes, mais deux actions manquent de responsables.",
-            evidence: "Case 3 : absence de responsable désigné."
-        },
         criteria: [
-            { label: "Introduction structurée en cinq points", grade: 3, max_grade: 4, observation: "Introduction incomplète.", evidence: "Page 1." },
-            { label: "Argumentaire ID1 / ID2 / ID3 et preuves", grade: 5, max_grade: 7, observation: "ID2 manque de preuve.", evidence: "Case 4." },
-            { label: "Conclusion", grade: 2, max_grade: 3, observation: "Conclusion présente.", evidence: "Case 5." }
+            { label: "Format opératoire", grade: 3, max_grade: 4, annotation: "Rendre le support plus visuel." },
+            { label: "Introduction en cinq temps", grade: 3, max_grade: 4 },
+            { label: "Plaidoyer ID1/ID2/ID3", grade: 4, max_grade: 6 },
+            { label: "Conclusion et ouverture", grade: 2, max_grade: 3 },
+            { label: "Clarté, transitions et langue", grade: 2, max_grade: 3 }
         ]
     };
     const displayed = buildCriteria(suggestion);
-    assert.equal(displayed.length, 4);
-    assert.match(displayed[0].label, /Caractère opératoire/);
-    assert.equal(displayed[0].grade, 5);
-    assert.equal(displayed[0].max_grade, 6);
-    assert.match(displayed[0].observation, /responsables/);
-    assert.match(displayed[0].evidence, /Case 3/);
-    assert.deepEqual(Array.from(displayed, item => item.label), [
-        "Caractère opératoire et gabarit 5 cases",
-        "Introduction structurée en cinq points",
-        "Argumentaire ID1 / ID2 / ID3 et preuves",
-        "Conclusion"
-    ]);
-    assert.match(script, /aiCriteriaForDisplay\(suggestion\)\.forEach/);
-    assert.match(script, /element\('li', 'guide-ai-criterion-card'\)/);
-    assert.match(script, /element\('strong', 'guide-ai-criterion-title'/);
-    assert.match(script, /element\('p', 'guide-ai-criterion-observation'/);
-    assert.match(script, /element\('p', 'guide-ai-criterion-evidence'/);
-    assert.match(styles, /\.guide-ai-criteria li\.guide-ai-criterion-card\s*\{[\s\S]*?border-left: 3px solid #d9a95f;[\s\S]*?border-radius: 8px;/);
-    assert.match(styles, /\.guide-ai-criteria \.guide-ai-criterion-title/);
-    assert.match(styles, /\.guide-ai-criteria \.guide-ai-criterion-observation/);
-    assert.match(styles, /\.guide-ai-criteria \.guide-ai-criterion-evidence/);
+    assert.equal(displayed.length, 5);
+    assert.equal(displayed[0].max_grade, 4);
+    assert.equal(displayed[2].max_grade, 6);
+    assert.deepEqual(Array.from(displayed, item => item.max_grade), [4, 4, 6, 3, 3]);
+    assert.match(script, /Justification de la note/);
+    assert.match(script, /Annotation proposée à l’Officier Guide/);
+    assert.match(script, /Rédaction améliorée/);
+    assert.match(script, /Télécharger le rapport détaillé \(PDF\)/);
+    assert.match(script, /validation finale réservée à l’Officier Guide/);
 });
 
 test("les axes d’amélioration sont séparés et exclus des synthèses et comparaisons", () => {
