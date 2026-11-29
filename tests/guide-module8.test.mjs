@@ -592,13 +592,13 @@ test("les cases du jury sont précochées selon les notes et restent modifiables
     assert.match(script, /conclusion: \['oral_conclusion'\]/);
     const oralChecklist = script.match(/support_oral: \[([\s\S]*?)\n        \]/);
     assert.ok(oralChecklist, "la checklist orale doit être définie");
-    assert.equal([...oralChecklist[1].matchAll(/\{ key:/g)].length, 4,
-        "la fichette orale doit afficher exactement les quatre critères officiels");
-    assert.match(oralChecklist[1], /gabarit des cinq cases \(\/6\)/);
-    assert.match(oralChecklist[1], /cinq points attendus \(\/4\)/);
-    assert.match(oralChecklist[1], /ID1 \/ ID2 \/ ID3 et preuves vérifiables \(\/7\)/);
-    assert.match(oralChecklist[1], /orientée vers la décision ou les suites à donner \(\/3\)/);
-    assert.doesNotMatch(oralChecklist[1], /copier-coller|langue|chronométrage|paperboard|lecture/);
+    assert.equal([...oralChecklist[1].matchAll(/\{ key:/g)].length, 7,
+        "la checklist orale doit couvrir les cinq critères et leurs points de vérification");
+    assert.match(oralChecklist[1], /Format opératoire/);
+    assert.match(oralChecklist[1], /cinq temps/);
+    assert.match(oralChecklist[1], /ID1 \/ ID2 \/ ID3/);
+    assert.match(oralChecklist[1], /ouverture/);
+    assert.match(oralChecklist[1], /langue/);
     assert.match(script, /const initial = hasSavedChecklist\s*\?\s*saved\s*:\s*automaticJuryChecklist/);
     assert.match(script, /checklist\.some\(function \(item\) \{\s+return Object\.prototype\.hasOwnProperty\.call\(saved, item\.key\);/);
     assert.match(script, /if \(input\.dataset\.juryManual === 'true'\) return/);
@@ -709,15 +709,23 @@ test("la correction IA complète automatiquement les points forts et axes priori
 });
 
 
-test("la notation de la fiche de proposition intègre les conseils de rédaction dans les cinq critères sans modifier les barèmes", () => {
-    assert.match(correctionAiFunction, /CALCUL DÉTAILLÉ DES NOTES/);
-    assert.ok(correctionAiFunction.includes("Forme, présentation et langue (/6) :"));
-    assert.ok(correctionAiFunction.includes("l'orthographe, la grammaire et la syntaxe (/1,5)"));
-    assert.match(correctionAiFunction, /Introduction \(\/3\)[\s\S]*idée maîtresse répondant directement à la question/);
-    assert.match(correctionAiFunction, /Problématique et données \(\/3\)[\s\S]*idée directrice \(ID\) et idées secondaires \(IS\)/);
-    assert.match(correctionAiFunction, /Solutions réalisables \(\/4\)[\s\S]*regroupées par grands types au-delà de trois solutions/);
-    assert.match(correctionAiFunction, /Avis et conclusion \(\/4\)[\s\S]*La conclusion séparée est facultative/);
-    assert.match(correctionAiFunction, /ne pas contredire les orientations explicites du chef/);
-    assert.match(correctionAiFunction, /sans appliquer le coefficient de 70 %/);
-    assert.match(correctionAiFunction, /const ORAL_RUBRIC_PROMPT/);
+test("la notation IA applique les sept critères écrits et les cinq critères oraux sans les modifier", () => {
+    assert.match(correctionAiFunction, /En-tête, Cadrage & Présentation \/2/);
+    assert.match(correctionAiFunction, /Expression écrite & Posture \/3/);
+    assert.match(correctionAiFunction, /Introduction en entonnoir \/3/);
+    assert.match(correctionAiFunction, /Partie 1 — Problématique & Critères \/3/);
+    assert.match(correctionAiFunction, /Partie 2 — Solutions Réalisables \/4/);
+    assert.match(correctionAiFunction, /Partie 3 — Avis du Rédacteur \/3,5/);
+    assert.match(correctionAiFunction, /Conclusion & Suites à donner \/1,5/);
+    assert.match(correctionAiFunction, /Format « Opératoire » et structuration \/4/);
+    assert.match(correctionAiFunction, /Introduction en cinq temps — tension \/4/);
+    assert.match(correctionAiFunction, /Posture de plaidoyer et argumentation ID1\/ID2\/ID3 \/6/);
+    assert.match(correctionAiFunction, /Conclusion et ouverture \/3/);
+    assert.match(correctionAiFunction, /Clarté, transitions et langue \/3/);
+    assert.match(correctionAiFunction, /Annotation directement réutilisable par l’Officier Guide/);
+    assert.match(correctionAiFunction, /Rédaction améliorée/);
+    assert.match(correctionAiFunction, /fourchette de note indicative/);
+    assert.match(correctionAiFunction, /total exact de \/20/);
+    assert.match(correctionAiFunction, /EEM_REFERENCE_FILES/);
+    assert.match(correctionAiFunction, /ORAL_REFERENCE_FILES/);
 });
