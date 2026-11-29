@@ -2546,12 +2546,13 @@
                 return;
             }
             var totals = collectScores();
-            if (!isOral && (!totals.observations.form || !totals.evidence.form)) {
-                status.textContent = 'Pour le critère Forme, renseignez obligatoirement une observation et un indice documentaire vérifiable (page, passage ou référence).';
-                var formObservationInput = criteria.querySelector('[data-rubric-observation="form"]');
-                var formEvidenceInput = criteria.querySelector('[data-rubric-evidence="form"]');
-                if (formObservationInput && !formObservationInput.value.trim()) formObservationInput.focus();
-                else if (formEvidenceInput) formEvidenceInput.focus();
+            var firstCriterion = rubric.find(function (item) { return item.group === 'form'; });
+            if (firstCriterion && (!totals.observations[firstCriterion.key] || !totals.evidence[firstCriterion.key])) {
+                status.textContent = 'Pour le premier critère, renseignez obligatoirement une annotation et un indice documentaire vérifiable (page, passage ou référence).';
+                var firstObservationInput = criteria.querySelector('[data-rubric-observation="' + firstCriterion.key + '"]');
+                var firstEvidenceInput = criteria.querySelector('[data-rubric-evidence="' + firstCriterion.key + '"]');
+                if (firstObservationInput && !firstObservationInput.value.trim()) firstObservationInput.focus();
+                else if (firstEvidenceInput) firstEvidenceInput.focus();
                 return;
             }
             if (!totals.complete) {
