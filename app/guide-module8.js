@@ -1300,58 +1300,6 @@
         // Le résultat IA est exporté uniquement dans la grille PDF officielle.
     }
 
-    async function downloadAiOfficialGrid(suggestion, candidate, submission) {
-        const rubric = rubricFor(submission);
-        const scores = {}, observations = {}, evidence = {};
-        rubric.criteria.forEach(function (criterion, index) {
-            const item = (suggestion.criteria || [])[index] || {};
-            scores[criterion.key] = Number(item.grade || 0);
-            observations[criterion.key] = String(item.observation || '').trim();
-            evidence[criterion.key] = String(item.evidence || '').trim();
-        });
-        const isOral = submission.submission_type === 'support_oral';
-        const label = isOral ? 'FICHE SUPPORT ORAL' : 'FICHE DE PROPOSITION';
-        const evaluation = {
-            type: submission.submission_type,
-            label: rubric.label,
-            grade: Number(suggestion.total_grade || 0),
-            rubricScores: scores,
-            rubricObservations: observations,
-            rubricEvidence: evidence,
-            criteria: rubric.criteria.map(function (criterion) {
-                return { key: criterion.key, label: criterion.label, max_grade: criterion.max };
-            }),
-            formObservations: suggestion.form_observations || '',
-            formEvidence: suggestion.form_evidence || '',
-            comment: 'ÉVALUATION INDICATIVE IA — validation finale réservée à l’Officier Guide.\n' +
-                (suggestion.overall_comment || '')
-        };
-        const report = {
-            candidateName: candidateName(candidate),
-            specialty: candidate.candidate?.specialty || '',
-            dossier: String(submission.dossier || ''),
-            subject: submission.subject || submission.title || 'Évaluation BM4',
-            guideName: document.getElementById('guideIdentityBadge')?.textContent || 'Officier Guide',
-            evaluations: [evaluation],
-            weightedGrade: null,
-            strengths: 'FICHE DR — ' + label + '\n' + (suggestion.strengths || []).join('\n'),
-            improvements: 'FICHE DR — ' + label + '\n' + (suggestion.improvements || []).join('\n'),
-            exportedAt: new Date().toLocaleString('fr-FR')
-        };
-        const { createOfficialBm4Pdf } = await import('./bm4-official-pdf.mjs');
-        const pdf = await createOfficialBm4Pdf(report);
-        const url = URL.createObjectURL(pdf);
-        const link = element('a');
-        const safeCandidate = String(report.candidateName || 'candidat')
-            .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-');
-        link.href = url;
-        link.download = 'Grille_BM4_Evaluation_IA_' + safeCandidate + '_Dossier_' + report.dossier + '.pdf';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    }
-
     async function runAiCorrection(candidate, submission, button) {
         const generation = openReview(candidate, submission);
         const status = document.getElementById('guideReviewStatus');
@@ -1418,7 +1366,6 @@
                 }
             }
             renderAiCorrection(suggestion);
-            if (suggestion.readable) await downloadAiOfficialGrid(suggestion, candidate, submission);
             setStatus(status, suggestion.readable
                 ? 'Évaluation indicative générée. Vérifiez chaque justification, annotation et note ; la validation finale reste réservée à l’Officier Guide.'
                 : 'Le PDF ne peut pas être évalué automatiquement. Vérifiez-le manuellement.',
