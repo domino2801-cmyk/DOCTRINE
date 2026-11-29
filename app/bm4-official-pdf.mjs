@@ -324,7 +324,7 @@ export async function createOfficialBm4Pdf(report, options = {}) {
         setFieldText('bilan_oral', 'Fichette orale non encore validée.');
     }
 
-    // Le modèle PDF porte déjà les libellés, les pondérations 70/30 et le suffixe /20.
+    // Le modèle PDF porte les libellés de pondération ; la moyenne calculée par l’application est injectée dans le champ dédié.
     // Le champ ne reçoit que la valeur numérique pour éviter les doublons visuels.
     setFieldText('moyenne_globale', report.weightedGrade === null
         ? 'En attente de la validation des deux fiches'
