@@ -258,6 +258,11 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /ogDashboardReviewDialog/);
     assert.match(script, /relativeStorageUrl\(signedUrl\)/);
     assert.match(script, /window\.top\.DoctrineViewer/);
+    const openPdfStart = script.indexOf('async function openCandidatePdf');
+    const openPdfEnd = script.indexOf('function openDashboardReview', openPdfStart);
+    const openPdf = script.slice(openPdfStart, openPdfEnd);
+    assert.ok(openPdf.indexOf('window.top && window.top.DoctrineViewer') < openPdf.indexOf('window.parent && window.parent.DoctrineViewer'));
+    assert.match(openPdf, /await viewer\.openSignedPdf\(relativeStorageUrl\(signedUrl\), title, '8'\)/);
     assert.match(viewerScript, /panneau\.style\.zIndex = '2147483647'/);
     assert.match(viewerScript, /panneau\.focus\(\{ preventScroll: true \}\)/);
     assert.match(viewerCss, /z-index:\s*2147483647/);
