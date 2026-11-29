@@ -736,5 +736,15 @@ test("la notation IA applique les sept critères écrits et les cinq critères o
     assert.match(correctionAiFunction, /ORAL_PRESENTATION_REFERENCE/);
     assert.match(correctionAiFunction, /id: "1KVGDa829SW7MsuLH1wU2Bjd_2eqI3S3W"/);
     assert.match(correctionAiFunction, /EEM_APPLICATION_EXAMPLE/);
+    assert.match(correctionAiFunction, /PRELIMINARY_CHECKS_SCHEMA/);
+    assert.match(correctionAiFunction, /anonymity: \{ type: "string" \}/);
+    assert.match(correctionAiFunction, /completeness: \{ type: "string" \}/);
+    assert.match(correctionAiFunction, /similarity: \{ type: "string" \}/);
+    assert.match(correctionAiFunction, /function parsePreliminaryChecks/);
+    assert.match(correctionAiFunction, /CONTRÔLES PRÉALABLES/);
+    assert.match(correctionAiFunction, /ne prononce jamais une élimination/);
+    assert.match(script, /suggestion\.preliminary_checks/);
+    assert.match(script, /Télécharger le rapport détaillé \(PDF\)/);
+    assert.match(script, /preliminaryChecks: suggestion\.preliminary_checks/);
     assert.match(correctionAiFunction, /Exercice MRG — CDEC \/ EEM \/ FEMO/);
 });
