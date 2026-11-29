@@ -138,18 +138,18 @@ export function createEvaluationPdf(report) {
     const hasWeightedGrade = Boolean(report.weightedGrade);
     const resultHeight = hasWeightedGrade ? 78 : 62;
     rectangle(MARGIN, cursor, PAGE_WIDTH - MARGIN * 2, resultHeight, COLORS.paleGreen);
-    text(MARGIN + 14, cursor + 10, 9, report.aiGenerated ? "NOTE INDICATIVE PROPOSÉE PAR L’IA" : (report.finalReport ? "MOYENNE GÉNÉRALE BM4" : `NOTE DE LA FICHE (${report.weightPercent || 70} % DU TOTAL)`), true, COLORS.green);
+    text(MARGIN + 14, cursor + 10, 9, report.aiGenerated ? "NOTE INDICATIVE PROPOSÉE PAR L’IA" : (report.finalReport ? "MOYENNE GÉNÉRALE BM4" : (report.rubricReport ? "NOTE DE LA FICHE — BARÈME ACTUEL /20" : `NOTE DE LA FICHE (${report.weightPercent || 70} % DU TOTAL)`)), true, COLORS.green);
     text(MARGIN + 14, cursor + 28, 17, `${report.finalGrade} / 20`, true, COLORS.green);
     if (hasWeightedGrade) {
         text(310, cursor + 12, 9, report.weightingLabel || (report.finalReport ? "COEFFICIENTS 5 / 2" : "SYNTHÈSE PONDÉRÉE"), true, COLORS.green);
         text(310, cursor + 30, 13, `${report.weightedGrade} / 20`, true, COLORS.green);
         text(310, cursor + 50, 9, report.aiGenerated ? (report.weightedPoints !== null && report.weightedPoints !== undefined ? `Total pondéré : ${report.weightedPoints} / 140 · indicatif` : "Synthèse pondérée en attente de l’autre fiche") : (report.finalReport ? "Évaluation validée par l’Officier Guide" : `Décision sur cette fiche : ${report.decision}`), true, COLORS.ink);
     } else {
-        text(310, cursor + 20, 11, report.aiGenerated ? "Aucune décision — contrôle humain requis" : (report.finalReport ? (report.weightedPoints !== null && report.weightedPoints !== undefined ? `Total pondéré : ${report.weightedPoints} / 140` : "COEFFICIENTS 5 / 2") : report.decision), true, COLORS.ink);
+        text(310, cursor + 20, 11, report.aiGenerated ? "Aucune décision — contrôle humain requis" : (report.finalReport ? (report.weightedPoints !== null && report.weightedPoints !== undefined ? `Total pondéré : ${report.weightedPoints} / 140` : "COEFFICIENTS 5 / 2") : (report.rubricReport ? "Évaluation validée par l’Officier Guide" : report.decision)), true, COLORS.ink);
     }
     cursor += resultHeight + 16;
 
-    if (!report.aiGenerated && !report.finalReport) {
+    if (!report.aiGenerated && !report.finalReport && !report.rubricReport) {
         [
             [report.formLabel || "Forme", `${report.formGrade} / 6`],
             [report.contentLabel || "Fond", `${report.contentGrade} / 14`]
@@ -175,7 +175,7 @@ export function createEvaluationPdf(report) {
     }
 
     if (Array.isArray(report.criteria) && report.criteria.length) {
-        sectionHeading(report.aiGenerated || report.finalReport ? "ANALYSE DÉTAILLÉE — CRITÈRE PAR CRITÈRE" : "DÉTAIL DE LA GRILLE BM4");
+        sectionHeading(report.aiGenerated || report.finalReport || report.rubricReport ? "ANALYSE DÉTAILLÉE — CRITÈRE PAR CRITÈRE" : "DÉTAIL DE LA GRILLE BM4");
         report.criteria.forEach((criterion) => {
             ensureRoom(28);
             text(MARGIN, cursor, 9, criterion.label, true);
@@ -229,6 +229,8 @@ export function createEvaluationPdf(report) {
     cursor += 12;
     const summaryText = report.finalReport
         ? `Synthèse finale BM4 exportée le ${report.exportedAt}. Les deux fiches ont été validées par l’Officier Guide ; pondération par coefficients 5 et 2.`
+        : report.rubricReport
+            ? `Compte rendu de la fiche ${report.submissionLabel}, validée par l’Officier Guide le ${report.reviewedAt}. La synthèse pondérée sera disponible après validation de l’autre fiche.`
         : hasWeightedGrade
             ? `Évaluation enregistrée le ${report.reviewedAt}. La synthèse BM4 combine la fiche de proposition avec un coefficient 5 et la fichette orale avec un coefficient 2.`
             : `Évaluation enregistrée le ${report.reviewedAt}. La synthèse pondérée sur coefficients 5 et 2 sera disponible après l’évaluation de l’autre fiche du dossier.`;
