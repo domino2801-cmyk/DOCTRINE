@@ -202,8 +202,9 @@ function observationFor(comment, label, fallback = '') {
     return fallbackText;
 }
 function formatDebriefSection(value) {
-    return String(value ?? '')
-        // Convertit les séquences de caractères « \n » en vrais retours à la ligne.
+    const source = Array.isArray(value) ? value.join('\n\n') : String(value ?? '');
+    return source
+        // Convertit les séquences de caractères « \\n » en vrais retours à la ligne.
         .replace(/\\r\\n|\\n|\\r/g, '\n')
         // Le PDF possède déjà son propre intitulé : on retire le préfixe redondant.
         .split('\n')
@@ -212,7 +213,6 @@ function formatDebriefSection(value) {
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 }
-
 function evaluationByType(report, type) {
     return (report.evaluations || []).find((evaluation) => evaluation.type === type) || null;
 }
