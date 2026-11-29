@@ -797,34 +797,45 @@
                 try {
                     const structuredReviews = await api('/rest/v1/fiche_reviews?select=submission_id,guide_id,grade,form_grade,content_grade,status,comment,form_observations,form_evidence,rubric_scores,rubric_observations,rubric_evidence&submission_id=in.(' +
                         submissionIds.map(encodeURIComponent).join(',') + ')');
-                    const reviewByKey = new Map((Array.isArray(structuredReviews) ? structuredReviews : []).map(function (review) {
-                        return [String(review.submission_id) + ':' + String(review.guide_id), review];
-                    }));
+                    const structuredRows = Array.isArray(structuredReviews) ? structuredReviews : [];
+                    const reviewsBySubmission = new Map();
+                    structuredRows.forEach(function (review) {
+                        const key = String(review.submission_id);
+                        if (!reviewsBySubmission.has(key)) reviewsBySubmission.set(key, []);
+                        reviewsBySubmission.get(key).push(review);
+                    });
                     candidates.forEach(function (candidate) {
                         (candidate.doctrine?.submissions || []).forEach(function (submission) {
-                            const reviews = submission.reviews || [];
-                            const missingStructuredReview = reviews.some(function (review) {
-                                return !reviewByKey.has(String(submission.id) + ':' + String(review.guide_id));
-                            });
-                            submission.rubricFeedbackLoaded = !missingStructuredReview;
-                            reviews.forEach(function (review) {
-                                const structured = reviewByKey.get(String(submission.id) + ':' + String(review.guide_id));
-                                if (structured) {
-                                    // Le RPC de cohorte peut omettre certains champs de la fiche_reviews.
-                                    // On relit donc aussi la note, le statut et le commentaire persistés
-                                    // afin de détecter correctement une évaluation IA après enregistrement.
-                                    ['grade', 'form_grade', 'content_grade', 'status', 'comment', 'rubric_scores']
-                                        .forEach(function (key) {
-                                            if (structured[key] !== undefined && structured[key] !== null) {
-                                                review[key] = structured[key];
-                                            }
-                                        });
-                                    review.form_observations = structured.form_observations || '';
-                                    review.form_evidence = structured.form_evidence || '';
-                                    review.rubric_observations = structured.rubric_observations || {};
-                                    review.rubric_evidence = structured.rubric_evidence || {};
-                                }
-                            });
+                            const rows = reviewsBySubmission.get(String(submission.id)) || [];
+                            const reviews = Array.isArray(submission.reviews) ? submission.reviews : [];
+                            // Le RPC de cohorte peut ne pas inclure les avis dans submission.reviews.
+                            // La requête REST est déjà filtrée par les droits RLS du guide connecté :
+                            // on rattache donc les avis visibles à leur fiche, même si le RPC a omis guide_id.
+                            if (!reviews.length && rows.length) {
+                                submission.reviews = rows.slice();
+                            } else {
+                                reviews.forEach(function (review) {
+                                    const structured = rows.find(function (row) {
+                                        return String(row.guide_id) === String(review.guide_id);
+                                    }) || (rows.length === 1 ? rows[0] : null);
+                                    if (structured) {
+                                        ['grade', 'form_grade', 'content_grade', 'status', 'comment',
+                                            'rubric_scores', 'jury_checklist', 'reviewed_at']
+                                            .forEach(function (key) {
+                                                if (structured[key] !== undefined && structured[key] !== null) {
+                                                    review[key] = structured[key];
+                                                }
+                                            });
+                                        review.guide_id = review.guide_id || structured.guide_id;
+                                        review.form_observations = structured.form_observations || '';
+                                        review.form_evidence = structured.form_evidence || '';
+                                        review.rubric_observations = structured.rubric_observations || {};
+                                        review.rubric_evidence = structured.rubric_evidence || {};
+                                    }
+                                });
+                            }
+                            submission.rubricFeedbackLoaded = rows.length > 0 ||
+                                reviews.length === 0;
                         });
                     });
                     const incomplete = candidates.some(function (candidate) {
