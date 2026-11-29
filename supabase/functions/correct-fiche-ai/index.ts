@@ -198,8 +198,19 @@ function completeFeedback(
     return { strengths: completedStrengths, improvements: completedImprovements };
 }
 
+function parsePreliminaryChecks(value: unknown) {
+    if (!isRecord(value)) throw new Error("Réponse Gemini invalide : contrôles préalables absents.");
+    return {
+        anonymity: boundedText(value.anonymity, "contrôle d’anonymat", 900),
+        completeness: boundedText(value.completeness, "contrôle de complétude", 900),
+        similarity: boundedText(value.similarity, "contrôle des similitudes", 1200),
+        other_alerts: boundedText(value.other_alerts, "autres alertes", 900)
+    };
+}
+
 function parseCorrection(value: unknown) {
     if (!isRecord(value) || typeof value.readable !== "boolean") throw new Error("Réponse Gemini invalide.");
+    const preliminaryChecks = parsePreliminaryChecks(value.preliminary_checks);
     if (!Array.isArray(value.strengths) || !Array.isArray(value.improvements) ||
         value.strengths.length > 8 || value.improvements.length > 8) throw new Error("Réponse Gemini invalide : observations.");
 
@@ -241,6 +252,7 @@ function parseCorrection(value: unknown) {
     if (total > 20) throw new Error("La somme des notes dépasse le barème écrit /20.");
     return {
         readable: value.readable, limitations: boundedText(value.limitations, "limitations", 1000),
+        preliminary_checks: preliminaryChecks,
         form_grade: formGrade, form_observations: formObservations, form_evidence: formEvidence,
         form_justification: formDetails.justification, form_weaknesses: formDetails.weaknesses,
         form_annotation: formDetails.annotation, form_improved_wording: formDetails.improved_wording,
@@ -254,6 +266,7 @@ function parseCorrection(value: unknown) {
 
 function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
     if (!isRecord(value) || typeof value.readable !== "boolean") throw new Error("Réponse Gemini orale invalide.");
+    const preliminaryChecks = parsePreliminaryChecks(value.preliminary_checks);
     if (!Array.isArray(value.strengths) || !Array.isArray(value.improvements) ||
         value.strengths.length > 8 || value.improvements.length > 8) throw new Error("Réponse Gemini orale invalide : observations.");
     const criteria = [
@@ -279,7 +292,7 @@ function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
     const total = Math.round(criteria.reduce((sum, item) => sum + item.grade, 0) * 100) / 100;
     if (total > 20) throw new Error("La somme des notes dépasse le barème oral /20.");
     return {
-        readable: value.readable, limitations,
+        readable: value.readable, limitations, preliminary_checks: preliminaryChecks,
         form_grade: criteria[0].grade, form_observations: criteria[0].observation,
         form_evidence: criteria[0].evidence, form_justification: criteria[0].justification,
         form_weaknesses: criteria[0].weaknesses, form_annotation: criteria[0].annotation,
