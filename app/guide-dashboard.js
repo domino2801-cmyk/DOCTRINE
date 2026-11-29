@@ -2489,8 +2489,7 @@
             // Aucun rapport annexe ni copie du rapport dans les commentaires : la grille officielle est l’unique document.
         }
         async function runAi() {
-            correction.disabled = true;
-            correction.textContent = 'Évaluation détaillée en cours…';
+            status.textContent = 'Évaluation IA en cours…';
             status.textContent = 'Analyse détaillée de la fiche avec le dossier d’exercice, les référentiels EEM/oral et les rapports du jury…';
             aiPanel.hidden = false;
             aiPanel.replaceChildren(node('p', '', 'Analyse critère par critère et vérification des références documentaires…'));
@@ -2576,8 +2575,6 @@
                     } catch (pdfError) {
                         status.textContent = 'Évaluation IA réalisée, mais le remplissage de la grille PDF officielle a échoué : ' +
                             (pdfError.message || pdfError);
-                        correction.disabled = false;
-                        correction.textContent = 'ÉVALUATION IA';
                         return;
                     }
                 }
