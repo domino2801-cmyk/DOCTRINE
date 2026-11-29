@@ -1142,7 +1142,7 @@
         const downloadButton = document.getElementById('guideDownloadReview');
         if (downloadButton) downloadButton.hidden = !savedReviewReport || !savedReviewReport.evaluations.length;
         const finalExportButton = document.getElementById('guideExportFinalCandidate');
-        if (finalExportButton) finalExportButton.hidden = !savedReviewReport || savedReviewReport.weightedGrade === null;
+        if (finalExportButton) finalExportButton.hidden = !savedReviewReport || !savedReviewReport.candidateName || savedReviewReport.weightedGrade === null;
         refreshAiCombinedGridButton(candidate, submission);
         const saveButton = document.querySelector('#guideReviewForm button[type="submit"]');
         if (saveButton) saveButton.disabled = false;
@@ -1560,8 +1560,12 @@
         const oral = dossier.find(function (item) { return item.submission_type === 'support_oral'; });
         const propositionSaved = hasSavedAiEvaluation((proposition?.reviews || [])[0]);
         const oralSaved = hasSavedAiEvaluation((oral?.reviews || [])[0]);
-        button.hidden = !(propositionSaved && oralSaved);
-        button.disabled = !(propositionSaved && oralSaved);
+        const hasPseudonym = Boolean(candidatePseudonym(candidate.candidate));
+        button.hidden = !(propositionSaved && oralSaved && hasPseudonym);
+        button.disabled = !(propositionSaved && oralSaved && hasPseudonym);
+        button.title = hasPseudonym
+            ? 'Télécharger la grille officielle préremplie à partir des deux évaluations IA enregistrées.'
+            : 'Le pseudonyme du candidat doit être renseigné dans son profil pour nommer la grille.';
     }
 
     async function downloadAiCombinedGrid() {
@@ -1660,7 +1664,8 @@
         const button = document.getElementById('guideExportFinalCandidate');
         const status = document.getElementById('guideReviewStatus');
         if (!savedReviewReport || !button) return;
-        if (savedReviewReport.weightedGrade === null ||
+        if (!savedReviewReport.candidateName ||
+            savedReviewReport.weightedGrade === null ||
             !savedReviewReport.evaluations.some(function (item) { return item.type === 'proposition'; }) ||
             !savedReviewReport.evaluations.some(function (item) { return item.type === 'support_oral'; })) {
             setStatus(status, 'L’évaluation finale nécessite la validation de la fiche de proposition et de la fichette orale.', 'error');
@@ -1780,7 +1785,7 @@
                 }
                 const finalExportButton = document.getElementById('guideExportFinalCandidate');
                 if (finalExportButton) {
-                    finalExportButton.hidden = !savedReviewReport || savedReviewReport.weightedGrade === null;
+                    finalExportButton.hidden = !savedReviewReport || !savedReviewReport.candidateName || savedReviewReport.weightedGrade === null;
                 }
                 setStatus(status, finalReview.status === 'valide'
                     ? 'Évaluation validée et enregistrée.'
