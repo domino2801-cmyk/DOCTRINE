@@ -2362,11 +2362,11 @@
         });
         decision.value = review.status === 'a_reprendre' ? 'a_reprendre' : 'valide';
         decisionLabel.append(decision);
-        var formObservationLabel = node('label', 'og-dashboard-review-field', 'Observation du critère Forme — obligatoire');
+        var formObservationLabel = node('label', 'og-dashboard-review-field', isOral ? 'Observation du critère Format opératoire — obligatoire' : 'Observation du critère Forme — obligatoire');
         var formObservation = node('textarea'); formObservation.rows = 3; formObservation.maxLength = 3000;
         formObservation.value = review.form_observations || '';
         formObservationLabel.append(formObservation);
-        var formEvidenceLabel = node('label', 'og-dashboard-review-field', 'Indice documentaire du critère Forme');
+        var formEvidenceLabel = node('label', 'og-dashboard-review-field', isOral ? 'Indice documentaire du critère Format opératoire' : 'Indice documentaire du critère Forme');
         var formEvidence = node('textarea'); formEvidence.rows = 2; formEvidence.maxLength = 1500;
         formEvidence.value = review.form_evidence || '';
         formEvidenceLabel.append(formEvidence);
@@ -2380,10 +2380,7 @@
         var actions = node('div', 'og-dashboard-review-actions');
         var save = node('button', 'og-dashboard-ai-action is-primary', 'Enregistrer l’évaluation');
         save.type = 'submit';
-        var correction = node('button', 'og-dashboard-ai-action', 'Lancer la correction IA');
-        correction.type = 'button';
-        correction.addEventListener('click', runAi);
-        actions.append(correction, save);
+        actions.append(save);
         form.append(intro, aiPanel, criteria, total, decisionLabel,
             formObservationLabel, formEvidenceLabel, commentLabel, status, actions);
         dialog.append(heading, form);
