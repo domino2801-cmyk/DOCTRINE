@@ -526,8 +526,7 @@ test("l’évaluation IA de la fichette affiche les cinq critères du nouveau ba
     assert.equal(displayed[2].max_grade, 6);
     assert.deepEqual(Array.from(displayed, item => item.max_grade), [4, 4, 6, 3, 3]);
     assert.match(script, /Justification de la note/);
-    assert.match(script, /Annotation proposée à l’Officier Guide/);
-    assert.match(script, /Rédaction améliorée/);
+    assert.doesNotMatch(script, /Insuffisances|Annotation Officier Guide|Annotation proposée|Rédaction améliorée|Fourchette indicative|Statut factuel/);
     assert.match(script, /Télécharger le rapport détaillé \(PDF\)/);
     assert.match(script, /validation finale réservée à l’Officier Guide/);
 });
