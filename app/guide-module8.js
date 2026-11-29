@@ -302,6 +302,36 @@
         return [candidate.grade, candidate.name].filter(Boolean).join(' ') || candidate.email || 'Candidat';
     }
 
+    function candidatePseudonym(candidate) {
+        return String(candidate?.pseudonym || candidate?.pseudo || candidate?.Pseudo || '').trim();
+    }
+
+    const AI_REVIEW_MARKER = 'ÉVALUATION IA — SYNTHÈSE';
+
+    function hasSavedAiEvaluation(review) {
+        return Boolean(review && String(review.comment || '').includes(AI_REVIEW_MARKER) &&
+            reviewGrade(review) !== null);
+    }
+
+    async function enrichCandidatePseudonyms() {
+        const ids = candidates.map(function (item) { return item.candidate?.id; }).filter(Boolean);
+        if (!ids.length) return;
+        try {
+            const profiles = await api('/rest/v1/profiles?select=id,pseudo,Pseudo&id=in.(' +
+                ids.map(encodeURIComponent).join(',') + ')');
+            const byId = new Map((Array.isArray(profiles) ? profiles : []).map(function (profile) {
+                return [String(profile.id), String(profile.pseudo || profile.Pseudo || '').trim()];
+            }));
+            candidates.forEach(function (item) {
+                item.candidate.pseudonym = byId.get(String(item.candidate.id)) || '';
+            });
+        } catch (error) {
+            // Le nom d'identité n'est jamais substitué au pseudonyme dans le PDF.
+            console.warn('Lecture des pseudonymes candidats indisponible ; export PDF suspendu si pseudonyme absent.', error);
+            candidates.forEach(function (item) { item.candidate.pseudonym = ''; });
+        }
+    }
+
     function candidateMeta(candidate) {
         return [candidate.unit, candidate.specialty, candidate.email].filter(Boolean).join(' · ');
     }
@@ -556,11 +586,15 @@
             button.addEventListener('click', function () { openSubmission(candidate, submission); });
             const actions = element('div', 'guide-row-actions');
             actions.appendChild(button);
+            const aiAlreadySaved = hasSavedAiEvaluation(review);
             const aiButton = element('button', 'guide-button',
-                'ÉVALUATION IA');
+                aiAlreadySaved ? 'ÉVALUATION IA — EFFECTUÉE' : 'ÉVALUATION IA');
             aiButton.type = 'button';
-            aiButton.disabled = !submission.storage_path;
-            aiButton.title = 'Produire une analyse détaillée et indicative ; la validation finale appartient à l’Officier Guide.';
+            aiButton.disabled = !submission.storage_path || aiAlreadySaved;
+            aiButton.classList.toggle('guide-ai-completed', aiAlreadySaved);
+            aiButton.title = aiAlreadySaved
+                ? 'Évaluation IA générée et enregistrée. Elle ne peut pas être relancée pour cette fiche.'
+                : 'Produire une analyse détaillée et indicative ; la validation finale appartient à l’Officier Guide.';
             aiButton.addEventListener('click', function () {
                 runAiCorrection(candidate, submission, aiButton);
             });
@@ -755,6 +789,7 @@
             });
             if (generation !== requestGeneration) return;
             candidates = Array.isArray(result.candidates) ? result.candidates : [];
+            await enrichCandidatePseudonyms();
             const submissionIds = candidates.flatMap(function (candidate) {
                 return (candidate.doctrine?.submissions || []).map(function (submission) { return submission.id; });
             }).filter(Boolean);
@@ -1108,6 +1143,7 @@
         if (downloadButton) downloadButton.hidden = !savedReviewReport || !savedReviewReport.evaluations.length;
         const finalExportButton = document.getElementById('guideExportFinalCandidate');
         if (finalExportButton) finalExportButton.hidden = !savedReviewReport || savedReviewReport.weightedGrade === null;
+        refreshAiCombinedGridButton(candidate, submission);
         const saveButton = document.querySelector('#guideReviewForm button[type="submit"]');
         if (saveButton) saveButton.disabled = false;
         updateFinalGrade();
@@ -1439,9 +1475,11 @@
             return String(item.dossier) === String(submission.dossier) &&
                 (item.submission_type === 'proposition' || item.submission_type === 'support_oral');
         });
+        const includeAiSaved = arguments.length > 4 && arguments[4]?.includeAiSaved === true;
         const evaluations = submissions.map(function (item) {
             const saved = item.id === submission.id ? review : (item.reviews || [])[0];
-            if (!saved || saved.status !== 'valide' || reviewGrade(saved) === null) return null;
+            const eligible = saved && (saved.status === 'valide' || (includeAiSaved && hasSavedAiEvaluation(saved)));
+            if (!eligible || reviewGrade(saved) === null) return null;
             const rubric = rubricFor(item);
             return {
                 type: item.submission_type,
@@ -1498,7 +1536,7 @@
             oralImprovements ? 'FICHE DR — FICHE SUPPORT ORAL\n' + oralImprovements : ''
         ].filter(Boolean).join('\n\n');
         return {
-            candidateName: candidateName(candidate.candidate),
+            candidateName: candidatePseudonym(candidate.candidate),
             specialty: candidate.candidate.specialty || candidate.candidate.specialty_label || '',
             dossier: String(submission.dossier),
             subject: submission.subject || submission.title || 'Évaluation BM4',
@@ -1510,6 +1548,78 @@
             improvements: improvements,
             exportedAt: formatDate(new Date().toISOString())
         };
+    }
+
+    function refreshAiCombinedGridButton(candidate, submission) {
+        const button = document.getElementById('guideDownloadAiCombinedGrid');
+        if (!button) return;
+        const dossier = (candidate.doctrine?.submissions || []).filter(function (item) {
+            return String(item.dossier) === String(submission.dossier);
+        });
+        const proposition = dossier.find(function (item) { return item.submission_type === 'proposition'; });
+        const oral = dossier.find(function (item) { return item.submission_type === 'support_oral'; });
+        const propositionSaved = hasSavedAiEvaluation((proposition?.reviews || [])[0]);
+        const oralSaved = hasSavedAiEvaluation((oral?.reviews || [])[0]);
+        button.hidden = !(propositionSaved && oralSaved);
+        button.disabled = !(propositionSaved && oralSaved);
+    }
+
+    async function downloadAiCombinedGrid() {
+        const button = document.getElementById('guideDownloadAiCombinedGrid');
+        const status = document.getElementById('guideReviewStatus');
+        if (!activeReviewCandidate || !activeReviewSubmission || !button) return;
+        const currentCandidate = candidates.find(function (item) {
+            return String(item.candidate.id) === String(activeReviewCandidate.candidate.id);
+        }) || activeReviewCandidate;
+        const currentSubmission = (currentCandidate.doctrine?.submissions || []).find(function (item) {
+            return String(item.id) === String(activeReviewSubmission.id);
+        }) || activeReviewSubmission;
+        const proposition = (currentCandidate.doctrine?.submissions || []).find(function (item) {
+            return String(item.dossier) === String(currentSubmission.dossier) && item.submission_type === 'proposition';
+        });
+        const oral = (currentCandidate.doctrine?.submissions || []).find(function (item) {
+            return String(item.dossier) === String(currentSubmission.dossier) && item.submission_type === 'support_oral';
+        });
+        if (!hasSavedAiEvaluation((proposition?.reviews || [])[0]) ||
+            !hasSavedAiEvaluation((oral?.reviews || [])[0])) {
+            setStatus(status, 'La grille complète nécessite les deux évaluations IA enregistrées.', 'error');
+            return;
+        }
+        if (!candidatePseudonym(currentCandidate.candidate)) {
+            setStatus(status, 'Téléchargement impossible : le pseudonyme du candidat est absent de son profil.', 'error');
+            return;
+        }
+        button.disabled = true;
+        try {
+            const report = createReviewReport(currentCandidate, currentSubmission,
+                (currentSubmission.reviews || [])[0] || {}, new Date().toISOString(), { includeAiSaved: true });
+            if (report.evaluations.length !== 2) {
+                throw new Error('Les deux évaluations enregistrées ne sont pas disponibles pour remplir la grille.');
+            }
+            report.subject = (report.subject || 'Évaluation BM4') + ' — grille préremplie par IA à vérifier par l’Officier Guide';
+            report.evaluations.forEach(function (evaluation) {
+                evaluation.comment = 'PROPOSITION IA — À VÉRIFIER ET À VALIDER PAR L’OFFICIER GUIDE.\n\n' + evaluation.comment;
+            });
+            const { createOfficialBm4Pdf } = await import('./bm4-official-pdf.mjs');
+            const pdf = await createOfficialBm4Pdf(report);
+            const url = URL.createObjectURL(pdf);
+            const link = element('a');
+            const safePseudo = candidatePseudonym(currentCandidate.candidate)
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '') || 'candidat';
+            link.href = url;
+            link.download = 'Grille_Evaluation_BM4_' + safePseudo + '_Dossier_' + report.dossier + '.pdf';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+            setStatus(status, 'Grille officielle préremplie téléchargée. Vérification et validation Officier Guide obligatoires.', 'success');
+        } catch (error) {
+            console.error('Téléchargement de la grille BM4 préremplie impossible.', error);
+            setStatus(status, error.message || 'Téléchargement de la grille impossible.', 'error');
+        } finally {
+            button.disabled = false;
+        }
     }
 
     async function downloadReviewReport() {
@@ -1680,6 +1790,19 @@
                 setStatus(status, 'Évaluation enregistrée. Enregistrez les modifications en cours pour télécharger le compte rendu.', 'success');
             }
             await loadDashboard();
+            if (activeReviewCandidate && activeReviewSubmission) {
+                const refreshedCandidate = candidates.find(function (item) {
+                    return String(item.candidate.id) === String(activeReviewCandidate.candidate.id);
+                });
+                const refreshedSubmission = (refreshedCandidate?.doctrine?.submissions || []).find(function (item) {
+                    return String(item.id) === String(activeReviewSubmission.id);
+                });
+                if (refreshedCandidate && refreshedSubmission) {
+                    activeReviewCandidate = refreshedCandidate;
+                    activeReviewSubmission = refreshedSubmission;
+                    refreshAiCombinedGridButton(refreshedCandidate, refreshedSubmission);
+                }
+            }
             const launchParams = new URLSearchParams(window.location.search);
             const guideAction = launchParams.get('guide_action') || '';
             if (guideAction) {
@@ -1953,6 +2076,7 @@
         document.getElementById('guideAdmissionForm')?.addEventListener('submit', saveAdmission);
         document.getElementById('guideReviewForm')?.addEventListener('submit', saveReview);
         document.getElementById('guideDownloadReview')?.addEventListener('click', downloadReviewReport);
+        document.getElementById('guideDownloadAiCombinedGrid')?.addEventListener('click', downloadAiCombinedGrid);
         document.getElementById('guideExportFinalCandidate')?.addEventListener('click', exportFinalCandidateEvaluation);
         document.getElementById('guideReviewForm')?.addEventListener('input', function (event) {
             if (event.target.id === 'guideReviewSubmissionId') return;
