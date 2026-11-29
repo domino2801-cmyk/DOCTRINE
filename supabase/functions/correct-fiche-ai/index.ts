@@ -176,7 +176,7 @@ function parseCriterion(value: unknown, label: string, maxGrade: number): Criter
 function isEmptyFeedback(value: unknown): boolean {
     if (!Array.isArray(value) || value.length === 0) return true;
     return value.every((item) => typeof item !== "string" ||
-        !item.trim() || /^(non renseigné(?:e)?s?|non précisé(?:e)?s?|aucun|aucune|n\\/?a)$/i.test(item.trim()));
+        !item.trim() || /^(non renseigné(?:e)?s?|non précisé(?:e)?s?|aucun|aucune|n\/?a)$/i.test(item.trim()));
 }
 
 function completeFeedback(
