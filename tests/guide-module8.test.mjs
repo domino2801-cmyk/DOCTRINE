@@ -689,7 +689,7 @@ test("la correction IA exploite obligatoirement le dossier d’exercice et les r
     assert.match(correctionAiFunction, /async function getJuryReferenceDocuments/);
     assert.match(correctionAiFunction, /getSubjectReferenceDocuments\(Number\(submission\.dossier\)\)/);
     assert.match(correctionAiFunction, /juryReferences = await getJuryReferenceDocuments\(\)/);
-    assert.match(correctionAiFunction, /referenceDocuments = subjectReferences\.concat\(juryReferences, eemReferences, oralReferences\)/);
+    assert.match(correctionAiFunction, /referenceDocuments = subjectReferences\.concat\(juryReferences, eemReferences, eemExampleReferences, oralReferences\)/);
     assert.match(correctionAiFunction, /reference_sources: referenceSources/);
     assert.match(correctionAiFunction, /La Norme EEM est constituée collectivement des quatre documents transmis/);
     assert.match(correctionAiFunction, /inaccessible dans Google Drive/);
@@ -727,5 +727,5 @@ test("la notation IA applique les sept critères écrits et les cinq critères o
     assert.match(correctionAiFunction, /fourchette de note indicative/);
     assert.match(correctionAiFunction, /total exact de \/20/);
     assert.match(correctionAiFunction, /EEM_REFERENCE_FILES/);
-    assert.match(correctionAiFunction, /ORAL_REFERENCE_FILES/);
+    assert.match(correctionAiFunction, /ORAL_REFERENCE_FILES/);\n    assert.match(correctionAiFunction, /EEM_APPLICATION_EXAMPLE/);\n    assert.match(correctionAiFunction, /Exercice MRG CDEC\/EEM\/FEMO/);
 });
