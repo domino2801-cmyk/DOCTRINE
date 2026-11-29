@@ -88,7 +88,7 @@ test("la grille interactive BM4 est ouvrable, téléchargeable et précachée", 
     const rubricContent = rubric.toString("latin1");
 
     assert.match(page, /class="guide-rubric-card"[\s\S]*Grille interactive d’évaluation BM4/);
-    assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" target="_blank" rel="noopener">Ouvrir la grille/);
+    assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" target="_blank" rel="noopener">Consulter la grille PDF historique \(ancienne version\)/);
     assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" download>Télécharger la grille vierge historique/);
     assert.ok(rubricContent.startsWith("%PDF-"), "the integrated file must be a PDF");
     assert.match(rubricContent, /\/AcroForm\b/, "the PDF must retain its interactive form");
