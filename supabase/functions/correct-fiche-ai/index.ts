@@ -280,7 +280,7 @@ function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
     };
 }
 
-function extractOutputText(value: unknown) {function extractOutputText(value: unknown) {
+function extractOutputText(value: unknown) {
     if (!isRecord(value)) throw new Error("Réponse Gemini absente.");
     if (typeof value.output_text === "string") return value.output_text;
     if (!Array.isArray(value.output)) throw new Error("Texte de correction absent de la réponse Gemini.");
