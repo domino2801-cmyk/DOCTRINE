@@ -727,5 +727,6 @@ test("la notation IA applique les sept critères écrits et les cinq critères o
     assert.match(correctionAiFunction, /fourchette de note indicative/);
     assert.match(correctionAiFunction, /total exact de \/20/);
     assert.match(correctionAiFunction, /EEM_REFERENCE_FILES/);
-    assert.match(correctionAiFunction, /ORAL_REFERENCE_FILES/);\n    assert.match(correctionAiFunction, /EEM_APPLICATION_EXAMPLE/);\n    assert.match(correctionAiFunction, /Exercice MRG CDEC\/EEM\/FEMO/);
+    assert.match(correctionAiFunction, /ORAL_REFERENCE_FILES/);
+    assert.match(correctionAiFunction, /EEM_APPLICATION_EXAMPLE/);\n    assert.match(correctionAiFunction, /Exercice MRG CDEC\/EEM\/FEMO/);
 });
