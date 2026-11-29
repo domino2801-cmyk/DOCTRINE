@@ -212,7 +212,7 @@ export function createEvaluationPdf(report) {
     cursor += 12;
     const summaryText = hasWeightedGrade
         ? `Évaluation enregistrée le ${report.reviewedAt}. La synthèse BM4 combine la fiche de proposition avec un coefficient 5 et la fichette orale avec un coefficient 2.`
-        : `Évaluation enregistrée le ${report.reviewedAt}. La synthèse pondérée sera disponible après l’évaluation de l’autre fiche du dossier.`;
+        : `Évaluation enregistrée le ${report.reviewedAt}. La synthèse pondérée sur coefficients 5 et 2 sera disponible après l’évaluation de l’autre fiche du dossier.`;
     paragraph(summaryText, 8);
 
     pages.forEach((page, index) => {
