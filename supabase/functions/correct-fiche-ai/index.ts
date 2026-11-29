@@ -116,7 +116,7 @@ const RUBRIC_PROMPT = [
     "Toute note est indicative. La validation finale appartient exclusivement à l’Officier Guide. Rédige intégralement en français."
 ].join("\n");
 
-type CriterionResult =type CriterionResult = {
+type CriterionResult = {
     label: string; grade: number; max_grade: number; observation: string; evidence: string;
     justification: string; weaknesses: string; annotation: string; improved_wording: string;
     score_range: string; factual_status: string;
