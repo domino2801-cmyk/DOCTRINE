@@ -315,7 +315,7 @@ export async function createOfficialBm4Pdf(report, options = {}) {
                 ? [structuredObservation, structuredEvidence ? 'Indice : ' + structuredEvidence : ''].filter(Boolean).join(' · ')
                 : observationFor(oral.comment, criterion.label);
             if (criterion.key === 'operatoire_forme' && !observation) {
-                throw new Error('Export PDF impossible : l’annotation obligatoire du premier critère oral (/4) est absente. Renseignez-la puis enregistrez l’évaluation.');
+                throw new Error('Export PDF impossible : l’annotation obligatoire du premier critère oral (/6) est absente. Renseignez-la puis enregistrez l’évaluation.');
             }
             setFieldText('obs_oral_' + number, observation);
         });
