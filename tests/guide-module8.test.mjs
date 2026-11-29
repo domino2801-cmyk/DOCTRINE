@@ -689,7 +689,7 @@ test("la correction IA exploite obligatoirement le dossier d’exercice et les r
     assert.match(correctionAiFunction, /async function getJuryReferenceDocuments/);
     assert.match(correctionAiFunction, /getSubjectReferenceDocuments\(Number\(submission\.dossier\)\)/);
     assert.match(correctionAiFunction, /juryReferences = await getJuryReferenceDocuments\(\)/);
-    assert.match(correctionAiFunction, /referenceDocuments = subjectReferences\.concat\(juryReferences, eemReferences, eemExampleReferences, oralReferences\)/);
+    assert.match(correctionAiFunction, /referenceDocuments = subjectReferences\.concat\(juryReferences, eemReferences, eemExampleReferences, oralReferences, oralPresentationReferences\)/);
     assert.match(correctionAiFunction, /reference_sources: referenceSources/);
     assert.match(correctionAiFunction, /La Norme EEM est constituée collectivement des quatre documents transmis/);
     assert.match(correctionAiFunction, /inaccessible dans Google Drive/);
