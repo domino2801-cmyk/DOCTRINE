@@ -2460,6 +2460,20 @@
             }
             aiPanel.append(node('p', 'og-dashboard-review-warning',
                 'Évaluation indicative générée par IA — validation finale réservée à l’Officier Guide.'));
+            var currentCoefficient = isOral ? 2 : 5;
+            var otherType = isOral ? 'proposition' : 'support_oral';
+            var otherSubmission = submissions(candidate).find(function (item) {
+                return String(item.dossier) === String(submission.dossier) && item.submission_type === otherType;
+            });
+            var otherReview = otherSubmission && (otherSubmission.reviews || [])[0];
+            var otherGrade = otherSubmission ? reviewGradeForExport(otherSubmission, otherReview) : null;
+            var totalGrade = Number(suggestion.total_grade ?? suggestion.form_grade + suggestion.content_grade);
+            var weightedPoints = otherGrade === null ? null :
+                Math.round((totalGrade * currentCoefficient + otherGrade * (7 - currentCoefficient)) * 100) / 100;
+            var weightedGrade = weightedPoints === null ? null : Math.round((weightedPoints / 7) * 100) / 100;
+            aiPanel.append(node('p', '', weightedPoints === null
+                ? 'Synthèse pondérée : en attente de la note validée de l’autre fiche.'
+                : 'Synthèse indicative croisée : ' + weightedPoints + ' / 140 · moyenne pondérée ' + weightedGrade + ' / 20 (note IA de la fiche en cours + note validée par l’Officier Guide pour l’autre fiche).'));
             var displayCriteria = Array.isArray(suggestion.criteria) ? suggestion.criteria : [];
             displayCriteria.forEach(function (criterion) {
                 var item = node('article', 'og-dashboard-review-ai-criterion');
@@ -2523,7 +2537,9 @@
                         finalGrade: String(suggestion.total_grade ?? 0).replace('.', ','),
                         formGrade: String(suggestion.form_grade ?? 0).replace('.', ','),
                         contentGrade: String(suggestion.content_grade ?? 0).replace('.', ','),
-                        weightedGrade: null,
+                        weightedGrade: weightedGrade === null ? null : String(weightedGrade).replace('.', ','),
+                        weightedPoints: weightedPoints,
+                        weightingLabel: 'SYNTHÈSE PONDÉRÉE — COEFFICIENTS 5 / 2',
                         comment: (suggestion.overall_comment || '') + '\\n\\n' +
                             'Points forts : ' + (suggestion.strengths || []).join('; ') + '\\n' +
                             'Axes de progrès : ' + (suggestion.improvements || []).join('; '),
