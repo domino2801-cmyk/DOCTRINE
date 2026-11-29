@@ -2481,11 +2481,6 @@
                 [
                     ['Justification de la note', criterion.justification || criterion.observation],
                     ['Éléments précis de la fiche', criterion.evidence],
-                    ['Insuffisances et conséquences', criterion.weaknesses],
-                    ['Annotation pour l’Officier Guide', criterion.annotation],
-                    ['Rédaction améliorée', criterion.improved_wording],
-                    ['Fourchette indicative', criterion.score_range],
-                    ['Statut factuel', criterion.factual_status]
                 ].forEach(function (entry) {
                     if (entry[1]) item.append(node('h5', '', entry[0]), node('p', '', entry[1]));
                 });
@@ -2504,11 +2499,7 @@
                     return [criterion.label + ' : ' + criterion.grade + ' / ' + criterion.max_grade,
                         'Justification : ' + (criterion.justification || criterion.observation || ''),
                         'Éléments de la fiche : ' + (criterion.evidence || ''),
-                        'Insuffisances : ' + (criterion.weaknesses || ''),
-                        'Annotation Officier Guide : ' + (criterion.annotation || ''),
-                        'Rédaction améliorée : ' + (criterion.improved_wording || ''),
-                        'Fourchette indicative : ' + (criterion.score_range || ''),
-                        'Statut factuel : ' + (criterion.factual_status || '')].join('\n');
+                        ].join('\n');
                 });
                 var reportText = lines.join('\n\n') + '\n\nÉvaluation indicative générée par IA — validation finale réservée à l’Officier Guide.';
                 if ((comment.value.trim() + '\n\n' + reportText).length > comment.maxLength) {
