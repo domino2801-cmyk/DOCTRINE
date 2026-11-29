@@ -540,7 +540,7 @@
                 if (weightedGrade !== null || hasComponentGrade) {
                     description.appendChild(element('span', 'guide-review-label', weightedGrade === null
                         ? reviewGrade(review) === null
-                            ? 'Synthèse pondérée 70/30 : note de la fiche de proposition manquante.'
+                            ? 'Synthèse pondérée par coefficients 5 et 2 : note de la fiche de proposition manquante.'
                             : 'Synthèse pondérée 70/30 : note du support oral manquante.'
                         : 'Synthèse pondérée 70/30 : ' +
                             weightedGrade.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
