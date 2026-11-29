@@ -181,6 +181,9 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(aiFunction, /const isOral = submission\.submission_type === "support_oral"/);
     assert.match(aiFunction, /Deno\.env\.get\("GEMINI_FALLBACK_MODEL"\)/);
     assert.match(aiFunction, /requestGeminiFallback/);
+    assert.match(aiFunction, /Array\.isArray\(value\.steps\)[\s\S]*value\.output[\s\S]*value\.outputs/);
+    assert.match(aiFunction, /step\.type !== "model_output"/);
+    assert.match(aiFunction, /statut : /);
     assert.match(aiFunction, /GEMINI_FALLBACK_MAX_ATTEMPTS = 1/);
     assert.match(aiFunction, /uploadGeminiFile[\s\S]*X-Goog-Upload-Protocol[\s\S]*upload, finalize/);
     assert.match(aiFunction, /uri: file\.uri[\s\S]*mime_type: file\.mimeType/);
