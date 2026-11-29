@@ -746,5 +746,8 @@ test("la notation IA applique les sept critères écrits et les cinq critères o
     assert.match(script, /suggestion\.preliminary_checks/);
     assert.match(script, /Télécharger le rapport détaillé \(PDF\)/);
     assert.match(script, /preliminaryChecks: suggestion\.preliminary_checks/);
+    assert.match(script, /weightedPoints/);
+    assert.match(script, /\/ 140/);
+    assert.match(script, /moyenne pondérée/);
     assert.match(correctionAiFunction, /Exercice MRG — CDEC \/ EEM \/ FEMO/);
 });
