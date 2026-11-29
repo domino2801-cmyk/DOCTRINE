@@ -742,7 +742,7 @@ test("la notation IA applique les sept critères écrits et les cinq critères o
     assert.match(correctionAiFunction, /similarity: \{ type: "string" \}/);
     assert.match(correctionAiFunction, /function parsePreliminaryChecks/);
     assert.match(correctionAiFunction, /CONTRÔLES PRÉALABLES/);
-    assert.match(correctionAiFunction, /ne prononce jamais une élimination/i);
+    assert.match(correctionAiFunction, /ne prononce jamais l’élimination/i);
     assert.match(script, /suggestion\.preliminary_checks/);
     assert.match(script, /Télécharger le rapport détaillé \(PDF\)/);
     assert.match(script, /preliminaryChecks: suggestion\.preliminary_checks/);
