@@ -952,6 +952,8 @@ Deno.serve(async (request) => {
                 const batch = filesToUpload.slice(offset, offset + uploadConcurrency);
                 const uploadResults = await Promise.allSettled(batch.map(async (item) => {
                     const uploaded = await uploadGeminiFile(apiKey, item.name, item.mimeType, item.bytes);
+                    // Libère immédiatement le tampon PDF/image d’origine après confirmation du transfert.
+                    item.bytes.fill(0);
                     item.bytes = new Uint8Array(0);
                     return { ...uploaded, kind: item.kind };
                 }));
