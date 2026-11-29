@@ -562,10 +562,10 @@
             reviewButton.addEventListener('click', function () { openReview(candidate, submission); });
             actions.appendChild(reviewButton);
             const aiButton = element('button', 'guide-button',
-                isOralSupport ? 'Correction IA — Fichette orale' : 'Correction IA — Proposition');
+                'ÉVALUATION IA');
             aiButton.type = 'button';
             aiButton.disabled = !submission.storage_path;
-            aiButton.title = 'Analyser le document avec Google Gemini ; la proposition doit être vérifiée et validée par l’Officier Guide.';
+            aiButton.title = 'Produire une analyse détaillée et indicative ; la validation finale appartient à l’Officier Guide.';
             aiButton.addEventListener('click', function () {
                 runAiCorrection(candidate, submission, aiButton);
             });
@@ -1165,80 +1165,76 @@
 
     function renderAiCorrection(suggestion) {
         const panel = document.getElementById('guideAiCorrectionResult');
-        const status = document.getElementById('guideReviewStatus');
         if (!panel) return;
         panel.replaceChildren();
         panel.hidden = false;
-        panel.appendChild(element('h3', '', suggestion.submission_type === 'support_oral'
-            ? 'Proposition de correction IA — Fichette orale'
-            : 'Proposition de correction IA — Fiche de proposition'));
-
+        panel.appendChild(element('h3', '', 'ÉVALUATION IA — ' +
+            (suggestion.submission_type === 'support_oral' ? 'Fichette orale' : 'Fiche de proposition')));
+        if (Array.isArray(suggestion.reference_sources)) {
+            panel.appendChild(element('h4', '', 'Références documentaires effectivement transmises'));
+            const refs = element('ul', 'guide-ai-reference-list');
+            suggestion.reference_sources.forEach(function (source) {
+                refs.appendChild(element('li', '', (source.category ? source.category + ' — ' : '') + source.name));
+            });
+            panel.appendChild(refs);
+        }
         if (!suggestion.readable) {
-            panel.appendChild(element('p', 'guide-ai-disclaimer',
-                'Aucune note n’a été reprise : le document doit être vérifié manuellement.'));
-            panel.appendChild(element('p', '', suggestion.limitations || 'Le document est incomplet ou illisible.'));
+            panel.append(element('p', 'guide-ai-disclaimer', 'Aucune note n’est reprise : vérification manuelle nécessaire.'),
+                element('p', '', suggestion.limitations || 'Document incomplet ou illisible.'));
             return;
         }
-
-        const criteria = element('ul', 'guide-ai-criteria');
+        const criteria = element('div', 'guide-ai-criteria');
         aiCriteriaForDisplay(suggestion).forEach(function (criterion) {
-            const item = element('li', 'guide-ai-criterion-card');
-            item.appendChild(element('strong', 'guide-ai-criterion-title', criterion.label + ' — ' +
-                criterion.grade + ' / ' + criterion.max_grade));
-            item.appendChild(element('p', 'guide-ai-criterion-observation',
-                criterion.observation || 'Observation non renseignée.'));
-            if (criterion.evidence) {
-                item.appendChild(element('p', 'guide-ai-criterion-evidence',
-                    'Indice à vérifier : ' + criterion.evidence));
-            }
+            const item = element('article', 'guide-ai-criterion-card');
+            item.appendChild(element('strong', 'guide-ai-criterion-title',
+                criterion.label + ' — ' + criterion.grade + ' / ' + criterion.max_grade));
+            [
+                ['Justification de la note', criterion.justification || criterion.observation],
+                ['Éléments précis de la fiche', criterion.evidence],
+                ['Insuffisances et conséquences', criterion.weaknesses],
+                ['Annotation proposée à l’Officier Guide', criterion.annotation],
+                ['Rédaction améliorée', criterion.improved_wording],
+                ['Fourchette indicative', criterion.score_range],
+                ['Statut des faits', criterion.factual_status]
+            ].forEach(function (entry) {
+                if (!entry[1]) return;
+                item.appendChild(element('h5', '', entry[0]));
+                item.appendChild(element('p', 'guide-ai-criterion-observation', entry[1]));
+            });
             criteria.appendChild(item);
         });
+        const total = suggestion.total_grade === undefined
+            ? (Number(suggestion.form_grade || 0) + Number(suggestion.content_grade || 0))
+            : suggestion.total_grade;
+        const maxFirst = suggestion.submission_type === 'support_oral' ? 4 : 2;
         panel.append(
             element('p', 'guide-ai-disclaimer',
-                'Suggestion non enregistrée. Vérifiez la fiche et les notes avant de valider.'),
-            element('p', '', (suggestion.submission_type === 'support_oral' ? 'Note du premier critère : ' : 'Note de forme : ') +
-                suggestion.form_grade + ' / 6 · Autres critères : ' +
-                suggestion.content_grade + ' / ' + (suggestion.content_max_grade || 14) +
-                ' · Fiabilité estimée : ' + suggestion.confidence),
-            ...(suggestion.submission_type === 'support_oral' ? [] : [
-                element('h4', '', '1. Forme, Présentation & Langue — ' + suggestion.form_grade + ' / 6'),
-                element('p', '', suggestion.form_observations),
-                element('p', 'guide-ai-evidence', 'Indice à vérifier : ' + (suggestion.form_evidence || 'non repéré'))
-            ]),
+                'Évaluation indicative générée par IA — validation finale réservée à l’Officier Guide. Aucune décision définitive n’est prise par l’IA.'),
+            element('p', '', 'Total proposé : ' + total + ' / 20 · Premier critère : ' +
+                suggestion.form_grade + ' / ' + maxFirst + ' · Fiabilité estimée : ' + (suggestion.confidence || 'non précisée')),
             criteria,
+            element('h4', '', 'Points forts'),
+            element('p', '', (suggestion.strengths || []).join(' · ') || 'Non précisés'),
+            element('h4', '', 'Axes prioritaires d’amélioration'),
+            element('p', '', (suggestion.improvements || []).join(' · ') || 'Non précisés'),
+            element('h4', '', 'Synthèse'),
+            element('p', '', suggestion.overall_comment || 'Non renseignée'),
             ...(suggestion.submission_type === 'support_oral' ? [
                 element('h4', '', 'Comparaison avec la fiche écrite'),
-                element('p', 'guide-ai-disclaimer', suggestion.reference_written_found
-                    ? (suggestion.anti_copy_analysis || 'Comparaison réalisée ; aucun détail fourni.')
-                    : 'Aucune fiche écrite archivée exploitable : la comparaison anti-copier-coller n’a pas pu être réalisée.')
-            ] : []),
-            element('h4', '', 'Points forts'),
-            element('p', '', suggestion.strengths.length ? suggestion.strengths.join(' · ') : 'Non précisés'),
-            element('h4', '', 'Axes de progrès'),
-            element('p', '', suggestion.improvements.length ? suggestion.improvements.join(' · ') : 'Non précisés'),
-            element('p', '', suggestion.overall_comment)
+                element('p', '', suggestion.reference_written_found
+                    ? (suggestion.anti_copy_analysis || 'Comparaison réalisée, sans détail supplémentaire.')
+                    : 'Aucune fiche écrite archivée exploitable : comparaison impossible.')
+            ] : [])
         );
-
-        const addCommentButton = element('button', 'guide-button', 'Ajouter la synthèse aux commentaires');
+        const addCommentButton = element('button', 'guide-button', 'Ajouter le rapport détaillé aux commentaires');
         addCommentButton.type = 'button';
         addCommentButton.addEventListener('click', function () {
             const comment = document.getElementById('guideReviewComment');
             const feedback = formatAiFeedback(suggestion);
-            const formLabel = REVIEW_RUBRICS.proposition.formLabel.toLowerCase() + ' :';
-            const retainedComment = suggestion.submission_type === 'proposition'
-                ? comment.value.split(/\r?\n/).filter(function (line) {
-                    return !line.trim().toLowerCase().startsWith(formLabel);
-                }).join('\n').trim()
-                : comment.value.trim();
-            const prefix = retainedComment ? retainedComment + '\n\n' : '';
-            if (prefix.length + feedback.length > comment.maxLength) {
-                setStatus(status, 'La synthèse dépasse la limite de commentaires. Raccourcissez-la avant de l’ajouter.', 'error');
-                return;
-            }
-            comment.value = prefix + feedback;
+            comment.value = (comment.value ? comment.value.trim() + '\n\n' : '') + feedback +
+                '\n\nÉvaluation indicative générée par IA — validation finale réservée à l’Officier Guide.';
             markReviewDirty();
             comment.focus();
-            setStatus(status, 'Synthèse ajoutée. Relisez et modifiez le commentaire avant l’enregistrement.', 'success');
         });
         panel.appendChild(addCommentButton);
     }
@@ -1273,16 +1269,7 @@
             if (generation !== aiCorrectionGeneration || !dialog.open ||
                 document.getElementById('guideReviewSubmissionId').value !== submission.id) return;
             if (suggestion.readable) {
-                const formCriterion = rubricFor(submission).criteria.find(function (criterion) {
-                    return criterion.group === 'form';
-                });
-                const formInput = formCriterion
-                    ? document.querySelector('[data-rubric-score="' + formCriterion.key + '"]')
-                    : null;
-                if (formInput) formInput.value = String(suggestion.form_grade);
-                rubricFor(submission).criteria.filter(function (criterion) {
-                    return criterion.group === 'content';
-                }).forEach(function (criterion, index) {
+                rubricFor(submission).criteria.forEach(function (criterion, index) {
                     const input = document.querySelector('[data-rubric-score="' + criterion.key + '"]');
                     const suggestedCriterion = suggestion.criteria[index];
                     if (input && suggestedCriterion) input.value = String(suggestedCriterion.grade);
@@ -1305,7 +1292,7 @@
             }
             renderAiCorrection(suggestion);
             setStatus(status, suggestion.readable
-                ? 'Proposition générée. Vérifiez les critères, la comparaison éventuelle et confirmez ou modifiez les notes.'
+                ? 'Évaluation indicative générée. Vérifiez chaque justification, annotation et note ; la validation finale reste réservée à l’Officier Guide.'
                 : 'Le PDF ne peut pas être évalué automatiquement. Vérifiez-le manuellement.',
             suggestion.readable ? 'success' : 'error');
         } catch (error) {
