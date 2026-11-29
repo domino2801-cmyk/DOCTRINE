@@ -1266,81 +1266,59 @@
                     : 'Aucune fiche écrite archivée exploitable : comparaison impossible.')
             ] : [])
         );
-        const addCommentButton = element('button', 'guide-button', 'Ajouter le rapport détaillé aux commentaires');
-        addCommentButton.type = 'button';
-        addCommentButton.addEventListener('click', function () {
-            const comment = document.getElementById('guideReviewComment');
-            const feedback = formatAiFeedback(suggestion);
-            comment.value = (comment.value ? comment.value.trim() + '\n\n' : '') + feedback +
-                '\n\nÉvaluation indicative générée par IA — validation finale réservée à l’Officier Guide.';
-            markReviewDirty();
-            comment.focus();
-        });
-        panel.appendChild(addCommentButton);
+        // Le résultat IA est exporté uniquement dans la grille PDF officielle.
+    }
 
-        const downloadReportButton = element('button', 'guide-button guide-button-primary', 'Télécharger le rapport détaillé (PDF)');
-        downloadReportButton.type = 'button';
-        downloadReportButton.addEventListener('click', async function () {
-            downloadReportButton.disabled = true;
-            downloadReportButton.textContent = 'Génération du rapport…';
-            try {
-                const reportModule = await import('./evaluation-report.mjs');
-                const rubric = rubricFor(activeReviewSubmission);
-                const pdf = reportModule.createEvaluationPdf({
-                    aiGenerated: true,
-                    submissionLabel: rubric.label,
-                    candidateName: candidateName(activeReviewCandidate),
-                    dossier: activeReviewSubmission?.dossier || '',
-                    guideName: document.getElementById('guideIdentityBadge')?.textContent || 'Officier Guide',
-                    exportedAt: new Date().toLocaleString('fr-FR'),
-                    reviewedAt: new Date().toLocaleString('fr-FR'),
-                    finalGrade: String(suggestion.total_grade ?? 0).replace('.', ','),
-                    formGrade: String(suggestion.form_grade ?? 0).replace('.', ','),
-                    contentGrade: String(suggestion.content_grade ?? 0).replace('.', ','),
-                    formLabel: rubric.criteria[0]?.label || 'Premier critère',
-                    contentLabel: 'Autres critères',
-                    weightPercent: rubric.weight,
-                    weightedGrade: weightedGrade === null ? null : String(weightedGrade).replace('.', ','),
-                    weightedPoints: weightedPoints,
-                    weightingLabel: 'SYNTHÈSE PONDÉRÉE — COEFFICIENTS 5 / 2',
-                    comment: formatAiFeedback(suggestion) + '\\n\\n' + (suggestion.overall_comment || ''),
-                    limitations: suggestion.limitations || '',
-                    preliminaryChecks: suggestion.preliminary_checks || null,
-                    referenceSources: suggestion.reference_sources || [],
-                    criteria: aiCriteriaForDisplay(suggestion).map(function (criterion) {
-                        return {
-                            label: criterion.label,
-                            grade: String(criterion.grade).replace('.', ','),
-                            maxGrade: criterion.max_grade,
-                            justification: criterion.justification || criterion.observation,
-                            evidence: criterion.evidence,
-                            weaknesses: criterion.weaknesses,
-                            annotation: criterion.annotation,
-                            improvedWording: criterion.improved_wording,
-                            scoreRange: criterion.score_range,
-                            factualStatus: criterion.factual_status
-                        };
-                    })
-                });
-                const url = URL.createObjectURL(pdf);
-                const link = element('a');
-                const candidateFile = String(candidateName(activeReviewCandidate) || 'candidat')
-                    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-');
-                link.href = url;
-                link.download = 'Rapport_evaluation_IA_' + candidateFile + '_Dossier_' +
-                    String(activeReviewSubmission?.dossier || '') + '.pdf';
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-            } catch (error) {
-                setStatus(document.getElementById('guideReviewStatus'), 'Génération du rapport PDF impossible : ' + (error.message || error), 'error');
-            } finally {
-                downloadReportButton.disabled = false;
-                downloadReportButton.textContent = 'Télécharger le rapport détaillé (PDF)';
-            }
+    async function downloadAiOfficialGrid(suggestion, candidate, submission) {
+        const rubric = rubricFor(submission);
+        const scores = {}, observations = {}, evidence = {};
+        rubric.criteria.forEach(function (criterion, index) {
+            const item = (suggestion.criteria || [])[index] || {};
+            scores[criterion.key] = Number(item.grade || 0);
+            observations[criterion.key] = String(item.observation || '').trim();
+            evidence[criterion.key] = String(item.evidence || '').trim();
         });
-        panel.appendChild(downloadReportButton);
+        const isOral = submission.submission_type === 'support_oral';
+        const label = isOral ? 'FICHE SUPPORT ORAL' : 'FICHE DE PROPOSITION';
+        const evaluation = {
+            type: submission.submission_type,
+            label: rubric.label,
+            grade: Number(suggestion.total_grade || 0),
+            rubricScores: scores,
+            rubricObservations: observations,
+            rubricEvidence: evidence,
+            criteria: rubric.criteria.map(function (criterion) {
+                return { key: criterion.key, label: criterion.label, max_grade: criterion.max };
+            }),
+            formObservations: suggestion.form_observations || '',
+            formEvidence: suggestion.form_evidence || '',
+            comment: 'ÉVALUATION INDICATIVE IA — validation finale réservée à l’Officier Guide.\n' +
+                (suggestion.overall_comment || '')
+        };
+        const report = {
+            candidateName: candidateName(candidate),
+            specialty: candidate.candidate?.specialty || '',
+            dossier: String(submission.dossier || ''),
+            subject: submission.subject || submission.title || 'Évaluation BM4',
+            guideName: document.getElementById('guideIdentityBadge')?.textContent || 'Officier Guide',
+            evaluations: [evaluation],
+            weightedGrade: null,
+            strengths: 'FICHE DR — ' + label + '\n' + (suggestion.strengths || []).join('\n'),
+            improvements: 'FICHE DR — ' + label + '\n' + (suggestion.improvements || []).join('\n'),
+            exportedAt: new Date().toLocaleString('fr-FR')
+        };
+        const { createOfficialBm4Pdf } = await import('./bm4-official-pdf.mjs');
+        const pdf = await createOfficialBm4Pdf(report);
+        const url = URL.createObjectURL(pdf);
+        const link = element('a');
+        const safeCandidate = String(report.candidateName || 'candidat')
+            .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-');
+        link.href = url;
+        link.download = 'Grille_BM4_Evaluation_IA_' + safeCandidate + '_Dossier_' + report.dossier + '.pdf';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
     }
 
     async function runAiCorrection(candidate, submission, button) {
@@ -1395,6 +1373,7 @@
                 }
             }
             renderAiCorrection(suggestion);
+            if (suggestion.readable) await downloadAiOfficialGrid(suggestion, candidate, submission);
             setStatus(status, suggestion.readable
                 ? 'Évaluation indicative générée. Vérifiez chaque justification, annotation et note ; la validation finale reste réservée à l’Officier Guide.'
                 : 'Le PDF ne peut pas être évalué automatiquement. Vérifiez-le manuellement.',
