@@ -577,9 +577,12 @@ const EEM_REFERENCE_FILES = [
     { name: "Conseils pour la MRG", id: "1hxgHEmSTQCGcOgGP7oCejvyIMpLY8cpb" }
 ];
 const ORAL_REFERENCE_FILES = [
-    { name: "La Fiche Support — L’art de cartographier sa future présentation", id: "1bBU1tVmsDlqOytDa5cntRUmcvP1mQ2mv" },
-    { name: "Présentation de la fichette orale", id: "1KVGDa829SW7MsuLH1wU2Bjd_2eqI3S3W" }
+    { name: "La Fiche Support — L’art de cartographier sa future présentation", id: "1bBU1tVmsDlqOytDa5cntRUmcvP1mQ2mv" }
 ];
+const ORAL_PRESENTATION_REFERENCE = {
+    name: "Présentation de la fichette orale",
+    id: "1KVGDa829SW7MsuLH1wU2Bjd_2eqI3S3W"
+};
 const EEM_APPLICATION_EXAMPLE = {
     name: "Exercice MRG — CDEC / EEM / FEMO",
     id: "1jwWgEyq0iYa-ssF5Rcey274ojpiZtesI"
@@ -817,6 +820,7 @@ Deno.serve(async (request) => {
         let eemReferences: DriveReference[];
         let eemExampleReferences: DriveReference[] = [];
         let oralReferences: DriveReference[] = [];
+        let oralPresentationReferences: DriveReference[] = [];
         try {
             subjectReferences = await getSubjectReferenceDocuments(Number(submission.dossier));
             juryReferences = await getJuryReferenceDocuments();
@@ -826,8 +830,15 @@ Deno.serve(async (request) => {
             } catch (exampleError) {
                 console.warn("Exemple MRG CDEC/EEM/FEMO indisponible ; les quatre références normatives EEM restent obligatoires.", exampleError);
             }
-            if (isOral) oralReferences = await getFixedReferenceDocuments(ORAL_REFERENCE_FILES, "Fichette orale");
-            const allReferences = subjectReferences.concat(juryReferences, eemReferences, eemExampleReferences, oralReferences);
+            if (isOral) {
+                oralReferences = await getFixedReferenceDocuments(ORAL_REFERENCE_FILES, "Fichette orale");
+                try {
+                    oralPresentationReferences = await getFixedReferenceDocuments([ORAL_PRESENTATION_REFERENCE], "Présentation complémentaire de la fichette orale");
+                } catch (presentationError) {
+                    console.warn("La présentation complémentaire de la fichette orale n’est pas exploitable ; la Fiche Support reste obligatoire.", presentationError);
+                }
+            }
+            const allReferences = subjectReferences.concat(juryReferences, eemReferences, eemExampleReferences, oralReferences, oralPresentationReferences);
             const combinedBytes = allReferences.reduce((total, item) => total + item.bytes.length, 0);
             if (allReferences.length > MAX_REFERENCE_FILES || combinedBytes > MAX_REFERENCE_TOTAL_BYTES) {
                 throw new Error("Le dossier d’exercice et les référentiels EEM/oral avec les rapports du jury dépassent la limite technique. Le contrôle est interrompu pour garantir l’exploitation de toutes les références obligatoires.");
@@ -843,7 +854,8 @@ Deno.serve(async (request) => {
             ...subjectReferences.map((item) => ({ category: "Dossier d’exercice " + String(Number(submission.dossier)).padStart(2, "0"), name: item.name })),
             ...eemReferences.map((item) => ({ category: "Norme EEM — corpus de référence", name: item.name })),
             ...eemExampleReferences.map((item) => ({ category: "Exemple d’application MRG — non normatif", name: item.name })),
-            ...oralReferences.map((item) => ({ category: "Méthode de la fichette orale", name: item.name })),
+            ...oralReferences.map((item) => ({ category: "Méthode de la fichette orale — référence principale", name: item.name })),
+            ...oralPresentationReferences.map((item) => ({ category: "Méthode de la fichette orale — présentation complémentaire", name: item.name })),
             ...juryReferences.map((item) => ({ category: "Rapport officiel du jury BM4", name: item.name }))
         ];
         const referenceList = [
@@ -852,7 +864,7 @@ Deno.serve(async (request) => {
             "NORME EEM — CORPUS DES QUATRE DOCUMENTS COMPLÉMENTAIRES:",
             ...eemReferences.map((item) => "- " + item.name),
             ...(eemExampleReferences.length ? ["EXEMPLE D’APPLICATION MRG — À UTILISER COMME ILLUSTRATION, NON COMME NORME:", ...eemExampleReferences.map((item) => "- " + item.name)] : []),
-            ...(isOral ? ["RÉFÉRENTIEL SPÉCIFIQUE DE LA FICHETTE ORALE:", ...oralReferences.map((item) => "- " + item.name)] : []),
+            ...(isOral ? ["RÉFÉRENTIEL SPÉCIFIQUE DE LA FICHETTE ORALE:", ...oralReferences.map((item) => "- " + item.name), ...oralPresentationReferences.map((item) => "- " + item.name)] : []),
             "RAPPORTS OFFICIELS DU JURY BM4:",
             ...juryReferences.map((item) => "- " + item.name)
         ].join("\n");
