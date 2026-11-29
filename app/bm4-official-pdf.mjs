@@ -289,6 +289,7 @@ export async function createOfficialBm4Pdf(report, options = {}) {
             formLabel: "Fiche de proposition — coefficient 5",
             contentLabel: "Fichette orale — coefficient 2",
             weightedGrade: null,
+            weightedPoints: report.weightedPoints ?? null,
             weightingLabel: "COEFFICIENTS 5 / 2",
             criteria,
             comment: [comments, (report.strengths || []).join("\\n"), (report.improvements || []).join("\\n")].filter(Boolean).join("\\n\\n")
