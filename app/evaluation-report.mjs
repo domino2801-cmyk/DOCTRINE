@@ -143,7 +143,7 @@ export function createEvaluationPdf(report) {
     if (hasWeightedGrade) {
         text(310, cursor + 12, 9, report.weightingLabel || (report.finalReport ? "COEFFICIENTS 5 / 2" : "SYNTHÈSE PONDÉRÉE"), true, COLORS.green);
         text(310, cursor + 30, 13, `${report.weightedGrade} / 20`, true, COLORS.green);
-        text(310, cursor + 50, 9, report.aiGenerated ? "Aucune décision — contrôle humain requis" : (report.finalReport ? "Évaluation validée par l’Officier Guide" : `Décision sur cette fiche : ${report.decision}`), true, COLORS.ink);
+        text(310, cursor + 50, 9, report.aiGenerated ? (report.weightedPoints !== null && report.weightedPoints !== undefined ? `Total pondéré : ${report.weightedPoints} / 140 · indicatif` : "Synthèse pondérée en attente de l’autre fiche") : (report.finalReport ? "Évaluation validée par l’Officier Guide" : `Décision sur cette fiche : ${report.decision}`), true, COLORS.ink);
     } else {
         text(310, cursor + 20, 11, report.aiGenerated ? "Aucune décision — contrôle humain requis" : (report.finalReport ? "COEFFICIENTS 5 / 2" : report.decision), true, COLORS.ink);
     }
