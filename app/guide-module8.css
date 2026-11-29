@@ -1132,3 +1132,15 @@
 .guide-header-title { margin:0; min-width:0; }
 .guide-header-banner { display:block; width:min(100%, 900px); max-width:100%; height:auto; object-fit:contain; border-radius:10px; }
 @media (max-width:600px) { .guide-header-banner { width:100%; } }
+
+
+/* Une évaluation IA enregistrée ne peut plus être relancée pour la même fiche. */
+.guide-button.guide-ai-completed,
+.guide-button.guide-ai-completed:disabled {
+    opacity: .58;
+    cursor: not-allowed;
+    filter: grayscale(1);
+    border-color: var(--guide-border, #9aa3ad);
+    background: var(--guide-surface-muted, #e8ebee);
+    color: var(--guide-text-muted, #59636e);
+}
