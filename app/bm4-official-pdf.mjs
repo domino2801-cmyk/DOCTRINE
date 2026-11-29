@@ -292,7 +292,7 @@ export async function createOfficialBm4Pdf(report, options = {}) {
                 ? [structuredObservation, structuredEvidence ? 'Indice : ' + structuredEvidence : ''].filter(Boolean).join(' · ')
                 : observationFor(proposition.comment, criterion.label);
             if (criterion.key === 'form' && !observation) {
-                throw new Error('Export PDF impossible : l’annotation obligatoire du premier critère écrit (/2) est absente. Renseignez-la puis enregistrez l’évaluation.');
+                throw new Error('Export PDF impossible : l’annotation obligatoire du premier critère écrit (/6) est absente. Renseignez-la puis enregistrez l’évaluation.');
             }
             setFieldText('obs_em_' + number, observation);
         });
