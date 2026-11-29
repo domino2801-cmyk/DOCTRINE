@@ -526,13 +526,13 @@ test("l’évaluation IA de la fichette affiche exactement quatre critères /20"
     assert.match(script, /Justification de la note/);
     assert.doesNotMatch(script, /Télécharger le rapport détaillé \(PDF\)/);
     assert.match(script, /validation finale réservée à l’Officier Guide/);
-});;
+});
 
 test("les axes d’amélioration sont séparés et exclus des synthèses et comparaisons", () => {
     assert.ok(script.includes("const propositionImprovements = proposition"));
     assert.ok(script.includes("const oralImprovements = oral"));
     assert.ok(script.includes("'FICHE DR — FICHE DE PROPOSITION\\n' + propositionImprovements"));
-    assert.ok(script.includes("'FICHETTE ORALE\\n' + oralImprovements"));
+    assert.ok(script.includes("'FICHE DR — FICHE SUPPORT ORAL\\n' + oralImprovements"));
     assert.ok(script.includes("const stopLabels = [...nextLabels, 'Comparaison avec la fiche écrite']"));
 
     const helperStart = script.indexOf("function extractFeedbackSection(comment, label, nextLabels) {");
