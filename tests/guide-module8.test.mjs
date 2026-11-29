@@ -171,6 +171,14 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(script, /suggestion\.form_evidence/);
     assert.match(script, /\/functions\/v1\/correct-fiche-ai/);
     assert.match(script, /await api\('\/rest\/v1\/fiche_reviews\?on_conflict=/);
+    const aiRun = script.slice(script.indexOf('async function runAiCorrection'), script.indexOf('function updateFinalGrade'));
+    assert.match(aiRun, /button\.textContent = 'ÉVALUATION IA EN COURS…'/);
+    assert.match(aiRun, /status: 'en_attente'/);
+    assert.match(aiRun, /submission\.reviews = \[savedRow\]/);
+    assert.match(aiRun, /button\.textContent = 'ÉVALUATION IA — EFFECTUÉE'/);
+    assert.match(aiRun, /button\.disabled = true/);
+    assert.doesNotMatch(aiRun, /createOfficialBm4Pdf|link\.click\(\)/);
+    assert.match(page, /<option value="en_attente">À vérifier par l’Officier Guide<\/option>/);
     assert.doesNotMatch(script, /GEMINI_API_KEY/);
     assert.match(aiFunction, /Deno\.env\.get\("GOOGLE_API_KEY"\)\s*\|\|\s*Deno\.env\.get\("GEMINI_API_KEY"\)/);
     assert.match(aiFunction, /submission\.submission_type !== "proposition" && submission\.submission_type !== "support_oral"/);
