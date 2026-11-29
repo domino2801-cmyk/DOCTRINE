@@ -247,9 +247,13 @@ function applyJuryChecklist(form, evaluation, type) {
 
 export async function createOfficialBm4Pdf(report, options = {}) {
     const PDFLib = options.PDFLib || globalThis.PDFLib;
+    const updatedRubricKeys = new Set([
+        "expression_ecrite_posture", "problematique_criteres", "avis_redacteur", "conclusion_suites",
+        "oral_introduction", "oral_argumentaire", "oral_clarte_transitions_langue"
+    ]);
     const usesUpdatedRubrics = Array.isArray(report.evaluations) &&
         report.evaluations.some((evaluation) => Array.isArray(evaluation.criteria) &&
-            (evaluation.criteria.length === 7 || evaluation.criteria.length === 5));
+            evaluation.criteria.some((criterion) => updatedRubricKeys.has(criterion.key)));
     if (usesUpdatedRubrics) {
         const reportModule = await import('./evaluation-report.mjs');
         const criteria = report.evaluations.flatMap((evaluation) =>
