@@ -295,7 +295,7 @@ export async function createOfficialBm4Pdf(report, options = {}) {
             setFieldText('obs_em_' + number, observation);
         });
         setFieldText('total_em', formatGrade(proposition.grade));
-        // Dans le débriefing, bilan_em est la case de note (70 %), pas le commentaire.
+        // Dans le débriefing, bilan_em est la note de la fiche écrite, pas le commentaire.
         setFieldText('bilan_em', formatGrade(proposition.grade));
     } else {
         setFieldText('bilan_em', 'Fiche de proposition non encore validée.');
