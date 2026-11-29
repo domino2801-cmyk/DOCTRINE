@@ -185,11 +185,6 @@ export function createEvaluationPdf(report) {
                 [
                     ["Justification de la note", criterion.justification || criterion.observation],
                     ["Éléments précis de la fiche", criterion.evidence],
-                    ["Insuffisances et conséquences", criterion.weaknesses],
-                    ["Annotation proposée à l’Officier Guide", criterion.annotation],
-                    ["Rédaction améliorée", criterion.improvedWording],
-                    ["Fourchette indicative", criterion.scoreRange],
-                    ["Statut factuel", criterion.factualStatus]
                 ].forEach(([label, value]) => {
                     if (!value) return;
                     paragraph(label + " : " + value, 8);
