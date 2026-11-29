@@ -747,6 +747,8 @@ test("une évaluation IA enregistrée grise le bouton et la grille complète att
     ]);
     assert.match(module, /function hasSavedAiEvaluation\(review\)/);
     assert.match(module, /review\.comment \|\| ''\)\.includes\(AI_REVIEW_MARKER\)/);
+    assert.match(module, /select=submission_id,guide_id,grade,form_grade,content_grade,status,comment/);
+    assert.match(module, /review\[key\] = structured\[key\]/);
     assert.match(module, /aiAlreadySaved \? 'ÉVALUATION IA — EFFECTUÉE' : 'ÉVALUATION IA'/);
     assert.match(module, /aiButton\.disabled = !submission\.storage_path \|\| aiAlreadySaved/);
     assert.match(module, /propositionSaved && oralSaved/);
