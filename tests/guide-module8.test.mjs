@@ -89,7 +89,7 @@ test("la grille interactive BM4 est ouvrable, téléchargeable et précachée", 
 
     assert.match(page, /class="guide-rubric-card"[\s\S]*Grille interactive d’évaluation BM4/);
     assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" target="_blank" rel="noopener">Ouvrir la grille/);
-    assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" download>Télécharger une copie vierge/);
+    assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" download>Télécharger la grille vierge historique/);
     assert.ok(rubricContent.startsWith("%PDF-"), "the integrated file must be a PDF");
     assert.match(rubricContent, /\/AcroForm\b/, "the PDF must retain its interactive form");
     assert.match(serviceWorker, /new URL\('\.\/app\/grille-evaluation-synthese-bm4-interactive\.pdf'/);
@@ -136,7 +136,7 @@ test("le compte rendu d’évaluation génère un PDF rempli avec des pages inde
         assert.ok(pdf.startsWith(`${index} 0 obj\n`, offset), `object ${index} has a valid cross-reference offset`);
     }
     assert.match(page, /id="guideDownloadReview"/);
-    assert.match(page, /id="guideDownloadReview"[^>]*>Télécharger la grille BM4 officielle/);
+    assert.match(page, /id="guideDownloadReview"[^>]*>Télécharger le compte rendu BM4/);
     assert.match(page, /id="guideDownloadReview"[^>]*hidden/);
     assert.match(script, /const downloadButton = document\.getElementById\('guideDownloadReview'\)/);
     assert.match(script, /if \(downloadButton\) downloadButton\.hidden = !savedReviewReport \|\| !savedReviewReport\.evaluations\.length/);
@@ -474,10 +474,10 @@ test("la grille AcroForm officielle remplace le compte rendu et exige une valida
     const helper = await read("app/bm4-official-pdf.mjs");
     const serviceWorker = await read("sw.js");
     assert.match(page, /pdf-lib@1\.17\.1/);
-    assert.match(page, /Télécharger la grille BM4 officielle/);
+    assert.match(page, /Télécharger le compte rendu BM4/);
     assert.match(script, /createOfficialBm4Pdf/);
     assert.match(script, /savedReviewReport = finalReview\.status === 'valide'/);
-    assert.match(script, /Grille_BM4_Dossier_/);
+    assert.match(script, /Compte_rendu_BM4_Dossier_/);
     assert.match(helper, /grille-evaluation-synthese-bm4-interactive\.pdf/);
     assert.match(helper, /candidat_nom/);
     assert.match(helper, /note_em_/);
