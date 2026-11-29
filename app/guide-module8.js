@@ -10,27 +10,32 @@
     const REVIEW_RUBRICS = {
         proposition: {
             label: 'Fiche de proposition',
-            weight: 70,
-            formLabel: '1. Forme, Présentation & Langue',
-            contentLabel: 'Introduction, problématique, solutions et avis',
+            coefficient: 5,
+            weight: 5 / 7 * 100,
+            formLabel: 'En-tête, Cadrage & Présentation',
+            contentLabel: 'Expression, introduction, problématique, solutions, avis et conclusion',
             criteria: [
-                { key: 'form', label: '1. Forme, Présentation & Langue', max: 6, group: 'form' },
-                { key: 'introduction', label: 'Introduction', max: 3, group: 'content' },
-                { key: 'problematique_donnees', label: 'Problématique et données', max: 3, group: 'content' },
-                { key: 'solutions', label: 'Solutions réalisables', max: 4, group: 'content' },
-                { key: 'avis_conclusion', label: 'Avis et conclusion', max: 4, group: 'content' }
+                { key: 'form', label: '1. En-tête, Cadrage & Présentation', max: 2, group: 'form' },
+                { key: 'expression_ecrite_posture', label: '2. Expression écrite & Posture', max: 3, group: 'content' },
+                { key: 'introduction', label: '3. Introduction en entonnoir', max: 3, group: 'content' },
+                { key: 'problematique_criteres', label: '4. Partie 1 — Problématique & Critères', max: 3, group: 'content' },
+                { key: 'solutions', label: '5. Partie 2 — Solutions Réalisables', max: 4, group: 'content' },
+                { key: 'avis_redacteur', label: '6. Partie 3 — Avis du Rédacteur', max: 3.5, group: 'content' },
+                { key: 'conclusion_suites', label: '7. Conclusion & Suites à donner', max: 1.5, group: 'content' }
             ]
         },
         support_oral: {
             label: 'Fiche support oral',
-            weight: 30,
-            formLabel: 'Caractère opératoire et gabarit 5 cases',
-            contentLabel: 'Introduction, argumentaire ID1/ID2/ID3 et conclusion',
+            coefficient: 2,
+            weight: 2 / 7 * 100,
+            formLabel: 'Format « Opératoire » & Structuration',
+            contentLabel: 'Introduction, plaidoyer, conclusion, clarté et langue',
             criteria: [
-                { key: 'operatoire_forme', label: 'Caractère opératoire et gabarit 5 cases', max: 6, group: 'form' },
-                { key: 'introduction', label: 'Introduction structurée en cinq points', max: 4, group: 'content' },
-                { key: 'argumentaire', label: 'Argumentaire ID1 / ID2 / ID3 et preuves', max: 7, group: 'content' },
-                { key: 'conclusion', label: 'Conclusion', max: 3, group: 'content' }
+                { key: 'operatoire_forme', label: '1. Format « Opératoire » & Structuration', max: 4, group: 'form' },
+                { key: 'oral_introduction', label: '2. Introduction en cinq temps — Tension', max: 4, group: 'content' },
+                { key: 'oral_argumentaire', label: '3. Posture de Plaidoyer & Argumentation ID1/ID2/ID3', max: 6, group: 'content' },
+                { key: 'oral_conclusion', label: '4. Conclusion & Ouverture', max: 3, group: 'content' },
+                { key: 'oral_clarte_transitions_langue', label: '5. Clarté, Transitions & Langue', max: 3, group: 'content' }
             ]
         }
     };
@@ -62,17 +67,20 @@
     };
     const JURY_CHECKLIST_SCORE_MAP = {
         proposition: {
-            form: ['p_form_pages', 'p_form_header', 'p_form_references', 'p_form_style'],
+            form: ['p_form_pages', 'p_form_header', 'p_form_references'],
+            expression_ecrite_posture: ['p_form_style', 'p_form_references'],
             introduction: ['p_intro_context', 'p_intro_solution', 'p_intro_plan'],
-            problematique_donnees: ['p_problem_facts', 'p_problem_level', 'p_problem_criteria'],
+            problematique_criteres: ['p_problem_facts', 'p_problem_level', 'p_problem_criteria'],
             solutions: ['p_solutions_three', 'p_solutions_details', 'p_solutions_risks'],
-            avis_conclusion: ['p_opinion', 'p_risk_mitigation', 'p_conclusion']
+            avis_redacteur: ['p_opinion', 'p_risk_mitigation'],
+            conclusion_suites: ['p_conclusion']
         },
         support_oral: {
             operatoire_forme: ['oral_operatoire'],
-            introduction: ['oral_introduction'],
-            argumentaire: ['oral_argumentaire'],
-            conclusion: ['oral_conclusion']
+            oral_introduction: ['oral_introduction'],
+            oral_argumentaire: ['oral_argumentaire'],
+            oral_conclusion: ['oral_conclusion'],
+            oral_clarte_transitions_langue: ['oral_clarte', 'oral_transitions', 'oral_langue']
         }
     };
     const auth = window.DoctrineAuth;
@@ -124,7 +132,7 @@
         const propositionGrade = reviewGrade(savedReviewFor(proposition, overrideSubmission, overrideReview));
         const oralGrade = reviewGrade(savedReviewFor(oralSupport, overrideSubmission, overrideReview));
         if (propositionGrade === null || oralGrade === null) return null;
-        return Math.round((propositionGrade * 0.7 + oralGrade * 0.3) * 100) / 100;
+        return Math.round(((propositionGrade * 5 + oralGrade * 2) / 7) * 100) / 100;
     }
 
     function decodeClaims(token) {
@@ -1108,72 +1116,41 @@
     function suggestionRubricDetails(suggestion) {
         const observations = {};
         const evidence = {};
-        if (suggestion.submission_type === 'support_oral') {
-            const first = suggestion.oral_operatoire || {
-                observation: suggestion.form_observations,
-                evidence: suggestion.form_evidence
-            };
-            observations.operatoire_forme = String(first.observation || '').trim();
-            evidence.operatoire_forme = String(first.evidence || '').trim();
-            const oralKeys = ['introduction', 'argumentaire', 'conclusion'];
-            const oralItems = [suggestion.oral_introduction, suggestion.oral_argumentaire, suggestion.oral_conclusion];
-            oralKeys.forEach(function (key, index) {
-                const item = oralItems[index] || suggestion.criteria?.[index] || {};
-                observations[key] = String(item.observation || '').trim();
-                evidence[key] = String(item.evidence || '').trim();
-            });
-        } else {
+        const rubric = REVIEW_RUBRICS[suggestion.submission_type] || REVIEW_RUBRICS.proposition;
+        rubric.criteria.forEach(function (criterion, index) {
+            const item = suggestion.criteria?.[index] || {};
+            observations[criterion.key] = String(item.observation || '').trim();
+            evidence[criterion.key] = String(item.evidence || '').trim();
+        });
+        if (suggestion.submission_type === 'proposition') {
             observations.form = String(suggestion.form_observations || '').trim();
             evidence.form = String(suggestion.form_evidence || '').trim();
-            rubricFor({ submission_type: 'proposition' }).criteria
-                .filter(function (criterion) { return criterion.key !== 'form'; })
-                .forEach(function (criterion, index) {
-                    const item = suggestion.criteria?.[index] || {};
-                    observations[criterion.key] = String(item.observation || '').trim();
-                    evidence[criterion.key] = String(item.evidence || '').trim();
-                });
         }
         return { observations: observations, evidence: evidence };
     }
 
     function aiCriteriaForDisplay(suggestion) {
-        const criteria = Array.isArray(suggestion.criteria) ? suggestion.criteria.slice() : [];
-        if (suggestion.submission_type !== 'support_oral') return criteria;
-
-        const operatoire = suggestion.oral_operatoire || {
-            label: 'Caractère opératoire et respect du gabarit en 5 cases',
-            grade: suggestion.form_grade,
-            max_grade: 6,
-            observation: suggestion.form_observations,
-            evidence: suggestion.form_evidence
-        };
-        const alreadyIncluded = criteria.some(function (criterion) {
-            return criterion.label === operatoire.label ||
-                criterion.label === 'Caractère opératoire et gabarit 5 cases' ||
-                criterion.label === 'Caractère opératoire et respect du gabarit en 5 cases';
-        });
-        return alreadyIncluded ? criteria : [operatoire].concat(criteria);
+        return Array.isArray(suggestion.criteria) ? suggestion.criteria.slice() : [];
     }
 
     function formatAiFeedback(suggestion) {
-        const isOral = suggestion.submission_type === 'support_oral';
-        const lines = [
-            ...(isOral ? [] : [
-                '1. Forme, Présentation & Langue : ' + suggestion.form_grade + ' / 6 — ' + suggestion.form_observations +
-                    ' — Indice : ' + (suggestion.form_evidence || 'non repéré')
-            ]),
-            ...aiCriteriaForDisplay(suggestion).map(function (criterion) {
-                return criterion.label + ' : ' + criterion.grade + ' / ' + criterion.max_grade +
-                    ' — ' + criterion.observation + ' — Indice : ' + (criterion.evidence || 'non repéré');
-            }),
-            'Points forts : ' + (suggestion.strengths.length ? suggestion.strengths.join('; ') : 'non précisés'),
-            'Axes de progrès : ' + (suggestion.improvements.length ? suggestion.improvements.join('; ') : 'non précisés'),
-            'Synthèse : ' + suggestion.overall_comment,
-            ...(isOral
-                ? ['Comparaison avec la fiche écrite : ' + (suggestion.anti_copy_analysis || 'Non renseignée')]
-                : [])
-        ];
-        return lines.join('\n');
+        const lines = aiCriteriaForDisplay(suggestion).map(function (criterion) {
+            return [
+                criterion.label + ' : ' + criterion.grade + ' / ' + criterion.max_grade,
+                'Justification : ' + (criterion.justification || criterion.observation || 'Non renseignée'),
+                'Éléments de la fiche : ' + (criterion.evidence || 'non repéré'),
+                'Insuffisances : ' + (criterion.weaknesses || 'Non précisées'),
+                'Annotation Officier Guide : ' + (criterion.annotation || 'Non renseignée'),
+                'Rédaction améliorée : ' + (criterion.improved_wording || 'Non nécessaire ou non proposée'),
+                'Fourchette indicative : ' + (criterion.score_range || 'Non précisée'),
+                'Statut factuel : ' + (criterion.factual_status || 'Non précisé')
+            ].join('\n');
+        });
+        lines.push('Points forts : ' + (suggestion.strengths || []).join('; '));
+        lines.push('Axes de progrès : ' + (suggestion.improvements || []).join('; '));
+        lines.push('Synthèse : ' + suggestion.overall_comment);
+        if (suggestion.submission_type === 'support_oral') lines.push('Comparaison avec la fiche écrite : ' + (suggestion.anti_copy_analysis || 'Non renseignée'));
+        return lines.join('\n\n');
     }
 
 
