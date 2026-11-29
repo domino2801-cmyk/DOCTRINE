@@ -211,7 +211,7 @@ export function createEvaluationPdf(report) {
     line(MARGIN, cursor, PAGE_WIDTH - MARGIN);
     cursor += 12;
     const summaryText = hasWeightedGrade
-        ? `Évaluation enregistrée le ${report.reviewedAt}. La synthèse BM4 combine la fiche de proposition à 70 % et le support oral à 30 %.`
+        ? `Évaluation enregistrée le ${report.reviewedAt}. La synthèse BM4 combine la fiche de proposition avec un coefficient 5 et la fichette orale avec un coefficient 2.`
         : `Évaluation enregistrée le ${report.reviewedAt}. La synthèse pondérée sera disponible après l’évaluation de l’autre fiche du dossier.`;
     paragraph(summaryText, 8);
 
