@@ -901,26 +901,26 @@
             const observation = document.createElement('textarea');
             observation.rows = 2;
             observation.maxLength = 500;
-            observation.placeholder = criterion.key === 'form'
+            observation.placeholder = criterion.group === 'form'
                 ? 'Observation du critère Forme — obligatoire'
                 : 'Observation du critère';
             observation.dataset.rubricObservation = criterion.key;
-            observation.setAttribute('aria-label', criterion.key === 'form'
+            observation.setAttribute('aria-label', criterion.group === 'form'
                 ? 'Observation du critère Forme — obligatoire'
                 : 'Observation — ' + criterion.label);
-            observation.required = criterion.key === 'form';
+            observation.required = criterion.group === 'form';
             observation.value = String(review?.rubric_observations?.[criterion.key] || '');
             const evidence = document.createElement('textarea');
             evidence.rows = 2;
             evidence.maxLength = 300;
-            evidence.placeholder = criterion.key === 'form'
+            evidence.placeholder = criterion.group === 'form'
                 ? 'Indice documentaire du critère Forme — obligatoire (page, passage, référence)'
                 : 'Indice documentaire vérifiable (page, passage, référence)';
             evidence.dataset.rubricEvidence = criterion.key;
-            evidence.setAttribute('aria-label', criterion.key === 'form'
+            evidence.setAttribute('aria-label', criterion.group === 'form'
                 ? 'Indice documentaire du critère Forme — obligatoire'
                 : 'Indice — ' + criterion.label);
-            evidence.required = criterion.key === 'form';
+            evidence.required = criterion.group === 'form';
             evidence.value = String(review?.rubric_evidence?.[criterion.key] || '');
             feedback.append(observation, evidence);
             label.appendChild(feedback);
@@ -1047,8 +1047,8 @@
             if (criterion.group === 'form') formGrade += score;
             else contentGrade += score;
         });
-        const formFeedbackComplete = activeReviewSubmission?.submission_type !== 'proposition' ||
-            (Boolean(rubricObservations.form) && Boolean(rubricEvidence.form));
+        const firstCriterion = rubric.criteria.find(function (criterion) { return criterion.group === 'form'; });
+        const formFeedbackComplete = Boolean(firstCriterion && rubricObservations[firstCriterion.key] && rubricEvidence[firstCriterion.key]);
         return {
             rubricScores: rubricScores,
             rubricObservations: rubricObservations,
