@@ -167,7 +167,7 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(page, /Un rapport détaillé peut être téléchargé/);
     assert.match(page, /id="guideAiCorrectionResult"[^>]*hidden/);
     assert.match(script, /'ÉVALUATION IA'/);
-    assert.match(script, /1\. Forme, Présentation & Langue/);
+    assert.match(script, /1\. En-tête, Cadrage & Présentation/);
     assert.match(script, /suggestion\.form_evidence/);
     assert.match(script, /\/functions\/v1\/correct-fiche-ai/);
     assert.match(script, /await api\('\/rest\/v1\/fiche_reviews\?on_conflict=/);
@@ -431,7 +431,7 @@ test("l’observation et l’indice du critère Forme sont persistés séparéme
     assert.match(helper, /rubricObservations/);
     assert.match(helper, /rubricEvidence/);
     assert.match(helper, /Chaque critère utilise ses champs structurés/);
-    assert.match(helper, /observation obligatoire du critère/);
+    assert.match(helper, /annotation obligatoire du premier critère écrit/);
     assert.match(sql, /add column if not exists form_observations text/);
     assert.match(sql, /add column if not exists form_evidence text/);
     assert.match(sql, /add column if not exists rubric_observations jsonb/);
@@ -439,13 +439,13 @@ test("l’observation et l’indice du critère Forme sont persistés séparéme
 });
 
 test("l’observation et l’indice du critère Forme sont visibles et obligatoires dans les deux interfaces", () => {
-    assert.match(script, /criterion\.key === 'form'[\s\S]*observation\.required = criterion\.key === 'form'[\s\S]*evidence\.required = criterion\.key === 'form'/);
-    assert.match(script, /formFeedbackComplete[\s\S]*rubricObservations\.form[\s\S]*rubricEvidence\.form/);
-    assert.match(script, /Pour le critère Forme, renseignez obligatoirement une observation et un indice documentaire vérifiable/);
+    assert.match(script, /criterion\.group === 'form'[\s\S]*observation\.required = criterion\.group === 'form'[\s\S]*evidence\.required = criterion\.group === 'form'/);
+    assert.match(script, /firstCriterion[\s\S]*formFeedbackComplete = Boolean\(firstCriterion && rubricObservations\[firstCriterion\.key\] && rubricEvidence\[firstCriterion\.key\]\)/);
+    assert.match(script, /Pour le premier critère, renseignez obligatoirement une annotation et un indice documentaire vérifiable/);
     assert.match(script, /suggestionRubricDetails\(suggestion\)[\s\S]*observations\.form = String\(suggestion\.form_observations[\s\S]*evidence\.form = String\(suggestion\.form_evidence/);
-    assert.match(dashboardScript, /criterion\.key === 'form'[\s\S]*observation\.required = criterion\.key === 'form'[\s\S]*evidence\.required = criterion\.key === 'form'/);
-    assert.match(dashboardScript, /formFeedbackComplete[\s\S]*observations\.form[\s\S]*evidence\.form/);
-    assert.match(dashboardScript, /Pour le critère Forme, renseignez obligatoirement une observation et un indice documentaire vérifiable/);
+    assert.match(dashboardScript, /criterion\.group === 'form'[\s\S]*observation\.required = criterion\.group === 'form'[\s\S]*evidence\.required = criterion\.group === 'form'/);
+    assert.match(dashboardScript, /firstCriterion[\s\S]*formFeedbackComplete = Boolean\(firstCriterion && observations\[firstCriterion\.key\] && evidence\[firstCriterion\.key\]\)/);
+    assert.match(dashboardScript, /Pour le premier critère, renseignez obligatoirement une annotation et un indice documentaire vérifiable/);
     assert.match(dashboardScript, /form_observations: isOral \? null : totals\.observations\.form/);
     assert.match(dashboardScript, /form_evidence: isOral \? null : totals\.evidence\.form/);
 });
@@ -674,7 +674,7 @@ test("les champs Forme alimentés par Gemini restent visibles dans le tableau de
 test("Gemini doit rédiger toutes les corrections écrites et orales en français", () => {
     const frenchRule = /RÈGLE DE LANGUE IMPÉRATIVE[\s\S]*?aucune phrase ni expression anglaise dans tes commentaires/i;
     assert.match(correctionAiFunction, frenchRule);
-    assert.match(correctionAiFunction, /Rédige toutes les observations, preuves expliquées, limitations, points forts, axes de progrès et la synthèse exclusivement en français/i);
+    assert.match(correctionAiFunction, /Rédige intégralement en français/);
     assert.match(correctionAiFunction, /const RUBRIC_PROMPT = \[/);
     assert.match(correctionAiFunction, /const ORAL_RUBRIC_PROMPT = \[/);
     assert.match(correctionAiFunction, /courte citation originale d’un document peut rester dans sa langue, avec une explication en français/i);
@@ -722,7 +722,7 @@ test("la notation IA applique les sept critères écrits et les cinq critères o
     assert.match(correctionAiFunction, /Posture de plaidoyer et argumentation ID1\/ID2\/ID3 \/6/);
     assert.match(correctionAiFunction, /Conclusion et ouverture \/3/);
     assert.match(correctionAiFunction, /Clarté, transitions et langue \/3/);
-    assert.match(correctionAiFunction, /Annotation directement réutilisable par l’Officier Guide/);
+    assert.match(correctionAiFunction, /annotation directement réutilisable par l’Officier Guide/);
     assert.match(correctionAiFunction, /Rédaction améliorée/);
     assert.match(correctionAiFunction, /fourchette de note indicative/);
     assert.match(correctionAiFunction, /total exact de \/20/);
