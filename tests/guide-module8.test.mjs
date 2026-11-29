@@ -674,7 +674,7 @@ test("les champs Forme alimentés par Gemini restent visibles dans le tableau de
 test("Gemini doit rédiger toutes les corrections écrites et orales en français", () => {
     const frenchRule = /RÈGLE DE LANGUE IMPÉRATIVE[\s\S]*?Aucune phrase anglaise dans les observations/i;
     assert.match(correctionAiFunction, frenchRule);
-    assert.match(correctionAiFunction, /Rédige intégralement en français/);
+    assert.match(correctionAiFunction, /rédige intégralement en français/i);
     assert.match(correctionAiFunction, /const RUBRIC_PROMPT = \[/);
     assert.match(correctionAiFunction, /const ORAL_RUBRIC_PROMPT = \[/);
     assert.match(correctionAiFunction, /Une courte citation originale étrangère peut être conservée si elle est indispensable/);
