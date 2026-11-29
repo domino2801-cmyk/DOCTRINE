@@ -574,7 +574,7 @@
     list-style: none;
 }
 
-.guide-ai-criteria li.guide-ai-criterion-card {
+.guide-ai-criteria .guide-ai-criterion-card {
     display: grid;
     gap: 6px;
     min-width: 0;
