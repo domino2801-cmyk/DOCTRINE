@@ -1349,12 +1349,12 @@
                     const existingComment = String(commentField.value || '').split('ÉVALUATION IA — SYNTHÈSE')[0].trim();
                     const aiFeedbackComment = [
                         'ÉVALUATION IA — SYNTHÈSE',
-                        'Points forts : ' + (suggestion.strengths || []).join('\\n- '),
+                        'Points forts : ' + (suggestion.strengths || []).join('\n- '),
                         'Axes de progrès : ' + (suggestion.improvements || []).join('\\n- '),
                         'Synthèse : ' + (suggestion.overall_comment || ''),
                         'Évaluation indicative — validation finale réservée à l’Officier Guide.'
-                    ].join('\\n\\n');
-                    commentField.value = (existingComment ? existingComment + '\\n\\n' : '') + aiFeedbackComment;
+                    ].join('\n\n');
+                    commentField.value = (existingComment ? existingComment + '\n\n' : '') + aiFeedbackComment;
                 }
             }
             if (generation !== aiCorrectionGeneration || !dialog.open ||
