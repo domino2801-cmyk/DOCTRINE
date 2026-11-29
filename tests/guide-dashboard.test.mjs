@@ -464,7 +464,7 @@ test('le tableau de bord affiche un message explicite si le service IA est tempo
 
 
 test('le tableau Officier Guide bloque la modification si les observations structurées ne sont pas relues', () => {
-    assert.match(script, /submission\.rubricFeedbackLoaded = !missingStructuredReview/);
+    assert.match(script, /submission\.rubricFeedbackLoaded = rows\.length > 0 \|\| reviews\.length === 0/);
     assert.match(script, /submission\.rubricFeedbackLoaded = false/);
     assert.match(script, /submission\.rubricFeedbackLoaded !== true/);
     assert.match(script, /modification est bloquée pour protéger les observations existantes/);
@@ -884,7 +884,7 @@ test('le compte rendu de correction IA affiche les documents réellement transmi
     assert.match(script, /Contrôles préalables et alertes à vérifier/);
     assert.match(script, /suggestion\.preliminary_checks/);
     assert.doesNotMatch(script, /Télécharger le rapport détaillé \(PDF\)/);
-    assert.match(script, /createOfficialBm4Pdf\(aiReport\)/);
+    assert.match(script, /createOfficialBm4Pdf\(report\)/);
     assert.match(script, /weightedPoints/);
     assert.match(script, /\/ 140/);
     assert.match(script, /moyenne pondérée/);
