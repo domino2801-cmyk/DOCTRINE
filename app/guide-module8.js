@@ -858,9 +858,18 @@
             });
             const signedUrl = signed.signedURL || signed.signedUrl;
             if (!signedUrl) throw new Error('URL PDF signée manquante dans la réponse Storage.');
-            const viewer = window.parent !== window && window.parent.DoctrineViewer
-                ? window.parent.DoctrineViewer
-                : window.DoctrineViewer;
+            let viewer = null;
+            // Ouvrir la visionneuse dans la fenêtre la plus haute pour qu'elle passe
+            // au premier plan, même lorsque le Module 8 est affiché dans une iframe.
+            try {
+                if (window.top && window.top.DoctrineViewer) viewer = window.top.DoctrineViewer;
+            } catch (_) {}
+            if (!viewer) {
+                try {
+                    if (window.parent && window.parent.DoctrineViewer) viewer = window.parent.DoctrineViewer;
+                } catch (_) {}
+            }
+            if (!viewer && window.DoctrineViewer) viewer = window.DoctrineViewer;
             if (!viewer || typeof viewer.openSignedPdf !== 'function') {
                 throw new Error('La visionneuse PDF est indisponible. Rechargez la page.');
             }
