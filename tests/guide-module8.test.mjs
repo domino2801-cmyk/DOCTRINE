@@ -89,7 +89,7 @@ test("la grille interactive BM4 est ouvrable, téléchargeable et précachée", 
 
     assert.match(page, /class="guide-rubric-card"[\s\S]*Grille interactive d’évaluation BM4/);
     assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" target="_blank" rel="noopener">Consulter la grille PDF historique \(ancienne version\)/);
-    assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" download>Télécharger la grille vierge historique/);
+    assert.match(page, /href="grille-evaluation-synthese-bm4-interactive\.pdf" download>Télécharger la grille officielle vierge/);
     assert.ok(rubricContent.startsWith("%PDF-"), "the integrated file must be a PDF");
     assert.match(rubricContent, /\/AcroForm\b/, "the PDF must retain its interactive form");
     assert.match(serviceWorker, /new URL\('\.\/app\/grille-evaluation-synthese-bm4-interactive\.pdf'/);
@@ -167,7 +167,7 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(page, /Aucune annexe ni aucun rapport séparé n’est généré/);
     assert.match(page, /id="guideAiCorrectionResult"[^>]*hidden/);
     assert.match(script, /'ÉVALUATION IA'/);
-    assert.match(script, /1\. En-tête, Cadrage & Présentation/);
+    assert.match(script, /1\. Forme, présentation, cadrage, expression écrite & posture/);
     assert.match(script, /suggestion\.form_evidence/);
     assert.match(script, /\/functions\/v1\/correct-fiche-ai/);
     assert.match(script, /await api\('\/rest\/v1\/fiche_reviews\?on_conflict=/);
@@ -454,7 +454,7 @@ test("l’observation et l’indice du critère Forme sont visibles et obligatoi
 });
 
 test("la correction IA exige justification, preuve et annotation pour chaque critère des deux grilles", () => {
-    assert.match(correctionAiFunction, /criteria\.some\(\(criterion\) => !criterion\.observation \|\| !criterion\.evidence \|\| !criterion\.annotation/);
+    assert.match(correctionAiFunction, /criteria\.slice\(1\)\.some\(\(criterion\) => !criterion\.observation \|\| !criterion\.evidence \|\| !criterion\.annotation/);
     assert.match(correctionAiFunction, /criteria\.some\(\(criterion\) => !criterion\.observation \|\| !criterion\.evidence \|\| !criterion\.annotation/);
     assert.match(correctionAiFunction, /Analyse, preuve ou annotation absente pour un critère de la fiche de proposition/);
     assert.match(correctionAiFunction, /Analyse, preuve ou annotation absente pour un critère de la fichette orale/);
@@ -719,7 +719,7 @@ test("la notation IA applique exactement cinq critères écrits et quatre critè
     assert.match(correctionAiFunction, /Conclusion et ouverture \/3/);
     assert.match(correctionAiFunction, /maximum: 6/);
     assert.match(correctionAiFunction, /maximum: 7/);
-    assert.match(correctionAiFunction, /annotation directement réutilisable par l’Officier Guide/);
+    assert.match(correctionAiFunction, /annotation directement utilisable par l’Officier Guide/);
     assert.match(correctionAiFunction, /rédaction améliorée/i);
     assert.match(correctionAiFunction, /fourchette de note indicative/);
     assert.match(correctionAiFunction, /totalisant \/20/);
