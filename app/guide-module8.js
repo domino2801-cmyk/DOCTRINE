@@ -1564,13 +1564,15 @@
             return;
         }
         const totals = collectReviewScores();
-        if (activeReviewSubmission.submission_type === 'proposition' &&
-            (!totals.rubricObservations.form || !totals.rubricEvidence.form)) {
+        const firstCriterion = rubricFor(activeReviewSubmission).criteria.find(function (criterion) {
+            return criterion.group === 'form';
+        });
+        if (firstCriterion && (!totals.rubricObservations[firstCriterion.key] || !totals.rubricEvidence[firstCriterion.key])) {
             setStatus(status,
-                'Pour le critère Forme, renseignez obligatoirement une observation et un indice documentaire vérifiable (page, passage ou référence).',
+                'Pour le premier critère, renseignez obligatoirement une annotation et un indice documentaire vérifiable (page, passage ou référence).',
                 'error');
-            const observation = document.querySelector('[data-rubric-observation="form"]');
-            const evidence = document.querySelector('[data-rubric-evidence="form"]');
+            const observation = document.querySelector('[data-rubric-observation="' + firstCriterion.key + '"]');
+            const evidence = document.querySelector('[data-rubric-evidence="' + firstCriterion.key + '"]');
             if (observation && !observation.value.trim()) observation.focus();
             else if (evidence) evidence.focus();
             return;
