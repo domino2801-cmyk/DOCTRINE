@@ -54,81 +54,69 @@ const RESPONSE_SCHEMA = {
     properties: {
         readable: { type: "boolean" }, limitations: { type: "string" },
         preliminary_checks: PRELIMINARY_CHECKS_SCHEMA,
-        form_grade: { type: "number", minimum: 0, maximum: 2 },
-        form_observations: { type: "string" }, form_evidence: { type: "string" },
-        form_justification: { type: "string" }, form_weaknesses: { type: "string" },
-        form_annotation: { type: "string" }, form_improved_wording: { type: "string" },
-        form_score_range: { type: "string" }, form_factual_status: { type: "string" },
-        expression_ecrite_posture: DETAILED_CRITERION_SCHEMA,
+        form: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 6 } } },
         introduction: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3 } } },
-        problematique_criteres: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3 } } },
+        problematique_donnees: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3 } } },
         solutions: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 4 } } },
-        avis_redacteur: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3.5 } } },
-        conclusion_suites: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 1.5 } } },
+        avis_conclusion: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 4 } } },
         strengths: { type: "array", items: { type: "string" } },
         improvements: { type: "array", items: { type: "string" } },
         overall_comment: { type: "string" }, confidence: { type: "string", enum: ["faible", "moyenne", "élevée"] }
     },
-    required: ["readable", "limitations", "preliminary_checks", "form_grade", "form_observations", "form_evidence", "form_justification",
-        "form_weaknesses", "form_annotation", "form_improved_wording", "form_score_range", "form_factual_status",
-        "expression_ecrite_posture", "introduction", "problematique_criteres", "solutions", "avis_redacteur",
-        "conclusion_suites", "strengths", "improvements", "overall_comment", "confidence"]
+    required: ["readable", "limitations", "preliminary_checks", "form", "introduction", "problematique_donnees",
+        "solutions", "avis_conclusion", "strengths", "improvements", "overall_comment", "confidence"]
 };
 const ORAL_RESPONSE_SCHEMA = {
     type: "object",
     properties: {
         readable: { type: "boolean" }, limitations: { type: "string" },
         preliminary_checks: PRELIMINARY_CHECKS_SCHEMA,
-        oral_operatoire: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 4 } } },
+        oral_operatoire: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 6 } } },
         oral_introduction: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 4 } } },
-        oral_argumentaire: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 6 } } },
+        oral_argumentaire: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 7 } } },
         oral_conclusion: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3 } } },
-        oral_clarte_transitions_langue: { ...DETAILED_CRITERION_SCHEMA, properties: { ...DETAILED_CRITERION_SCHEMA.properties, grade: { type: "number", minimum: 0, maximum: 3 } } },
         anti_copy_analysis: { type: "string" },
         strengths: { type: "array", items: { type: "string" } },
         improvements: { type: "array", items: { type: "string" } },
         overall_comment: { type: "string" }, confidence: { type: "string", enum: ["faible", "moyenne", "élevée"] }
     },
-    required: ["readable", "limitations", "preliminary_checks", "oral_operatoire", "oral_introduction", "oral_argumentaire",
-        "oral_conclusion", "oral_clarte_transitions_langue", "anti_copy_analysis", "strengths", "improvements",
+    required: ["readable", "limitations", "preliminary_checks", "oral_operatoire", "oral_introduction",
+        "oral_argumentaire", "oral_conclusion", "anti_copy_analysis", "strengths", "improvements",
         "overall_comment", "confidence"]
 };
 
 const ORAL_RUBRIC_PROMPT = [
-    "Avant l’analyse des critères, renseigne les quatre contrôles préalables du schéma : anonymat, complétude, similitudes éventuelles et autres alertes. Signale les éléments observés et l’incertitude ; aucune alerte ne vaut sanction ou décision.",
-    "Analyse la fichette comme un outil opératoire destiné à soutenir une présentation orale persuasive. Elle ne doit pas être un résumé condensé de la fiche de proposition.",
-    "Références obligatoires : dossier d’exercice du sujet, Fiche Support « L’art de cartographier sa future présentation », Présentation de la fichette orale, consignes orales intégrées à DOCTRINE et rapports officiels du jury BM4 2023, 2024 et 2025. Distingue les prescriptions explicites des recommandations méthodologiques.",
-    "Applique exclusivement les cinq critères et plafonds suivants, total /20 : 1) Format « Opératoire » et structuration /4 ; 2) Introduction en cinq temps — tension /4 ; 3) Posture de plaidoyer et argumentation ID1/ID2/ID3 /6 ; 4) Conclusion et ouverture /3 ; 5) Clarté, transitions et langue /3. Ne crée, ne supprime et ne fusionne aucun critère.",
-    "Pour chaque critère, donne obligatoirement : note proposée, justification détaillée, extrait ou emplacement précis de la fichette, comparaison aux attendus des documents de référence, insuffisances et conséquences, annotation directement réutilisable par l’Officier Guide, rédaction améliorée si utile, fourchette de note indicative et statut des faits (confirmé, non corroboré, contradictoire ou non vérifiable). Si aucun extrait fiable n’est disponible, écris « non repéré ».",
-    "Critère 1 /4 : vérifier un support visuel immédiatement exploitable sans lecture, structuré en tableau ou hiérarchie ID/IS ; titre court ; absence d’en-tête administratif ; phrases rédigées pour l’introduction, l’IM et l’ouverture ; mots-clés et faits pour le développement. Relever notamment le résumé de la fiche écrite, la réduction A5, les rubriques OBJET/RÉF, les paragraphes trop longs et le support inutilisable.",
-    "Critère 2 /4 : contrôler les cinq temps obligatoires : accroche construite sur deux faits contradictoires ; question-problème ; limites ; idée maîtresse comprenant la solution choisie et l’argument principal ; annonce du plan I(ID1)/II(ID2)/III(ID3). Décrire chaque élément présent ou absent et sa cohérence.",
-    "Critère 3 /6 : évaluer la posture de plaidoyer destinée à convaincre le chef, non un résumé neutre. ID1 expose la situation et écarte rapidement les options non retenues ; ID2 développe l’argument d’appui, les risques et leurs mesures de maîtrise ; ID3 porte l’argument décisif. Chaque ID doit s’appuyer sur des IS factuelles : chiffres, références ou exemples du dossier. Signaler les affirmations génériques, risques omis et détails techniques excessifs.",
-    "Critère 4 /3 : vérifier le rappel des idées principales de chaque partie, le rappel percutant de l’IM, l’ouverture prospective et les suites immédiates. Contrôler l’absence de contradiction avec la fiche écrite lorsqu’elle est disponible.",
-    "Critère 5 /3 : examiner les transitions logiques explicites, le développement des sigles, le vocabulaire militaire précis, l’orthographe et la lisibilité matérielle du document. La méthode DOCTRINE rappelle aussi un entraînement oral de 8 à 10 minutes : si la fiche prévoit une répartition temporelle, vérifier sa cohérence sans créer de sixième critère ni modifier le barème.",
-    "Consignes transversales intégrées à DOCTRINE : le support privilégie puces, tableaux et mots-clés, évite les paragraphes denses et les en-têtes administratifs ; le développement expose la solution retenue et deux ou trois arguments majeurs étayés ; la conclusion rappelle l’IM et ouvre une perspective. Ces consignes éclairent les cinq critères existants, sans en ajouter.",
-    "Si la fiche écrite du même candidat et du même sujet est fournie, effectuer une comparaison factuelle : cohérence de la problématique, de l’IM, de la solution, des chiffres et des suites ; repérer les reprises littérales sans assimiler une cohérence normale à du plagiat. Ne jamais conclure à une fraude.",
-    "Termine par une synthèse complète : forces, priorités de progrès, total des cinq critères, vérification arithmétique du barème /20 et limites documentaires. Le résultat est une proposition indicative, jamais une décision.",
-    "Si la fichette est illisible ou incomplète, mets readable à false et explique précisément ce qui ne peut être évalué. Rédige intégralement en français."
+    "Renseigne d’abord les contrôles préalables : anonymat, complétude, similitudes et autres alertes. Décris les indices et l’incertitude sans sanction ni décision.",
+    "Évalue la fichette comme un support opératoire de présentation et de conviction, jamais comme un résumé condensé de la fiche écrite.",
+    "Références : dossier d’exercice, Fiche Support « L’art de cartographier sa future présentation », présentation de la fichette orale, consignes DOCTRINE et rapports des jurys BM4 2023, 2024 et 2025.",
+    "Applique exactement quatre critères totalisant /20 : 1) Format opératoire, structuration, clarté, transitions et langue /6 ; 2) Introduction en cinq temps — tension /4 ; 3) Plaidoyer et argumentation ID1/ID2/ID3 /7 ; 4) Conclusion et ouverture /3. N’ajoute aucun critère.",
+    "Pour chaque critère : note, justification détaillée, extrait ou emplacement réel, confrontation aux références, insuffisances et conséquences, annotation exploitable par l’Officier Guide, rédaction améliorée si utile, fourchette indicative et statut factuel. N’invente aucun extrait, fait ou page.",
+    "Critère 1 /6 : support visuel immédiatement exploitable, structuré en tableau ou hiérarchie ID/IS, sans résumé de la fiche écrite ni en-tête administratif ; phrases rédigées pour introduction, IM et ouverture ; mots-clés et faits pour le développement ; transitions explicites, sigles développés, vocabulaire précis, orthographe et lisibilité.",
+    "Critère 2 /4 : cinq temps obligatoires — accroche fondée sur deux faits contradictoires, question-problème, limites, idée maîtresse avec solution et argument principal, annonce du plan I/II/III.",
+    "Critère 3 /7 : posture de plaidoyer ; ID1 expose la situation et écarte les options non retenues ; ID2 développe l’argument d’appui, les risques et leur maîtrise ; ID3 porte l’argument décisif ; chaque ID s’appuie sur des IS factuelles du dossier.",
+    "Critère 4 /3 : rappel des idées principales, de l’IM, ouverture prospective et suites immédiates ; cohérence avec la fiche écrite si disponible.",
+    "Compare les deux fiches du même candidat et sujet si disponibles, sans assimiler cohérence et copie servile. Signale les reprises littérales sans conclure à une fraude.",
+    "Termine par les points forts, les axes prioritaires, les quatre notes et la vérification arithmétique /20. Résultat indicatif, validation réservée à l’Officier Guide.",
+    "Si la fichette est illisible ou incomplète, readable=false et explique les limites. Rédige intégralement en français."
 ].join("\n");
 
 const RUBRIC_PROMPT = [
-    "Avant l’analyse des critères, renseigne les quatre contrôles préalables du schéma : anonymat, complétude, similitudes éventuelles et autres alertes. Signale les éléments observés et l’incertitude ; aucune alerte ne vaut sanction ou décision.",
-    "Analyse la fiche de proposition de type État-Major. Applique exclusivement les sept critères ci-dessous, sans en créer, supprimer, fusionner ou modifier, pour un total exact de /20.",
-    "Références obligatoires : dossier d’exercice correspondant au sujet, corpus collectif de la Norme EEM (fiche type État-Major, présentation de la MRG, canevas de la MRG, conseils pour la MRG) et rapports officiels du jury BM4 2023, 2024 et 2025. Distingue exigences propres au sujet, règles transversales EEM et observations des jurys.",
-    "Pour chaque critère, fournis note proposée, justification détaillée, extraits précis de la fiche, confrontation aux références, insuffisances et conséquences, annotation directement réutilisable par l’Officier Guide, rédaction améliorée si pertinente, fourchette de note indicative et statut factuel (confirmé, non corroboré, contradictoire ou non vérifiable). Aucun extrait, fait, page ou référence ne doit être inventé.",
-    "1. En-tête, Cadrage & Présentation /2 : vérifier quatre pages maximum si le nombre de pages est connu ; présentation aérée ; titres soulignés et éléments tactiques en gras ; en-tête exact (timbre, lieu/date, destinataire réel, objet précis) sur 1,5 ligne maximum ; distinguer références, annexes et pièces jointes. Relever texte monolithique, mauvais destinataire, devise hors sujet, unité inventée, confusion annexe/PJ et liste exhaustive inutile du dossier.",
-    "2. Expression écrite & Posture /3 : langue irréprochable ; style militaire direct, concis et impersonnel ; phrases courtes sujet-verbe-objet ; connecteurs logiques ; absence de je/nous/on, fragments, oralité, envolées lyriques et contradictions avec les orientations explicites du chef.",
-    "3. Introduction en entonnoir /3 : préambule de 3 à 4 lignes ; idée maîtresse de 4 à 5 lignes donnant directement la solution et ses raisons ; annonce de plan de 2 à 3 lignes. Vérifier la cohérence entre IM et développement.",
-    "4. Partie 1 — Problématique & Critères /3 : structure ID/IS ; faits objectifs ; problème posé au bon niveau ; critères explicites et pertinents, notamment coût, délais, cadre légal/réglementaire/pénal, patrimoine et résilience.",
-    "5. Partie 2 — Solutions Réalisables /4 : trois solutions distinctes et réalistes ; classement de la moins à la plus recommandable ; réponse aux critères ; regroupement si plus de trois solutions ; numérotation, titre et description ; modalités, ressources, coûts et délais ; avantages, inconvénients et risques.",
-    "6. Partie 3 — Avis du Rédacteur /3,5 : engagement explicite cohérent avec l’IM, sans copier-coller de la partie 2 ; démonstration de la supériorité de l’option retenue et du rejet des autres ; correction des inconvénients ; maîtrise des risques.",
-    "7. Conclusion & Suites à donner /1,5 : reformulation concise de la solution privilégiée et prochaines étapes immédiates, concrètes et attribuables.",
-    "Le premier critère est obligatoire : une note, une justification, une annotation et un indice doivent être fournis si la fiche est lisible. Pour les autres critères aussi, aucune analyse sommaire n’est admise.",
-    "Termine par les points forts, les axes prioritaires, le récapitulatif des sept notes, la somme arithmétique vérifiée /20 et les limites documentaires. N’applique pas le coefficient de pondération à la note de la fiche.",
-    "Ne décide jamais si la fiche est validée. Toute note est indicative et reste soumise à l’appréciation de l’Officier Guide. Rédige intégralement en français."
+    "Renseigne d’abord les contrôles préalables : anonymat, complétude, similitudes et autres alertes. Décris les indices et l’incertitude sans sanction ni décision.",
+    "Évalue la fiche de proposition de type État-Major selon exactement cinq critères totalisant /20.",
+    "Références : dossier d’exercice, corpus collectif de la Norme EEM (fiche type État-Major, présentation de la MRG, canevas et conseils pour la MRG) et rapports des jurys BM4 2023, 2024 et 2025. Distingue les prescriptions du sujet des règles transversales.",
+    "Applique exclusivement : 1) Forme, présentation, cadrage, expression écrite et posture /6 ; 2) Introduction en entonnoir /3 ; 3) Problématique, faits et critères de décision /3 ; 4) Solutions réalisables /4 ; 5) Avis du rédacteur, conclusion et suites à donner /4.",
+    "Pour chaque critère : note proposée, justification détaillée, extraits précis, confrontation aux références, insuffisances et conséquences, annotation directement réutilisable, rédaction améliorée si pertinente, fourchette indicative et statut factuel. N’invente aucun fait, extrait, page ou référence.",
+    "Critère 1 /6 : en-tête exact, timbre, destinataire réel, objet précis, références et pièces jointes ; présentation aérée ; langue irréprochable ; style militaire direct, concis et impersonnel ; phrases courtes ; connecteurs logiques ; absence de je/nous/on et de contradictions.",
+    "Critère 2 /3 : préambule de 3 à 4 lignes, idée maîtresse donnant la solution et ses raisons, annonce de plan personnalisée ; cohérence entre IM et développement.",
+    "Critère 3 /3 : structure ID/IS, faits objectifs, problème posé au bon niveau, critères explicites et pertinents (coût, délais, légalité, efficacité, patrimoine, résilience).",
+    "Critère 4 /4 : solutions distinctes, réalistes, classées et comparées aux critères ; moyens, modalités, ressources, coûts, délais, avantages, inconvénients et risques.",
+    "Critère 5 /4 : choix engagé cohérent avec l’IM, supériorité de l’option retenue, rejet motivé des autres, maîtrise des risques, conclusion concise et prochaines étapes concrètes.",
+    "Le premier critère est obligatoire : note, justification, annotation et indice documentaire vérifiable. Les quatre autres critères exigent aussi une analyse détaillée, une preuve et une annotation.",
+    "Termine par les points forts, les axes prioritaires, les cinq notes et la somme arithmétique vérifiée /20. N’applique pas le coefficient à la note de la fiche.",
+    "Toute note est indicative. La validation finale appartient exclusivement à l’Officier Guide. Rédige intégralement en français."
 ].join("\n");
 
-type CriterionResult = {
+type CriterionResult =type CriterionResult = {
     label: string; grade: number; max_grade: number; observation: string; evidence: string;
     justification: string; weaknesses: string; annotation: string; improved_wording: string;
     score_range: string; factual_status: string;
@@ -217,52 +205,34 @@ function parseCorrection(value: unknown) {
     const preliminaryChecks = parsePreliminaryChecks(value.preliminary_checks);
     if (!Array.isArray(value.strengths) || !Array.isArray(value.improvements) ||
         value.strengths.length > 8 || value.improvements.length > 8) throw new Error("Réponse Gemini invalide : observations.");
-
     const criteria = [
-        parseCriterion(value.expression_ecrite_posture, "Expression écrite & Posture", 3),
+        parseCriterion(value.form, "Forme, présentation, cadrage, expression écrite et posture", 6),
         parseCriterion(value.introduction, "Introduction en entonnoir", 3),
-        parseCriterion(value.problematique_criteres, "Problématique & Critères", 3),
-        parseCriterion(value.solutions, "Solutions Réalisables", 4),
-        parseCriterion(value.avis_redacteur, "Avis du Rédacteur", 3.5),
-        parseCriterion(value.conclusion_suites, "Conclusion & Suites à donner", 1.5)
+        parseCriterion(value.problematique_donnees, "Problématique, faits et critères de décision", 3),
+        parseCriterion(value.solutions, "Solutions réalisables", 4),
+        parseCriterion(value.avis_conclusion, "Avis du rédacteur, conclusion et suites à donner", 4)
     ];
-    const formGrade = boundedGrade(value.form_grade, "En-tête, Cadrage & Présentation", 2);
-    const formObservations = boundedText(value.form_observations, "forme", 1500);
-    const formEvidence = boundedText(value.form_evidence, "preuve de forme", 1000);
-    const formDetails = {
-        label: "En-tête, Cadrage & Présentation", grade: formGrade, max_grade: 2,
-        observation: formObservations, evidence: formEvidence,
-        justification: boundedText(value.form_justification, "justification de forme", 1800),
-        weaknesses: boundedText(value.form_weaknesses, "insuffisances de forme", 1400),
-        annotation: boundedText(value.form_annotation, "annotation de forme", 1200),
-        improved_wording: boundedText(value.form_improved_wording, "rédaction améliorée de forme", 1600),
-        score_range: boundedText(value.form_score_range, "fourchette de forme", 80),
-        factual_status: boundedText(value.form_factual_status, "statut factuel de forme", 300)
-    };
-    if (value.readable && (!formObservations || !formEvidence || !formDetails.annotation)) {
-        throw new Error("Annotation ou justification du premier critère écrit absente.");
-    }
     if (value.readable && criteria.some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
         throw new Error("Analyse, preuve ou annotation absente pour un critère de la fiche de proposition.");
     }
     const rawStrengths = value.strengths.map((item) => boundedText(item, "points forts", 500));
     const rawImprovements = value.improvements.map((item) => boundedText(item, "axes de progrès", 500));
     const overallComment = boundedText(value.overall_comment, "synthèse", 1800);
-    const feedback = completeFeedback(rawStrengths, rawImprovements, [formDetails, ...criteria],
-        overallComment, boundedText(value.limitations, "limitations", 1000));
+    const limitations = boundedText(value.limitations, "limitations", 1000);
+    const feedback = completeFeedback(rawStrengths, rawImprovements, criteria, overallComment, limitations);
     const confidence = value.confidence;
     if (confidence !== "faible" && confidence !== "moyenne" && confidence !== "élevée") throw new Error("Réponse Gemini invalide : confiance.");
-    const total = Math.round(([formDetails, ...criteria].reduce((sum, item) => sum + item.grade, 0)) * 100) / 100;
+    const total = Math.round(criteria.reduce((sum, item) => sum + item.grade, 0) * 100) / 100;
     if (total > 20) throw new Error("La somme des notes dépasse le barème écrit /20.");
     return {
-        readable: value.readable, limitations: boundedText(value.limitations, "limitations", 1000),
-        preliminary_checks: preliminaryChecks,
-        form_grade: formGrade, form_observations: formObservations, form_evidence: formEvidence,
-        form_justification: formDetails.justification, form_weaknesses: formDetails.weaknesses,
-        form_annotation: formDetails.annotation, form_improved_wording: formDetails.improved_wording,
-        form_score_range: formDetails.score_range, form_factual_status: formDetails.factual_status,
-        content_grade: Math.round(criteria.reduce((sum, item) => sum + item.grade, 0) * 100) / 100,
-        criteria: [formDetails, ...criteria], total_grade: total, total_max_grade: 20,
+        readable: value.readable, limitations, preliminary_checks: preliminaryChecks,
+        form_grade: criteria[0].grade, form_observations: criteria[0].observation,
+        form_evidence: criteria[0].evidence, form_justification: criteria[0].justification,
+        form_weaknesses: criteria[0].weaknesses, form_annotation: criteria[0].annotation,
+        form_improved_wording: criteria[0].improved_wording, form_score_range: criteria[0].score_range,
+        form_factual_status: criteria[0].factual_status,
+        content_grade: Math.round(criteria.slice(1).reduce((sum, item) => sum + item.grade, 0) * 100) / 100,
+        criteria, total_grade: total, total_max_grade: 20,
         strengths: feedback.strengths, improvements: feedback.improvements,
         overall_comment: overallComment, confidence
     };
@@ -274,16 +244,12 @@ function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
     if (!Array.isArray(value.strengths) || !Array.isArray(value.improvements) ||
         value.strengths.length > 8 || value.improvements.length > 8) throw new Error("Réponse Gemini orale invalide : observations.");
     const criteria = [
-        parseCriterion(value.oral_operatoire, "Format opératoire et structuration", 4),
+        parseCriterion(value.oral_operatoire, "Format opératoire, structuration, clarté, transitions et langue", 6),
         parseCriterion(value.oral_introduction, "Introduction en cinq temps — tension", 4),
-        parseCriterion(value.oral_argumentaire, "Posture de plaidoyer et argumentation ID1/ID2/ID3", 6),
-        parseCriterion(value.oral_conclusion, "Conclusion et ouverture", 3),
-        parseCriterion(value.oral_clarte_transitions_langue, "Clarté, transitions et langue", 3)
+        parseCriterion(value.oral_argumentaire, "Plaidoyer et argumentation ID1/ID2/ID3", 7),
+        parseCriterion(value.oral_conclusion, "Conclusion et ouverture", 3)
     ];
-    if (value.readable && (!criteria[0].observation || !criteria[0].evidence || !criteria[0].annotation)) {
-        throw new Error("Annotation ou justification du premier critère oral absente.");
-    }
-    if (value.readable && criteria.slice(1).some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
+    if (value.readable && criteria.some((criterion) => !criterion.observation || !criterion.evidence || !criterion.annotation)) {
         throw new Error("Analyse, preuve ou annotation absente pour un critère de la fichette orale.");
     }
     const confidence = value.confidence;
@@ -300,13 +266,13 @@ function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
         form_grade: criteria[0].grade, form_observations: criteria[0].observation,
         form_evidence: criteria[0].evidence, form_justification: criteria[0].justification,
         form_weaknesses: criteria[0].weaknesses, form_annotation: criteria[0].annotation,
-        form_improved_wording: criteria[0].improved_wording,
-        form_score_range: criteria[0].score_range, form_factual_status: criteria[0].factual_status,
-        form_label: "Format opératoire et structuration", form_max_grade: 4,
+        form_improved_wording: criteria[0].improved_wording, form_score_range: criteria[0].score_range,
+        form_factual_status: criteria[0].factual_status, form_label: "Format opératoire et structuration",
+        form_max_grade: 6,
         content_grade: Math.round(criteria.slice(1).reduce((sum, item) => sum + item.grade, 0) * 100) / 100,
-        content_max_grade: 16, criteria, total_grade: total, total_max_grade: 20,
-        oral_operatoire: criteria[0], oral_introduction: criteria[1], oral_argumentaire: criteria[2],
-        oral_conclusion: criteria[3], oral_clarte_transitions_langue: criteria[4],
+        content_max_grade: 14, criteria, total_grade: total, total_max_grade: 20,
+        oral_operatoire: criteria[0], oral_introduction: criteria[1],
+        oral_argumentaire: criteria[2], oral_conclusion: criteria[3],
         reference_written_found: referenceWrittenFound,
         anti_copy_analysis: boundedText(value.anti_copy_analysis, "comparaison écrit/oral", 1400),
         strengths: feedback.strengths, improvements: feedback.improvements,
@@ -314,7 +280,7 @@ function parseOralCorrection(value: unknown, referenceWrittenFound: boolean) {
     };
 }
 
-function extractOutputText(value: unknown) {
+function extractOutputText(value: unknown) {function extractOutputText(value: unknown) {
     if (!isRecord(value)) throw new Error("Réponse Gemini absente.");
     if (typeof value.output_text === "string") return value.output_text;
     if (!Array.isArray(value.output)) throw new Error("Texte de correction absent de la réponse Gemini.");
