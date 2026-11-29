@@ -57,21 +57,21 @@ const report = {
             ],
             rubricScores: {
                 operatoire_forme: 5.5,
-                introduction: 3,
-                argumentaire: 6,
-                conclusion: 1.5
+                oral_introduction: 3,
+                oral_argumentaire: 6,
+                oral_conclusion: 1.5
             },
             criteria: [
-                { key: "operatoire_forme", label: "Caractère opératoire et gabarit 5 cases" },
-                { key: "introduction", label: "Introduction structurée en cinq points" },
-                { key: "argumentaire", label: "Argumentaire ID1 / ID2 / ID3 et preuves" },
-                { key: "conclusion", label: "Conclusion" }
+                { key: "operatoire_forme", label: "Format opératoire, structuration, clarté, transitions et langue" },
+                { key: "oral_introduction", label: "Introduction en cinq temps" },
+                { key: "oral_argumentaire", label: "Plaidoyer ID1 / ID2 / ID3" },
+                { key: "oral_conclusion", label: "Conclusion et ouverture" }
             ],
             comment: [
-                "Caractère opératoire et gabarit 5 cases : — Support lisible et directement exploitable.",
-                "Introduction structurée en cinq points : — Introduction concise.",
-                "Argumentaire ID1 / ID2 / ID3 et preuves : — Argumentation convaincante.",
-                "Conclusion : — Conclusion à approfondir."
+                "Format opératoire, structuration, clarté, transitions et langue : — Support lisible et directement exploitable.",
+                "Introduction en cinq temps : — Introduction concise.",
+                "Plaidoyer ID1 / ID2 / ID3 : — Argumentation convaincante.",
+                "Conclusion et ouverture : — Conclusion à approfondir."
             ].join("\n")
         }
     ]
