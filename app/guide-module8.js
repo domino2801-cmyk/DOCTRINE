@@ -1436,7 +1436,7 @@
         const proposition = evaluations.find(function (item) { return item.type === 'proposition'; });
         const oral = evaluations.find(function (item) { return item.type === 'support_oral'; });
         const weightedGrade = proposition && oral
-            ? Math.round((proposition.grade * 0.7 + oral.grade * 0.3) * 100) / 100
+            ? Math.round(((proposition.grade * 5 + oral.grade * 2) / 7) * 100) / 100
             : null;
         // Les points forts restent rattachés à leur fiche d'origine :
         // fiche de proposition (fiche DR) et fichette orale sont présentées séparément.
