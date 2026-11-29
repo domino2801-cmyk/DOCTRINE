@@ -2603,6 +2603,64 @@
                     updateTotal();
                 }
                 renderAiSuggestion(suggestion);
+                if (suggestion.readable) {
+                    try {
+                        var aiScores = {}, aiObservations = {}, aiEvidence = {};
+                        rubric.forEach(function (item, index) {
+                            var proposed = (suggestion.criteria || [])[index] || {};
+                            aiScores[item.key] = Number(proposed.grade || 0);
+                            aiObservations[item.key] = String(proposed.observation || '').trim();
+                            aiEvidence[item.key] = String(proposed.evidence || '').trim();
+                        });
+                        var isOralEvaluation = submission.submission_type === 'support_oral';
+                        var aiLabel = isOralEvaluation ? 'FICHE SUPPORT ORAL' : 'FICHE DE PROPOSITION';
+                        var aiEvaluation = {
+                            type: submission.submission_type,
+                            label: isOralEvaluation ? 'Fichette orale' : 'Fiche de proposition',
+                            grade: Number(suggestion.total_grade || 0),
+                            rubricScores: aiScores,
+                            rubricObservations: aiObservations,
+                            rubricEvidence: aiEvidence,
+                            criteria: rubric.map(function (item) {
+                                return { key: item.key, label: item.label, max_grade: item.max };
+                            }),
+                            formObservations: suggestion.form_observations || '',
+                            formEvidence: suggestion.form_evidence || '',
+                            comment: 'ÉVALUATION INDICATIVE IA — validation finale réservée à l’Officier Guide.\\n' +
+                                (suggestion.overall_comment || '')
+                        };
+                        var aiReport = {
+                            candidateName: candidateName(candidate),
+                            specialty: candidate.candidate?.specialty || '',
+                            dossier: String(submission.dossier || ''),
+                            subject: submission.subject || submission.title || 'Évaluation BM4',
+                            guideName: 'Officier Guide',
+                            evaluations: [aiEvaluation],
+                            weightedGrade: null,
+                            strengths: 'FICHE DR — ' + aiLabel + '\\n' + (suggestion.strengths || []).join('\\n'),
+                            improvements: 'FICHE DR — ' + aiLabel + '\\n' + (suggestion.improvements || []).join('\\n'),
+                            exportedAt: new Date().toLocaleString('fr-FR')
+                        };
+                        var officialPdfModule = await import('./bm4-official-pdf.mjs');
+                        var officialPdf = await officialPdfModule.createOfficialBm4Pdf(aiReport);
+                        var officialUrl = URL.createObjectURL(officialPdf);
+                        var officialLink = node('a');
+                        var safeName = String(aiReport.candidateName || 'candidat')
+                            .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-');
+                        officialLink.href = officialUrl;
+                        officialLink.download = 'Grille_BM4_Evaluation_IA_' + safeName + '_Dossier_' + aiReport.dossier + '.pdf';
+                        document.body.appendChild(officialLink);
+                        officialLink.click();
+                        officialLink.remove();
+                        setTimeout(function () { URL.revokeObjectURL(officialUrl); }, 2000);
+                    } catch (pdfError) {
+                        status.textContent = 'Évaluation IA réalisée, mais le remplissage de la grille PDF officielle a échoué : ' +
+                            (pdfError.message || pdfError);
+                        correction.disabled = false;
+                        correction.textContent = 'ÉVALUATION IA';
+                        return;
+                    }
+                }
                 status.textContent = suggestion.readable
                     ? 'Proposition générée. Vérifiez les critères, puis enregistrez si vous la confirmez.'
                     : 'Le PDF ne peut pas être évalué automatiquement. Vérifiez-le manuellement.';
@@ -2835,7 +2893,7 @@
         gridContent.append(node('p', 'og-dashboard-ai-grid-kicker', 'RÉFÉRENTIEL OFFICIEL · BM4'));
         gridContent.append(node('h4', '', 'Grille interactive d’évaluation BM4'));
         gridContent.append(node('p', '', 'Évaluez la fiche de proposition (coefficient 5) et la fichette orale (coefficient 2). La moyenne pondérée est calculée sur 7 lorsque les deux fiches sont évaluées.'));
-        gridContent.append(node('p', '', 'L’ÉVALUATION IA analyse les deux types de fiches selon leur grille respective. Elle justifie chaque note, cite les éléments observés, explique les insuffisances et propose des annotations et des formulations améliorées. Un rapport détaillé est téléchargeable en PDF. Cette évaluation reste indicative : la validation finale appartient exclusivement à l’Officier Guide.'));
+        gridContent.append(node('p', '', 'L’unique bouton ÉVALUATION IA analyse la fiche selon son barème officiel, puis renseigne directement la grille PDF BM4 : 5 critères pour la fiche de proposition et 4 pour la fiche support oral, avec les points forts et les axes d’amélioration propres à chaque fiche. Aucune fiche de rapport annexe n’est produite. La note reste indicative : la validation finale appartient exclusivement à l’Officier Guide.'));
         var gridActions = node('div', 'og-dashboard-ai-grid-actions');
         var gridOpen = node('a', 'og-dashboard-ai-grid-link is-primary', 'Consulter la grille PDF historique (ancienne version)');
         gridOpen.href = 'https://domino2801-cmyk.github.io/DOCTRINE/app/grille-evaluation-synthese-bm4-interactive.pdf';
