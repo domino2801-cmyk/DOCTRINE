@@ -1482,7 +1482,7 @@
             : '';
         const strengths = [
             propositionStrengths ? 'FICHE DR — FICHE DE PROPOSITION\n' + propositionStrengths : '',
-            oralStrengths ? 'FICHETTE ORALE\n' + oralStrengths : ''
+            oralStrengths ? 'FICHE DR — FICHE SUPPORT ORAL\n' + oralStrengths : ''
         ].filter(Boolean).join('\n\n');
         // Les axes prioritaires restent eux aussi rattachés à leur fiche d'origine.
         const propositionImprovements = proposition
@@ -1495,7 +1495,7 @@
             : '';
         const improvements = [
             propositionImprovements ? 'FICHE DR — FICHE DE PROPOSITION\n' + propositionImprovements : '',
-            oralImprovements ? 'FICHETTE ORALE\n' + oralImprovements : ''
+            oralImprovements ? 'FICHE DR — FICHE SUPPORT ORAL\n' + oralImprovements : ''
         ].filter(Boolean).join('\n\n');
         return {
             candidateName: candidateName(candidate.candidate),
