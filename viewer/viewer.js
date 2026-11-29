@@ -63,11 +63,10 @@
 
     function construire() {
         if (panneau) return;
-        panneau = element('div');
+        panneau = element('dialog');
         panneau.id = 'doc-viewer';
-        panneau.hidden = true;
-        panneau.setAttribute('role', 'dialog');
-        panneau.setAttribute('aria-modal', 'true');
+        // Le dialogue natif rejoint la couche supérieure du navigateur.
+
         panneau.setAttribute('aria-label', 'Visionneuse de document');
 
         var barre = element('div', 'dv-bar');
@@ -84,7 +83,7 @@
         panneau.append(barre, corps);
         document.body.appendChild(panneau);
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !panneau.hidden) fermer();
+            if (e.key === 'Escape' && panneau.open) fermer();
         });
     }
 
@@ -431,7 +430,7 @@
         dernierFocus = document.activeElement;
         contexteModule = module;
         dossierCourant = null;
-        panneau.hidden = false;
+        if (!panneau.open) panneau.showModal();
         document.body.classList.add('dv-open');
         panneau.querySelector('.dv-btn:last-child').focus();
         if (cible.type === 'folder') afficherDossier(cible.id, libelle);
@@ -464,8 +463,7 @@
         dernierFocus = document.activeElement;
         contexteModule = module || '';
         dossierCourant = null;
-        panneau.hidden = false;
-        panneau.style.zIndex = '2147483647';
+        if (!panneau.open) panneau.showModal();
         panneau.setAttribute('tabindex', '-1');
         document.body.classList.add('dv-open');
         panneau.focus({ preventScroll: true });
@@ -517,8 +515,7 @@
         dernierFocus = document.activeElement;
         contexteModule = module || '';
         dossierCourant = null;
-        panneau.hidden = false;
-        panneau.style.zIndex = '2147483647';
+        if (!panneau.open) panneau.showModal();
         panneau.setAttribute('tabindex', '-1');
         document.body.classList.add('dv-open');
         panneau.focus({ preventScroll: true });
@@ -557,7 +554,7 @@
     function fermer() {
         if (!panneau) return;
         requete++;
-        panneau.hidden = true;
+        if (panneau.open) panneau.close();
         document.body.classList.remove('dv-open');
         libererObjet();
         corps.replaceChildren();
