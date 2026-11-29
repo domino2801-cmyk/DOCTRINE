@@ -230,7 +230,10 @@ begin
             'oral_operatoire',
             'oral_introduction',
             'oral_argumentaire',
-            'oral_conclusion'
+            'oral_conclusion',
+            'oral_clarte',
+            'oral_transitions',
+            'oral_langue'
         ];
     else
         raise exception 'Type de fiche non évaluable.'
