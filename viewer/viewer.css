@@ -1,10 +1,12 @@
 #doc-viewer {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh;
-    z-index: 2147483647; display: flex; flex-direction: column; box-sizing: border-box;
+    position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh;
+    max-width: none; max-height: none; margin: 0; border: 0; padding: 0;
+    overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box;
     background: #0b2240; font: 14px 'Helvetica Neue', Arial, sans-serif;
     padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
 }
-#doc-viewer[hidden] { display: none; }
+#doc-viewer:not([open]) { display: none; }
+#doc-viewer::backdrop { background: rgba(0, 0, 0, .72); }
 body.dv-open { overflow: hidden; }
 #doc-viewer .dv-bar {
     display: flex; align-items: center; gap: 8px; padding: 8px 12px;
