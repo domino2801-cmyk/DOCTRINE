@@ -1148,7 +1148,7 @@
             aiResult.replaceChildren();
             aiResult.hidden = true;
         }
-        document.getElementById('guideReviewDecision').value = review.status === 'a_reprendre' ? 'a_reprendre' : 'valide';
+        document.getElementById('guideReviewDecision').value = ['valide', 'a_reprendre', 'en_attente'].includes(review.status) ? review.status : 'valide';
         document.getElementById('guideReviewComment').value = review.comment || '';
         const formObservationFields = document.getElementById('guideFormObservationFields');
         const formObservation = document.getElementById('guideFormObservation');
@@ -1326,7 +1326,10 @@
         const panel = document.getElementById('guideAiCorrectionResult');
         const dialog = document.getElementById('guideReviewDialog');
         const saveButton = document.querySelector('#guideReviewForm button[type="submit"]');
-        if (button) button.disabled = true;
+        if (button) {
+            button.disabled = true;
+            button.textContent = 'ÉVALUATION IA EN COURS…';
+        }
         if (saveButton) saveButton.disabled = true;
         if (panel) {
             panel.replaceChildren(element('p', '', 'Analyse du PDF par Google Gemini…'));
@@ -1386,10 +1389,58 @@
                 }
             }
             renderAiCorrection(suggestion);
-            setStatus(status, suggestion.readable
-                ? 'Évaluation indicative générée. Vérifiez chaque justification, annotation et note ; la validation finale reste réservée à l’Officier Guide.'
-                : 'Le PDF ne peut pas être évalué automatiquement. Vérifiez-le manuellement.',
-            suggestion.readable ? 'success' : 'error');
+            if (suggestion.readable) {
+                const totals = collectReviewScores();
+                const firstCriterion = rubricFor(submission).criteria.find(function (criterion) {
+                    return criterion.group === 'form';
+                });
+                if (!totals.complete) {
+                    throw new Error('Évaluation IA non enregistrée : une ou plusieurs notes de critères sont absentes ou invalides.');
+                }
+                if (firstCriterion && (!totals.rubricObservations[firstCriterion.key] || !totals.rubricEvidence[firstCriterion.key])) {
+                    throw new Error('Évaluation IA non enregistrée : l’annotation et la preuve du premier critère sont obligatoires.');
+                }
+                const commentField = document.getElementById('guideReviewComment');
+                const aiComment = String(commentField?.value || '').trim();
+                const saved = await api('/rest/v1/fiche_reviews?on_conflict=submission_id%2Cguide_id', {
+                    method: 'POST',
+                    prefer: 'resolution=merge-duplicates,return=representation',
+                    body: {
+                        submission_id: submission.id,
+                        form_grade: totals.formGrade,
+                        content_grade: totals.contentGrade,
+                        grade: totals.grade,
+                        rubric_scores: totals.rubricScores,
+                        rubric_observations: totals.rubricObservations,
+                        rubric_evidence: totals.rubricEvidence,
+                        jury_checklist: collectJuryChecklist(submission),
+                        form_observations: submission.submission_type === 'proposition'
+                            ? String(totals.rubricObservations.form || '').trim() : '',
+                        form_evidence: submission.submission_type === 'proposition'
+                            ? String(totals.rubricEvidence.form || '').trim() : '',
+                        status: 'en_attente',
+                        comment: aiComment
+                    }
+                });
+                const savedRow = Array.isArray(saved) ? saved[0] : null;
+                if (!savedRow || !String(savedRow.comment || '').includes(AI_REVIEW_MARKER) ||
+                    reviewGrade(savedRow) === null) {
+                    throw new Error('Gemini a répondu, mais l’enregistrement de l’évaluation IA n’a pas pu être confirmé. Le bouton reste réactivable.');
+                }
+                submission.reviews = [savedRow];
+                submission.rubricFeedbackLoaded = true;
+                if (button) {
+                    button.textContent = 'ÉVALUATION IA — EFFECTUÉE';
+                    button.disabled = true;
+                    button.classList.add('guide-ai-completed');
+                    button.title = 'Évaluation IA enregistrée et en attente de vérification par l’Officier Guide.';
+                }
+                renderCohort();
+                refreshAiCombinedGridButton(candidate, submission);
+                setStatus(status, 'Évaluation IA enregistrée. Vérification et validation finale réservées à l’Officier Guide. Aucun document n’a été téléchargé.', 'success');
+            } else {
+                setStatus(status, 'Le PDF ne peut pas être évalué automatiquement. Vérifiez-le manuellement.', 'error');
+            }
         } catch (error) {
             if (generation !== aiCorrectionGeneration || !dialog.open) return;
             if (panel) panel.hidden = true;
@@ -1397,7 +1448,11 @@
                 ? "Service IA temporairement indisponible. Votre fiche n'a pas été corrigée. Vous pouvez réessayer ultérieurement."
                 : (error.message || 'Correction IA impossible.'), 'error');
         } finally {
-            if (button) button.disabled = false;
+            if (button && !hasSavedAiEvaluation((submission.reviews || [])[0])) {
+                button.disabled = false;
+                button.textContent = 'ÉVALUATION IA';
+                button.classList.remove('guide-ai-completed');
+            }
             if (generation === aiCorrectionGeneration && saveButton) saveButton.disabled = false;
         }
     }
