@@ -419,12 +419,12 @@ test('le dossier candidat Officier Guide propose les deux exports PDF BM4 avec l
     assert.match(script, /review\.rubric_evidence = structured\.rubric_evidence/);
     assert.match(script, /function reviewGradeForExport\(submission, review\)/);
     assert.match(script, /createOfficialBm4Pdf\(report\)/);
-    assert.match(script, /Télécharger la grille BM4 officielle/);
+    assert.match(script, /Télécharger le compte rendu BM4/);
     assert.match(script, /Exporter l’évaluation finale pour le candidat/);
     assert.match(script, /proposition\.grade \* 5 \+ oral\.grade \* 2/);
     assert.match(script, /if \(hasProposition && hasOral && dossierReport\.weightedGrade !== null\)/);
     assert.match(script, /Evaluation_finale_BM4_/);
-    assert.match(script, /Grille_BM4_Dossier_/);
+    assert.match(script, /Compte_rendu_BM4_Dossier_/);
     assert.match(css, /\.og-dashboard-dossier-exports \{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
     assert.match(css, /@media\(max-width:600px\) \{ \.og-dashboard-dossier-exports \{ grid-template-columns:minmax\(0,1fr\); \} \}/);
 });
