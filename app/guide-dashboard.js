@@ -2757,7 +2757,7 @@
         var gridContent = node('div', 'og-dashboard-ai-grid-content');
         gridContent.append(node('p', 'og-dashboard-ai-grid-kicker', 'RÉFÉRENTIEL OFFICIEL · BM4'));
         gridContent.append(node('h4', '', 'Grille interactive d’évaluation BM4'));
-        gridContent.append(node('p', '', 'Évaluez séparément la fiche de proposition (70 %) et le support oral (30 %) selon les critères de la grille. La moyenne pondérée de l’épreuve est disponible lorsque les deux fiches du dossier sont évaluées.'));
+        gridContent.append(node('p', '', 'Évaluez la fiche de proposition (coefficient 5) et la fichette orale (coefficient 2). La moyenne pondérée est calculée sur 7 lorsque les deux fiches sont évaluées.'));
         gridContent.append(node('p', '', 'La correction assistée par IA est disponible pour les fiches de proposition et les fichette(s) orales. Elle propose une analyse, des notes, des annotations et des axes d’amélioration selon la grille officielle.'));
         gridContent.append(node('p', '', 'L’Officier Guide vérifie, ajuste et valide toujours l’évaluation finale. Le compte rendu PDF officiel est généré après son enregistrement.'));
         var gridActions = node('div', 'og-dashboard-ai-grid-actions');
