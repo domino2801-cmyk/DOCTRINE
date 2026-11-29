@@ -1293,7 +1293,7 @@
                 link.remove();
                 setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
             } catch (error) {
-                setStatus(status, 'Génération du rapport PDF impossible : ' + (error.message || error), 'error');
+                setStatus(document.getElementById('guideReviewStatus'), 'Génération du rapport PDF impossible : ' + (error.message || error), 'error');
             } finally {
                 downloadReportButton.disabled = false;
                 downloadReportButton.textContent = 'Télécharger le rapport détaillé (PDF)';
