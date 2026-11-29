@@ -181,11 +181,11 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(aiFunction, /const isOral = submission\.submission_type === "support_oral"/);
     assert.match(aiFunction, /Deno\.env\.get\("GEMINI_FALLBACK_MODEL"\)/);
     assert.match(aiFunction, /requestGeminiFallback/);
-    assert.match(aiFunction, /GEMINI_FALLBACK_MAX_ATTEMPTS = 3/);
-    assert.match(aiFunction, /GEMINI_FALLBACK_RETRY_DELAYS_MS = \[1200, 3000\]/);
-    assert.match(aiFunction, /GEMINI_RETRYABLE_STATUSES = new Set\(\[408, 429, 500, 502, 503, 504\]\)/);
-    assert.match(aiFunction, /Retrying Gemini secondary model after transient HTTP error/);
-    assert.match(aiFunction, /await wait\(delay\)/);
+    assert.match(aiFunction, /GEMINI_FALLBACK_MAX_ATTEMPTS = 1/);
+    assert.match(aiFunction, /uploadGeminiFile[\s\S]*X-Goog-Upload-Protocol[\s\S]*upload, finalize/);
+    assert.match(aiFunction, /uri: file\.uri[\s\S]*mime_type: file\.mimeType/);
+    assert.match(aiFunction, /deleteGeminiFiles\(apiKey, uploadedFiles\)/);
+    assert.doesNotMatch(aiFunction, /encodeBase64\(pdfBytes\)|encodeBase64\(item\.bytes\)/);
     assert.match(aiFunction, /Using Gemini secondary model after primary model failed/);
     assert.match(aiFunction, /Gemini secondary model returned HTTP/);
     assert.match(aiFunction, /Le modèle Gemini de secours/);
@@ -228,7 +228,7 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(aiFunction, /store: false/);
     assert.match(aiFunction, /Deno\.env\.get\("GEMINI_MODEL"\)\s*\|\|\s*DEFAULT_MODEL/);
     assert.match(aiFunction, /geminiResponse\.text\(\)/);
-    assert.match(aiFunction, /generateContent/);
+    assert.match(aiFunction, /v1beta\/interactions/);
     assert.match(supabaseConfig, /\[functions\.correct-fiche-ai\]\s*\nverify_jwt = false/);
 });
 
