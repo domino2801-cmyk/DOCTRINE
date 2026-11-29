@@ -2812,11 +2812,11 @@
         gridContent.append(node('p', '', 'Évaluez la fiche de proposition (coefficient 5) et la fichette orale (coefficient 2). La moyenne pondérée est calculée sur 7 lorsque les deux fiches sont évaluées.'));
         gridContent.append(node('p', '', 'L’unique bouton ÉVALUATION IA analyse la fiche selon son barème officiel, puis renseigne directement la grille PDF BM4 : 5 critères pour la fiche de proposition et 4 pour la fiche support oral, avec les points forts et les axes d’amélioration propres à chaque fiche. Aucune fiche de rapport annexe n’est produite. La note reste indicative : la validation finale appartient exclusivement à l’Officier Guide.'));
         var gridActions = node('div', 'og-dashboard-ai-grid-actions');
-        var gridOpen = node('a', 'og-dashboard-ai-grid-link is-primary', 'Consulter la grille PDF historique (ancienne version)');
+        var gridOpen = node('a', 'og-dashboard-ai-grid-link is-primary', 'Consulter la grille PDF officielle');
         gridOpen.href = 'https://domino2801-cmyk.github.io/DOCTRINE/app/grille-evaluation-synthese-bm4-interactive.pdf';
         gridOpen.target = '_blank';
         gridOpen.rel = 'noopener noreferrer';
-        var gridDownload = node('a', 'og-dashboard-ai-grid-link', 'Télécharger la grille vierge historique');
+        var gridDownload = node('a', 'og-dashboard-ai-grid-link', 'Télécharger la grille officielle vierge');
         gridDownload.href = 'https://domino2801-cmyk.github.io/DOCTRINE/app/grille-evaluation-synthese-bm4-interactive.pdf';
         gridDownload.setAttribute('download', 'grille-evaluation-synthese-bm4-interactive.pdf');
         gridDownload.rel = 'noopener noreferrer';
