@@ -247,6 +247,49 @@ function applyJuryChecklist(form, evaluation, type) {
 
 export async function createOfficialBm4Pdf(report, options = {}) {
     const PDFLib = options.PDFLib || globalThis.PDFLib;
+    const usesUpdatedRubrics = Array.isArray(report.evaluations) &&
+        report.evaluations.some((evaluation) => Array.isArray(evaluation.criteria) &&
+            (evaluation.criteria.length === 7 || evaluation.criteria.length === 5));
+    if (usesUpdatedRubrics) {
+        const reportModule = await import('./evaluation-report.mjs');
+        const criteria = report.evaluations.flatMap((evaluation) =>
+            evaluation.criteria.map((criterion) => ({
+                label: evaluation.label + " — " + criterion.label,
+                grade: formatGrade(evaluation.rubricScores?.[criterion.key]),
+                maxGrade: criterion.max,
+                observation: evaluation.rubricObservations?.[criterion.key] || "",
+                justification: evaluation.rubricObservations?.[criterion.key] || "",
+                evidence: evaluation.rubricEvidence?.[criterion.key] || "",
+                weaknesses: "",
+                annotation: "",
+                improvedWording: "",
+                scoreRange: "",
+                factualStatus: "Évaluation relue et validée par l’Officier Guide."
+            }))
+        );
+        const comments = report.evaluations.map((evaluation) =>
+            evaluation.label + "\\n" + (evaluation.comment || "")
+        ).join("\\n\\n");
+        return reportModule.createEvaluationPdf({
+            finalReport: true,
+            detailedReport: true,
+            submissionLabel: "Synthèse finale BM4",
+            candidateName: report.candidateName,
+            dossier: report.dossier,
+            guideName: report.guideName,
+            exportedAt: report.exportedAt || new Date().toLocaleString('fr-FR'),
+            reviewedAt: report.exportedAt || new Date().toLocaleString('fr-FR'),
+            finalGrade: formatGrade(report.weightedGrade),
+            formGrade: "",
+            contentGrade: "",
+            formLabel: "Fiche de proposition — coefficient 5",
+            contentLabel: "Fichette orale — coefficient 2",
+            weightedGrade: null,
+            weightingLabel: "COEFFICIENTS 5 / 2",
+            criteria,
+            comment: [comments, (report.strengths || []).join("\\n"), (report.improvements || []).join("\\n")].filter(Boolean).join("\\n\\n")
+        });
+    }
     if (!PDFLib?.PDFDocument) {
         throw new Error('La bibliothèque PDF n’est pas chargée. Vérifiez le chargement de pdf-lib puis réessayez.');
     }
@@ -290,7 +333,7 @@ export async function createOfficialBm4Pdf(report, options = {}) {
                 ? [structuredObservation, structuredEvidence ? 'Indice : ' + structuredEvidence : ''].filter(Boolean).join(' · ')
                 : observationFor(proposition.comment, criterion.label);
             if (criterion.key === 'form' && !observation) {
-                throw new Error('Export PDF impossible : l’observation obligatoire du critère Forme (/6) est absente. Renseignez-la puis enregistrez l’évaluation.');
+                throw new Error('Export PDF impossible : l’annotation obligatoire du premier critère écrit (/2) est absente. Renseignez-la puis enregistrez l’évaluation.');
             }
             setFieldText('obs_em_' + number, observation);
         });
@@ -313,7 +356,7 @@ export async function createOfficialBm4Pdf(report, options = {}) {
                 ? [structuredObservation, structuredEvidence ? 'Indice : ' + structuredEvidence : ''].filter(Boolean).join(' · ')
                 : observationFor(oral.comment, criterion.label);
             if (criterion.key === 'operatoire_forme' && !observation) {
-                throw new Error('Export PDF impossible : l’observation obligatoire du critère opératoire oral (/6) est absente. Renseignez-la puis enregistrez l’évaluation.');
+                throw new Error('Export PDF impossible : l’annotation obligatoire du premier critère oral (/4) est absente. Renseignez-la puis enregistrez l’évaluation.');
             }
             setFieldText('obs_oral_' + number, observation);
         });
