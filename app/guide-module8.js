@@ -795,7 +795,7 @@
             }).filter(Boolean);
             if (submissionIds.length) {
                 try {
-                    const structuredReviews = await api('/rest/v1/fiche_reviews?select=submission_id,guide_id,form_observations,form_evidence,rubric_observations,rubric_evidence&submission_id=in.(' +
+                    const structuredReviews = await api('/rest/v1/fiche_reviews?select=submission_id,guide_id,grade,form_grade,content_grade,status,comment,form_observations,form_evidence,rubric_scores,rubric_observations,rubric_evidence&submission_id=in.(' +
                         submissionIds.map(encodeURIComponent).join(',') + ')');
                     const reviewByKey = new Map((Array.isArray(structuredReviews) ? structuredReviews : []).map(function (review) {
                         return [String(review.submission_id) + ':' + String(review.guide_id), review];
@@ -810,6 +810,15 @@
                             reviews.forEach(function (review) {
                                 const structured = reviewByKey.get(String(submission.id) + ':' + String(review.guide_id));
                                 if (structured) {
+                                    // Le RPC de cohorte peut omettre certains champs de la fiche_reviews.
+                                    // On relit donc aussi la note, le statut et le commentaire persistés
+                                    // afin de détecter correctement une évaluation IA après enregistrement.
+                                    ['grade', 'form_grade', 'content_grade', 'status', 'comment', 'rubric_scores']
+                                        .forEach(function (key) {
+                                            if (structured[key] !== undefined && structured[key] !== null) {
+                                                review[key] = structured[key];
+                                            }
+                                        });
                                     review.form_observations = structured.form_observations || '';
                                     review.form_evidence = structured.form_evidence || '';
                                     review.rubric_observations = structured.rubric_observations || {};
