@@ -155,6 +155,8 @@
 .og-dashboard-ai-action { min-height:38px; padding:8px 11px; border:1px solid rgba(183,207,185,.3); border-radius:6px; background:#293d32; color:#f2f5ee; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
 .og-dashboard-ai-action.is-primary { background:#354d3d; border-color:#8aa58d; }
 .og-dashboard-ai-action:disabled { opacity:.55; cursor:wait; }
+.og-dashboard-ai-action.is-ai-completed,
+.og-dashboard-ai-action.is-ai-completed:disabled { opacity:.58; cursor:not-allowed; filter:grayscale(1); border-color:#87938a; background:#e8ece8; color:#59635b; }
 .og-dashboard-ai-dossier { border-left:3px solid #b52e35; }
 .og-dashboard-ai-card > strong { letter-spacing:.04em; }
 .og-dashboard-ai-frame-host { width:100%; }
