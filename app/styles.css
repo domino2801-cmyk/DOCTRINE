@@ -3179,7 +3179,7 @@ body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card::after {
     height: 100%;
     background: linear-gradient(110deg, transparent, rgba(255,255,255,.28), transparent);
     transform: skewX(-20deg);
-    animation: ogGuideLightSweep 5.5s ease-in-out infinite !important;
+    animation: ogGuideLightSweep 2.8s ease-in-out infinite !important;
     pointer-events: none;
 }
 @keyframes ogGuideCardPulse {
@@ -3191,8 +3191,8 @@ body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card::after {
     100% { background-position: 300% 50%; }
 }
 @keyframes ogGuideLightSweep {
-    0%, 58% { left: -75%; }
-    88%, 100% { left: 140%; }
+    0%, 38% { left: -75%; }
+    62%, 100% { left: 140%; }
 }
 @media (hover: hover) {
     body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card:hover {
