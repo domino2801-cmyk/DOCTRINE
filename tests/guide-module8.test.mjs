@@ -729,5 +729,5 @@ test("la notation IA applique les sept critères écrits et les cinq critères o
     assert.match(correctionAiFunction, /EEM_REFERENCE_FILES/);
     assert.match(correctionAiFunction, /ORAL_REFERENCE_FILES/);
     assert.match(correctionAiFunction, /EEM_APPLICATION_EXAMPLE/);
-    assert.match(correctionAiFunction, /Exercice MRG CDEC\/EEM\/FEMO/);
+    assert.match(correctionAiFunction, /Exercice MRG — CDEC \/ EEM \/ FEMO/);
 });
