@@ -1235,12 +1235,27 @@
         const total = suggestion.total_grade === undefined
             ? (Number(suggestion.form_grade || 0) + Number(suggestion.content_grade || 0))
             : suggestion.total_grade;
+        const currentCoefficient = suggestion.submission_type === 'support_oral' ? 2 : 5;
+        const otherType = suggestion.submission_type === 'support_oral' ? 'proposition' : 'support_oral';
+        const dossierSubmissions = (activeReviewCandidate?.doctrine?.submissions || []).filter(function (item) {
+            return String(item.dossier) === String(activeReviewSubmission?.dossier);
+        });
+        const otherSubmission = dossierSubmissions.find(function (item) { return item.submission_type === otherType; });
+        const otherReview = (otherSubmission?.reviews || [])[0];
+        const otherGrade = otherReview?.status === 'valide' ? reviewGrade(otherReview) : null;
+        const weightedPoints = otherGrade === null ? null :
+            Math.round((total * currentCoefficient + otherGrade * (7 - currentCoefficient)) * 100) / 100;
+        const weightedGrade = weightedPoints === null ? null :
+            Math.round((weightedPoints / 7) * 100) / 100;
         const maxFirst = suggestion.submission_type === 'support_oral' ? 4 : 2;
         panel.append(
             element('p', 'guide-ai-disclaimer',
                 'Évaluation indicative générée par IA — validation finale réservée à l’Officier Guide. Aucune décision définitive n’est prise par l’IA.'),
             element('p', '', 'Total proposé : ' + total + ' / 20 · Premier critère : ' +
                 suggestion.form_grade + ' / ' + maxFirst + ' · Fiabilité estimée : ' + (suggestion.confidence || 'non précisée')),
+            element('p', '', weightedPoints === null
+                ? 'Synthèse pondérée : en attente de la note validée de l’autre fiche.'
+                : 'Synthèse indicative croisée : ' + weightedPoints + ' / 140 · moyenne pondérée ' + weightedGrade + ' / 20 (note IA de la fiche en cours + note validée par l’Officier Guide pour l’autre fiche).'),
             criteria,
             element('h4', '', 'Points forts'),
             element('p', '', (suggestion.strengths || []).join(' · ') || 'Non précisés'),
@@ -1289,7 +1304,9 @@
                     formLabel: rubric.criteria[0]?.label || 'Premier critère',
                     contentLabel: 'Autres critères',
                     weightPercent: rubric.weight,
-                    weightedGrade: null,
+                    weightedGrade: weightedGrade === null ? null : String(weightedGrade).replace('.', ','),
+                    weightedPoints: weightedPoints,
+                    weightingLabel: 'SYNTHÈSE PONDÉRÉE — COEFFICIENTS 5 / 2',
                     comment: formatAiFeedback(suggestion) + '\\n\\n' + (suggestion.overall_comment || ''),
                     limitations: suggestion.limitations || '',
                     preliminaryChecks: suggestion.preliminary_checks || null,
