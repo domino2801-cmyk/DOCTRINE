@@ -849,7 +849,7 @@ Deno.serve(async (request) => {
                 error: error instanceof Error ? error.message : "Chargement des références documentaires obligatoires impossible."
             }, 409);
         }
-        const referenceDocuments = subjectReferences.concat(juryReferences, eemReferences, eemExampleReferences, oralReferences);
+        const referenceDocuments = subjectReferences.concat(juryReferences, eemReferences, eemExampleReferences, oralReferences, oralPresentationReferences);
         const referenceSources = [
             ...subjectReferences.map((item) => ({ category: "Dossier d’exercice " + String(Number(submission.dossier)).padStart(2, "0"), name: item.name })),
             ...eemReferences.map((item) => ({ category: "Norme EEM — corpus de référence", name: item.name })),
