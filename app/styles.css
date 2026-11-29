@@ -3138,3 +3138,78 @@ body.og-guide-entry-only #corpusPreface .preface-box li {
 body.og-guide-entry-only #corpusPreface .preface-box p[style*="1.1rem"] {
     font-size: 12.5px !important;
 }
+
+/* Animation renforcée de la carte Espace Officier Guide.
+   Placée en dernier pour neutraliser les anciennes règles qui désactivaient l'animation. */
+body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 12px;
+    animation: ogGuideCardPulse 3.8s ease-in-out infinite !important;
+    transition: transform .35s ease, box-shadow .35s ease;
+}
+body.og-guide-entry-only #guideDashboardNav .og-guide-entry-button {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+}
+body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card::before {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    background: linear-gradient(120deg, #9b8544, #e6c96f, #f8f2d8, #b99a4b, #9b8544);
+    background-size: 300% 300%;
+    animation: ogGuideBorderFlow 5s linear infinite !important;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: -75%;
+    width: 42%;
+    height: 100%;
+    background: linear-gradient(110deg, transparent, rgba(255,255,255,.28), transparent);
+    transform: skewX(-20deg);
+    animation: ogGuideLightSweep 5.5s ease-in-out infinite !important;
+    pointer-events: none;
+}
+@keyframes ogGuideCardPulse {
+    0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,.22), 0 0 5px rgba(216,184,91,.18); }
+    50% { box-shadow: 0 8px 26px rgba(0,0,0,.25), 0 0 20px rgba(230,201,111,.48); }
+}
+@keyframes ogGuideBorderFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+}
+@keyframes ogGuideLightSweep {
+    0%, 58% { left: -75%; }
+    88%, 100% { left: 140%; }
+}
+@media (hover: hover) {
+    body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 28px rgba(0,0,0,.28), 0 0 24px rgba(230,201,111,.5) !important;
+    }
+    body.og-guide-entry-only #guideDashboardNav:hover .og-guide-entry-banner {
+        transform: scale(1.012);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card,
+    body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card::before,
+    body.og-guide-entry-only #guideDashboardNav.og-guide-entry-card::after,
+    body.og-guide-entry-only #guideDashboardNav .og-guide-entry-banner {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
