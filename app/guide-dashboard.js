@@ -2156,20 +2156,21 @@
         return section;
     }
     function reviewRubric(submission) {
-        if (submission.submission_type === 'support_oral') {
-            return [
-                { key: 'operatoire_forme', label: 'Caractère opératoire et gabarit 5 cases', max: 6, group: 'form' },
-                { key: 'introduction', label: 'Introduction structurée en cinq points', max: 4, group: 'content' },
-                { key: 'argumentaire', label: 'Argumentaire ID1 / ID2 / ID3 et preuves', max: 7, group: 'content' },
-                { key: 'conclusion', label: 'Conclusion', max: 3, group: 'content' }
-            ];
-        }
+        if (submission.submission_type === 'support_oral') return [
+            { key: 'operatoire_forme', label: '1. Format « Opératoire » & Structuration', max: 4, group: 'form' },
+            { key: 'oral_introduction', label: '2. Introduction en cinq temps — Tension', max: 4, group: 'content' },
+            { key: 'oral_argumentaire', label: '3. Posture de Plaidoyer & Argumentation ID1/ID2/ID3', max: 6, group: 'content' },
+            { key: 'oral_conclusion', label: '4. Conclusion & Ouverture', max: 3, group: 'content' },
+            { key: 'oral_clarte_transitions_langue', label: '5. Clarté, Transitions & Langue', max: 3, group: 'content' }
+        ];
         return [
-            { key: 'form', label: 'Forme, Présentation & Langue', max: 6, group: 'form' },
-            { key: 'introduction', label: 'Introduction', max: 3, group: 'content' },
-            { key: 'problematique_donnees', label: 'Problématique et données', max: 3, group: 'content' },
-            { key: 'solutions', label: 'Solutions réalisables', max: 4, group: 'content' },
-            { key: 'avis_conclusion', label: 'Avis et conclusion', max: 4, group: 'content' }
+            { key: 'form', label: '1. En-tête, Cadrage & Présentation', max: 2, group: 'form' },
+            { key: 'expression_ecrite_posture', label: '2. Expression écrite & Posture', max: 3, group: 'content' },
+            { key: 'introduction', label: '3. Introduction en entonnoir', max: 3, group: 'content' },
+            { key: 'problematique_criteres', label: '4. Partie 1 — Problématique & Critères', max: 3, group: 'content' },
+            { key: 'solutions', label: '5. Partie 2 — Solutions Réalisables', max: 4, group: 'content' },
+            { key: 'avis_redacteur', label: '6. Partie 3 — Avis du Rédacteur', max: 3.5, group: 'content' },
+            { key: 'conclusion_suites', label: '7. Conclusion & Suites à donner', max: 1.5, group: 'content' }
         ];
     }
     function relativeStorageUrl(signedUrl) {
@@ -2427,63 +2428,66 @@
         function renderAiSuggestion(suggestion) {
             aiPanel.replaceChildren();
             aiPanel.hidden = false;
-            aiPanel.append(node('h3', '', isOral
-                ? 'Proposition de correction IA — Fichette orale'
-                : 'Proposition de correction IA — Fiche de proposition'));
+            aiPanel.append(node('h3', '', 'ÉVALUATION IA — ' + (isOral ? 'Fichette orale' : 'Fiche de proposition')));
             if (Array.isArray(suggestion.reference_sources)) {
-                var referencesHeading = node('h4', '', 'Références documentaires effectivement transmises à l’IA');
+                aiPanel.append(node('h4', '', 'Références documentaires effectivement transmises à l’IA'));
                 var referencesList = node('ul', 'og-dashboard-ai-reference-list');
                 suggestion.reference_sources.forEach(function (reference) {
-                    if (!reference || !reference.name) return;
-                    var category = reference.category ? reference.category + ' — ' : '';
-                    referencesList.append(node('li', '', category + reference.name));
+                    if (reference && reference.name) referencesList.append(node('li', '',
+                        (reference.category ? reference.category + ' — ' : '') + reference.name));
                 });
-                aiPanel.append(referencesHeading, referencesList);
+                aiPanel.append(referencesList);
             }
             if (!suggestion.readable) {
-                aiPanel.append(node('p', '', 'Aucune note n’a été reprise : le document doit être vérifié manuellement.'),
+                aiPanel.append(node('p', '', 'Aucune note n’a été reprise : vérification manuelle nécessaire.'),
                     node('p', '', suggestion.limitations || 'Document incomplet ou illisible.'));
                 return;
             }
             aiPanel.append(node('p', 'og-dashboard-review-warning',
-                'Suggestion non enregistrée. Vérifiez la fiche et les notes avant de valider.'));
-            aiPanel.append(node('p', '', (isOral ? 'Note du premier critère : ' : 'Note de forme : ') +
-                suggestion.form_grade + ' / 6 · Autres critères : ' + suggestion.content_grade +
-                ' / ' + (suggestion.content_max_grade || 14) + ' · Fiabilité estimée : ' + (suggestion.confidence || 'non précisée')));
-            var displayCriteria = isOral
-                ? [suggestion.oral_operatoire].concat(Array.isArray(suggestion.criteria) ? suggestion.criteria : [])
-                : [{ label: 'Forme, présentation et langue', grade: suggestion.form_grade, max_grade: 6,
-                    observation: suggestion.form_observations, evidence: suggestion.form_evidence }]
-                    .concat(Array.isArray(suggestion.criteria) ? suggestion.criteria : []);
+                'Évaluation indicative générée par IA — validation finale réservée à l’Officier Guide.'));
+            var displayCriteria = Array.isArray(suggestion.criteria) ? suggestion.criteria : [];
             displayCriteria.forEach(function (criterion) {
                 var item = node('article', 'og-dashboard-review-ai-criterion');
                 item.append(node('strong', '', criterion.label + ' — ' + criterion.grade + ' / ' + criterion.max_grade));
-                item.append(node('p', '', criterion.observation || 'Observation non renseignée.'));
-                if (criterion.evidence) item.append(node('small', '', 'Indice à vérifier : ' + criterion.evidence));
+                [
+                    ['Justification de la note', criterion.justification || criterion.observation],
+                    ['Éléments précis de la fiche', criterion.evidence],
+                    ['Insuffisances et conséquences', criterion.weaknesses],
+                    ['Annotation pour l’Officier Guide', criterion.annotation],
+                    ['Rédaction améliorée', criterion.improved_wording],
+                    ['Fourchette indicative', criterion.score_range],
+                    ['Statut factuel', criterion.factual_status]
+                ].forEach(function (entry) {
+                    if (entry[1]) item.append(node('h5', '', entry[0]), node('p', '', entry[1]));
+                });
                 aiPanel.append(item);
             });
-            if (!isOral) {
-                aiPanel.append(node('p', '', 'Forme : ' + (suggestion.form_observations || '') +
-                    ' · Indice : ' + (suggestion.form_evidence || 'non repéré')));
-            } else {
-                aiPanel.append(node('h4', '', 'Comparaison avec la fiche écrite'),
-                    node('p', '', suggestion.anti_copy_analysis || 'Comparaison non renseignée.'));
-            }
-            aiPanel.append(node('p', '', 'Points forts : ' + ((suggestion.strengths || []).join(' · ') || 'Non précisés')),
-                node('p', '', 'Axes de progrès : ' + ((suggestion.improvements || []).join(' · ') || 'Non précisés')),
-                node('p', '', suggestion.overall_comment || ''));
-            var addComment = node('button', 'og-dashboard-ai-action', 'Ajouter la synthèse aux commentaires');
+            aiPanel.append(node('p', '', 'Total proposé : ' + suggestion.total_grade + ' / 20 · Fiabilité : ' + (suggestion.confidence || 'non précisée')),
+                node('h4', '', 'Points forts'), node('p', '', (suggestion.strengths || []).join(' · ') || 'Non précisés'),
+                node('h4', '', 'Axes prioritaires'), node('p', '', (suggestion.improvements || []).join(' · ') || 'Non précisés'),
+                node('h4', '', 'Synthèse'), node('p', '', suggestion.overall_comment || ''));
+            if (isOral) aiPanel.append(node('h4', '', 'Comparaison avec la fiche écrite'),
+                node('p', '', suggestion.anti_copy_analysis || 'Comparaison non renseignée.'));
+            var addComment = node('button', 'og-dashboard-ai-action', 'Ajouter le rapport détaillé aux commentaires');
             addComment.type = 'button';
             addComment.addEventListener('click', function () {
-                var summary = [suggestion.overall_comment || '',
-                    'Points forts : ' + ((suggestion.strengths || []).join('; ') || 'non précisés'),
-                    'Axes de progrès : ' + ((suggestion.improvements || []).join('; ') || 'non précisés')].filter(Boolean).join('\n');
-                if ((comment.value.trim() + '\n\n' + summary).length > comment.maxLength) {
-                    status.textContent = 'La synthèse dépasse la limite de commentaires.';
+                var lines = displayCriteria.map(function (criterion) {
+                    return [criterion.label + ' : ' + criterion.grade + ' / ' + criterion.max_grade,
+                        'Justification : ' + (criterion.justification || criterion.observation || ''),
+                        'Éléments de la fiche : ' + (criterion.evidence || ''),
+                        'Insuffisances : ' + (criterion.weaknesses || ''),
+                        'Annotation Officier Guide : ' + (criterion.annotation || ''),
+                        'Rédaction améliorée : ' + (criterion.improved_wording || ''),
+                        'Fourchette indicative : ' + (criterion.score_range || ''),
+                        'Statut factuel : ' + (criterion.factual_status || '')].join('\n');
+                });
+                var reportText = lines.join('\n\n') + '\n\nÉvaluation indicative générée par IA — validation finale réservée à l’Officier Guide.';
+                if ((comment.value.trim() + '\n\n' + reportText).length > comment.maxLength) {
+                    status.textContent = 'Le rapport détaillé dépasse la limite du champ de commentaires. Consultez-le ci-dessus sans le recopier intégralement.';
                     return;
                 }
-                comment.value = (comment.value.trim() ? comment.value.trim() + '\n\n' : '') + summary;
-                status.textContent = 'Synthèse ajoutée. Relisez et modifiez le commentaire avant l’enregistrement.';
+                comment.value = (comment.value.trim() ? comment.value.trim() + '\n\n' : '') + reportText;
+                comment.focus();
             });
             aiPanel.append(addComment);
         }
@@ -2686,7 +2690,7 @@
         var proposition = evaluations.find(function (item) { return item.type === 'proposition'; });
         var oral = evaluations.find(function (item) { return item.type === 'support_oral'; });
         var weightedGrade = proposition && oral
-            ? Math.round((proposition.grade * 0.7 + oral.grade * 0.3) * 100) / 100
+            ? Math.round(((proposition.grade * 5 + oral.grade * 2) / 7) * 100) / 100
             : null;
         var strengths = [
             proposition && exportFeedbackSection(proposition.comment, 'Points forts', ['Axes de progrès', 'Axes d’amélioration', 'Synthèse']),
@@ -2854,7 +2858,7 @@
                 var evaluateButton = node('button', 'og-dashboard-ai-action', 'Évaluer avec la grille BM4');
                 evaluateButton.type = 'button';
                 var correctionButton = node('button', 'og-dashboard-ai-action',
-                    isOral ? 'Correction IA — Fichette orale' : 'Correction IA — Proposition');
+                    'ÉVALUATION IA');
                 correctionButton.type = 'button';
                 [openButton, evaluateButton, correctionButton].forEach(function (button) {
                     button.disabled = !submission.storage_path;
