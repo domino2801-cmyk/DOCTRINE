@@ -200,12 +200,16 @@ function completeFeedback(
 
 function parsePreliminaryChecks(value: unknown) {
     if (!isRecord(value)) throw new Error("Réponse Gemini invalide : contrôles préalables absents.");
-    return {
+    const checks = {
         anonymity: boundedText(value.anonymity, "contrôle d’anonymat", 900),
         completeness: boundedText(value.completeness, "contrôle de complétude", 900),
         similarity: boundedText(value.similarity, "contrôle des similitudes", 1200),
         other_alerts: boundedText(value.other_alerts, "autres alertes", 900)
     };
+    if (Object.values(checks).some((item) => !item)) {
+        throw new Error("Réponse Gemini incomplète : les quatre contrôles préalables doivent être renseignés.");
+    }
+    return checks;
 }
 
 function parseCorrection(value: unknown) {
