@@ -150,8 +150,8 @@ create table if not exists public.fiche_reviews (
     id uuid primary key default gen_random_uuid(),
     submission_id uuid not null references public.doctrine_fiche_submissions (id) on delete cascade,
     guide_id uuid not null references auth.users (id) on delete cascade,
-    form_grade numeric(4, 2) check (form_grade is null or form_grade between 0 and 6),
-    content_grade numeric(4, 2) check (content_grade is null or content_grade between 0 and 14),
+    form_grade numeric(4, 2) check (form_grade is null or form_grade between 0 and 4),
+    content_grade numeric(4, 2) check (content_grade is null or content_grade between 0 and 18),
     grade numeric(4, 2) check (grade is null or grade between 0 and 20),
     rubric_scores jsonb not null default '{}'::jsonb,
     jury_checklist jsonb not null default '{}'::jsonb,
@@ -161,6 +161,19 @@ create table if not exists public.fiche_reviews (
     reviewed_at timestamptz not null default now(),
     constraint fiche_reviews_submission_guide_key unique (submission_id, guide_id)
 );
+
+-- Les plafonds agrégés évoluent avec les nouvelles grilles :
+-- premier critère /4 au maximum (oral), autres critères /18 au maximum (écrit).
+alter table public.fiche_reviews
+    drop constraint if exists fiche_reviews_form_grade_check;
+alter table public.fiche_reviews
+    add constraint fiche_reviews_form_grade_check
+    check (form_grade is null or form_grade between 0 and 4);
+alter table public.fiche_reviews
+    drop constraint if exists fiche_reviews_content_grade_check;
+alter table public.fiche_reviews
+    add constraint fiche_reviews_content_grade_check
+    check (content_grade is null or content_grade between 0 and 18);
 
 alter table public.fiche_reviews
     add column if not exists rubric_scores jsonb not null default '{}'::jsonb;
