@@ -248,3 +248,10 @@ body.adm-on .adm-row-tools, body.adm-on .adm-row-tools * { pointer-events: auto;
 .adm-fiches-guide-controls { display:grid; grid-template-columns:minmax(170px,.7fr) minmax(220px,2fr) auto; align-items:center; gap:9px; }
 .adm-fiches-guide-controls select,.adm-fiches-guide-controls textarea { width:100%; box-sizing:border-box; padding:9px; border:1px solid #aab7ac; border-radius:5px; font:inherit; }
 @media(max-width:700px) { .adm-fiches-guide-payload,.adm-fiches-guide-controls { grid-template-columns:1fr; } }
+
+
+.anc-cohort-cv-badge {
+ display:inline-flex; align-items:center; justify-content:center; width:max-content; max-width:100%;
+ padding:3px 9px; border:1px solid rgba(133,211,157,.55); border-radius:999px;
+ background:rgba(52,135,79,.2); color:#b9f1c8; font-size:11px; font-weight:750; line-height:1.35; white-space:nowrap;
+}
