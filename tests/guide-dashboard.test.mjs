@@ -300,9 +300,10 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /Documents transmis/);
     assert.match(script, /candidateCvs\[candidate\.candidate && candidate\.candidate\.id\]/);
     assert.match(script, /Télécharger le document/);
-    assert.ok(script.includes('/storage/v1/object/authenticated/doctrine-candidate-cv/'));
-    assert.ok(script.includes("'/storage/v1/object/authenticated/doctrine-candidate-cv/' + path"));
-    assert.match(script, /URL\.createObjectURL\(fileBlob\)/);
+    assert.ok(script.includes("storageApi('object/sign/doctrine-candidate-cv/' + path"));
+    assert.match(script, /downloadUrl\.searchParams\.set\('download', filename\)/);
+    assert.match(script, /window\.location\.assign\(downloadUrl\.href\)/);
+    assert.doesNotMatch(script, /URL\.createObjectURL\(fileBlob\)/);
     assert.doesNotMatch(script, /doctrine-og-downloaded-cvs-v1|localStorage\.getItem\(downloadedCvStorageKey/);
     assert.match(script, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by/);
     assert.match(script, /function hasDownloadedCv\(candidateId, cv\)/);
