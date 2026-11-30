@@ -514,6 +514,10 @@ test('la correction IA est placée sous Dossier et documents demandés dans la f
     const profile = script.slice(start, end);
     assert.match(profile, /og-candidate-profile-accordion/);
     assert.ok(profile.includes("accordion('Dossier et documents demandés'"));
+    assert.ok(profile.includes('var cv = candidateCvs'));
+    assert.ok(!profile.includes('dossierItems.forEach'));
+    assert.ok(!profile.includes('Fiche support oral'));
+    assert.ok(!profile.includes('Fiche de proposition'));
     assert.ok(profile.includes("target.append(renderAiCorrection(candidate))"));
     assert.ok(profile.indexOf("accordion('Dossier et documents demandés'") < profile.indexOf('target.append(renderAiCorrection(candidate))'));
     assert.ok(!profile.includes('og-candidate-profile-ai-column'));
