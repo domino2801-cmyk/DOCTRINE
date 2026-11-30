@@ -556,7 +556,10 @@ test('l’Officier Guide télécharge automatiquement le CV depuis Supabase Stor
     assert.ok(script.includes('hasDownloadedCv(id, candidateCvs[id])'));
     assert.ok(script.includes('doctrine_candidate_cv_downloads?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by&candidate_id=in.('));
     assert.doesNotMatch(script, /doctrine-og-downloaded-cvs-v1|localStorage\.getItem\(downloadedCvStorageKey/);
-    assert.match(script, /String\(download\.cv_uploaded_at \|\| ''\) === String\(cv\.uploaded_at \|\| ''\)/);
+    assert.match(script, /function sameCvUpload\(download, cv\)/);
+    assert.match(script, /Date\.parse\(download\.cv_uploaded_at \|\| ''\)/);
+    assert.match(script, /Date\.parse\(cv\.uploaded_at \|\| ''\)/);
+    assert.match(script, /return downloadedAt === uploadedAt/);
     assert.match(cvDownloadMigration, /create table if not exists public\.doctrine_candidate_cv_downloads/i);
     assert.match(cvDownloadMigration, /cv_uploaded_at timestamptz not null/i);
     assert.match(cvDownloadMigration, /doctrine_mark_candidate_cv_downloaded/i);
@@ -954,4 +957,16 @@ test('le tableau administrateur retire la pastille CV après téléchargement pa
     assert.match(cohortDashboardScript, /function sameCvUpload/);
     assert.match(cohortDashboardScript, /return !downloads\.some\(function \(download\) \{ return sameCvUpload\(download, cv\); \}\)/);
     assert.match(cohortDashboardScript, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at/);
+});
+
+test('la pastille rouge COMPTES UTILISATEURS signale uniquement les CV non téléchargés', () => {
+    const start = script.indexOf('function renderMetrics()');
+    const end = script.indexOf("if (dashboardMode === 'admin')", start);
+    const metrics = script.slice(start, end);
+    assert.match(metrics, /var pendingCvCount = Object\.keys\(candidateCvs\)/);
+    assert.match(metrics, /!hasDownloadedCv\(candidateId, candidateCvs\[candidateId\]\)/);
+    assert.match(metrics, /og-dashboard-cv-pending-badge/);
+    assert.doesNotMatch(metrics, /pendingAiBadge|pendingFicheCount|og-dashboard-ai-metric-badge/);
+    assert.match(script, /refreshCandidateCvBadges\(candidateId\)/);
+    assert.match(script, /await api\('rpc\/doctrine_mark_candidate_cv_downloaded'/);
 });
