@@ -2168,83 +2168,54 @@
         var filename = String(cv.original_filename || 'document-candidat.pdf').replace(/[\\/\\\\]/g, '_');
         var originalLabel = button.textContent;
         button.disabled = true;
-        button.textContent = 'Préparation…';
+        button.textContent = 'Téléchargement…';
         try {
             var path = cv.storage_path.split('/').map(encodeURIComponent).join('/');
-            var token = await auth().jeton();
-            if (!token) throw new Error('Session expirée. Reconnectez-vous.');
-            var fileResponse = await fetch(auth().url.replace(/\/$/, '') +
-                '/storage/v1/object/authenticated/doctrine-candidate-cv/' + path, {
-                    method: 'GET',
-                    headers: { apikey: auth().key, Authorization: 'Bearer ' + token }
-                });
-            if (!fileResponse.ok) {
-                var storageError = await fileResponse.json().catch(function () { return {}; });
-                throw new Error(storageError.message || storageError.error || 'Le fichier CV est inaccessible (HTTP ' + fileResponse.status + ').');
-            }
-            var fileBlob = await fileResponse.blob();
-            if (!fileBlob || !fileBlob.size) throw new Error('Le fichier CV téléchargé est vide.');
             var candidateId = String(candidate && candidate.candidate && candidate.candidate.id || cv.candidate_id || '');
             if (!candidateId) throw new Error('Identifiant du candidat manquant.');
 
-            // Préparer le fichier avant toute opération de suivi : le RPC ne doit jamais bloquer le téléchargement.
-            var objectUrl = URL.createObjectURL(fileBlob);
-            var manualLink = node('a', 'og-candidate-cv-download-link', 'Cliquer ici pour télécharger ' + filename);
-            manualLink.href = objectUrl;
-            manualLink.download = filename;
-            manualLink.setAttribute('aria-label', 'Télécharger ' + filename);
-            var previousLink = button.parentNode.querySelector('.og-candidate-cv-download-link');
-            if (previousLink) {
-                var previousUrl = previousLink.getAttribute('href');
-                if (previousUrl && previousUrl.indexOf('blob:') === 0) URL.revokeObjectURL(previousUrl);
-                previousLink.remove();
-            }
-            button.insertAdjacentElement('afterend', manualLink);
-
-            var trackingStarted = false;
-            manualLink.addEventListener('click', function () {
-                if (trackingStarted) return;
-                trackingStarted = true;
-                api('rpc/doctrine_mark_candidate_cv_downloaded', {
-                    method: 'POST',
-                    body: { p_candidate_id: candidateId, p_storage_path: cv.storage_path, p_cv_uploaded_at: cv.uploaded_at }
-                }).then(function () {
-                    candidateCvDownloads[candidateId] = {
-                        candidate_id: candidateId,
-                        storage_path: cv.storage_path,
-                        cv_uploaded_at: cv.uploaded_at,
-                        downloaded_at: new Date().toISOString()
-                    };
-                    var remainingCvCount = Object.keys(candidateCvs).filter(function (id) {
-                        return !hasDownloadedCv(id, candidateCvs[id]);
-                    }).length;
-                    var cvBadge = metricsNode && metricsNode.querySelector('.og-dashboard-cv-pending-badge');
-                    if (cvBadge) {
-                        cvBadge.textContent = String(remainingCvCount);
-                        cvBadge.hidden = remainingCvCount === 0;
-                        cvBadge.setAttribute('aria-label', remainingCvCount + ' CV restant(s) à télécharger');
-                    }
-                }).catch(function () {
-                    // L’échec du suivi ne remet jamais en cause l’accès au fichier.
-                    trackingStarted = false;
-                });
+            // URL signée Supabase : le bucket reste privé et Storage force le téléchargement.
+            var signed = await storageApi('object/sign/doctrine-candidate-cv/' + path, {
+                method: 'POST',
+                body: { expiresIn: 300 }
             });
-            // Le lien reste utilisable même si le navigateur bloque le clic automatique.
-            var automaticLink = node('a');
-            automaticLink.href = objectUrl;
-            automaticLink.download = filename;
-            automaticLink.style.display = 'none';
-            document.body.append(automaticLink);
-            automaticLink.click();
-            automaticLink.remove();
-            window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 5 * 60 * 1000);
-            button.textContent = 'Fichier prêt';
-            setStatus('Document préparé : utilisez le lien de téléchargement affiché sous le bouton si le téléchargement ne démarre pas.', false);
+            var signedUrl = signed.signedURL || signed.signedUrl;
+            if (!signedUrl) throw new Error('URL de téléchargement signée manquante dans la réponse Storage.');
+            var downloadUrl = new URL(relativeStorageUrl(signedUrl));
+            downloadUrl.searchParams.set('download', filename);
+
+            // La navigation vers l’URL signée déclenche le téléchargement natif du navigateur.
+            window.location.assign(downloadUrl.href);
+
+            // Le suivi est indépendant du téléchargement et ne peut pas le bloquer.
+            api('rpc/doctrine_mark_candidate_cv_downloaded', {
+                method: 'POST',
+                body: { p_candidate_id: candidateId, p_storage_path: cv.storage_path, p_cv_uploaded_at: cv.uploaded_at }
+            }).then(function () {
+                candidateCvDownloads[candidateId] = {
+                    candidate_id: candidateId,
+                    storage_path: cv.storage_path,
+                    cv_uploaded_at: cv.uploaded_at,
+                    downloaded_at: new Date().toISOString()
+                };
+                var remainingCvCount = Object.keys(candidateCvs).filter(function (id) {
+                    return !hasDownloadedCv(id, candidateCvs[id]);
+                }).length;
+                var cvBadge = metricsNode && metricsNode.querySelector('.og-dashboard-cv-pending-badge');
+                if (cvBadge) {
+                    cvBadge.textContent = String(remainingCvCount);
+                    cvBadge.hidden = remainingCvCount === 0;
+                    cvBadge.setAttribute('aria-label', remainingCvCount + ' CV restant(s) à télécharger');
+                }
+            }).catch(function () {
+                // Une erreur de suivi ne remet jamais en cause l’URL de téléchargement.
+            });
+            setStatus('Téléchargement du CV lancé : ' + filename, false);
         } catch (error) {
             setStatus('Téléchargement du document impossible : ' + (error.message || error), true);
         } finally {
             button.disabled = false;
-            if (button.textContent === 'Préparation…') button.textContent = originalLabel;
+            button.textContent = originalLabel;
         }
     }
 
