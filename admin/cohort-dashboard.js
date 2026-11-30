@@ -12,15 +12,20 @@
     var candidateCvs = Object.create(null);
     var candidateCvDownloads = Object.create(null);
 
+    function sameCvUpload(download, cv) {
+        if (!download || !cv || String(download.storage_path || '') !== String(cv.storage_path || '')) return false;
+        var downloadedAt = Date.parse(download.cv_uploaded_at || '');
+        var uploadedAt = Date.parse(cv.uploaded_at || '');
+        if (Number.isFinite(downloadedAt) && Number.isFinite(uploadedAt)) return downloadedAt === uploadedAt;
+        return String(download.cv_uploaded_at || '') === String(cv.uploaded_at || '');
+    }
+
     function hasPendingCv(candidate) {
         var id = String(candidate && candidate.candidate && candidate.candidate.id || '');
         var cv = candidateCvs[id];
         var downloads = candidateCvDownloads[id] || [];
         if (!cv) return false;
-        return !downloads.some(function (download) {
-            return String(download.storage_path || '') === String(cv.storage_path || '') &&
-                String(download.cv_uploaded_at || '') === String(cv.uploaded_at || '');
-        });
+        return !downloads.some(function (download) { return sameCvUpload(download, cv); });
     }
     var periodDays = 30;
     var STALE_AFTER_DAYS = 14;
