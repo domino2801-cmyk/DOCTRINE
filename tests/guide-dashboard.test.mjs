@@ -305,7 +305,8 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /window\.location\.assign\(downloadUrl\.href\)/);
     assert.doesNotMatch(script, /URL\.createObjectURL\(fileBlob\)/);
     assert.doesNotMatch(script, /doctrine-og-downloaded-cvs-v1|localStorage\.getItem\(downloadedCvStorageKey/);
-    assert.match(script, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by/);
+    assert.match(script, /doctrine_candidate_cvs\?select=candidate_id,storage_path,original_filename,uploaded_at,downloaded_at,downloaded_by/);
+    assert.doesNotMatch(script, /doctrine_candidate_cv_downloads/);
     assert.match(script, /function hasDownloadedCv\(candidateId, cv\)/);
     assert.match(script, /hasDownloadedCv\(candidateId, candidateCvs\[candidateId\]\)/);
     assert.match(script, /remainingCvCount === 0/);
@@ -552,9 +553,11 @@ test('l’Officier Guide télécharge automatiquement le CV depuis Supabase Stor
     assert.ok(!download.includes('Fichier prêt'));
     assert.ok(download.includes("api('rpc/doctrine_mark_candidate_cv_downloaded'"));
     assert.ok(download.includes('p_candidate_id: candidateId'));
-    assert.ok(download.includes('candidateCvDownloads[candidateId] = {'));
+    assert.ok(download.includes("body: { p_candidate_id: candidateId, p_storage_path: cv.storage_path }"));
+    assert.ok(download.includes("cv.downloaded_at = cv.downloaded_at || new Date().toISOString()"));
     assert.ok(script.includes('hasDownloadedCv(id, candidateCvs[id])'));
-    assert.ok(script.includes('doctrine_candidate_cv_downloads?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by&candidate_id=in.('));
+    assert.ok(script.includes('downloaded_at,downloaded_by&candidate_id=in.('));
+    assert.ok(!script.includes('doctrine_candidate_cv_downloads'));
     assert.doesNotMatch(script, /doctrine-og-downloaded-cvs-v1|localStorage\.getItem\(downloadedCvStorageKey/);
     assert.match(script, /function sameCvUpload\(download, cv\)/);
     assert.match(script, /Date\.parse\(download\.cv_uploaded_at \|\| ''\)/);
