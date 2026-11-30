@@ -152,7 +152,7 @@ test('les actions administrateur sont alignées par paires sur ordinateur et res
 });
 
 test('la fiche de chaque candidat administrateur permet de modifier son année de session BM4', () => {
-    assert.match(script, /var yearButton = node\('button', 'admin-edit-btn', 'Année'\)/);
+    assert.match(script, /var yearButton = node\('button', 'admin-edit-btn admin-year-btn', 'Année'\)/);
     assert.match(script, /Modifier l’année de session BM4 du candidat/);
     assert.match(script, /api\('rpc\/update_candidate_year'/);
     assert.match(script, /body: \{ p_user_id: identity\.id, p_new_year: newYear \}/);
