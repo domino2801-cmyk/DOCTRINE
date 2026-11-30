@@ -141,14 +141,13 @@ test('la fiche de chaque candidat administrateur permet de modifier sa spéciali
     assert.match(script, /identity\.specialty = newSpecialty/);
 });
 
-test('les actions administrateur sont alignées par paires sur ordinateur et restent responsive sur mobile', () => {
-    assert.match(script, /node\('button', 'admin-edit-btn admin-year-btn', 'Année'\)/);
-    assert.match(css, /button\.admin-year-btn[\s\S]*?grid-column:2[\s\S]*?grid-row:1/);
-    assert.match(css, /button\.admin-edit-btn:not\(\.admin-year-btn\)[\s\S]*?grid-column:3[\s\S]*?grid-row:1/);
-    assert.match(css, /button\.admin-delete-btn:not\(\.admin-account-block-btn\)[\s\S]*?grid-column:2[\s\S]*?grid-row:2/);
-    assert.match(css, /button\.admin-account-block-btn[\s\S]*?grid-column:3[\s\S]*?grid-row:2/);
-    assert.match(css, /@media \(max-width:520px\)/);
-    assert.match(css, /@media \(max-width:360px\)/);
+test('les actions administrateur sont regroupées en deux rangées cohérentes et responsive', () => {
+    assert.match(script, /og-candidate-admin-actions-heading/);
+    assert.match(script, /og-candidate-admin-actions-primary/);
+    assert.match(script, /og-candidate-admin-actions-secondary/);
+    assert.match(css, /\.og-candidate-profile-identity > \.og-candidate-admin-actions[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+    assert.match(css, /\.og-candidate-admin-actions > button[\s\S]*?min-height:44px/);
+    assert.match(css, /@media \(max-width:380px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
 });
 
 test('la fiche de chaque candidat administrateur permet de modifier son année de session BM4', () => {
