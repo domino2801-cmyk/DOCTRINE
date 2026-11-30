@@ -2217,14 +2217,13 @@
             var downloadUrl = new URL(relativeStorageUrl(signedUrl));
             downloadUrl.searchParams.set('download', filename);
 
-            // La navigation vers l’URL signée déclenche le téléchargement natif du navigateur.
-            window.location.assign(downloadUrl.href);
-
-            // Le suivi est indépendant du téléchargement et ne peut pas le bloquer.
-            api('rpc/doctrine_mark_candidate_cv_downloaded', {
-                method: 'POST',
-                body: { p_candidate_id: candidateId, p_storage_path: cv.storage_path, p_cv_uploaded_at: cv.uploaded_at }
-            }).then(function () {
+            // Enregistrer d'abord le téléchargement dans Supabase : une navigation
+            // immédiate peut interrompre une requête réseau encore en attente.
+            try {
+                await api('rpc/doctrine_mark_candidate_cv_downloaded', {
+                    method: 'POST',
+                    body: { p_candidate_id: candidateId, p_storage_path: cv.storage_path, p_cv_uploaded_at: cv.uploaded_at }
+                });
                 candidateCvDownloads[candidateId] = {
                     candidate_id: candidateId,
                     storage_path: cv.storage_path,
@@ -2232,9 +2231,13 @@
                     downloaded_at: new Date().toISOString()
                 };
                 refreshCandidateCvBadges(candidateId);
-            }).catch(function () {
-                // Une erreur de suivi ne remet jamais en cause l’URL de téléchargement.
-            });
+            } catch (trackingError) {
+                // Le téléchargement reste possible même si le suivi échoue.
+                console.warn('Suivi du téléchargement du CV impossible.', trackingError);
+            }
+
+            // Déclencher le téléchargement après la tentative d'enregistrement.
+            window.location.assign(downloadUrl.href);
             setStatus('Téléchargement du CV lancé : ' + filename, false);
         } catch (error) {
             setStatus('Téléchargement du document impossible : ' + (error.message || error), true);
