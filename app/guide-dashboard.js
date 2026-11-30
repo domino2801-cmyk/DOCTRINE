@@ -32,6 +32,33 @@
             String(download.storage_path || '') === String(cv.storage_path || '') &&
             String(download.cv_uploaded_at || '') === String(cv.uploaded_at || '');
     }
+
+    function appendCandidateCvBadge(parent, candidate) {
+        var candidateId = String(candidate && candidate.candidate && candidate.candidate.id || '');
+        var cv = candidateId && candidateCvs[candidateId];
+        if (!cv || hasDownloadedCv(candidateId, cv)) return null;
+        var badge = node('span', 'og-dashboard-cv-status-badge', 'CV déposé');
+        badge.dataset.cvBadgeCandidateId = candidateId;
+        badge.setAttribute('role', 'status');
+        badge.setAttribute('aria-label', 'CV déposé, à télécharger');
+        parent.append(badge);
+        return badge;
+    }
+
+    function refreshCandidateCvBadges(candidateId) {
+        document.querySelectorAll('[data-cv-badge-candidate-id]').forEach(function (badge) {
+            if (badge.dataset.cvBadgeCandidateId === String(candidateId)) badge.remove();
+        });
+        var remainingCvCount = Object.keys(candidateCvs).filter(function (id) {
+            return !hasDownloadedCv(id, candidateCvs[id]);
+        }).length;
+        var cvBadge = metricsNode && metricsNode.querySelector('.og-dashboard-cv-pending-badge');
+        if (cvBadge) {
+            cvBadge.textContent = String(remainingCvCount);
+            cvBadge.hidden = remainingCvCount === 0;
+            cvBadge.setAttribute('aria-label', remainingCvCount + ' CV déposé(s) à télécharger');
+        }
+    }
     var adminCohortAssignments = [];
     var cvStatusAvailable = true;
     var progressRefreshTimer = null;
@@ -552,6 +579,7 @@
             var button = node('button', 'og-qcm-candidate-button');
             button.type = 'button';
             button.append(node('strong', '', candidateName(candidate)));
+            appendCandidateCvBadge(button, candidate);
             button.append(node('span', '', (average === null ? 'Aucune note' : average.toFixed(2) + ' / 20') + ' · ' + results.length + ' résultat(s)'));
             if (!firstVisibleQcmButton) firstVisibleQcmButton = button;
             button.setAttribute('aria-pressed', 'false');
@@ -707,9 +735,12 @@
         profileHero.append(summary, identityCard);
         target.append(profileHero);
 
-        function accordion(title, className, contentBuilder) {
+        function accordion(title, className, contentBuilder, cvCandidate) {
             var details = node('details', 'og-candidate-profile-accordion' + (className ? ' ' + className : ''));
-            details.append(node('summary', '', title));
+            var summary = node('summary');
+            summary.append(node('span', '', title));
+            if (cvCandidate) appendCandidateCvBadge(summary, cvCandidate);
+            details.append(summary);
             var content = node('div', 'og-candidate-profile-accordion-content');
             contentBuilder(content);
             details.append(content);
@@ -778,7 +809,7 @@
                     : 'État des documents momentanément indisponible.'));
             }
             content.append(documents);
-        });
+        }, candidate);
 
         // La correction IA apparaît immédiatement sous « Dossier et documents demandés ».
         // L’officier conserve la validation finale de l’évaluation. La correction reste présentée dans la fiche de suivi.
@@ -880,6 +911,7 @@
                     var button = node('button', 'og-qcm-candidate-button');
                     button.type = 'button';
                     button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
+                    appendCandidateCvBadge(button, candidate);
                     button.append(node('span', '', identity.email || identity.grade || 'Candidat'));
                     button.addEventListener('click', function () {
                         activeCandidates = cohort.candidates;
@@ -907,7 +939,8 @@
                 var identity = candidate.candidate || {};
                 var button = node('button', 'og-qcm-candidate-button');
                 button.type = 'button';
-                button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
+                button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non rattaché'));
+                appendCandidateCvBadge(button, candidate);
                 button.append(node('span', '', identity.email || 'Candidat non rattaché'));
                 button.addEventListener('click', function () {
                     activeCandidates = unassigned;
@@ -2198,15 +2231,7 @@
                     cv_uploaded_at: cv.uploaded_at,
                     downloaded_at: new Date().toISOString()
                 };
-                var remainingCvCount = Object.keys(candidateCvs).filter(function (id) {
-                    return !hasDownloadedCv(id, candidateCvs[id]);
-                }).length;
-                var cvBadge = metricsNode && metricsNode.querySelector('.og-dashboard-cv-pending-badge');
-                if (cvBadge) {
-                    cvBadge.textContent = String(remainingCvCount);
-                    cvBadge.hidden = remainingCvCount === 0;
-                    cvBadge.setAttribute('aria-label', remainingCvCount + ' CV restant(s) à télécharger');
-                }
+                refreshCandidateCvBadges(candidateId);
             }).catch(function () {
                 // Une erreur de suivi ne remet jamais en cause l’URL de téléchargement.
             });
