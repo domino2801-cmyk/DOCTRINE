@@ -15,10 +15,12 @@
     function hasPendingCv(candidate) {
         var id = String(candidate && candidate.candidate && candidate.candidate.id || '');
         var cv = candidateCvs[id];
-        var download = candidateCvDownloads[id];
-        return !!cv && !(download &&
-            String(download.storage_path || '') === String(cv.storage_path || '') &&
-            String(download.cv_uploaded_at || '') === String(cv.uploaded_at || ''));
+        var downloads = candidateCvDownloads[id] || [];
+        if (!cv) return false;
+        return !downloads.some(function (download) {
+            return String(download.storage_path || '') === String(cv.storage_path || '') &&
+                String(download.cv_uploaded_at || '') === String(cv.uploaded_at || '');
+        });
     }
     var periodDays = 30;
     var STALE_AFTER_DAYS = 14;
@@ -220,8 +222,19 @@
             ]).then(function (datasets) {
                 candidateCvs = Object.create(null);
                 candidateCvDownloads = Object.create(null);
-                (Array.isArray(datasets[0]) ? datasets[0] : []).forEach(function (cv) { candidateCvs[String(cv.candidate_id)] = cv; });
-                (Array.isArray(datasets[1]) ? datasets[1] : []).forEach(function (download) { candidateCvDownloads[String(download.candidate_id)] = download; });
+                (Array.isArray(datasets[0]) ? datasets[0] : []).forEach(function (cv) {
+                    var userId = String(cv.candidate_id || '');
+                    var current = candidateCvs[userId];
+                    if (userId && (!current || Date.parse(cv.uploaded_at || '') > Date.parse(current.uploaded_at || ''))) {
+                        candidateCvs[userId] = cv;
+                    }
+                });
+                (Array.isArray(datasets[1]) ? datasets[1] : []).forEach(function (download) {
+                    var userId = String(download.candidate_id || '');
+                    if (!userId) return;
+                    if (!candidateCvDownloads[userId]) candidateCvDownloads[userId] = [];
+                    candidateCvDownloads[userId].push(download);
+                });
                 var reminders = datasets[2];
                 var latestByUser = new Map();
                 (Array.isArray(reminders) ? reminders : []).forEach(function (reminder) {
