@@ -133,7 +133,7 @@ test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parc
     assert.ok(script.includes('og-candidate-profile-progress-card'));
     assert.ok(script.includes('og-candidate-profile-module-track'));
     assert.ok(script.includes('Suivi d’admission'));
-    assert.ok(script.includes('Dossier et documents demandés'));
+    assert.ok(script.includes('Suivi CV'));
     assert.ok(script.includes('renderAiCorrection(candidate)'));
     assert.ok(script.includes('SUIVI QCM-MAJOR'));
     assert.ok(script.includes('Historique complet des résultats enregistrés'));
@@ -545,18 +545,18 @@ test('la correction IA affiche une pastille rouge pour les fiches proposition et
     assert.match(css, /\.og-dashboard-ai-pending-badge\[hidden\] \{ display:none; \}/);
 });
 
-test('la correction IA est placée sous Dossier et documents demandés dans la fiche candidat', () => {
+test('la correction IA est placée sous Suivi CV dans la fiche candidat', () => {
     const start = script.indexOf('function renderCandidateProfileDetail(target, candidate)');
     const end = script.indexOf('function openGuideCandidates()', start);
     const profile = script.slice(start, end);
     assert.match(profile, /og-candidate-profile-accordion/);
-    assert.ok(profile.includes("accordion('Dossier et documents demandés'"));
+    assert.ok(profile.includes("accordion('Suivi CV'"));
     assert.ok(profile.includes('var cv = candidateCvs'));
     assert.ok(!profile.includes('dossierItems.forEach'));
     assert.ok(!profile.includes('Fiche support oral'));
     assert.ok(!profile.includes('Fiche de proposition'));
     assert.ok(profile.includes("target.append(renderAiCorrection(candidate))"));
-    assert.ok(profile.indexOf("accordion('Dossier et documents demandés'") < profile.indexOf('target.append(renderAiCorrection(candidate))'));
+    assert.ok(profile.indexOf("accordion('Suivi CV'") < profile.indexOf('target.append(renderAiCorrection(candidate))'));
     assert.ok(!profile.includes('og-candidate-profile-ai-column'));
     const aiStart = script.indexOf('function renderAiCorrection(candidate)');
     const aiEnd = script.indexOf('\n    function ', aiStart + 20);
@@ -619,7 +619,7 @@ test('la fiche candidat utilise des accordéons repliés et ne duplique pas les 
     assert.match(profile, /accordion\('Progression des modules 1 à 7'/);
     assert.match(profile, /progressSection/);
     assert.match(profile, /Suivi d’admission/);
-    assert.match(profile, /Dossier et documents demandés/);
+    assert.match(profile, /Suivi CV/);
     assert.doesNotMatch(profile, /Activité documentaire|og-candidate-profile-activity|doctrine\.documents/);
     assert.doesNotMatch(profile, /accordion\('Correction assistée par IA'/);
     assert.match(profile, /target\.append\(renderAiCorrection\(candidate\)\)/);
@@ -991,7 +991,7 @@ test('les CV déposés sont signalés par candidat et les pastilles disparaissen
     assert.match(script, /function refreshCandidateCvBadges\(candidateId\)/);
     assert.match(script, /refreshCandidateCvBadges\(candidateId\)/);
     assert.match(script, /data-cv-badge-candidate-id/);
-    assert.match(script, /Dossier et documents demandés/);
+    assert.match(script, /Suivi CV/);
     assert.match(script, /appendCandidateCvBadge\(button, candidate\)/);
     assert.match(cohortDashboardScript, /function hasPendingCv\(candidate\)/);
     assert.match(cohortDashboardScript, /anc-cohort-cv-badge/);
