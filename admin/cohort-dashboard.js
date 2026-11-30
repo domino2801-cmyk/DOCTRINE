@@ -9,6 +9,17 @@
     var refreshButton = null;
     var trigger = null;
     var candidates = [];
+    var candidateCvs = Object.create(null);
+    var candidateCvDownloads = Object.create(null);
+
+    function hasPendingCv(candidate) {
+        var id = String(candidate && candidate.candidate && candidate.candidate.id || '');
+        var cv = candidateCvs[id];
+        var download = candidateCvDownloads[id];
+        return !!cv && !(download &&
+            String(download.storage_path || '') === String(cv.storage_path || '') &&
+            String(download.cv_uploaded_at || '') === String(cv.uploaded_at || ''));
+    }
     var periodDays = 30;
     var STALE_AFTER_DAYS = 14;
 
@@ -116,6 +127,12 @@
         var card = node('article', 'anc-cohort-candidate');
         var heading = node('div', 'anc-cohort-candidate-heading');
         heading.appendChild(node('strong', 'anc-cohort-name' + (inactiveForAtLeast17Days(candidate) ? ' anc-cohort-name-inactive-17d' : ''), candidateName(candidate.candidate || {})));
+        if (hasPendingCv(candidate)) {
+            var cvBadge = node('span', 'anc-cohort-cv-badge', 'CV déposé');
+            cvBadge.setAttribute('role', 'status');
+            cvBadge.setAttribute('aria-label', 'CV déposé, à télécharger');
+            heading.appendChild(cvBadge);
+        }
         heading.appendChild(node('span', 'anc-cohort-pill anc-cohort-pill-' + status.key, status.label));
         card.appendChild(heading);
 
@@ -196,8 +213,16 @@
                 return candidate.candidate && candidate.candidate.id;
             }).filter(Boolean);
             if (!ids.length) return [];
-            return api('qcm_inactivity_emails?select=user_id,activity_at,status,sent_at&user_id=in.(' +
-                ids.map(encodeURIComponent).join(',') + ')&order=activity_at.desc').then(function (reminders) {
+            return Promise.all([
+                api('doctrine_candidate_cvs?select=candidate_id,storage_path,uploaded_at&candidate_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&order=uploaded_at.desc'),
+                api('doctrine_candidate_cv_downloads?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at&candidate_id=in.(' + ids.map(encodeURIComponent).join(',') + ')'),
+                api('qcm_inactivity_emails?select=user_id,activity_at,status,sent_at&user_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&order=activity_at.desc')
+            ]).then(function (datasets) {
+                candidateCvs = Object.create(null);
+                candidateCvDownloads = Object.create(null);
+                (Array.isArray(datasets[0]) ? datasets[0] : []).forEach(function (cv) { candidateCvs[String(cv.candidate_id)] = cv; });
+                (Array.isArray(datasets[1]) ? datasets[1] : []).forEach(function (download) { candidateCvDownloads[String(download.candidate_id)] = download; });
+                var reminders = datasets[2];
                 var latestByUser = new Map();
                 (Array.isArray(reminders) ? reminders : []).forEach(function (reminder) {
                     var userId = String(reminder.user_id || '');
@@ -207,9 +232,6 @@
                     var userId = String(candidate.candidate && candidate.candidate.id || '');
                     candidate.qcmInactivityEmail = latestByUser.get(userId) || null;
                 });
-            }).catch(function (error) {
-                candidates.forEach(function (candidate) { candidate.qcmInactivityEmail = null; });
-                console.warn('Historique des rappels QCM indisponible : alertes rouges désactivées.', error);
             });
         }).then(function () {
             render();
