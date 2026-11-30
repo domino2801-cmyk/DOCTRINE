@@ -24,19 +24,9 @@
     var loading = false;
     var moduleEventsAvailable = true;
     var candidateCvs = Object.create(null);
-    var candidateCvDownloads = Object.create(null);
-    // Le statut de téléchargement est partagé via Supabase entre l'Officier Guide et l'administration.
+    // Le statut de téléchargement est stocké directement sur le dépôt de CV.
     function hasDownloadedCv(candidateId, cv) {
-        var download = candidateId && candidateCvDownloads[candidateId];
-        return sameCvUpload(download, cv);
-    }
-
-    function sameCvUpload(download, cv) {
-        if (!download || !cv || String(download.storage_path || '') !== String(cv.storage_path || '')) return false;
-        var downloadedAt = Date.parse(download.cv_uploaded_at || '');
-        var uploadedAt = Date.parse(cv.uploaded_at || '');
-        if (Number.isFinite(downloadedAt) && Number.isFinite(uploadedAt)) return downloadedAt === uploadedAt;
-        return String(download.cv_uploaded_at || '') === String(cv.uploaded_at || '');
+        return !!(candidateId && cv && cv.downloaded_at && cv.downloaded_by);
     }
 
     function appendCandidateCvBadge(parent, candidate) {
@@ -2230,14 +2220,10 @@
             try {
                 await api('rpc/doctrine_mark_candidate_cv_downloaded', {
                     method: 'POST',
-                    body: { p_candidate_id: candidateId, p_storage_path: cv.storage_path, p_cv_uploaded_at: cv.uploaded_at }
+                    body: { p_candidate_id: candidateId, p_storage_path: cv.storage_path }
                 });
-                candidateCvDownloads[candidateId] = {
-                    candidate_id: candidateId,
-                    storage_path: cv.storage_path,
-                    cv_uploaded_at: cv.uploaded_at,
-                    downloaded_at: new Date().toISOString()
-                };
+                cv.downloaded_at = cv.downloaded_at || new Date().toISOString();
+                cv.downloaded_by = cv.downloaded_by || 'guide';
                 refreshCandidateCvBadges(candidateId);
             } catch (trackingError) {
                 // Le téléchargement reste possible même si le suivi échoue.
@@ -3537,13 +3523,8 @@
         });
         var cvRequest = idsRequest.then(function (ids) {
             if (!ids.length) return [];
-            return api('doctrine_candidate_cvs?select=candidate_id,storage_path,original_filename,uploaded_at&candidate_id=in.(' +
+            return api('doctrine_candidate_cvs?select=candidate_id,storage_path,original_filename,uploaded_at,downloaded_at,downloaded_by&candidate_id=in.(' +
                 ids.map(encodeURIComponent).join(',') + ')&order=uploaded_at.desc');
-        });
-        var cvDownloadsRequest = idsRequest.then(function (ids) {
-            if (!ids.length) return [];
-            return api('doctrine_candidate_cv_downloads?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by&candidate_id=in.(' +
-                ids.map(encodeURIComponent).join(',') + ')');
         });
         var reviewRequest = candidateRequest.then(function (payload) {
             var submissionIds = (payload.candidates || []).reduce(function (all, candidate) {
@@ -3560,7 +3541,7 @@
         var cohortAssignmentsRequest = dashboardMode === 'admin'
             ? api('rpc/get_admin_candidate_cohorts', { method: 'POST', body: {} })
             : Promise.resolve([]);
-        Promise.allSettled([candidateRequest, courseRequest, progressRequest, cvRequest, reviewRequest, blockedAccountsRequest, inactivityEmailsRequest, cohortAssignmentsRequest, cvDownloadsRequest]).then(function (results) {
+        Promise.allSettled([candidateRequest, courseRequest, progressRequest, cvRequest, reviewRequest, blockedAccountsRequest, inactivityEmailsRequest, cohortAssignmentsRequest]).then(function (results) {
             if (results[0].status === 'fulfilled') {
                 candidates = Array.isArray(results[0].value.candidates) ? results[0].value.candidates : [];
             } else {
@@ -3671,14 +3652,6 @@
                 (Array.isArray(results[3].value) ? results[3].value : []).forEach(function (cv) {
                     candidateCvs[cv.candidate_id] = cv;
                 });
-            }
-            candidateCvDownloads = Object.create(null);
-            if (results[8] && results[8].status === 'fulfilled') {
-                (Array.isArray(results[8].value) ? results[8].value : []).forEach(function (download) {
-                    candidateCvDownloads[download.candidate_id] = download;
-                });
-            } else {
-                console.warn('Statut de téléchargement des CV indisponible :', results[8] && results[8].reason);
             }
             candidates.forEach(function (candidate) {
                 candidate.doctrine = candidate.doctrine || {};
