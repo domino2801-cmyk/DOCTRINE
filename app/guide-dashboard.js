@@ -246,7 +246,14 @@
             });
         }).then(function (response) {
             return response.json().catch(function () { return {}; }).then(function (payload) {
-                if (!response.ok) throw new Error(payload.message || payload.details || 'Erreur HTTP ' + response.status);
+                if (!response.ok) {
+                    var error = new Error(payload.message || payload.details || 'Erreur HTTP ' + response.status);
+                    error.code = payload.code || '';
+                    error.details = payload.details || '';
+                    error.hint = payload.hint || '';
+                    error.status = response.status;
+                    throw error;
+                }
                 return payload;
             });
         });
@@ -2217,6 +2224,7 @@
 
             // Enregistrer d'abord le téléchargement dans Supabase : une navigation
             // immédiate peut interrompre une requête réseau encore en attente.
+            var trackingErrorMessage = '';
             try {
                 await api('rpc/doctrine_mark_candidate_cv_downloaded', {
                     method: 'POST',
@@ -2226,13 +2234,26 @@
                 cv.downloaded_by = cv.downloaded_by || 'guide';
                 refreshCandidateCvBadges(candidateId);
             } catch (trackingError) {
-                // Le téléchargement reste possible même si le suivi échoue.
-                console.warn('Suivi du téléchargement du CV impossible.', trackingError);
+                // Ne jamais masquer un refus Supabase : sans confirmation serveur,
+                // le CV reste signalé comme non téléchargé.
+                var trackingParts = [
+                    trackingError.message || String(trackingError),
+                    trackingError.code ? 'Code : ' + trackingError.code : '',
+                    trackingError.details ? 'Détails : ' + trackingError.details : '',
+                    trackingError.hint ? 'Indication : ' + trackingError.hint : '',
+                    trackingError.status ? 'HTTP ' + trackingError.status : ''
+                ].filter(Boolean);
+                trackingErrorMessage = trackingParts.join(' — ');
+                console.error('Suivi du téléchargement du CV refusé par Supabase.', trackingError);
+                setStatus('Le fichier va être téléchargé, mais Supabase n’a pas confirmé le suivi. La pastille reste active. Erreur : ' + trackingErrorMessage, true);
             }
 
-            // Déclencher le téléchargement après la tentative d'enregistrement.
+            // Le fichier reste récupérable même si le suivi échoue. La pastille
+            // ne disparaît que lorsque le RPC Supabase a confirmé l'enregistrement.
             window.location.assign(downloadUrl.href);
-            setStatus('Téléchargement du CV lancé : ' + filename, false);
+            if (!trackingErrorMessage) {
+                setStatus('Téléchargement du CV lancé et suivi confirmé par Supabase : ' + filename, false);
+            }
         } catch (error) {
             setStatus('Téléchargement du document impossible : ' + (error.message || error), true);
         } finally {
