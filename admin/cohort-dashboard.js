@@ -10,22 +10,10 @@
     var trigger = null;
     var candidates = [];
     var candidateCvs = Object.create(null);
-    var candidateCvDownloads = Object.create(null);
-
-    function sameCvUpload(download, cv) {
-        if (!download || !cv || String(download.storage_path || '') !== String(cv.storage_path || '')) return false;
-        var downloadedAt = Date.parse(download.cv_uploaded_at || '');
-        var uploadedAt = Date.parse(cv.uploaded_at || '');
-        if (Number.isFinite(downloadedAt) && Number.isFinite(uploadedAt)) return downloadedAt === uploadedAt;
-        return String(download.cv_uploaded_at || '') === String(cv.uploaded_at || '');
-    }
-
     function hasPendingCv(candidate) {
         var id = String(candidate && candidate.candidate && candidate.candidate.id || '');
         var cv = candidateCvs[id];
-        var downloads = candidateCvDownloads[id] || [];
-        if (!cv) return false;
-        return !downloads.some(function (download) { return sameCvUpload(download, cv); });
+        return !!cv && !(cv.downloaded_at && cv.downloaded_by);
     }
     var periodDays = 30;
     var STALE_AFTER_DAYS = 14;
@@ -221,12 +209,11 @@
             }).filter(Boolean);
             if (!ids.length) return [];
             return Promise.all([
-                api('doctrine_candidate_cvs?select=candidate_id,storage_path,uploaded_at&candidate_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&order=uploaded_at.desc'),
+                api('doctrine_candidate_cvs?select=candidate_id,storage_path,uploaded_at,downloaded_at,downloaded_by&candidate_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&order=uploaded_at.desc'),
                 api('doctrine_candidate_cv_downloads?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at&candidate_id=in.(' + ids.map(encodeURIComponent).join(',') + ')'),
                 api('qcm_inactivity_emails?select=user_id,activity_at,status,sent_at&user_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&order=activity_at.desc')
             ]).then(function (datasets) {
                 candidateCvs = Object.create(null);
-                candidateCvDownloads = Object.create(null);
                 (Array.isArray(datasets[0]) ? datasets[0] : []).forEach(function (cv) {
                     var userId = String(cv.candidate_id || '');
                     var current = candidateCvs[userId];
@@ -234,13 +221,7 @@
                         candidateCvs[userId] = cv;
                     }
                 });
-                (Array.isArray(datasets[1]) ? datasets[1] : []).forEach(function (download) {
-                    var userId = String(download.candidate_id || '');
-                    if (!userId) return;
-                    if (!candidateCvDownloads[userId]) candidateCvDownloads[userId] = [];
-                    candidateCvDownloads[userId].push(download);
-                });
-                var reminders = datasets[2];
+                var reminders = datasets[1];
                 var latestByUser = new Map();
                 (Array.isArray(reminders) ? reminders : []).forEach(function (reminder) {
                     var userId = String(reminder.user_id || '');
