@@ -112,7 +112,8 @@ test('la visionneuse reconnaît les liens Drive de partage /open?id et /uc?id', 
     assert.ok(viewer.includes("url.pathname === '/open' || url.pathname === '/uc'"));
     assert.ok(viewer.includes("url.searchParams.get('id')"));
     assert.ok(viewer.includes("if (partage && /^[\\w-]{10,80}$/.test(partage))"));
-    assert.ok(viewer.includes("/drive\\/(?:u\\/\\d+\\/)?folders/"));
+    assert.ok(viewer.includes('folders'));
+    assert.ok(viewer.includes("type: 'folder'"));
 });
 
 test('les liens Drive reconnus restent ouverts par le proxy sécurisé de la visionneuse', () => {
