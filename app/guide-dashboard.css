@@ -1899,3 +1899,99 @@ body.og-guide-entry-only #guideDashboardNav > button {
     grid-template-columns:minmax(0,1fr) !important;
   }
 }
+
+
+/* Disposition finale des actions dans la fiche candidat administrateur. */
+.og-candidate-profile-identity {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  gap:0 !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+.og-candidate-profile-identity > .og-candidate-profile-identity-copy,
+.og-candidate-profile-identity > .og-candidate-admin-actions-heading,
+.og-candidate-profile-identity > .og-candidate-admin-actions {
+  display:block !important;
+  flex:0 0 100% !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+.og-candidate-profile-identity > .og-candidate-admin-actions-heading {
+  margin:12px 0 10px !important;
+  padding-top:12px !important;
+  border-top:1px solid rgba(216,184,91,.25) !important;
+  color:#d8b85b !important;
+  font-size:10px !important;
+  font-weight:800 !important;
+  letter-spacing:.13em !important;
+}
+.og-candidate-profile-identity > .og-candidate-admin-actions {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  grid-auto-flow:row !important;
+  gap:10px !important;
+  margin:0 0 10px !important;
+  padding:0 !important;
+  position:static !important;
+  float:none !important;
+  transform:none !important;
+}
+.og-candidate-profile-identity > .og-candidate-admin-actions-secondary {
+  margin-bottom:0 !important;
+}
+.og-candidate-profile-identity .og-candidate-admin-actions > button {
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  position:static !important;
+  inset:auto !important;
+  float:none !important;
+  transform:none !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  min-height:44px !important;
+  height:auto !important;
+  margin:0 !important;
+  padding:9px 10px !important;
+  box-sizing:border-box !important;
+  border:1px solid rgba(216,184,91,.65) !important;
+  border-radius:8px !important;
+  background:rgba(216,184,91,.13) !important;
+  color:#f5df9b !important;
+  font:700 13px/1.25 inherit !important;
+  text-align:center !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  cursor:pointer !important;
+}
+.og-candidate-profile-identity .og-candidate-admin-actions-secondary > .admin-cache-remove-btn {
+  border-color:rgba(216,184,91,.65) !important;
+  background:rgba(216,184,91,.13) !important;
+  color:#f5df9b !important;
+}
+.og-candidate-profile-identity .og-candidate-admin-actions-secondary > .admin-account-block-btn {
+  border-color:rgba(224,116,103,.7) !important;
+  background:rgba(125,38,32,.24) !important;
+  color:#ffe3df !important;
+}
+.og-candidate-profile-identity .og-candidate-admin-actions-secondary > .admin-account-block-btn.is-blocked {
+  border-color:rgba(116,190,145,.7) !important;
+  background:rgba(35,105,65,.24) !important;
+  color:#dcf7e5 !important;
+}
+.og-candidate-profile-identity .og-candidate-admin-actions > button:disabled {
+  opacity:.55 !important;
+  cursor:not-allowed !important;
+}
+@media (max-width:380px) {
+  .og-candidate-profile-identity > .og-candidate-admin-actions {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
