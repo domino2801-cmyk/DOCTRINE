@@ -28,9 +28,15 @@
     // Le statut de téléchargement est partagé via Supabase entre l'Officier Guide et l'administration.
     function hasDownloadedCv(candidateId, cv) {
         var download = candidateId && candidateCvDownloads[candidateId];
-        return !!download && !!cv &&
-            String(download.storage_path || '') === String(cv.storage_path || '') &&
-            String(download.cv_uploaded_at || '') === String(cv.uploaded_at || '');
+        return sameCvUpload(download, cv);
+    }
+
+    function sameCvUpload(download, cv) {
+        if (!download || !cv || String(download.storage_path || '') !== String(cv.storage_path || '')) return false;
+        var downloadedAt = Date.parse(download.cv_uploaded_at || '');
+        var uploadedAt = Date.parse(cv.uploaded_at || '');
+        if (Number.isFinite(downloadedAt) && Number.isFinite(uploadedAt)) return downloadedAt === uploadedAt;
+        return String(download.cv_uploaded_at || '') === String(cv.uploaded_at || '');
     }
 
     function appendCandidateCvBadge(parent, candidate) {
