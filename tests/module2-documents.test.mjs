@@ -132,3 +132,12 @@ test('le téléchargement propose un lien manuel visible si le clic automatique 
     assert.ok(viewer.includes('lien.download = nom'));
     assert.ok(viewer.includes('Le document n’est pas encore prêt au téléchargement'));
 });
+
+
+test('les dossiers affichent des intitulés lisibles et les évaluations IA restent à valider', () => {
+    const guide = read('app/guide-dashboard.js');
+    assert.match(guide, /submission\.submission_type === 'support_oral' \? 'Fiche support oral'/);
+    assert.match(guide, /submission\.submission_type === 'proposition' \? 'Fiche de proposition'/);
+    assert.match(guide, /status: 'en_attente'/);
+    assert.match(guide, /Une évaluation IA ne peut jamais conserver ni attribuer le statut de validation humaine/);
+});
