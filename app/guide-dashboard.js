@@ -650,6 +650,8 @@
         identityCopy.append(pseudoNode);
         var specialtyLine = node('p', '', 'Spécialité : ' + (identity.specialty || 'Non renseignée'));
         identityCopy.append(specialtyLine);
+        var yearLine = node('p', '', 'Année de session BM4 : ' + (identity.annee || 'Non renseignée'));
+        identityCopy.append(yearLine);
         if (identity.email) identityCopy.append(node('p', '', 'E-mail : ' + identity.email));
         identityCard.append(identityCopy);
         if (dashboardMode === 'admin') {
@@ -684,6 +686,36 @@
                 });
             });
             identityCard.append(specialtyButton);
+            var yearButton = node('button', 'admin-edit-btn', 'Année');
+            yearButton.type = 'button';
+            yearButton.title = 'Modifier l’année de session BM4 du candidat';
+            yearButton.disabled = !identity.id;
+            yearButton.addEventListener('click', function () {
+                var candidateName = identity.pseudo || identity.name || identity.email || 'ce candidat';
+                var newYearText = window.prompt('Année de session BM4 pour ' + candidateName + ' (ex. 2026 ou 2027) :',
+                    String(identity.annee || '2027'));
+                if (newYearText === null) return;
+                var newYear = Number(String(newYearText).trim());
+                if (!Number.isInteger(newYear) || newYear < 2000 || newYear > 2100) {
+                    window.alert('Année invalide. Saisissez une année comprise entre 2000 et 2100.');
+                    return;
+                }
+                if (!window.confirm('Modifier l’année de session de ' + candidateName + ' en ' + newYear + ' ?')) return;
+                yearButton.disabled = true;
+                api('rpc/update_candidate_year', {
+                    method: 'POST',
+                    body: { p_user_id: identity.id, p_new_year: newYear }
+                }).then(function (result) {
+                    if (!result) throw new Error('La modification n’a pas été confirmée.');
+                    identity.annee = newYear;
+                    yearLine.textContent = 'Année de session BM4 : ' + newYear;
+                }).catch(function (error) {
+                    window.alert('Modification de l’année impossible : ' + (error.message || 'Erreur inconnue'));
+                }).finally(function () {
+                    yearButton.disabled = false;
+                });
+            });
+            identityCard.append(yearButton);
             var blockButton = node('button', 'admin-account-block-btn admin-delete-btn', identity.blocked ? 'Débloquer' : 'Bloquer le compte');
             blockButton.type = 'button';
             blockButton.disabled = !identity.id || identity.blockedStatusKnown !== true;
@@ -825,8 +857,10 @@
         var header = node('header', 'og-qcm-tracking-header');
         var heading = node('div');
         heading.append(node('p', 'og-dashboard-kicker', dashboardMode === 'admin' ? 'ESPACE ADMINISTRATEUR / SUIVI GLOBAL' : 'ESPACE OFFICIER GUIDE / COHORTE'));
-        heading.append(node('h2', '', dashboardMode === 'admin' ? 'CANDIDATS — TOUS LES COMPTES' : 'CANDIDATS — COHORTE RATTACHÉE'));
-        heading.append(node('p', 'og-dashboard-muted', 'Utilisez les flèches pour passer d’un candidat à l’autre et afficher sa fiche individuelle.'));
+        if (dashboardMode !== 'admin') {
+            heading.append(node('h2', '', 'CANDIDATS — COHORTE RATTACHÉE'));
+            heading.append(node('p', 'og-dashboard-muted', 'Utilisez les flèches pour passer d’un candidat à l’autre et afficher sa fiche individuelle.'));
+        }
         var closeButton = node('button', 'og-dashboard-close', 'Fermer');
         closeButton.type = 'button';
         closeButton.addEventListener('click', function () { dialog.close(); dialog.remove(); });
@@ -840,8 +874,17 @@
             var a = first.candidate || {}; var b = second.candidate || {};
             return String(a.pseudo || a.name || a.email || '').localeCompare(String(b.pseudo || b.name || b.email || ''), 'fr', { sensitivity: 'base' });
         });
+        var currentYearCandidates = dashboardMode === 'admin'
+            ? regularCandidates.filter(function (candidate) { return Number(candidate.candidate && candidate.candidate.annee) === 2027; })
+            : regularCandidates.slice();
+        var archiveCandidates = dashboardMode === 'admin'
+            ? regularCandidates.filter(function (candidate) { return Number(candidate.candidate && candidate.candidate.annee) === 2026; })
+            : [];
         var group = node('section', 'og-dashboard-candidate-group og-dashboard-admin-candidate-group');
-        group.append(node('div', 'og-dashboard-candidate-group-heading', (dashboardMode === 'admin' ? 'CANDIDATS QCM-MAJOR — ' : 'CANDIDATS DE LA COHORTE — ') + regularCandidates.length + ' candidat(s)'));
+        group.append(node('div', 'og-dashboard-candidate-group-heading',
+            dashboardMode === 'admin'
+                ? 'CANDIDATS QCM-MAJOR — ' + currentYearCandidates.length + ' candidat(s) 2027'
+                : 'CANDIDATS DE LA COHORTE — ' + regularCandidates.length + ' candidat(s)'));
         var detail = node('section', 'og-qcm-candidate-detail og-candidate-profile-detail');
         detail.setAttribute('aria-live', 'polite');
         var navigator = node('div', 'og-candidate-stepper');
@@ -855,7 +898,7 @@
         var nextButton = node('button', 'og-candidate-stepper-arrow', '›');
         nextButton.type = 'button'; nextButton.setAttribute('aria-label', 'Candidat suivant');
         navigator.append(previousButton, current, nextButton); group.append(navigator); sidebar.append(group);
-        var activeCandidates = regularCandidates.slice();
+        var activeCandidates = currentYearCandidates.slice();
         var selectedIndex = 0;
         function showCandidate(index) {
             if (!activeCandidates.length) {
@@ -877,6 +920,29 @@
         }
         previousButton.addEventListener('click', function () { showCandidate(selectedIndex - 1); });
         nextButton.addEventListener('click', function () { showCandidate(selectedIndex + 1); });
+        if (dashboardMode === 'admin') {
+            var archiveSection = node('details', 'og-dashboard-candidate-group og-dashboard-admin-archive');
+            archiveSection.append(node('summary', 'og-dashboard-candidate-group-heading',
+                'CANDIDATS 2026 — ' + archiveCandidates.length + ' candidat(s)'));
+            var archiveList = node('nav', 'og-qcm-candidate-list');
+            archiveList.setAttribute('aria-label', 'Tous les candidats de la promotion 2026');
+            if (!archiveCandidates.length) archiveList.append(node('p', 'og-qcm-empty', 'Aucun candidat de la promotion 2026.'));
+            archiveCandidates.forEach(function (candidate, index) {
+                var identity = candidate.candidate || {};
+                var button = node('button', 'og-qcm-candidate-button');
+                button.type = 'button';
+                button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
+                appendCandidateCvBadge(button, candidate);
+                button.append(node('span', '', identity.email || identity.grade || 'Candidat'));
+                button.addEventListener('click', function () {
+                    activeCandidates = archiveCandidates;
+                    showCandidate(index);
+                });
+                archiveList.append(button);
+            });
+            archiveSection.append(archiveList);
+            sidebar.append(archiveSection);
+        }
         if (dashboardMode === 'admin') {
             var cohortSection = node('section', 'og-dashboard-admin-cohorts');
             cohortSection.append(node('h3', 'og-dashboard-candidate-group-heading', 'COHORTES PAR OFFICIER GUIDE'));
@@ -3532,6 +3598,10 @@
                 return candidate.candidate && candidate.candidate.id;
             }).filter(Boolean);
         });
+        var profileYearsRequest = dashboardMode === 'admin' ? idsRequest.then(function (ids) {
+            if (!ids.length) return [];
+            return api('profiles?select=id,annee&id=in.(' + ids.map(encodeURIComponent).join(',') + ')');
+        }) : Promise.resolve([]);
         // Le rappel à 15 jours reste géré par son automatisation existante.
         // Ici, on lit uniquement les rappels effectivement envoyés pour décider du rouge à 17 jours.
         var inactivityEmailsRequest = dashboardMode === 'admin' ? idsRequest.then(function (ids) {
@@ -3562,7 +3632,7 @@
         var cohortAssignmentsRequest = dashboardMode === 'admin'
             ? api('rpc/get_admin_candidate_cohorts', { method: 'POST', body: {} })
             : Promise.resolve([]);
-        Promise.allSettled([candidateRequest, courseRequest, progressRequest, cvRequest, reviewRequest, blockedAccountsRequest, inactivityEmailsRequest, cohortAssignmentsRequest]).then(function (results) {
+        Promise.allSettled([candidateRequest, courseRequest, progressRequest, cvRequest, reviewRequest, blockedAccountsRequest, inactivityEmailsRequest, cohortAssignmentsRequest, profileYearsRequest]).then(function (results) {
             if (results[0].status === 'fulfilled') {
                 candidates = Array.isArray(results[0].value.candidates) ? results[0].value.candidates : [];
             } else {
@@ -3570,6 +3640,20 @@
                 setStatus('Suivi candidats indisponible : ' + results[0].reason.message, true);
             }
             if (dashboardMode === 'admin') {
+                if (results[8] && results[8].status === 'fulfilled' && Array.isArray(results[8].value)) {
+                    var yearsByCandidate = new Map(results[8].value.map(function (profile) {
+                        return [String(profile.id), Number(profile.annee) || null];
+                    }));
+                    candidates.forEach(function (candidate) {
+                        var identity = candidate.candidate || {};
+                        identity.annee = yearsByCandidate.get(String(identity.id || '')) || null;
+                    });
+                } else {
+                    console.warn('Années des candidats indisponibles :', results[8] && results[8].reason);
+                    candidates.forEach(function (candidate) {
+                        if (candidate.candidate) candidate.candidate.annee = null;
+                    });
+                }
                 var blockedStatusKnown = results[5] && results[5].status === 'fulfilled' && Array.isArray(results[5].value);
                 var blockedIds = new Set(blockedStatusKnown ? results[5].value.map(function (row) {
                     return String(row.user_id || row.id || '');
