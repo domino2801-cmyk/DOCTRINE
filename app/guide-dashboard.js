@@ -762,7 +762,9 @@
             if (!dossierItems.length) content.append(node('p', 'og-qcm-empty', 'Aucun dossier déposé.'));
             dossierItems.forEach(function (submission) {
                 var item = node('article', 'og-candidate-profile-submission');
-                var title = [submission.dossier, submission.submission_type].filter(Boolean).join(' · ') || 'Dossier';
+                var submissionLabel = submission.submission_type === 'support_oral' ? 'Fiche support oral' :
+                    submission.submission_type === 'proposition' ? 'Fiche de proposition' : String(submission.submission_type || 'Document').replace(/_/g, ' ');
+                var title = [submission.dossier, submissionLabel].filter(Boolean).join(' · ') || 'Dossier';
                 item.append(node('strong', '', title));
                 if (submission.created_at && Number.isFinite(Date.parse(submission.created_at))) {
                     item.append(node('small', '', 'Déposé le ' + new Date(submission.created_at).toLocaleString('fr-FR')));
@@ -772,7 +774,11 @@
                 reviews.forEach(function (review) {
                     var reviewText = [];
                     if (review.grade !== null && review.grade !== undefined) reviewText.push('Note : ' + review.grade + ' / 20');
-                    if (review.status) reviewText.push('Statut : ' + review.status);
+                    if (review.status) reviewText.push('Statut : ' + (hasSavedAiEvaluation(review) && review.status !== 'valide'
+                        ? 'À vérifier par l’Officier Guide'
+                        : review.status === 'valide' ? 'Validée par l’Officier Guide'
+                        : review.status === 'en_attente' ? 'En attente de validation'
+                        : review.status === 'a_reprendre' ? 'À reprendre' : review.status));
                     if (review.comment) reviewText.push('Observation : ' + review.comment);
                     if (review.reviewed_at && Number.isFinite(Date.parse(review.reviewed_at))) {
                         reviewText.push('Évalué le ' + new Date(review.reviewed_at).toLocaleDateString('fr-FR'));
@@ -2591,7 +2597,8 @@
                                 }
                                 return clean;
                             }, {}),
-                            status: review.status === 'valide' ? 'valide' : 'en_attente',
+                            // Une évaluation IA ne peut jamais conserver ni attribuer le statut de validation humaine.
+                            status: 'en_attente',
                             comment: aiCommentText
                         }
                     });
