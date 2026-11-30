@@ -33,7 +33,13 @@
         if (url.hostname !== 'drive.google.com') return null;
         var f = url.pathname.match(/^\/file\/d\/([\w-]+)/);
         if (f) return { type: 'file', id: f[1] };
-        var d = url.pathname.match(/^\/drive\/folders\/([\w-]+)/);
+        // Les liens de partage Drive utilisent fréquemment /open?id=… ou /uc?id=….
+        // Ils doivent passer par le proxy sécurisé comme les liens /file/d/….
+        if (url.pathname === '/open' || url.pathname === '/uc') {
+            var partage = url.searchParams.get('id');
+            if (partage && /^[\w-]{10,80}$/.test(partage)) return { type: 'file', id: partage };
+        }
+        var d = url.pathname.match(/^\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)/);
         if (d) return { type: 'folder', id: d[1] };
         return null;
     }
