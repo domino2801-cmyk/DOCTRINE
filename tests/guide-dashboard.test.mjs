@@ -420,7 +420,7 @@ test('les deux bibliothèques utilisent des cartes de largeur identique, titres 
 
 
 test('la page principale recharge la version du tableau de bord contenant les bibliothèques', () => {
-    assert.ok(html.includes('app/guide-dashboard.js?v=20261130-CV-TRACKING-3'));
+    assert.ok(html.includes('app/guide-dashboard.js?v=20261130-CV-TRACKING-FIX-6'));
     assert.ok(html.includes('pdf-lib@1.17.1/dist/pdf-lib.min.js'));
     assert.ok(html.indexOf('pdf-lib@1.17.1/dist/pdf-lib.min.js') < html.indexOf('app/guide-dashboard.js'));
     assert.ok(script.includes("await import('./bm4-official-pdf.mjs')"));
@@ -559,15 +559,11 @@ test('l’Officier Guide télécharge automatiquement le CV depuis Supabase Stor
     assert.ok(script.includes('downloaded_at,downloaded_by&candidate_id=in.('));
     assert.ok(!script.includes('doctrine_candidate_cv_downloads'));
     assert.doesNotMatch(script, /doctrine-og-downloaded-cvs-v1|localStorage\.getItem\(downloadedCvStorageKey/);
-    assert.match(script, /function sameCvUpload\(download, cv\)/);
-    assert.match(script, /Date\.parse\(download\.cv_uploaded_at \|\| ''\)/);
-    assert.match(script, /Date\.parse\(cv\.uploaded_at \|\| ''\)/);
-    assert.match(script, /return downloadedAt === uploadedAt/);
-    assert.match(cvDownloadMigration, /create table if not exists public\.doctrine_candidate_cv_downloads/i);
-    assert.match(cvDownloadMigration, /cv_uploaded_at timestamptz not null/i);
-    assert.match(cvDownloadMigration, /doctrine_mark_candidate_cv_downloaded/i);
-    assert.match(cvDownloadMigration, /public\.doctrine_is_guide\(\)/i);
-    assert.match(cvDownloadMigration, /public\.doctrine_can_access_candidate\(p_candidate_id\)/i);
+    assert.match(script, /function hasDownloadedCv\(candidateId, cv\)/);
+    assert.match(script, /cv\.downloaded_at && cv\.downloaded_by/);
+    assert.match(cvDownloadMigration, /function public\.doctrine_mark_candidate_cv_downloaded\(\s*p_candidate_id uuid,\s*p_storage_path text/i);
+    assert.match(cvDownloadMigration, /set downloaded_at = coalesce\(downloaded_at, now\(\)\)/i);
+    assert.match(cvDownloadMigration, /downloaded_by = coalesce\(downloaded_by, auth\.uid\(\)\)/i);
     assert.match(cvDownloadMigration, /grant execute on function public\.doctrine_mark_candidate_cv_downloaded\(uuid, text, timestamptz\)/i);
     assert.ok(download.includes("setStatus('Téléchargement du CV lancé : ' + filename"));
     assert.ok(download.includes("downloadUrl.searchParams.set('download', filename)"));
@@ -878,8 +874,8 @@ test('COMPTES UTILISATEURS affiche les pastilles IA et CV dans les interfaces ad
     assert.match(script, /function renderMetrics\(\)[\s\S]*?var pendingCvBadge = node\('span', 'og-dashboard-ai-pending-badge og-dashboard-cv-pending-badge'\)/);
     assert.match(script, /card\.append\(pendingAiBadge\)/);
     assert.match(script, /card\.append\(pendingCvBadge\)/);
-    assert.match(script, /doctrine_candidate_cvs\?select=candidate_id,storage_path,original_filename,uploaded_at&candidate_id=in\.\(/);
-    assert.match(script, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by&candidate_id=in\.\(/);
+    assert.match(script, /doctrine_candidate_cvs\?select=candidate_id,storage_path,original_filename,uploaded_at,downloaded_at,downloaded_by&candidate_id=in\.\(/);
+    assert.doesNotMatch(script, /doctrine_candidate_cv_downloads/);
     assert.match(script, /pendingAiBadge\.hidden = pendingFicheCount === 0/);
     assert.match(script, /pendingCvBadge\.hidden = pendingCvCount === 0/);
 });
@@ -953,13 +949,13 @@ test('les CV déposés sont signalés par candidat et les pastilles disparaissen
     assert.match(script, /appendCandidateCvBadge\(button, candidate\)/);
     assert.match(cohortDashboardScript, /function hasPendingCv\(candidate\)/);
     assert.match(cohortDashboardScript, /anc-cohort-cv-badge/);
-    assert.match(cohortDashboardScript, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at/);
+    assert.match(cohortDashboardScript, /downloaded_at,downloaded_by&candidate_id=in\.\(/);
 });
 
 test('le tableau administrateur retire la pastille CV après téléchargement par l’Officier Guide', () => {
-    assert.match(cohortDashboardScript, /function sameCvUpload/);
-    assert.match(cohortDashboardScript, /return !downloads\.some\(function \(download\) \{ return sameCvUpload\(download, cv\); \}\)/);
-    assert.match(cohortDashboardScript, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at/);
+    assert.match(cohortDashboardScript, /return !!cv && !\(cv\.downloaded_at && cv\.downloaded_by\)/);
+    assert.match(cohortDashboardScript, /downloaded_at,downloaded_by&candidate_id=in\.\(/);
+    assert.doesNotMatch(cohortDashboardScript, /doctrine_candidate_cv_downloads/);
 });
 
 test('la pastille rouge COMPTES UTILISATEURS signale uniquement les CV non téléchargés', () => {
