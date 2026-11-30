@@ -1035,8 +1035,19 @@
             card.addEventListener('click', openGuideCandidates);
             var metricLabel = node('span', 'og-dashboard-metric-label', metric[0]);
             card.append(metricLabel);
-            // Cette pastille signale uniquement les CV nouvellement déposés
-            // et non encore téléchargés par l’Officier Guide.
+            // Pastille IA : fiches de proposition et supports oraux en attente.
+            var pendingFicheCount = candidates.reduce(function (total, candidate) {
+                return total + pendingAiCorrectionCount(candidate);
+            }, 0);
+            var pendingAiBadge = node('span', 'og-dashboard-ai-pending-badge og-dashboard-ai-metric-badge');
+            pendingAiBadge.textContent = String(pendingFicheCount);
+            pendingAiBadge.hidden = pendingFicheCount === 0;
+            pendingAiBadge.setAttribute('role', 'status');
+            pendingAiBadge.setAttribute('aria-live', 'polite');
+            pendingAiBadge.setAttribute('aria-label', pendingFicheCount + ' fiche(s) en attente de correction IA');
+            card.append(pendingAiBadge);
+
+            // Pastille CV : dépôts non encore téléchargés par l’Officier Guide.
             var pendingCvCount = Object.keys(candidateCvs).filter(function (candidateId) {
                 return !hasDownloadedCv(candidateId, candidateCvs[candidateId]);
             }).length;
