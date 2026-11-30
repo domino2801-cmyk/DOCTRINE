@@ -947,5 +947,5 @@ test('les CV déposés sont signalés par candidat et les pastilles disparaissen
     assert.match(script, /appendCandidateCvBadge\(button, candidate\)/);
     assert.match(cohortDashboardScript, /function hasPendingCv\(candidate\)/);
     assert.match(cohortDashboardScript, /anc-cohort-cv-badge/);
-    assert.match(cohortDashboardScript, /doctrine_candidate_cv_downloads\\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at/);
+    assert.match(cohortDashboardScript, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at/);
 });
