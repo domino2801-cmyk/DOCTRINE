@@ -880,7 +880,7 @@
             content.append(renderCcpmTracking(candidate));
         });
 
-        accordion('Dossier et documents demandés', 'og-candidate-profile-dossiers', function (content) {
+        accordion('Suivi CV', 'og-candidate-profile-dossiers', function (content) {
             var cv = candidateCvs[candidate.candidate && candidate.candidate.id];
             var documents = node('section', 'og-candidate-profile-documents');
             documents.append(node('h4', '', 'Documents transmis'));
