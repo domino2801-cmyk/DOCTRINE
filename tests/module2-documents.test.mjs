@@ -124,3 +124,11 @@ test('les liens Drive reconnus restent ouverts par le proxy sécurisé de la vis
     assert.ok(viewer.includes("a.href = urlObjet"));
     assert.ok(viewer.includes("a.download = courant.nom"));
 });
+
+
+test('le téléchargement propose un lien manuel visible si le clic automatique est bloqué', () => {
+    const viewer = read('viewer/viewer.js');
+    assert.ok(viewer.includes('dv-download-fallback'));
+    assert.ok(viewer.includes('lien.download = nom'));
+    assert.ok(viewer.includes('Le document n’est pas encore prêt au téléchargement'));
+});
