@@ -102,7 +102,7 @@ test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parc
     assert.ok(script.includes('function openGuideCandidates()'));
     assert.ok(script.includes('CANDIDATS QCM-MAJOR — '));
     assert.ok(script.includes('CANDIDATS 2026 — '));
-    assert.ok(script.includes('currentYearCandidates.length + ' candidat(s) 2027'));
+    assert.ok(script.includes("currentYearCandidates.length + ' candidat(s) 2027"));
     assert.ok(script.includes('activeCandidates = archiveCandidates'));
     assert.ok(script.includes('OFFICIERS GUIDES — '));
     assert.ok(script.includes('function renderCandidateProfileDetail(target, candidate)'));
