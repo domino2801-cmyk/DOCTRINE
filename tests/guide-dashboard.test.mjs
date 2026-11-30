@@ -539,7 +539,10 @@ test('l’Officier Guide peut télécharger le CV transmis depuis la fiche candi
     assert.ok(download.includes('/storage/v1/object/authenticated/doctrine-candidate-cv/'));
     assert.ok(!download.includes('object/sign/candidate-cvs/'));
     assert.ok(download.includes("Authorization: 'Bearer ' + token"));
-    assert.ok(download.includes('link.click()'));
+    assert.ok(download.includes('automaticLink.click()'));
+    assert.ok(download.includes('og-candidate-cv-download-link'));
+    assert.ok(download.includes('Document préparé'));
+    assert.ok(download.indexOf('automaticLink.click()') < download.indexOf("api('rpc/doctrine_mark_candidate_cv_downloaded'"));
     assert.ok(download.includes("api('rpc/doctrine_mark_candidate_cv_downloaded'"));
     assert.ok(download.includes('p_candidate_id: candidateId'));
     assert.ok(download.includes('candidateCvDownloads[candidateId] = {'));
