@@ -84,3 +84,6 @@ body.dv-open { overflow: hidden; }
     #module6CvCard .align-row { flex-wrap: wrap; gap: 8px; }
     #module6CvCard input[type="file"] { width: 100%; }
 }
+
+#doc-viewer .dv-download-fallback { margin: 12px; padding: 12px; border: 1px solid #d6a82e; border-radius: 6px; background: #fff8df; color: #0b2240; }
+#doc-viewer .dv-download-fallback a { color: #064b91; font-weight: 700; text-decoration: underline; }
