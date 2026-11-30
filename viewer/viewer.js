@@ -409,15 +409,36 @@
     }
 
     function telechargerCourant() {
-        if (!urlObjet || !courant) return;
+        if (!urlObjet || !courant) {
+            message('Le document n’est pas encore prêt au téléchargement. Rechargez-le puis réessayez.', true);
+            return;
+        }
+        var nom = nomSur(courant.nom || 'document');
+        // Conserver un lien manuel visible si le navigateur bloque le clic programmatique.
+        var lienSecours = corps.querySelector('.dv-download-fallback');
+        if (!lienSecours) {
+            lienSecours = element('p', 'dv-download-fallback');
+            corps.appendChild(lienSecours);
+        }
+        lienSecours.replaceChildren();
+        var aide = element('span', '', 'Si le téléchargement ne démarre pas automatiquement : ');
+        var lien = element('a', '', 'cliquer ici pour télécharger ' + nom);
+        lien.href = urlObjet;
+        lien.download = nom;
+        lien.setAttribute('aria-label', 'Télécharger ' + nom);
+        lienSecours.append(aide, lien);
+
         var a = document.createElement('a');
         a.href = urlObjet;
-        a.download = courant.nom || 'document';
+        a.download = nom;
+        a.style.position = 'fixed';
+        a.style.left = '-10000px';
+        a.setAttribute('aria-hidden', 'true');
         document.body.appendChild(a);
         a.click();
         a.remove();
         if (minuterieTelechargement) clearTimeout(minuterieTelechargement);
-        telecharger.textContent = '✓ Téléchargement lancé';
+        telecharger.textContent = '✓ Lien de téléchargement prêt';
         telecharger.classList.remove('dv-download-done');
         void telecharger.offsetWidth;
         telecharger.classList.add('dv-download-done');
@@ -425,9 +446,9 @@
             telecharger.classList.remove('dv-download-done');
             telecharger.textContent = '⬇ Télécharger';
             minuterieTelechargement = null;
-        }, 1800);
+        }, 2500);
         document.dispatchEvent(new CustomEvent('doctrine:download', {
-            detail: { module: courant.module, title: courant.nom, url: courant.url }
+            detail: { module: courant.module, title: nom, url: courant.url }
         }));
     }
 
