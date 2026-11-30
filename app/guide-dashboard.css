@@ -1437,3 +1437,97 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .og-dashboard-admin-archive[open] > summary::after { content:'−'; }
 .og-dashboard-admin-archive .og-qcm-candidate-list { padding:8px; }
 .og-dashboard-admin-archive .og-qcm-candidate-button { width:100%; min-width:0; }
+
+
+/* Fiche candidat administrateur : actions alignées en deux paires.
+   Ordinateur : Année à gauche de Spécialité, Retirer du cache à gauche de Débloquer.
+   Mobile : les mêmes paires restent côte à côte et passent en colonne sur très petit écran. */
+@media (min-width: 761px) {
+  .og-candidate-profile-identity {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) repeat(2,minmax(150px,170px)) !important;
+    grid-auto-flow:row !important;
+    align-items:start !important;
+    column-gap:12px !important;
+    row-gap:10px !important;
+  }
+  .og-candidate-profile-identity > .og-candidate-profile-identity-copy {
+    grid-column:1 !important;
+    grid-row:1 / span 2 !important;
+    min-width:0 !important;
+  }
+  .og-candidate-profile-identity > button.admin-year-btn {
+    grid-column:2 !important;
+    grid-row:1 !important;
+  }
+  .og-candidate-profile-identity > button.admin-edit-btn:not(.admin-year-btn) {
+    grid-column:3 !important;
+    grid-row:1 !important;
+  }
+  .og-candidate-profile-identity > button.admin-delete-btn:not(.admin-account-block-btn) {
+    grid-column:2 !important;
+    grid-row:2 !important;
+  }
+  .og-candidate-profile-identity > button.admin-account-block-btn {
+    grid-column:3 !important;
+    grid-row:2 !important;
+  }
+}
+@media (min-width:521px) and (max-width:760px) {
+  .og-candidate-profile-identity {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(130px,170px) minmax(130px,170px) !important;
+    gap:9px !important;
+  }
+  .og-candidate-profile-identity > .og-candidate-profile-identity-copy {
+    grid-column:1 / -1 !important;
+    grid-row:1 !important;
+  }
+  .og-candidate-profile-identity > button.admin-year-btn { grid-column:2 !important; grid-row:2 !important; }
+  .og-candidate-profile-identity > button.admin-edit-btn:not(.admin-year-btn) { grid-column:3 !important; grid-row:2 !important; }
+  .og-candidate-profile-identity > button.admin-delete-btn:not(.admin-account-block-btn) { grid-column:2 !important; grid-row:3 !important; }
+  .og-candidate-profile-identity > button.admin-account-block-btn { grid-column:3 !important; grid-row:3 !important; }
+}
+@media (max-width:520px) {
+  .og-candidate-profile-identity {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:9px !important;
+  }
+  .og-candidate-profile-identity > .og-candidate-profile-identity-copy {
+    grid-column:1 / -1 !important;
+    grid-row:1 !important;
+  }
+  .og-candidate-profile-identity > button.admin-year-btn { grid-column:1 !important; grid-row:2 !important; }
+  .og-candidate-profile-identity > button.admin-edit-btn:not(.admin-year-btn) { grid-column:2 !important; grid-row:2 !important; }
+  .og-candidate-profile-identity > button.admin-delete-btn:not(.admin-account-block-btn) { grid-column:1 !important; grid-row:3 !important; }
+  .og-candidate-profile-identity > button.admin-account-block-btn { grid-column:2 !important; grid-row:3 !important; }
+  .og-candidate-profile-identity > button.admin-edit-btn,
+  .og-candidate-profile-identity > button.admin-account-block-btn,
+  .og-candidate-profile-identity > button.admin-delete-btn {
+    width:100% !important;
+    min-width:0 !important;
+    max-width:none !important;
+    min-height:42px !important;
+    height:auto !important;
+    white-space:normal !important;
+    padding:8px 6px !important;
+    font-size:12px !important;
+  }
+}
+@media (max-width:360px) {
+  .og-candidate-profile-identity {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .og-candidate-profile-identity > button.admin-year-btn,
+  .og-candidate-profile-identity > button.admin-edit-btn:not(.admin-year-btn),
+  .og-candidate-profile-identity > button.admin-delete-btn:not(.admin-account-block-btn),
+  .og-candidate-profile-identity > button.admin-account-block-btn {
+    grid-column:1 !important;
+    justify-self:stretch !important;
+  }
+  .og-candidate-profile-identity > button.admin-year-btn { grid-row:2 !important; }
+  .og-candidate-profile-identity > button.admin-edit-btn:not(.admin-year-btn) { grid-row:3 !important; }
+  .og-candidate-profile-identity > button.admin-delete-btn:not(.admin-account-block-btn) { grid-row:4 !important; }
+  .og-candidate-profile-identity > button.admin-account-block-btn { grid-row:5 !important; }
+}
