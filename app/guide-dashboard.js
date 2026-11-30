@@ -880,6 +880,12 @@
         var archiveCandidates = dashboardMode === 'admin'
             ? regularCandidates.filter(function (candidate) { return Number(candidate.candidate && candidate.candidate.annee) === 2026; })
             : [];
+        var unassignedYearCandidates = dashboardMode === 'admin'
+            ? regularCandidates.filter(function (candidate) {
+                var year = Number(candidate.candidate && candidate.candidate.annee);
+                return !Number.isInteger(year) || year < 2000 || year > 2100;
+            })
+            : [];
         var group = node('section', 'og-dashboard-candidate-group og-dashboard-admin-candidate-group');
         group.append(node('div', 'og-dashboard-candidate-group-heading',
             dashboardMode === 'admin'
@@ -942,6 +948,28 @@
             });
             archiveSection.append(archiveList);
             sidebar.append(archiveSection);
+
+            if (unassignedYearCandidates.length) {
+                var unassignedYearSection = node('details', 'og-dashboard-candidate-group og-dashboard-admin-archive og-dashboard-admin-unassigned-year');
+                unassignedYearSection.append(node('summary', 'og-dashboard-candidate-group-heading',
+                    'ANNÉE DE SESSION À RENSEIGNER — ' + unassignedYearCandidates.length + ' candidat(s)'));
+                var unassignedYearList = node('nav', 'og-qcm-candidate-list');
+                unassignedYearList.setAttribute('aria-label', 'Candidats dont l’année de session BM4 est à renseigner');
+                unassignedYearCandidates.forEach(function (candidate, index) {
+                    var identity = candidate.candidate || {};
+                    var button = node('button', 'og-qcm-candidate-button');
+                    button.type = 'button';
+                    button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
+                    button.append(node('span', '', identity.email || 'Année non renseignée'));
+                    button.addEventListener('click', function () {
+                        activeCandidates = unassignedYearCandidates;
+                        showCandidate(index);
+                    });
+                    unassignedYearList.append(button);
+                });
+                unassignedYearSection.append(unassignedYearList);
+                sidebar.append(unassignedYearSection);
+            }
         }
         if (dashboardMode === 'admin') {
             var cohortSection = node('section', 'og-dashboard-admin-cohorts');
