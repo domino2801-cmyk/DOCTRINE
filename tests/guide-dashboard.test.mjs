@@ -727,9 +727,13 @@ test('le suivi QCM-MAJOR global exclut les 8 profils Officier Guide du total des
     const tracking = script.slice(start, end);
     assert.match(tracking, /var qcmCandidates = dashboardMode === 'admin' \? candidates\.filter\(function \(candidate\) \{ return !isOgCandidate\(candidate\); \}\) : candidates/);
     assert.match(tracking, /qcmCandidates\.length \+ ' candidat\(s\) dans '/);
-    assert.match(tracking, /var adminOgCandidates = dashboardMode === 'admin' \? qcmCandidates : \[\]/);
-    assert.match(tracking, /dashboardMode === 'admin' \|\| isOgCandidate\(candidate\)/);
-    assert.match(tracking, /CANDIDATS QCM-MAJOR/);
+    assert.match(tracking, /adminOgCandidates = dashboardMode === 'admin'[\s\S]*?annee\) === 2027/);
+    assert.match(tracking, /adminArchiveQcmCandidates = dashboardMode === 'admin'[\s\S]*?annee\) === 2026/);
+    assert.match(tracking, /adminUnassignedYearQcmCandidates = dashboardMode === 'admin'[\s\S]*?!Number\.isInteger\(year\)/);
+    assert.match(tracking, /CANDIDATS QCM-MAJOR — '[\s\S]*?2027/);
+    assert.match(tracking, /appendAdminQcmYearGroup\('CANDIDATS 2026'/);
+    assert.match(tracking, /appendAdminQcmYearGroup\('ANNÉE DE SESSION À RENSEIGNER'/);
+    assert.match(tracking, /activateAdminQcmGroup\(items, index\)/);
 });
 
 test('la navigation globale des candidats utilise les flèches précédent et suivant comme QCM-MAJOR', () => {
