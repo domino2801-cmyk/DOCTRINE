@@ -1003,3 +1003,13 @@ test('la pastille rouge COMPTES UTILISATEURS signale uniquement les CV non tél�
     assert.match(script, /refreshCandidateCvBadges\(candidateId\)/);
     assert.match(script, /await api\('rpc\/doctrine_mark_candidate_cv_downloaded'/);
 });
+
+
+test('l’ordre final des actions administrateur place Année avant Spécialité et Retirer du cache avant Débloquer', () => {
+    const finalRules = css.slice(css.lastIndexOf('/* CORRECTIF FINAL — ordre explicite'));
+    assert.match(finalRules, /button\.admin-year-btn/);
+    assert.match(finalRules, /grid-template-columns:minmax\(0,1fr\) 170px 170px/);
+    assert.match(finalRules, /admin-delete-btn:not\(\.admin-account-block-btn\)/);
+    assert.match(finalRules, /admin-account-block-btn/);
+    assert.match(finalRules, /@media \(max-width: 520px\)/);
+});
