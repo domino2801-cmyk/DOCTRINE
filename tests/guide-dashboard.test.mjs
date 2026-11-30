@@ -565,7 +565,14 @@ test('l’Officier Guide télécharge automatiquement le CV depuis Supabase Stor
     assert.match(cvDownloadMigration, /downloaded_at = coalesce\(downloaded_at, now\(\)\)/i);
     assert.match(cvDownloadMigration, /downloaded_by = coalesce\(downloaded_by, auth\.uid\(\)\)/i);
     assert.match(cvDownloadMigration, /grant execute on function public\.doctrine_mark_candidate_cv_downloaded\(uuid, text\)/i);
-    assert.ok(download.includes("setStatus('Téléchargement du CV lancé : ' + filename"));
+    assert.ok(download.includes('var trackingErrorMessage ='));
+    assert.ok(download.includes("setStatus('Le fichier va être téléchargé, mais Supabase n’a pas confirmé le suivi."));
+    assert.ok(download.includes("console.error('Suivi du téléchargement du CV refusé par Supabase.'"));
+    assert.ok(download.includes("if (!trackingErrorMessage)"));
+    assert.ok(!download.includes("console.warn('Suivi du téléchargement du CV impossible.'"));
+    assert.ok(download.includes("trackingError.code ? 'Code : ' + trackingError.code"));
+    assert.ok(download.includes("trackingError.details ? 'Détails : ' + trackingError.details"));
+    assert.ok(download.includes("trackingError.hint ? 'Indication : ' + trackingError.hint"));
     assert.ok(download.includes("downloadUrl.searchParams.set('download', filename)"));
 });
 
