@@ -661,7 +661,7 @@
             var identitySecondaryActions = node('div', 'og-candidate-admin-actions og-candidate-admin-actions-secondary');
             identitySecondaryActions.setAttribute('aria-label', 'Actions sur le compte');
             identityCard.append(actionsHeading, identityPrimaryActions, identitySecondaryActions);
-            var specialtyButton = node('button', 'admin-edit-btn', 'Modifier la spécialité');
+            var specialtyButton = node('button', 'admin-edit-btn', 'Spécialité');
             specialtyButton.type = 'button';
             specialtyButton.title = 'Modifier la spécialité du candidat';
             specialtyButton.disabled = !identity.id;
@@ -692,7 +692,7 @@
                 });
             });
             identityPrimaryActions.append(specialtyButton);
-            var yearButton = node('button', 'admin-edit-btn admin-year-btn', 'Modifier l’année');
+            var yearButton = node('button', 'admin-edit-btn admin-year-btn', 'Année');
             yearButton.type = 'button';
             yearButton.title = 'Modifier l’année de session BM4 du candidat';
             yearButton.disabled = !identity.id;
