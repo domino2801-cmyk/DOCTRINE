@@ -935,3 +935,17 @@ test('l’accueil Officier Guide utilise une seule colonne sur ordinateur sans d
     assert.match(appStyles, /\.anc-legal-disclosure\[open\] > \.anc-legal-content \{[\s\S]*?display: block/);
     assert.match(appStyles, /grid-template-rows: 48px minmax\(0, 1fr\)/);
 });
+
+
+test('les CV déposés sont signalés par candidat et les pastilles disparaissent après téléchargement', () => {
+    assert.match(script, /function appendCandidateCvBadge\\(parent, candidate\\)/);
+    assert.match(script, /CV déposé/);
+    assert.match(script, /function refreshCandidateCvBadges\\(candidateId\\)/);
+    assert.match(script, /refreshCandidateCvBadges\\(candidateId\\)/);
+    assert.match(script, /data-cv-badge-candidate-id/);
+    assert.match(script, /Dossier et documents demandés/);
+    assert.match(script, /appendCandidateCvBadge\\(button, candidate\\)/);
+    assert.match(cohortDashboardScript, /function hasPendingCv\\(candidate\\)/);
+    assert.match(cohortDashboardScript, /anc-cohort-cv-badge/);
+    assert.match(cohortDashboardScript, /doctrine_candidate_cv_downloads\\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at/);
+});
