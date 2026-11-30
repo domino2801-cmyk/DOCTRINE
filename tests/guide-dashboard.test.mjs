@@ -100,7 +100,10 @@ test('l’espace Officier Guide est chargé séparément des modules existants',
 
 test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parcourir la liste avec les flèches', () => {
     assert.ok(script.includes('function openGuideCandidates()'));
-    assert.ok(script.includes('CANDIDATS — TOUS LES COMPTES'));
+    assert.ok(script.includes('CANDIDATS QCM-MAJOR — '));
+    assert.ok(script.includes('CANDIDATS 2026 — '));
+    assert.ok(script.includes('currentYearCandidates.length + ' candidat(s) 2027'));
+    assert.ok(script.includes('activeCandidates = archiveCandidates'));
     assert.ok(script.includes('OFFICIERS GUIDES — '));
     assert.ok(script.includes('function renderCandidateProfileDetail(target, candidate)'));
     assert.ok(script.includes('og-candidate-stepper'));
@@ -134,6 +137,17 @@ test('la fiche de chaque candidat administrateur permet de modifier sa spéciali
     assert.match(script, /api\('rpc\/update_candidate_specialty'/);
     assert.match(script, /body: \{ p_user_id: identity\.id, p_new_specialty: newSpecialty \}/);
     assert.match(script, /identity\.specialty = newSpecialty/);
+});
+
+test('la fiche de chaque candidat administrateur permet de modifier son année de session BM4', () => {
+    assert.match(script, /var yearButton = node\('button', 'admin-edit-btn', 'Année'\)/);
+    assert.match(script, /Modifier l’année de session BM4 du candidat/);
+    assert.match(script, /api\('rpc\/update_candidate_year'/);
+    assert.match(script, /body: \{ p_user_id: identity\.id, p_new_year: newYear \}/);
+    assert.match(script, /identity\.annee = newYear/);
+    assert.match(script, /profiles\?select=id,annee/);
+    assert.match(script, /CANDIDATS 2026 — /);
+    assert.match(script, /CANDIDATS QCM-MAJOR — .*candidat\(s\) 2027/);
 });
 
 test('le suivi global administrateur permet de retirer un candidat du cache local', () => {
