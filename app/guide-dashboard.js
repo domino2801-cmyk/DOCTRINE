@@ -655,10 +655,13 @@
         if (identity.email) identityCopy.append(node('p', '', 'E-mail : ' + identity.email));
         identityCard.append(identityCopy);
         if (dashboardMode === 'admin') {
+            var actionsHeading = node('p', 'og-candidate-admin-actions-heading', 'GESTION DU COMPTE');
             var identityPrimaryActions = node('div', 'og-candidate-admin-actions og-candidate-admin-actions-primary');
+            identityPrimaryActions.setAttribute('aria-label', 'Modification du profil');
             var identitySecondaryActions = node('div', 'og-candidate-admin-actions og-candidate-admin-actions-secondary');
-            identityCard.append(identityPrimaryActions, identitySecondaryActions);
-            var specialtyButton = node('button', 'admin-edit-btn', 'Spécialité');
+            identitySecondaryActions.setAttribute('aria-label', 'Actions sur le compte');
+            identityCard.append(actionsHeading, identityPrimaryActions, identitySecondaryActions);
+            var specialtyButton = node('button', 'admin-edit-btn', 'Modifier la spécialité');
             specialtyButton.type = 'button';
             specialtyButton.title = 'Modifier la spécialité du candidat';
             specialtyButton.disabled = !identity.id;
@@ -689,7 +692,7 @@
                 });
             });
             identityPrimaryActions.append(specialtyButton);
-            var yearButton = node('button', 'admin-edit-btn admin-year-btn', 'Année');
+            var yearButton = node('button', 'admin-edit-btn admin-year-btn', 'Modifier l’année');
             yearButton.type = 'button';
             yearButton.title = 'Modifier l’année de session BM4 du candidat';
             yearButton.disabled = !identity.id;
