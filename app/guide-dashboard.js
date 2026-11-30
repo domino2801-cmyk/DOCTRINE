@@ -748,8 +748,7 @@
                 });
             });
             blockButton.classList.toggle('is-blocked', Boolean(identity.blocked));
-            identitySecondaryActions.append(blockButton);
-            var removeCacheButton = node('button', 'admin-cache-remove-btn', 'Retirer du cache');
+            var removeCacheButton = node('button', 'admin-delete-btn admin-cache-remove-btn', 'Retirer du cache');
             removeCacheButton.type = 'button';
             removeCacheButton.addEventListener('click', function () {
                 var accountName = identity.pseudo || identity.name || identity.email || 'ce candidat';
@@ -759,7 +758,7 @@
                     detail: { id: identity.id }
                 }));
             });
-            identitySecondaryActions.append(removeCacheButton);
+            identitySecondaryActions.append(removeCacheButton, blockButton);
         }
         var summary = node('div', 'og-candidate-profile-summary-card');
         var lastActivityDate = lastActivity && Number.isFinite(Date.parse(lastActivity))
