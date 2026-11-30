@@ -122,7 +122,7 @@ test('les liens Drive reconnus restent ouverts par le proxy sécurisé de la vis
     assert.ok(viewer.includes(".mod-body a[href], .og-course-links a[href]"));
     assert.ok(viewer.includes("function telechargerCourant()"));
     assert.ok(viewer.includes("a.href = urlObjet"));
-    assert.ok(viewer.includes("a.download = courant.nom"));
+    assert.ok(viewer.includes("a.download = nom"));
 });
 
 
