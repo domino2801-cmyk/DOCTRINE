@@ -966,7 +966,8 @@ test('la pastille rouge COMPTES UTILISATEURS signale uniquement les CV non t√©l√
     assert.match(metrics, /var pendingCvCount = Object\.keys\(candidateCvs\)/);
     assert.match(metrics, /!hasDownloadedCv\(candidateId, candidateCvs\[candidateId\]\)/);
     assert.match(metrics, /og-dashboard-cv-pending-badge/);
-    assert.doesNotMatch(metrics, /pendingAiBadge|pendingFicheCount|og-dashboard-ai-metric-badge/);
+    assert.match(metrics, /pendingAiBadge|pendingFicheCount|og-dashboard-ai-metric-badge/);
+    assert.match(metrics, /pendingAiCorrectionCount\(candidate\)/);
     assert.match(script, /refreshCandidateCvBadges\(candidateId\)/);
     assert.match(script, /await api\('rpc\/doctrine_mark_candidate_cv_downloaded'/);
 });
