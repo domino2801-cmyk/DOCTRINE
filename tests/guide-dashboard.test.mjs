@@ -419,7 +419,7 @@ test('les deux bibliothèques utilisent des cartes de largeur identique, titres 
 
 
 test('la page principale recharge la version du tableau de bord contenant les bibliothèques', () => {
-    assert.ok(html.includes('app/guide-dashboard.js?v=20261130-CV-AUTO-DOWNLOAD-1'));
+    assert.ok(html.includes('app/guide-dashboard.js?v=20261130-CV-TRACKING-3'));
     assert.ok(html.includes('pdf-lib@1.17.1/dist/pdf-lib.min.js'));
     assert.ok(html.indexOf('pdf-lib@1.17.1/dist/pdf-lib.min.js') < html.indexOf('app/guide-dashboard.js'));
     assert.ok(script.includes("await import('./bm4-official-pdf.mjs')"));
@@ -947,5 +947,11 @@ test('les CV déposés sont signalés par candidat et les pastilles disparaissen
     assert.match(script, /appendCandidateCvBadge\(button, candidate\)/);
     assert.match(cohortDashboardScript, /function hasPendingCv\(candidate\)/);
     assert.match(cohortDashboardScript, /anc-cohort-cv-badge/);
+    assert.match(cohortDashboardScript, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at/);
+});
+
+test('le tableau administrateur retire la pastille CV après téléchargement par l’Officier Guide', () => {
+    assert.match(cohortDashboardScript, /function sameCvUpload/);
+    assert.match(cohortDashboardScript, /return !downloads\.some\(function \(download\) \{ return sameCvUpload\(download, cv\); \}\)/);
     assert.match(cohortDashboardScript, /doctrine_candidate_cv_downloads\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at/);
 });
