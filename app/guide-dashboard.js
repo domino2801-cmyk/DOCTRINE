@@ -2199,8 +2199,6 @@
         button.textContent = 'Préparation…';
         try {
             var path = cv.storage_path.split('/').map(encodeURIComponent).join('/');
-            // Lecture directe du bucket privé avec le jeton de session :
-            // évite les URL signées relatives et les problèmes de redirection du stockage.
             var token = await auth().jeton();
             if (!token) throw new Error('Session expirée. Reconnectez-vous.');
             var fileResponse = await fetch(auth().url.replace(/\/$/, '') +
@@ -2215,44 +2213,66 @@
             var fileBlob = await fileResponse.blob();
             if (!fileBlob || !fileBlob.size) throw new Error('Le fichier CV téléchargé est vide.');
             var candidateId = String(candidate && candidate.candidate && candidate.candidate.id || cv.candidate_id || '');
-            if (!candidateId) throw new Error('Identifiant du candidat manquant : téléchargement non enregistré.');
-            // Le marqueur est centralisé dans Supabase afin que l'interface administrateur
-            // masque elle aussi la pastille, même depuis un autre navigateur.
-            await api('rpc/doctrine_mark_candidate_cv_downloaded', {
-                method: 'POST',
-                body: { p_candidate_id: candidateId, p_storage_path: cv.storage_path, p_cv_uploaded_at: cv.uploaded_at }
-            });
-            candidateCvDownloads[candidateId] = {
-                candidate_id: candidateId,
-                storage_path: cv.storage_path,
-                cv_uploaded_at: cv.uploaded_at,
-                downloaded_at: new Date().toISOString()
-            };
+            if (!candidateId) throw new Error('Identifiant du candidat manquant.');
+
+            // Préparer le fichier avant toute opération de suivi : le RPC ne doit jamais bloquer le téléchargement.
             var objectUrl = URL.createObjectURL(fileBlob);
-            var link = node('a');
-            link.href = objectUrl;
-            link.download = filename;
-            link.style.display = 'none';
-            document.body.append(link);
-            link.click();
-            link.remove();
-            window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1000);
-            var remainingCvCount = Object.keys(candidateCvs).filter(function (id) {
-                return !hasDownloadedCv(id, candidateCvs[id]);
-            }).length;
-            var cvBadge = metricsNode && metricsNode.querySelector('.og-dashboard-cv-pending-badge');
-            if (cvBadge) {
-                cvBadge.textContent = String(remainingCvCount);
-                cvBadge.hidden = remainingCvCount === 0;
-                cvBadge.setAttribute('aria-label', remainingCvCount + ' CV restant(s) à télécharger');
+            var manualLink = node('a', 'og-candidate-cv-download-link', 'Cliquer ici pour télécharger ' + filename);
+            manualLink.href = objectUrl;
+            manualLink.download = filename;
+            manualLink.setAttribute('aria-label', 'Télécharger ' + filename);
+            var previousLink = button.parentNode.querySelector('.og-candidate-cv-download-link');
+            if (previousLink) {
+                var previousUrl = previousLink.getAttribute('href');
+                if (previousUrl && previousUrl.indexOf('blob:') === 0) URL.revokeObjectURL(previousUrl);
+                previousLink.remove();
             }
-            // Le CV n'est retiré du compteur qu'après récupération effective du fichier.
-            setStatus('Téléchargement lancé : ' + filename, false);
+            button.insertAdjacentElement('afterend', manualLink);
+
+            var trackingStarted = false;
+            manualLink.addEventListener('click', function () {
+                if (trackingStarted) return;
+                trackingStarted = true;
+                api('rpc/doctrine_mark_candidate_cv_downloaded', {
+                    method: 'POST',
+                    body: { p_candidate_id: candidateId, p_storage_path: cv.storage_path, p_cv_uploaded_at: cv.uploaded_at }
+                }).then(function () {
+                    candidateCvDownloads[candidateId] = {
+                        candidate_id: candidateId,
+                        storage_path: cv.storage_path,
+                        cv_uploaded_at: cv.uploaded_at,
+                        downloaded_at: new Date().toISOString()
+                    };
+                    var remainingCvCount = Object.keys(candidateCvs).filter(function (id) {
+                        return !hasDownloadedCv(id, candidateCvs[id]);
+                    }).length;
+                    var cvBadge = metricsNode && metricsNode.querySelector('.og-dashboard-cv-pending-badge');
+                    if (cvBadge) {
+                        cvBadge.textContent = String(remainingCvCount);
+                        cvBadge.hidden = remainingCvCount === 0;
+                        cvBadge.setAttribute('aria-label', remainingCvCount + ' CV restant(s) à télécharger');
+                    }
+                }).catch(function () {
+                    // L’échec du suivi ne remet jamais en cause l’accès au fichier.
+                    trackingStarted = false;
+                });
+            });
+            // Le lien reste utilisable même si le navigateur bloque le clic automatique.
+            var automaticLink = node('a');
+            automaticLink.href = objectUrl;
+            automaticLink.download = filename;
+            automaticLink.style.display = 'none';
+            document.body.append(automaticLink);
+            automaticLink.click();
+            automaticLink.remove();
+            window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 5 * 60 * 1000);
+            button.textContent = 'Fichier prêt';
+            setStatus('Document préparé : utilisez le lien de téléchargement affiché sous le bouton si le téléchargement ne démarre pas.', false);
         } catch (error) {
             setStatus('Téléchargement du document impossible : ' + (error.message || error), true);
         } finally {
             button.disabled = false;
-            button.textContent = originalLabel;
+            if (button.textContent === 'Préparation…') button.textContent = originalLabel;
         }
     }
 
