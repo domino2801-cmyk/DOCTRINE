@@ -1643,3 +1643,52 @@ body.og-guide-entry-only #guideDashboardNav > button {
   .og-candidate-profile-identity > button.admin-delete-btn:not(.admin-account-block-btn) { grid-column:1 !important; grid-row:4 !important; }
   .og-candidate-profile-identity > button.admin-account-block-btn { grid-column:1 !important; grid-row:5 !important; }
 }
+
+
+/* Structure en deux rangées indépendantes : aucune superposition possible entre actions. */
+#guideDashboard .og-candidate-profile-identity > .og-candidate-admin-actions {
+  grid-column:1 / -1 !important;
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  align-items:stretch !important;
+  gap:10px !important;
+  width:100% !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  position:static !important;
+  float:none !important;
+  transform:none !important;
+  box-sizing:border-box !important;
+}
+#guideDashboard .og-candidate-profile-identity > .og-candidate-admin-actions-primary {
+  grid-row:auto !important;
+}
+#guideDashboard .og-candidate-profile-identity > .og-candidate-admin-actions-secondary {
+  grid-row:auto !important;
+}
+#guideDashboard .og-candidate-admin-actions > button {
+  position:static !important;
+  inset:auto !important;
+  float:none !important;
+  transform:none !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  min-height:42px !important;
+  height:auto !important;
+  margin:0 !important;
+  padding:8px 6px !important;
+  box-sizing:border-box !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  text-align:center !important;
+}
+@media (max-width:360px) {
+  #guideDashboard .og-candidate-profile-identity > .og-candidate-admin-actions {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
