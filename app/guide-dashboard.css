@@ -1965,7 +1965,10 @@ body.og-guide-entry-only #guideDashboardNav > button {
   border-radius:8px !important;
   background:rgba(216,184,91,.13) !important;
   color:#f5df9b !important;
-  font:700 13px/1.25 inherit !important;
+  font-family:inherit !important;
+  font-size:13px !important;
+  font-weight:700 !important;
+  line-height:1.25 !important;
   text-align:center !important;
   white-space:normal !important;
   overflow-wrap:anywhere !important;
