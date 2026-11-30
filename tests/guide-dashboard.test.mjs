@@ -553,7 +553,7 @@ test('l’Officier Guide télécharge automatiquement le CV depuis Supabase Stor
     assert.ok(download.includes("api('rpc/doctrine_mark_candidate_cv_downloaded'"));
     assert.ok(download.includes('p_candidate_id: candidateId'));
     assert.ok(download.includes('candidateCvDownloads[candidateId] = {'));
-    assert.ok(download.includes('hasDownloadedCv(id, candidateCvs[id])'));
+    assert.ok(script.includes('hasDownloadedCv(id, candidateCvs[id])'));
     assert.ok(script.includes('doctrine_candidate_cv_downloads?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at,downloaded_by&candidate_id=in.('));
     assert.doesNotMatch(script, /doctrine-og-downloaded-cvs-v1|localStorage\.getItem\(downloadedCvStorageKey/);
     assert.match(script, /String\(download\.cv_uploaded_at \|\| ''\) === String\(cv\.uploaded_at \|\| ''\)/);
@@ -938,14 +938,14 @@ test('l’accueil Officier Guide utilise une seule colonne sur ordinateur sans d
 
 
 test('les CV déposés sont signalés par candidat et les pastilles disparaissent après téléchargement', () => {
-    assert.match(script, /function appendCandidateCvBadge\\(parent, candidate\\)/);
+    assert.match(script, /function appendCandidateCvBadge\(parent, candidate\)/);
     assert.match(script, /CV déposé/);
-    assert.match(script, /function refreshCandidateCvBadges\\(candidateId\\)/);
-    assert.match(script, /refreshCandidateCvBadges\\(candidateId\\)/);
+    assert.match(script, /function refreshCandidateCvBadges\(candidateId\)/);
+    assert.match(script, /refreshCandidateCvBadges\(candidateId\)/);
     assert.match(script, /data-cv-badge-candidate-id/);
     assert.match(script, /Dossier et documents demandés/);
-    assert.match(script, /appendCandidateCvBadge\\(button, candidate\\)/);
-    assert.match(cohortDashboardScript, /function hasPendingCv\\(candidate\\)/);
+    assert.match(script, /appendCandidateCvBadge\(button, candidate\)/);
+    assert.match(cohortDashboardScript, /function hasPendingCv\(candidate\)/);
     assert.match(cohortDashboardScript, /anc-cohort-cv-badge/);
     assert.match(cohortDashboardScript, /doctrine_candidate_cv_downloads\\?select=candidate_id,storage_path,cv_uploaded_at,downloaded_at/);
 });
