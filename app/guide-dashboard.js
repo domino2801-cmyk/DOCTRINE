@@ -764,7 +764,7 @@
                 var item = node('article', 'og-candidate-profile-submission');
                 var submissionLabel = submission.submission_type === 'support_oral' ? 'Fiche support oral' :
                     submission.submission_type === 'proposition' ? 'Fiche de proposition' : String(submission.submission_type || 'Document').replace(/_/g, ' ');
-                var title = [submission.dossier, submissionLabel].filter(Boolean).join(' · ') || 'Dossier';
+                var title = submissionLabel || 'Document';
                 item.append(node('strong', '', title));
                 if (submission.created_at && Number.isFinite(Date.parse(submission.created_at))) {
                     item.append(node('small', '', 'Déposé le ' + new Date(submission.created_at).toLocaleString('fr-FR')));
