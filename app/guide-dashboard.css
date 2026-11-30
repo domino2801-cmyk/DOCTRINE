@@ -1692,3 +1692,108 @@ body.og-guide-entry-only #guideDashboardNav > button {
     grid-template-columns:minmax(0,1fr) !important;
   }
 }
+
+
+/* Refonte propre de la zone de gestion du compte candidat administrateur. */
+#guideDashboard .og-candidate-profile-identity {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  align-items:stretch !important;
+  gap:0 !important;
+  min-width:0 !important;
+}
+#guideDashboard .og-candidate-profile-identity > .og-candidate-profile-identity-copy {
+  grid-column:1 !important;
+  grid-row:auto !important;
+  min-width:0 !important;
+  padding-bottom:12px !important;
+}
+#guideDashboard .og-candidate-admin-actions-heading {
+  grid-column:1 !important;
+  margin:2px 0 9px !important;
+  padding-top:12px !important;
+  border-top:1px solid rgba(216,184,91,.25) !important;
+  color:#d8b85b !important;
+  font-size:10px !important;
+  font-weight:800 !important;
+  letter-spacing:.13em !important;
+}
+#guideDashboard .og-candidate-profile-identity > .og-candidate-admin-actions {
+  grid-column:1 !important;
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:10px !important;
+  width:100% !important;
+  min-width:0 !important;
+  margin:0 0 9px !important;
+  padding:0 !important;
+  position:static !important;
+  float:none !important;
+  transform:none !important;
+  box-sizing:border-box !important;
+}
+#guideDashboard .og-candidate-profile-identity > .og-candidate-admin-actions-secondary {
+  margin-bottom:0 !important;
+}
+#guideDashboard .og-candidate-admin-actions > button {
+  position:static !important;
+  inset:auto !important;
+  float:none !important;
+  transform:none !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  min-height:44px !important;
+  height:auto !important;
+  margin:0 !important;
+  padding:9px 12px !important;
+  border-radius:8px !important;
+  font:inherit !important;
+  font-size:13px !important;
+  font-weight:750 !important;
+  line-height:1.25 !important;
+  text-align:center !important;
+  text-decoration:none !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  cursor:pointer !important;
+}
+#guideDashboard .og-candidate-admin-actions-primary > .admin-edit-btn {
+  border:1px solid rgba(216,184,91,.7) !important;
+  background:linear-gradient(180deg,rgba(216,184,91,.2),rgba(216,184,91,.1)) !important;
+  color:#f5df9b !important;
+}
+#guideDashboard .og-candidate-admin-actions-primary > .admin-edit-btn:hover,
+#guideDashboard .og-candidate-admin-actions-primary > .admin-edit-btn:focus-visible {
+  background:rgba(216,184,91,.3) !important;
+  outline:2px solid rgba(216,184,91,.45) !important;
+  outline-offset:2px !important;
+}
+#guideDashboard .og-candidate-admin-actions-secondary > .admin-delete-btn {
+  border:1px solid rgba(224,116,103,.65) !important;
+  background:rgba(125,38,32,.2) !important;
+  color:#ffe3df !important;
+}
+#guideDashboard .og-candidate-admin-actions-secondary > .admin-account-block-btn {
+  border:1px solid rgba(224,116,103,.7) !important;
+  background:rgba(125,38,32,.25) !important;
+  color:#ffe3df !important;
+}
+#guideDashboard .og-candidate-admin-actions-secondary > .admin-account-block-btn.is-blocked {
+  border-color:rgba(116,190,145,.7) !important;
+  background:rgba(35,105,65,.24) !important;
+  color:#dcf7e5 !important;
+}
+#guideDashboard .og-candidate-admin-actions > button:disabled {
+  opacity:.55 !important;
+  cursor:not-allowed !important;
+}
+@media (max-width:380px) {
+  #guideDashboard .og-candidate-profile-identity > .og-candidate-admin-actions {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
