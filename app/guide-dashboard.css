@@ -1411,3 +1411,29 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .og-candidate-profile-dossiers > summary { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .og-candidate-profile-dossiers > summary .og-dashboard-cv-status-badge { flex:0 0 auto; margin:0; }
 .og-qcm-candidate-button .og-dashboard-cv-status-badge { align-self:flex-start; }
+
+
+/* Promotion 2026 : carte repliable distincte dans le suivi global administrateur. */
+.og-dashboard-admin-archive {
+  margin-top:10px;
+  border:1px solid rgba(216,184,91,.38);
+  border-radius:9px;
+  background:rgba(216,184,91,.055);
+  overflow:hidden;
+}
+.og-dashboard-admin-archive > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 14px;
+  color:#e6c96f;
+  cursor:pointer;
+  font-weight:800;
+  list-style:none;
+}
+.og-dashboard-admin-archive > summary::-webkit-details-marker { display:none; }
+.og-dashboard-admin-archive > summary::after { content:'+'; font-size:20px; }
+.og-dashboard-admin-archive[open] > summary::after { content:'−'; }
+.og-dashboard-admin-archive .og-qcm-candidate-list { padding:8px; }
+.og-dashboard-admin-archive .og-qcm-candidate-button { width:100%; min-width:0; }
