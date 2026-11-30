@@ -264,7 +264,8 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     const aiRunEnd = script.indexOf('form.addEventListener', aiRunStart);
     const aiRun = script.slice(aiRunStart, aiRunEnd);
     assert.match(aiRun, /ÉVALUATION IA EN COURS…/);
-    assert.match(aiRun, /status: review\.status === 'valide' \? 'valide' : 'en_attente'/);
+    assert.match(aiRun, /status: 'en_attente'/);
+    assert.match(aiRun, /Une évaluation IA ne peut jamais conserver ni attribuer le statut de validation humaine/);
     assert.match(aiRun, /ÉVALUATION IA — EFFECTUÉE/);
     assert.match(aiRun, /submission\.reviews = \[savedReview\]/);
     assert.match(script, /function hasSavedAiEvaluation\(review\)/);
