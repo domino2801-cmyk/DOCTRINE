@@ -138,6 +138,8 @@ test('les dossiers affichent des intitulés lisibles et les évaluations IA rest
     const guide = read('app/guide-dashboard.js');
     assert.match(guide, /submission\.submission_type === 'support_oral' \? 'Fiche support oral'/);
     assert.match(guide, /submission\.submission_type === 'proposition' \? 'Fiche de proposition'/);
+    assert.match(guide, /var title = submissionLabel \|\| 'Document'/);
+    assert.doesNotMatch(guide, /\[submission\.dossier, submissionLabel\]/);
     assert.match(guide, /status: 'en_attente'/);
     assert.match(guide, /Une évaluation IA ne peut jamais conserver ni attribuer le statut de validation humaine/);
 });
