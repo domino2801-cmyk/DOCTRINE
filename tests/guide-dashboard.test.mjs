@@ -562,9 +562,9 @@ test('l’Officier Guide télécharge automatiquement le CV depuis Supabase Stor
     assert.match(script, /function hasDownloadedCv\(candidateId, cv\)/);
     assert.match(script, /cv\.downloaded_at && cv\.downloaded_by/);
     assert.match(cvDownloadMigration, /function public\.doctrine_mark_candidate_cv_downloaded\(\s*p_candidate_id uuid,\s*p_storage_path text/i);
-    assert.match(cvDownloadMigration, /set downloaded_at = coalesce\(downloaded_at, now\(\)\)/i);
+    assert.match(cvDownloadMigration, /downloaded_at = coalesce\(downloaded_at, now\(\)\)/i);
     assert.match(cvDownloadMigration, /downloaded_by = coalesce\(downloaded_by, auth\.uid\(\)\)/i);
-    assert.match(cvDownloadMigration, /grant execute on function public\.doctrine_mark_candidate_cv_downloaded\(uuid, text, timestamptz\)/i);
+    assert.match(cvDownloadMigration, /grant execute on function public\.doctrine_mark_candidate_cv_downloaded\(uuid, text\)/i);
     assert.ok(download.includes("setStatus('Téléchargement du CV lancé : ' + filename"));
     assert.ok(download.includes("downloadUrl.searchParams.set('download', filename)"));
 });
