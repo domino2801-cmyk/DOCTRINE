@@ -105,3 +105,20 @@ test('la migration protège les propositions et masque les propositions non vali
     assert.match(sql, /public\.doctrine_is_admin\(\)/i);
     assert.match(sql, /drive_url is not null/i);
 });
+
+
+test('la visionneuse reconnaît les liens Drive de partage /open?id et /uc?id', () => {
+    const viewer = read('viewer/viewer.js');
+    assert.ok(viewer.includes("url.pathname === '/open' || url.pathname === '/uc'"));
+    assert.ok(viewer.includes("url.searchParams.get('id')"));
+    assert.ok(viewer.includes("if (partage && /^[\\w-]{10,80}$/.test(partage))"));
+    assert.ok(viewer.includes("/drive\\/(?:u\\/\\d+\\/)?folders/"));
+});
+
+test('les liens Drive reconnus restent ouverts par le proxy sécurisé de la visionneuse', () => {
+    const viewer = read('viewer/viewer.js');
+    assert.ok(viewer.includes("function ouvrirDrive(url, nom, module)"));
+    assert.ok(viewer.includes("function telechargerCourant()"));
+    assert.ok(viewer.includes("a.href = urlObjet"));
+    assert.ok(viewer.includes("a.download = courant.nom"));
+});
