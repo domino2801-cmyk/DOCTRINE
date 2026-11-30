@@ -531,7 +531,7 @@ test('la correction IA est placée sous Dossier et documents demandés dans la f
     assert.ok(!ai.includes('og-dashboard-subaccordion'));
 });
 
-test('l’Officier Guide peut télécharger le CV transmis depuis la fiche candidat', () => {
+test('l’Officier Guide télécharge automatiquement le CV depuis Supabase Storage privé', () => {
     const start = script.indexOf('function renderCandidateProfileDetail(target, candidate)');
     const end = script.indexOf('function openGuideCandidates()', start);
     const profile = script.slice(start, end);
@@ -540,15 +540,15 @@ test('l’Officier Guide peut télécharger le CV transmis depuis la fiche candi
     const downloadStart = script.indexOf('async function downloadCandidateCv(candidate, cv, button)');
     const downloadEnd = script.indexOf('async function openCandidatePdf', downloadStart);
     const download = script.slice(downloadStart, downloadEnd);
-    assert.ok(download.includes('/storage/v1/object/authenticated/doctrine-candidate-cv/'));
-    assert.ok(!download.includes('object/sign/candidate-cvs/'));
-    assert.ok(download.includes("Authorization: 'Bearer ' + token"));
-    assert.ok(download.includes('automaticLink.click()'));
-    assert.ok(download.includes('og-candidate-cv-download-link'));
-    assert.ok(download.includes('Document préparé'));
-    assert.ok(download.includes("manualLink.addEventListener('click'"));
-    assert.ok(download.includes('button.insertAdjacentElement(\'afterend\', manualLink)'));
-    assert.ok(download.includes('trackingStarted = false'));
+    assert.ok(download.includes("storageApi('object/sign/doctrine-candidate-cv/' + path"));
+    assert.ok(download.includes('body: { expiresIn: 300 }'));
+    assert.ok(download.includes("downloadUrl.searchParams.set('download', filename)"));
+    assert.ok(download.includes('window.location.assign(downloadUrl.href)'));
+    assert.ok(download.includes('relativeStorageUrl(signedUrl)'));
+    assert.ok(!download.includes('URL.createObjectURL'));
+    assert.ok(!download.includes('automaticLink.click()'));
+    assert.ok(!download.includes('og-candidate-cv-download-link'));
+    assert.ok(!download.includes('Fichier prêt'));
     assert.ok(download.includes("api('rpc/doctrine_mark_candidate_cv_downloaded'"));
     assert.ok(download.includes('p_candidate_id: candidateId'));
     assert.ok(download.includes('candidateCvDownloads[candidateId] = {'));
@@ -562,10 +562,8 @@ test('l’Officier Guide peut télécharger le CV transmis depuis la fiche candi
     assert.match(cvDownloadMigration, /public\.doctrine_is_guide\(\)/i);
     assert.match(cvDownloadMigration, /public\.doctrine_can_access_candidate\(p_candidate_id\)/i);
     assert.match(cvDownloadMigration, /grant execute on function public\.doctrine_mark_candidate_cv_downloaded\(uuid, text, timestamptz\)/i);
-    assert.ok(download.includes('URL.createObjectURL(fileBlob)'));
-    assert.ok(download.includes('fileResponse = await fetch(auth().url'));
-    assert.ok(download.includes('fileResponse = await fetch(auth().url'));
-    assert.ok(download.includes("metricsNode.querySelector('.og-dashboard-cv-pending-badge')"));
+    assert.ok(download.includes("setStatus('Téléchargement du CV lancé : ' + filename"));
+    assert.ok(download.includes("downloadUrl.searchParams.set('download', filename)"));
 });
 
 test('la fiche candidat utilise des accordéons repliés et ne duplique pas les statistiques QCM', () => {
