@@ -134,12 +134,16 @@ test('le téléchargement propose un lien manuel visible si le clic automatique 
 });
 
 
-test('les dossiers affichent des intitulés lisibles et les évaluations IA restent à valider', () => {
+test('la rubrique Dossier et documents demandés affiche uniquement les CV', () => {
     const guide = read('app/guide-dashboard.js');
-    assert.match(guide, /submission\.submission_type === 'support_oral' \? 'Fiche support oral'/);
-    assert.match(guide, /submission\.submission_type === 'proposition' \? 'Fiche de proposition'/);
-    assert.match(guide, /var title = submissionLabel \|\| 'Document'/);
-    assert.doesNotMatch(guide, /\[submission\.dossier, submissionLabel\]/);
-    assert.match(guide, /status: 'en_attente'/);
+    const start = guide.indexOf("accordion('Dossier et documents demandés'");
+    const end = guide.indexOf('// La correction IA apparaît immédiatement', start);
+    const section = guide.slice(start, end);
+    assert.ok(start >= 0);
+    assert.match(section, /var cv = candidateCvs\[/);
+    assert.match(section, /Télécharger le document/);
+    assert.doesNotMatch(section, /dossierItems/);
+    assert.doesNotMatch(section, /Fiche support oral|Fiche de proposition/);
+    assert.doesNotMatch(section, /suggestion\.(?:grade|observations|improvement_axes)/);
     assert.match(guide, /Une évaluation IA ne peut jamais conserver ni attribuer le statut de validation humaine/);
 });
