@@ -573,7 +573,7 @@
         if (document.body.classList.contains('adm-on') || !auth()) return;
         var cible = e.target;
         if (!cible || typeof cible.closest !== 'function') return;
-        var lien = cible.closest('.mod-body a[href]');
+        var lien = cible.closest('.mod-body a[href], .og-course-links a[href]');
         if (!lien) return;
         var drive = identifier(lien.href);
         if (!drive) return;
