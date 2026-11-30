@@ -686,7 +686,7 @@
                 });
             });
             identityCard.append(specialtyButton);
-            var yearButton = node('button', 'admin-edit-btn', 'Année');
+            var yearButton = node('button', 'admin-edit-btn admin-year-btn', 'Année');
             yearButton.type = 'button';
             yearButton.title = 'Modifier l’année de session BM4 du candidat';
             yearButton.disabled = !identity.id;
