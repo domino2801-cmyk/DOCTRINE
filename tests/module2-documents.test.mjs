@@ -134,9 +134,9 @@ test('le téléchargement propose un lien manuel visible si le clic automatique 
 });
 
 
-test('la rubrique Dossier et documents demandés affiche uniquement les CV', () => {
+test('la rubrique Suivi CV affiche uniquement les CV', () => {
     const guide = read('app/guide-dashboard.js');
-    const start = guide.indexOf("accordion('Dossier et documents demandés'");
+    const start = guide.indexOf("accordion('Suivi CV'");
     const end = guide.indexOf('// La correction IA apparaît immédiatement', start);
     const section = guide.slice(start, end);
     assert.ok(start >= 0);
