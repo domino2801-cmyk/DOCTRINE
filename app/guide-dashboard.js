@@ -655,6 +655,9 @@
         if (identity.email) identityCopy.append(node('p', '', 'E-mail : ' + identity.email));
         identityCard.append(identityCopy);
         if (dashboardMode === 'admin') {
+            var identityPrimaryActions = node('div', 'og-candidate-admin-actions og-candidate-admin-actions-primary');
+            var identitySecondaryActions = node('div', 'og-candidate-admin-actions og-candidate-admin-actions-secondary');
+            identityCard.append(identityPrimaryActions, identitySecondaryActions);
             var specialtyButton = node('button', 'admin-edit-btn', 'Spécialité');
             specialtyButton.type = 'button';
             specialtyButton.title = 'Modifier la spécialité du candidat';
@@ -685,7 +688,7 @@
                     specialtyButton.disabled = false;
                 });
             });
-            identityCard.append(specialtyButton);
+            identityPrimaryActions.append(specialtyButton);
             var yearButton = node('button', 'admin-edit-btn admin-year-btn', 'Année');
             yearButton.type = 'button';
             yearButton.title = 'Modifier l’année de session BM4 du candidat';
@@ -715,7 +718,7 @@
                     yearButton.disabled = false;
                 });
             });
-            identityCard.append(yearButton);
+            identityPrimaryActions.append(yearButton);
             var blockButton = node('button', 'admin-account-block-btn admin-delete-btn', identity.blocked ? 'Débloquer' : 'Bloquer le compte');
             blockButton.type = 'button';
             blockButton.disabled = !identity.id || identity.blockedStatusKnown !== true;
@@ -742,7 +745,7 @@
                 });
             });
             blockButton.classList.toggle('is-blocked', Boolean(identity.blocked));
-            identityCard.append(blockButton);
+            identitySecondaryActions.append(blockButton);
             var removeCacheButton = node('button', 'admin-delete-btn', 'Retirer du cache');
             removeCacheButton.type = 'button';
             removeCacheButton.addEventListener('click', function () {
@@ -753,7 +756,7 @@
                     detail: { id: identity.id }
                 }));
             });
-            identityCard.append(removeCacheButton);
+            identitySecondaryActions.append(removeCacheButton);
         }
         var summary = node('div', 'og-candidate-profile-summary-card');
         var lastActivityDate = lastActivity && Number.isFinite(Date.parse(lastActivity))
