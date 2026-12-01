@@ -3,7 +3,7 @@
 -- Cette liste complète les 16 dossiers historiques déjà autorisés.
 BEGIN;
 
-INSERT INTO public.doctrine_drive_resources (drive_folder_id, title, is_active)
+INSERT INTO public.doctrine_drive_resources (drive_folder_id, title)
 VALUES
   ('17hnQWzMtkR7j6oVbCwbr7rcQRcMgaWIE', 'Présentation du BM4'),
   ('1NTokt0W6_EfUxgC6jHrC0kjZe2pr1mNu', 'Rapport du Jury d''Examen 2023'),
