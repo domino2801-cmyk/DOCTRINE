@@ -2090,3 +2090,15 @@ body.og-guide-entry-only #guideDashboardNav > button {
     grid-template-columns:minmax(0,1fr) !important;
   }
 }
+
+
+/* Présentation commune des commentaires d'évaluation pour tous les dossiers Officier Guide. */
+.og-dashboard-ai-feedback { display:grid; gap:12px; min-width:0; margin-top:10px; }
+.og-dashboard-ai-feedback-kicker { margin:0; color:#d7c17a; font-size:12px; font-weight:800; letter-spacing:.07em; }
+.og-dashboard-ai-feedback-section { min-width:0; padding:10px 12px; border-left:3px solid rgba(111,177,255,.55); border-radius:0 7px 7px 0; background:rgba(255,255,255,.045); }
+.og-dashboard-ai-feedback-section > strong { display:block; margin-bottom:5px; color:#f2f5ee; }
+.og-dashboard-ai-feedback-section .og-dashboard-ai-result { margin:0; }
+@media (max-width:520px) {
+  .og-dashboard-ai-feedback { gap:9px; }
+  .og-dashboard-ai-feedback-section { padding:9px 10px; }
+}
