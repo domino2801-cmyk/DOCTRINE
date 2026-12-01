@@ -1830,6 +1830,31 @@
                     activeReviewCandidate = refreshedCandidate;
                     activeReviewSubmission = refreshedSubmission;
                     refreshAiCombinedGridButton(refreshedCandidate, refreshedSubmission);
+
+                    // Reconstituer le rapport après rechargement : il doit intégrer
+                    // les deux fiches du dossier et leurs validations réellement enregistrées.
+                    const refreshedReview = (refreshedSubmission.reviews || [])[0] || null;
+                    savedReviewReport = refreshedReview && refreshedReview.status === 'valide'
+                        ? createReviewReport(
+                            refreshedCandidate,
+                            refreshedSubmission,
+                            refreshedReview,
+                            refreshedReview.reviewed_at || new Date().toISOString()
+                        )
+                        : null;
+
+                    const resultButton = document.getElementById('guideDownloadReview');
+                    if (resultButton) {
+                        resultButton.hidden = !savedReviewReport || !savedReviewReport.evaluations.length;
+                    }
+                    const finalButton = document.getElementById('guideExportFinalCandidate');
+                    if (finalButton) {
+                        finalButton.hidden = !savedReviewReport ||
+                            !savedReviewReport.candidateName ||
+                            savedReviewReport.weightedGrade === null ||
+                            !savedReviewReport.evaluations.some(function (item) { return item.type === 'proposition'; }) ||
+                            !savedReviewReport.evaluations.some(function (item) { return item.type === 'support_oral'; });
+                    }
                 }
             }
             const launchParams = new URLSearchParams(window.location.search);
