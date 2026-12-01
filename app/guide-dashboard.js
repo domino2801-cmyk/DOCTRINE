@@ -3019,7 +3019,7 @@
         gridContent.append(node('p', 'og-dashboard-ai-grid-kicker', 'RÉFÉRENTIEL OFFICIEL · BM4'));
         gridContent.append(node('h4', '', 'Grille interactive d’évaluation BM4'));
         gridContent.append(node('p', '', 'Évaluez la fiche de proposition (70 %) et la fiche support oral (30 %). La moyenne pondérée est calculée sur 20 lorsque les deux fiches sont validées par l’Officier Guide.'));
-        gridContent.append(node('p', '', 'Le bouton ÉVALUATION IA analyse la fiche selon son barème officiel, avec les points forts et les axes d’amélioration propres à chaque fiche. Après l’enregistrement de cette proposition, utilisez VÉRIFIER ET VALIDER pour rouvrir la grille, contrôler les notes et annotations, puis enregistrer votre décision. La note IA reste indicative : la validation finale appartient exclusivement à l’Officier Guide.'));
+        gridContent.append(node('p', '', 'Le bouton ÉVALUATION IA analyse la fiche selon son barème officiel, avec les points forts et les axes d’amélioration propres à chaque fiche. Aucune fiche de rapport annexe n’est produite. Après l’enregistrement de cette proposition, utilisez VÉRIFIER ET VALIDER pour rouvrir la grille, contrôler les notes et annotations, puis enregistrer votre décision. La note IA reste indicative : la validation finale appartient exclusivement à l’Officier Guide.'));
         var gridActions = node('div', 'og-dashboard-ai-grid-actions');
         var gridOpen = node('a', 'og-dashboard-ai-grid-link is-primary', 'Consulter la grille PDF officielle');
         gridOpen.href = 'https://domino2801-cmyk.github.io/DOCTRINE/app/grille-evaluation-synthese-bm4-interactive.pdf';
