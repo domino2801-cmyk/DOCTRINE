@@ -269,11 +269,11 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /Date du prochain oral/);
     assert.match(script, /Suivi du CCPM/);
     assert.match(script, /Suivi d’admission/);
-    assert.match(script, /L’unique bouton ÉVALUATION IA/);
+    assert.match(script, /Le bouton ÉVALUATION IA analyse la fiche/);
     assert.match(script, /Grille interactive d’évaluation BM4/);
-    assert.match(script, /fiche de proposition \(coefficient 5\)/);
-    assert.match(script, /fichette orale \(coefficient 2\)/);
-    assert.match(script, /La moyenne pondérée est calculée sur 7/);
+    assert.match(script, /fiche de proposition \(70 %\)/);
+    assert.match(script, /fiche support oral \(30 %\)/);
+    assert.match(script, /moyenne pondérée est calculée sur 20/);
     assert.match(script, /points forts et les axes d’amélioration propres à chaque fiche/);
     assert.match(script, /Aucune fiche de rapport annexe n’est produite/);
     assert.match(script, /grille-evaluation-synthese-bm4-interactive\.pdf/);
@@ -484,7 +484,9 @@ test('le dossier candidat Officier Guide propose les deux exports PDF BM4 avec l
     assert.match(script, /createOfficialBm4Pdf\(report\)/);
     assert.match(script, /Télécharger le compte rendu BM4/);
     assert.match(script, /Exporter l’évaluation finale pour le candidat/);
-    assert.match(script, /proposition\.grade \* 5 \+ oral\.grade \* 2/);
+    assert.match(script, /VÉRIFIER ET VALIDER/);
+    assert.match(script, /openDashboardReview\(candidate, submission, false, validationButton\)/);
+    assert.match(script, /proposition\.grade \* 0\.7 \+ oral\.grade \* 0\.3/);
     assert.match(script, /if \(hasProposition && hasOral && dossierReport\.weightedGrade !== null\)/);
     assert.match(script, /Evaluation_finale_BM4_/);
     assert.match(script, /Compte_rendu_BM4_Dossier_/);
