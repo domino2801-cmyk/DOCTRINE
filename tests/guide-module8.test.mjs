@@ -748,6 +748,22 @@ test("la notation IA applique exactement cinq critères écrits et quatre critè
 });
 
 
+test("une fiche déjà évaluée par IA reste accessible à la validation humaine indépendante", async () => {
+    const dashboard = await read("app/guide-dashboard.js");
+    assert.match(dashboard, /if \(aiAlreadySaved\) \{[\s\S]*?VÉRIFIER ET VALIDER/);
+    assert.match(dashboard, /openDashboardReview\(candidate, submission, false, validationButton\)/);
+    assert.match(dashboard, /review\.status === 'valide' \? 'CONSULTER \/ MODIFIER LA VALIDATION'/);
+    assert.match(dashboard, /status: decision\.value/);
+    assert.match(dashboard, /validation finale appartient exclusivement à l’Officier Guide/);
+});
+
+test("la moyenne finale BM4 applique strictement les coefficients 70 % proposition et 30 % oral", async () => {
+    const dashboard = await read("app/guide-dashboard.js");
+    assert.match(dashboard, /Math\.round\(\(proposition\.grade \* 0\.7 \+ oral\.grade \* 0\.3\) \* 100\) \/ 100/);
+    assert.match(dashboard, /fiche de proposition \(70 %\).*fiche support oral \(30 %\)/);
+    assert.doesNotMatch(dashboard, /proposition\.grade \* 5 \+ oral\.grade \* 2/);
+});
+
 test("une évaluation IA enregistrée grise le bouton et la grille complète attend les deux fiches", async () => {
     const [module, page] = await Promise.all([
         read("app/guide-module8.js"),
