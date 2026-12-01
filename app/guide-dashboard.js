@@ -2622,20 +2622,12 @@
             }
             aiPanel.append(node('p', 'og-dashboard-review-warning',
                 'Évaluation indicative générée par IA — validation finale réservée à l’Officier Guide.'));
-            var currentCoefficient = isOral ? 2 : 5;
-            var otherType = isOral ? 'proposition' : 'support_oral';
-            var otherSubmission = submissions(candidate).find(function (item) {
-                return String(item.dossier) === String(submission.dossier) && item.submission_type === otherType;
-            });
-            var otherReview = otherSubmission && (otherSubmission.reviews || [])[0];
-            var otherGrade = otherSubmission ? reviewGradeForExport(otherSubmission, otherReview) : null;
-            var totalGrade = Number(suggestion.total_grade ?? suggestion.form_grade + suggestion.content_grade);
-            var weightedPoints = otherGrade === null ? null :
-                Math.round((totalGrade * currentCoefficient + otherGrade * (7 - currentCoefficient)) * 100) / 100;
-            var weightedGrade = weightedPoints === null ? null : Math.round((weightedPoints / 7) * 100) / 100;
-            aiPanel.append(node('p', '', weightedPoints === null
+            var currentWeight = isOral ? 0.3 : 0.7;
+            var weightedGrade = otherGrade === null ? null :
+                Math.round((totalGrade * currentWeight + otherGrade * (1 - currentWeight)) * 100) / 100;
+            aiPanel.append(node('p', '', weightedGrade === null
                 ? 'Synthèse pondérée : en attente de la note validée de l’autre fiche.'
-                : 'Synthèse indicative croisée : ' + weightedPoints + ' / 140 · moyenne pondérée ' + weightedGrade + ' / 20 (note IA de la fiche en cours + note validée par l’Officier Guide pour l’autre fiche).'));
+                : 'Synthèse indicative croisée : moyenne pondérée ' + weightedGrade + ' / 20 (fiche de proposition 70 %, fiche support oral 30 % ; la validation finale appartient à l’Officier Guide).'));
             var displayCriteria = Array.isArray(suggestion.criteria) ? suggestion.criteria : [];
             displayCriteria.forEach(function (criterion) {
                 var item = node('article', 'og-dashboard-review-ai-criterion');
