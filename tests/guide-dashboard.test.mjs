@@ -952,8 +952,8 @@ test('le compte rendu de correction IA affiche les documents réellement transmi
     assert.match(script, /suggestion\.preliminary_checks/);
     assert.doesNotMatch(script, /Télécharger le rapport détaillé \(PDF\)/);
     assert.match(script, /createOfficialBm4Pdf\(report\)/);
-    assert.match(script, /weightedPoints/);
-    assert.match(script, /\/ 140/);
+    assert.match(script, /var currentWeight = isOral \? 0\.3 : 0\.7/);
+    assert.match(script, /fiche de proposition 70 %, fiche support oral 30 %/);
     assert.match(script, /moyenne pondérée/);
     assert.match(script, /suggestion\.reference_sources/);
     assert.match(script, /reference\.category/);
