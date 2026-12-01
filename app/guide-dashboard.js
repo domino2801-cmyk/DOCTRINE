@@ -3129,11 +3129,39 @@
                 if (review && review.comment) {
                     var commentHeading = node('strong', 'og-dashboard-ai-comment-heading',
                         'Commentaires de l’Officier Guide');
-                    var result = node('p', 'og-dashboard-ai-result');
-                    // Afficher le commentaire enregistré en entier, pour les deux types de fiche.
-                    // white-space: pre-wrap dans le CSS conserve les paragraphes et retours à la ligne.
-                    result.textContent = String(review.comment);
-                    details.append(commentHeading, result);
+                    details.append(commentHeading);
+                    var commentText = String(review.comment);
+                    var strengths = exportFeedbackSection(commentText, 'Points forts',
+                        ['Axes de progrès', 'Axes d’amélioration', 'Synthèse']);
+                    var improvements = exportFeedbackSection(commentText, 'Axes de progrès',
+                        ['Synthèse', 'Comparaison avec la fiche écrite']) ||
+                        exportFeedbackSection(commentText, 'Axes d’amélioration',
+                            ['Synthèse', 'Comparaison avec la fiche écrite']);
+                    var synthesis = exportFeedbackSection(commentText, 'Synthèse',
+                        ['Comparaison avec la fiche écrite']);
+                    if (strengths || improvements || synthesis) {
+                        var feedback = node('div', 'og-dashboard-ai-feedback');
+                        feedback.append(node('p', 'og-dashboard-ai-feedback-kicker', 'ÉVALUATION IA — SYNTHÈSE'));
+                        [
+                            ['Points forts', strengths],
+                            ['Axes de progrès', improvements],
+                            ['Synthèse', synthesis]
+                        ].forEach(function (entry) {
+                            if (!entry[1]) return;
+                            var block = node('section', 'og-dashboard-ai-feedback-section');
+                            block.append(node('strong', '', entry[0]));
+                            var paragraph = node('p', 'og-dashboard-ai-result');
+                            paragraph.textContent = entry[1];
+                            block.append(paragraph);
+                            feedback.append(block);
+                        });
+                        details.append(feedback);
+                    } else {
+                        // Conserver intégralement les commentaires libres et les anciennes évaluations.
+                        var result = node('p', 'og-dashboard-ai-result');
+                        result.textContent = commentText;
+                        details.append(result);
+                    }
                 }
                 var actions = node('div', 'og-dashboard-ai-actions');
                 var openButton = node('button', 'og-dashboard-ai-action is-primary',
