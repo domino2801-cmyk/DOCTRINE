@@ -2930,7 +2930,7 @@
         var proposition = evaluations.find(function (item) { return item.type === 'proposition'; });
         var oral = evaluations.find(function (item) { return item.type === 'support_oral'; });
         var weightedGrade = proposition && oral
-            ? Math.round(((proposition.grade * 5 + oral.grade * 2) / 7) * 100) / 100
+            ? Math.round((proposition.grade * 0.7 + oral.grade * 0.3) * 100) / 100
             : null;
         var propositionStrengths = proposition && exportFeedbackSection(proposition.comment, 'Points forts', ['Axes de progrès', 'Axes d’amélioration', 'Synthèse']);
         var oralStrengths = oral && exportFeedbackSection(oral.comment, 'Points forts', ['Axes de progrès', 'Axes d’amélioration', 'Synthèse']);
@@ -3018,8 +3018,8 @@
         var gridContent = node('div', 'og-dashboard-ai-grid-content');
         gridContent.append(node('p', 'og-dashboard-ai-grid-kicker', 'RÉFÉRENTIEL OFFICIEL · BM4'));
         gridContent.append(node('h4', '', 'Grille interactive d’évaluation BM4'));
-        gridContent.append(node('p', '', 'Évaluez la fiche de proposition (coefficient 5) et la fichette orale (coefficient 2). La moyenne pondérée est calculée sur 7 lorsque les deux fiches sont évaluées.'));
-        gridContent.append(node('p', '', 'L’unique bouton ÉVALUATION IA analyse la fiche selon son barème officiel, puis renseigne directement la grille PDF BM4 : 5 critères pour la fiche de proposition et 4 pour la fiche support oral, avec les points forts et les axes d’amélioration propres à chaque fiche. Aucune fiche de rapport annexe n’est produite. La note reste indicative : la validation finale appartient exclusivement à l’Officier Guide.'));
+        gridContent.append(node('p', '', 'Évaluez la fiche de proposition (70 %) et la fiche support oral (30 %). La moyenne pondérée est calculée sur 20 lorsque les deux fiches sont validées par l’Officier Guide.'));
+        gridContent.append(node('p', '', 'Le bouton ÉVALUATION IA analyse la fiche selon son barème officiel. Après l’enregistrement de cette proposition, utilisez VÉRIFIER ET VALIDER pour rouvrir la grille, contrôler les notes et annotations, puis enregistrer votre décision. La note IA reste indicative : la validation finale appartient exclusivement à l’Officier Guide.'));
         var gridActions = node('div', 'og-dashboard-ai-grid-actions');
         var gridOpen = node('a', 'og-dashboard-ai-grid-link is-primary', 'Consulter la grille PDF officielle');
         gridOpen.href = 'https://domino2801-cmyk.github.io/DOCTRINE/app/grille-evaluation-synthese-bm4-interactive.pdf';
@@ -3124,6 +3124,16 @@
                     openDashboardReview(candidate, submission, true, correctionButton);
                 });
                 actions.append(openButton, correctionButton);
+                if (aiAlreadySaved) {
+                    var validationButton = node('button', 'og-dashboard-ai-action is-primary',
+                        review.status === 'valide' ? 'CONSULTER / MODIFIER LA VALIDATION' : 'VÉRIFIER ET VALIDER');
+                    validationButton.type = 'button';
+                    validationButton.title = 'Rouvrir la grille de notation pour vérifier les critères et enregistrer la décision de l’Officier Guide.';
+                    validationButton.addEventListener('click', function () {
+                        openDashboardReview(candidate, submission, false, validationButton);
+                    });
+                    actions.append(validationButton);
+                }
                 details.append(actions);
                 card.append(details);
                 group.append(card);
