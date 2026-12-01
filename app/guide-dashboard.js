@@ -2857,11 +2857,19 @@
                 actions.querySelectorAll('[data-bm4-export-action]').forEach(function (item) { item.remove(); });
                 var dossierItems = (candidate.doctrine && Array.isArray(candidate.doctrine.submissions)
                     ? candidate.doctrine.submissions : []).filter(function (item) {
-                    return String(item.dossier || '') === String(submission.dossier || '') &&
+                    return String(item.dossier || '').trim().toLowerCase() ===
+                        String(submission.dossier || '').trim().toLowerCase() &&
                         (item.submission_type === 'proposition' || item.submission_type === 'support_oral');
                 });
+                // Garantir que la fiche qui vient d’être confirmée figure dans le rapport,
+                // même si le tableau de bord détenait encore une copie antérieure des soumissions.
+                var currentIndex = dossierItems.findIndex(function (item) {
+                    return String(item.id) === String(submission.id);
+                });
+                if (currentIndex >= 0) dossierItems[currentIndex] = submission;
+                else dossierItems.push(submission);
                 var dossierReport = buildDossierBm4Report(candidate, dossierItems);
-                if (dossierReport.evaluations.length) {
+                if (savedReview.status === 'valide') {
                     var resultExport = node('button', 'og-dashboard-ai-action', 'Télécharger le résultat');
                     resultExport.type = 'button';
                     resultExport.dataset.bm4ExportAction = 'result';
@@ -2869,19 +2877,21 @@
                         exportDossierBm4(candidate, dossierItems, resultExport, false);
                     });
                     actions.append(resultExport);
-                    var hasProposition = dossierReport.evaluations.some(function (item) { return item.type === 'proposition'; });
-                    var hasOral = dossierReport.evaluations.some(function (item) { return item.type === 'support_oral'; });
-                    if (hasProposition && hasOral && dossierReport.weightedGrade !== null) {
-                        var finalExport = node('button', 'og-dashboard-ai-action is-primary', 'Exporter l’évaluation finale pour le candidat');
-                        finalExport.type = 'button';
-                        finalExport.dataset.bm4ExportAction = 'final';
-                        finalExport.addEventListener('click', function () {
-                            exportDossierBm4(candidate, dossierItems, finalExport, true);
-                        });
-                        actions.append(finalExport);
-                    }
                 }
-                status.textContent = 'Évaluation enregistrée et confirmée. Les téléchargements disponibles sont affichés ci-dessous.';
+                var hasProposition = dossierReport.evaluations.some(function (item) { return item.type === 'proposition'; });
+                var hasOral = dossierReport.evaluations.some(function (item) { return item.type === 'support_oral'; });
+                if (hasProposition && hasOral && dossierReport.weightedGrade !== null) {
+                    var finalExport = node('button', 'og-dashboard-ai-action is-primary', 'Exporter l’évaluation finale pour le candidat');
+                    finalExport.type = 'button';
+                    finalExport.dataset.bm4ExportAction = 'final';
+                    finalExport.addEventListener('click', function () {
+                        exportDossierBm4(candidate, dossierItems, finalExport, true);
+                    });
+                    actions.append(finalExport);
+                }
+                status.textContent = savedReview.status === 'valide'
+                    ? 'Évaluation enregistrée et confirmée. Le téléchargement du résultat est disponible ci-dessous.'
+                    : 'Évaluation enregistrée, mais la fiche reste à valider : les exports officiels apparaîtront après validation.';
                 load();
             }).catch(function (error) {
                 status.textContent = 'Enregistrement impossible : ' + error.message;
