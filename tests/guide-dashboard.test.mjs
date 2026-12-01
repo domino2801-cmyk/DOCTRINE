@@ -523,7 +523,12 @@ test('les cartes proposition et support oral affichent les commentaires complets
     assert.match(css, /\.og-dashboard-ai-details/);
     assert.match(css, /\.og-dashboard-ai-summary/);
     assert.match(script, /'Commentaires de l’Officier Guide'/);
-    assert.match(script, /result\.textContent = String\(review\.comment\)/);
+    assert.match(script, /paragraph\.textContent = entry\[1\]/);
+    assert.match(script, /ÉVALUATION IA — SYNTHÈSE/);
+    assert.match(script, /Points forts/);
+    assert.match(script, /Axes de progrès/);
+    assert.match(script, /Synthèse/);
+    assert.match(script, /result\.textContent = commentText/);
     assert.doesNotMatch(script, /commentText\.length > 360/);
     assert.doesNotMatch(script, /commentText\.slice\(0,\s*357\)/);
     assert.match(css, /\.og-dashboard-ai-result \{[^}]*white-space:pre-wrap/s);
