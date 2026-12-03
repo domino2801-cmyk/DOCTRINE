@@ -455,12 +455,27 @@ test('les deux bibliothèques utilisent des cartes de largeur identique, titres 
 
 
 test('la page principale recharge la version du tableau de bord contenant les bibliothèques', () => {
-    assert.ok(html.includes('app/guide-dashboard.js?v=20261203-ADMIN-CHECK-TIMEOUT-1'));
+    assert.ok(html.includes('app/guide-dashboard.js?v=20261203-ADMIN-UX-1'));
+    assert.ok(html.includes('app/guide-dashboard.css?v=20261203-ADMIN-UX-1'));
     assert.ok(html.includes('pdf-lib@1.17.1/dist/pdf-lib.min.js'));
     assert.ok(html.indexOf('pdf-lib@1.17.1/dist/pdf-lib.min.js') < html.indexOf('app/guide-dashboard.js'));
     assert.ok(script.includes("await import('./bm4-official-pdf.mjs')"));
     assert.match(script, /libraryGrid\.append\(courseSection, exerciseSection\)/);
     assert.match(script, /BIBLIOTHÈQUE DES DOSSIERS D’EXERCICES ET CORRECTIONS/);
+});
+
+test('le tableau administrateur expose des priorités, raccourcis et une recherche utilisables sur mobile', () => {
+    assert.match(script, /og-dashboard-admin-header/);
+    assert.match(script, /function renderAdminQueue\(\)/);
+    assert.match(script, /Candidats à surveiller/);
+    assert.match(script, /Corrections IA en attente/);
+    assert.match(script, /RETEX non lus/);
+    assert.match(script, /Rechercher un candidat/);
+    assert.match(script, /candidateSearchInput\.addEventListener\('input'/);
+    assert.match(script, /Aucune proposition reçue pour le moment/);
+    assert.match(css, /#guideDashboard \.og-dashboard-header\.og-dashboard-admin-header\s*\{[^}]*min-height:0/s);
+    assert.match(css, /@media \(max-width:600px\)[\s\S]*?\.og-dashboard-admin-nav/);
+    assert.match(css, /@media \(max-width:360px\)[\s\S]*?\.og-dashboard-admin-queue-items/);
 });
 
 test('le dossier candidat Officier Guide propose les deux exports PDF BM4 avec les mêmes règles de validation', () => {
@@ -772,7 +787,7 @@ test('la navigation globale des candidats utilise les flèches précédent et su
 
 
 test('la bibliothèque exercices et corrections est commune, avec gestion admin de publication', () => {
-    const start = script.indexOf("var libraryGrid = node('div', 'og-dashboard-pedagogical-libraries')");
+    const start = script.indexOf("libraryGrid = node('div', 'og-dashboard-pedagogical-libraries')");
     const end = script.indexOf('// Carte de proposition documentaire', start);
     const libraries = script.slice(start, end);
     assert.match(libraries, /libraryGrid\.append\(courseSection, exerciseSection\)/);
@@ -1028,7 +1043,7 @@ test('le tableau administrateur retire la pastille CV après téléchargement pa
 
 test('la pastille rouge COMPTES UTILISATEURS signale uniquement les CV non téléchargés', () => {
     const start = script.indexOf('function renderMetrics()');
-    const end = script.indexOf("if (dashboardMode === 'admin')", start);
+    const end = script.indexOf('function openAdminSignalements()', start);
     const metrics = script.slice(start, end);
     assert.match(metrics, /var pendingCvCount = Object\.keys\(candidateCvs\)/);
     assert.match(metrics, /!hasDownloadedCv\(candidateId, candidateCvs\[candidateId\]\)/);

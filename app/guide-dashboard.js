@@ -10,6 +10,8 @@
     var statusNode = null;
     var metricsNode = null;
     var coursesNode = null;
+    var adminQueueNode = null;
+    var adminQueueValues = Object.create(null);
     var exerciseLibraryNode = null;
     var exerciseLibraryItems = [];
     var correctionLibraryItems = [];
@@ -941,6 +943,22 @@
         closeButton.addEventListener('click', function () { dialog.close(); dialog.remove(); });
         header.append(heading, closeButton);
         panel.append(header);
+        var candidateSearchInput = null;
+        var candidateSearchResults = null;
+        if (dashboardMode === 'admin') {
+            var searchLabel = node('label', 'og-admin-candidate-search-label', 'Rechercher un candidat');
+            candidateSearchInput = document.createElement('input');
+            candidateSearchInput.type = 'search';
+            candidateSearchInput.className = 'og-admin-candidate-search';
+            candidateSearchInput.placeholder = 'Pseudo, nom ou adresse courriel';
+            candidateSearchInput.setAttribute('aria-label', 'Rechercher un candidat par pseudo, nom ou courriel');
+            candidateSearchInput.value = '';
+            searchLabel.append(candidateSearchInput);
+            candidateSearchResults = node('div', 'og-admin-candidate-search-results');
+            candidateSearchResults.hidden = true;
+            candidateSearchResults.setAttribute('aria-live', 'polite');
+            panel.append(searchLabel, candidateSearchResults);
+        }
         var workspace = node('div', 'og-candidate-workspace og-admin-users-layout');
         var sidebar = node('div', 'og-admin-users-sidebar');
         var regularCandidates = dashboardMode === 'admin' ? candidates.filter(function (candidate) { return !isOgCandidate(candidate); }) : candidates.slice();
@@ -1001,6 +1019,51 @@
         }
         previousButton.addEventListener('click', function () { showCandidate(selectedIndex - 1); });
         nextButton.addEventListener('click', function () { showCandidate(selectedIndex + 1); });
+        if (candidateSearchInput && candidateSearchResults) {
+            function renderSearchResults() {
+                var term = candidateSearchInput.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr');
+                candidateSearchResults.replaceChildren();
+                candidateSearchResults.hidden = !term;
+                if (!term) return;
+                var matches = candidates.filter(function (candidate) {
+                    var identity = candidate.candidate || {};
+                    return [identity.pseudo, identity.name, identity.email, identity.grade, identity.id]
+                        .join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr')
+                        .includes(term);
+                });
+                if (!matches.length) {
+                    candidateSearchResults.append(node('p', 'og-dashboard-empty', 'Aucun candidat ne correspond à cette recherche.'));
+                    return;
+                }
+                matches.slice(0, 8).forEach(function (candidate) {
+                    var identity = candidate.candidate || {};
+                    var result = node('button', 'og-admin-candidate-search-result');
+                    result.type = 'button';
+                    result.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
+                    result.append(node('span', '', [identity.email, identity.grade].filter(Boolean).join(' · ') || 'Compte candidat'));
+                    result.addEventListener('click', function () {
+                        activeCandidates = [candidate];
+                        showCandidate(0);
+                        candidateSearchResults.hidden = true;
+                        detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                    candidateSearchResults.append(result);
+                });
+                if (matches.length > 8) {
+                    candidateSearchResults.append(node('p', 'og-dashboard-muted', 'Affinez la recherche pour réduire les résultats.'));
+                }
+            }
+            candidateSearchInput.addEventListener('input', renderSearchResults);
+            candidateSearchInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    var firstResult = candidateSearchResults.querySelector('button');
+                    if (firstResult) {
+                        event.preventDefault();
+                        firstResult.click();
+                    }
+                }
+            });
+        }
         if (dashboardMode === 'admin') {
             var archiveSection = node('details', 'og-dashboard-candidate-group og-dashboard-admin-archive');
             archiveSection.append(node('summary', 'og-dashboard-candidate-group-heading',
@@ -1143,6 +1206,50 @@
         dialog.append(panel);
         dialog.addEventListener('click', function (event) { if (event.target === dialog) { dialog.close(); dialog.remove(); } });
         document.body.append(dialog); dialog.showModal();
+        if (candidateSearchInput) {
+            candidateSearchInput.focus();
+            candidateSearchInput.dispatchEvent(new Event('input'));
+        }
+    }
+
+    function renderAdminQueue() {
+        if (!adminQueueNode || dashboardMode !== 'admin') return;
+        var entries = [
+            { key: 'attention', title: 'Candidats à surveiller', action: openGuideCandidates },
+            { key: 'ai', title: 'Corrections IA en attente', action: openGuideCandidates },
+            { key: 'cv', title: 'CV à télécharger', action: openGuideCandidates },
+            { key: 'retex', title: 'RETEX non lus', action: openAdminRetex },
+            { key: 'signalements', title: 'Signalements à traiter', action: openAdminSignalements }
+        ];
+        adminQueueNode.replaceChildren();
+        adminQueueNode.append(node('h3', '', 'À traiter'));
+        var summary = node('p', 'og-dashboard-muted', 'Les priorités de suivi sont mises à jour automatiquement.');
+        adminQueueNode.append(summary);
+        var list = node('div', 'og-dashboard-admin-queue-items');
+        entries.forEach(function (entry) {
+            var value = adminQueueValues[entry.key];
+            var item = node('button', 'og-dashboard-admin-queue-item');
+            item.type = 'button';
+            item.classList.toggle('is-clear', value === 0);
+            item.setAttribute('aria-label', entry.title + ' : ' + (value === null || value === undefined ? 'chargement' : value));
+            item.append(node('strong', 'og-dashboard-admin-queue-count',
+                value === null || value === undefined ? '…' : String(value)));
+            item.append(node('span', 'og-dashboard-admin-queue-title', entry.title));
+            item.addEventListener('click', entry.action);
+            list.append(item);
+        });
+        adminQueueNode.append(list);
+        if (entries.every(function (entry) { return adminQueueValues[entry.key] === 0; })) {
+            summary.textContent = 'Aucune action en attente.';
+            adminQueueNode.classList.add('is-clear');
+        } else {
+            adminQueueNode.classList.remove('is-clear');
+        }
+    }
+
+    function setAdminQueueCount(key, count) {
+        adminQueueValues[key] = count;
+        renderAdminQueue();
     }
 
     function refreshAdminSignalementBadge(badge) {
@@ -1160,9 +1267,11 @@
             badge.textContent = String(pending);
             badge.hidden = pending === 0;
             badge.setAttribute('aria-label', pending + ' signalement(s) en attente de traitement');
+            setAdminQueueCount('signalements', pending);
         }).catch(function () {
             // En cas d'indisponibilité temporaire, ne pas afficher un compteur trompeur.
             badge.hidden = true;
+            setAdminQueueCount('signalements', null);
         });
     }
 
@@ -1187,11 +1296,28 @@
             badge.textContent = String(total);
             badge.hidden = total === 0;
             badge.setAttribute('aria-label', total + ' RETEX non lu(s)');
-        }).catch(function () { badge.hidden = true; });
+            setAdminQueueCount('retex', total);
+        }).catch(function () {
+            badge.hidden = true;
+            setAdminQueueCount('retex', null);
+        });
     }
     function renderMetrics() {
         metricsNode.replaceChildren();
         var ready = candidates.filter(function (candidate) { return !attention(candidate); }).length;
+        var pendingAiCount = candidates.reduce(function (total, candidate) {
+            return total + pendingAiCorrectionCount(candidate);
+        }, 0);
+        var pendingCvCount = Object.keys(candidateCvs).filter(function (candidateId) {
+            return !hasDownloadedCv(candidateId, candidateCvs[candidateId]);
+        }).length;
+        if (dashboardMode === 'admin') {
+            adminQueueValues.attention = candidates.length - ready;
+            adminQueueValues.ai = pendingAiCount;
+            adminQueueValues.cv = pendingCvCount;
+            metricsNode.append(node('h3', 'og-dashboard-metrics-heading', 'PILOTAGE'));
+            renderAdminQueue();
+        }
         [
             ['COMPTES UTILISATEURS', candidates.length, dashboardMode === 'admin' ? 'candidats et Officiers Guides' : 'cohorte rattachée']
         ].forEach(function (metric) {
@@ -1202,9 +1328,7 @@
             var metricLabel = node('span', 'og-dashboard-metric-label', metric[0]);
             card.append(metricLabel);
             // Pastille IA : fiches de proposition et supports oraux en attente.
-            var pendingFicheCount = candidates.reduce(function (total, candidate) {
-                return total + pendingAiCorrectionCount(candidate);
-            }, 0);
+            var pendingFicheCount = pendingAiCount;
             var pendingAiBadge = node('span', 'og-dashboard-ai-pending-badge og-dashboard-ai-metric-badge');
             pendingAiBadge.textContent = String(pendingFicheCount);
             pendingAiBadge.hidden = pendingFicheCount === 0;
@@ -1214,9 +1338,6 @@
             card.append(pendingAiBadge);
 
             // Pastille CV : dépôts non encore téléchargés par l’Officier Guide.
-            var pendingCvCount = Object.keys(candidateCvs).filter(function (candidateId) {
-                return !hasDownloadedCv(candidateId, candidateCvs[candidateId]);
-            }).length;
             var pendingCvBadge = node('span', 'og-dashboard-ai-pending-badge og-dashboard-cv-pending-badge');
             pendingCvBadge.textContent = String(pendingCvCount);
             pendingCvBadge.hidden = pendingCvCount === 0;
@@ -1266,14 +1387,21 @@
         qcmTrackingCard.dataset.guideAction = 'qcm-major-tracking';
         qcmTrackingCard.append(node('span', 'og-dashboard-metric-label', 'SUIVI QCM-MAJOR'));
         qcmTrackingCard.append(node('strong', 'og-dashboard-metric-value', String(candidates.length)));
-        qcmTrackingCard.append(node('small', '', 'Suivi individuel par candidat de ma cohorte'));
+        qcmTrackingCard.append(node('small', '', dashboardMode === 'admin'
+            ? 'Suivi individuel des candidats QCM-MAJOR'
+            : 'Suivi individuel par candidat de ma cohorte'));
         qcmTrackingCard.addEventListener('click', openGuideQcmTracking);
         metricsNode.append(qcmTrackingCard);
+        if (dashboardMode === 'admin') {
+            metricsNode.append(node('h3', 'og-dashboard-metrics-heading', 'ACTIONS RAPIDES'));
+        }
         var assignCard = node('button', 'og-dashboard-metric og-dashboard-metric-action');
         assignCard.type = 'button';
         assignCard.append(node('span', 'og-dashboard-metric-label', 'RATTACHER UN CANDIDAT'));
         assignCard.append(node('strong', 'og-dashboard-metric-value', '+'));
-        assignCard.append(node('small', '', 'Associer à ma cohorte'));
+        assignCard.append(node('small', '', dashboardMode === 'admin'
+            ? 'Associer un candidat à une cohorte'
+            : 'Associer à ma cohorte'));
         assignCard.addEventListener('click', openAssignCandidateDialog);
         metricsNode.append(assignCard);
 
@@ -3641,7 +3769,13 @@
         api('guide_document_proposals?select=id,title,category,description,status,admin_note,created_at,uploaded_file_path,original_filename,file_size&category=in.%28%22Cours%20Officier%20Guide%22%2C%22Proposition%20Officier%20Guide%22%29&order=created_at.asc')
             .then(function (rows) {
                 courseProposalList.replaceChildren(node('h3', '', 'Propositions de cours des Officiers Guides'));
-                if (!rows.length) { courseProposalList.append(node('p', 'og-dashboard-muted', 'Aucune proposition de cours.')); return; }
+                if (!rows.length) {
+                    var empty = node('div', 'og-dashboard-course-proposals-empty');
+                    empty.append(node('p', 'og-dashboard-muted', 'Aucune proposition reçue pour le moment.'));
+                    empty.append(node('p', 'og-dashboard-muted', 'Les prochaines demandes des Officiers Guides apparaîtront ici.'));
+                    courseProposalList.append(empty);
+                    return;
+                }
                 rows.forEach(function (proposal) {
                     var card = node('article', 'og-dashboard-course-proposal');
                     var proposedDescription = String(proposal.description || '');
@@ -4025,6 +4159,7 @@
         root.setAttribute('aria-labelledby', 'guideDashboardTitle');
         var panel = node('div', 'og-dashboard-panel');
         var header = node('header', 'og-dashboard-header');
+        if (dashboardMode === 'admin') header.classList.add('og-dashboard-admin-header');
         var intro = node('div', 'og-dashboard-intro');
         intro.append(node('p', 'og-dashboard-kicker', 'DOCTRINE / ACCOMPAGNEMENT PÉDAGOGIQUE'));
         dashboardTitleNode = node('h2', '', dashboardMode === 'admin' ? 'Espace Administrateur' : '');
@@ -4043,9 +4178,46 @@
         closeButton.addEventListener('click', close);
         header.append(intro, closeButton);
         panel.append(header);
+        adminQueueNode = null;
+        adminQueueValues = Object.create(null);
+        var libraryGrid;
+        if (dashboardMode === 'admin') {
+            adminQueueValues = { attention: null, ai: null, cv: null, retex: null, signalements: null };
+            var adminNav = node('nav', 'og-dashboard-admin-nav');
+            adminNav.setAttribute('aria-label', 'Raccourcis administrateur');
+            function addAdminNavButton(label, action) {
+                var button = node('button', 'og-dashboard-admin-nav-button', label);
+                button.type = 'button';
+                button.addEventListener('click', action);
+                adminNav.append(button);
+            }
+            addAdminNavButton('Rechercher un candidat', openGuideCandidates);
+            addAdminNavButton('Questions QCM-MAJOR', function () {
+                if (window.DoctrineQcmQuestions && typeof window.DoctrineQcmQuestions.open === 'function') {
+                    window.DoctrineQcmQuestions.open();
+                } else {
+                    window.alert('Le gestionnaire de questions QCM-MAJOR n’est pas disponible. Actualisez la page.');
+                }
+            });
+            addAdminNavButton('RETEX', openAdminRetex);
+            addAdminNavButton('Signalements', openAdminSignalements);
+            addAdminNavButton('Bibliothèques', function () {
+                if (libraryGrid) libraryGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            addAdminNavButton('Propositions', function () {
+                if (courseProposalArea) courseProposalArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            panel.append(adminNav);
+            adminQueueNode = node('section', 'og-dashboard-admin-queue');
+            adminQueueNode.setAttribute('aria-label', 'Actions administrateur à traiter');
+            panel.append(adminQueueNode);
+            renderAdminQueue();
+        }
         metricsNode = node('div', 'og-dashboard-metrics');
+        if (dashboardMode === 'admin') metricsNode.id = 'ogAdminOverview';
         panel.append(metricsNode);
-        var libraryGrid = node('div', 'og-dashboard-pedagogical-libraries');
+        libraryGrid = node('div', 'og-dashboard-pedagogical-libraries');
+        if (dashboardMode === 'admin') libraryGrid.id = 'ogAdminLibraries';
         var courseSection = node('section', 'og-dashboard-library-entry');
         var courseToggle = node('button', 'og-dashboard-library-entry-toggle', 'BIBLIOTHÈQUE DES SUPPORTS OFFICIER GUIDE');
         courseToggle.type = 'button';
@@ -4289,6 +4461,7 @@
 
         panel.append(libraryGrid);
         courseProposalArea = dashboardMode === 'admin' ? node('div', 'og-dashboard-course-proposal-area') : null;
+        if (courseProposalArea) courseProposalArea.id = 'ogAdminProposals';
         if (courseProposalArea) panel.append(courseProposalArea);
         statusNode = node('p', 'og-dashboard-status');
         statusNode.setAttribute('role', 'status');
