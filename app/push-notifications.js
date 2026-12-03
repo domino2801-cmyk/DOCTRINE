@@ -187,22 +187,6 @@
         : 'Touchez le bouton pour autoriser les alertes DOCTRINE.');
     }
 
-    // Si l'appareil est déjà autorisé et possède un abonnement, on vérifie sa
-    // synchronisation côté serveur puis on masque la carte. Sinon elle reste visible.
-    if (Notification.permission === 'granted') {
-      navigator.serviceWorker.ready.then(function (registration) {
-        return registration.pushManager.getSubscription();
-      }).then(function (sub) {
-        if (!sub) return;
-        return saveSubscription(sub).then(function () {
-          hideWhenActivated();
-        });
-      }).catch(function () {
-        // En cas d'échec de vérification/synchronisation, conserver la carte
-        // pour permettre à l'utilisateur de relancer l'activation.
-      });
-    }
-
   }
   function init() {
     if (!auth() || typeof auth().jeton !== 'function') return;

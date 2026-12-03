@@ -51,6 +51,7 @@ test("l'interface permet d'activer ou désactiver les notifications sur chaque a
   assert.match(client, /Enregistrement sécurisé de l’appareil/);
   assert.match(client, /Notification\.permission === 'granted'/);
   assert.equal((client.match(/function request\(method, payload\)/g) || []).length, 1);
+  assert.equal((client.match(/pushManager\.getSubscription\(\)/g) || []).length, 1);
   assert.match(client, /function hideWhenActivated\(\)/);
   assert.match(client, /hideWhenActivated\(\);/);
   assert.match(client, /pushManager\.getSubscription\(\)/);
