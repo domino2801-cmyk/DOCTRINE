@@ -4183,31 +4183,6 @@
         var libraryGrid;
         if (dashboardMode === 'admin') {
             adminQueueValues = { attention: null, ai: null, cv: null, retex: null, signalements: null };
-            var adminNav = node('nav', 'og-dashboard-admin-nav');
-            adminNav.setAttribute('aria-label', 'Raccourcis administrateur');
-            function addAdminNavButton(label, action) {
-                var button = node('button', 'og-dashboard-admin-nav-button', label);
-                button.type = 'button';
-                button.addEventListener('click', action);
-                adminNav.append(button);
-            }
-            addAdminNavButton('Rechercher un candidat', openGuideCandidates);
-            addAdminNavButton('Questions QCM-MAJOR', function () {
-                if (window.DoctrineQcmQuestions && typeof window.DoctrineQcmQuestions.open === 'function') {
-                    window.DoctrineQcmQuestions.open();
-                } else {
-                    window.alert('Le gestionnaire de questions QCM-MAJOR n’est pas disponible. Actualisez la page.');
-                }
-            });
-            addAdminNavButton('RETEX', openAdminRetex);
-            addAdminNavButton('Signalements', openAdminSignalements);
-            addAdminNavButton('Bibliothèques', function () {
-                if (libraryGrid) libraryGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-            addAdminNavButton('Propositions', function () {
-                if (courseProposalArea) courseProposalArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-            panel.append(adminNav);
             adminQueueNode = node('section', 'og-dashboard-admin-queue');
             adminQueueNode.setAttribute('aria-label', 'Actions administrateur à traiter');
             panel.append(adminQueueNode);

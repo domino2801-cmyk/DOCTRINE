@@ -2103,7 +2103,7 @@ body.og-guide-entry-only #guideDashboardNav > button {
   .og-dashboard-ai-feedback-section { padding:9px 10px; }
 }
 
-/* Tableau administrateur : hiérarchie compacte, raccourcis et alertes sans débordement mobile. */
+/* Tableau administrateur : hiérarchie compacte et alertes sans débordement mobile. */
 #guideDashboard .og-dashboard-header.og-dashboard-admin-header {
   min-height:0;
   padding:15px 20px;
@@ -2114,34 +2114,6 @@ body.og-guide-entry-only #guideDashboardNav > button {
 }
 #guideDashboard .og-dashboard-admin-header .og-dashboard-subtitle {
   margin:7px 0 0;
-}
-.og-dashboard-admin-nav {
-  position:sticky;
-  top:0;
-  z-index:5;
-  display:flex;
-  flex-wrap:wrap;
-  gap:7px;
-  padding:10px 0;
-  border-bottom:1px solid rgba(183,207,185,.16);
-  background:#101c17;
-}
-.og-dashboard-admin-nav-button {
-  min-height:40px;
-  padding:8px 12px;
-  border:1px solid rgba(183,207,185,.25);
-  border-radius:7px;
-  background:#1b2b23;
-  color:#e8efe8;
-  font:inherit;
-  font-weight:700;
-  cursor:pointer;
-}
-.og-dashboard-admin-nav-button:hover,
-.og-dashboard-admin-nav-button:focus-visible {
-  border-color:#d8b85b;
-  outline:2px solid rgba(216,184,91,.38);
-  outline-offset:1px;
 }
 .og-dashboard-admin-queue {
   margin:15px 0 20px;
@@ -2254,8 +2226,6 @@ body.og-guide-entry-only #guideDashboardNav > button {
   #guideDashboard .og-dashboard-admin-header .og-dashboard-intro { min-width:0; }
   #guideDashboard .og-dashboard-admin-header .og-dashboard-close { align-self:start; }
   #guideDashboard .og-dashboard-admin-header .og-dashboard-subtitle { margin:6px 0 0; }
-  .og-dashboard-admin-nav { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-  .og-dashboard-admin-nav-button { min-width:0; min-height:44px; padding:7px; font-size:12px; overflow-wrap:anywhere; }
   .og-dashboard-admin-queue { margin:12px 0 16px; padding:11px; }
   .og-dashboard-admin-queue-items { gap:6px; }
   .og-dashboard-admin-queue-item { grid-template-columns:1fr; align-content:start; gap:5px; min-height:64px; padding:8px; }

@@ -464,7 +464,7 @@ test('la page principale recharge la version du tableau de bord contenant les bi
     assert.match(script, /BIBLIOTHÈQUE DES DOSSIERS D’EXERCICES ET CORRECTIONS/);
 });
 
-test('le tableau administrateur expose des priorités, raccourcis et une recherche utilisables sur mobile', () => {
+test('le tableau administrateur expose des priorités et une recherche utilisables sur mobile sans raccourcis', () => {
     assert.match(script, /og-dashboard-admin-header/);
     assert.match(script, /function renderAdminQueue\(\)/);
     assert.match(script, /Candidats à surveiller/);
@@ -473,8 +473,10 @@ test('le tableau administrateur expose des priorités, raccourcis et une recherc
     assert.match(script, /Rechercher un candidat/);
     assert.match(script, /candidateSearchInput\.addEventListener\('input'/);
     assert.match(script, /Aucune proposition reçue pour le moment/);
+    assert.doesNotMatch(script, /og-dashboard-admin-nav/);
+    assert.doesNotMatch(css, /og-dashboard-admin-nav/);
     assert.match(css, /#guideDashboard \.og-dashboard-header\.og-dashboard-admin-header\s*\{[^}]*min-height:0/s);
-    assert.match(css, /@media \(max-width:600px\)[\s\S]*?\.og-dashboard-admin-nav/);
+    assert.match(css, /@media \(max-width:600px\)[\s\S]*?\.og-dashboard-admin-queue/);
     assert.match(css, /@media \(max-width:360px\)[\s\S]*?\.og-dashboard-admin-queue-items/);
 });
 
