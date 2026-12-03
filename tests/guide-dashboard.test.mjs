@@ -455,7 +455,7 @@ test('les deux bibliothèques utilisent des cartes de largeur identique, titres 
 
 
 test('la page principale recharge la version du tableau de bord contenant les bibliothèques', () => {
-    assert.ok(html.includes('app/guide-dashboard.js?v=20261201-GUIDE-REPORT-1'));
+    assert.ok(html.includes('app/guide-dashboard.js?v=20261203-ADMIN-CHECK-TIMEOUT-1'));
     assert.ok(html.includes('pdf-lib@1.17.1/dist/pdf-lib.min.js'));
     assert.ok(html.indexOf('pdf-lib@1.17.1/dist/pdf-lib.min.js') < html.indexOf('app/guide-dashboard.js'));
     assert.ok(script.includes("await import('./bm4-official-pdf.mjs')"));
@@ -713,6 +713,21 @@ test('le rôle admin transmis par QCM-MAJOR est reconnu côté navigateur et cô
     assert.match(adminRoleSql, /auth\.jwt\(\) ->> 'role'\) = 'admin'/);
     assert.match(adminRoleSql, /auth\.jwt\(\) -> 'app_metadata' ->> 'role'\) = 'admin'/);
     assert.match(script, /api\('rpc\/doctrine_is_admin'/);
+});
+
+test('la vérification des droits admin expire et annule la requête Supabase bloquée', () => {
+    const start = script.indexOf('function adminAccess()');
+    const end = script.indexOf('function isOgCandidate()', start);
+    const adminAccess = script.slice(start, end);
+    const apiStart = script.indexOf('function api(path, options)');
+    const apiEnd = script.indexOf('function functionsApi', apiStart);
+    assert.match(adminAccess, /Promise\.race\(/);
+    assert.match(adminAccess, /setTimeout\(function \(\)/);
+    assert.match(adminAccess, /controller\.abort\(\)/);
+    assert.match(adminAccess, /options\.signal = controller\.signal/);
+    assert.match(adminAccess, /ADMIN_ACCESS_TIMEOUT/);
+    assert.match(adminAccess, /if \(error && error\.code === 'ADMIN_ACCESS_TIMEOUT'\) throw error/);
+    assert.match(script.slice(apiStart, apiEnd), /if \(options\.signal\) request\.signal = options\.signal/);
 });
 
 test('les propositions de cours OG sont affichées dans une carte indépendante sous les bibliothèques', () => {

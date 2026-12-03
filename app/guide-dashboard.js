@@ -112,11 +112,28 @@
         // Vérifier le rôle côté Supabase avec le même JWT que celui transmis
         // par QCM-MAJOR : le tableau de bord ne dépend pas d'un décodage local
         // potentiellement incomplet des claims.
-        return api('rpc/doctrine_is_admin', { method: 'POST', body: {} })
-            .then(function (allowed) { return allowed === true; })
-            .catch(function () {
-                return !!(typeof auth().estAdmin === 'function' && auth().estAdmin());
-            });
+        var controller = typeof AbortController === 'function' ? new AbortController() : null;
+        var options = { method: 'POST', body: {} };
+        if (controller) options.signal = controller.signal;
+        var timeout;
+        return Promise.race([
+            api('rpc/doctrine_is_admin', options).then(function (allowed) { return allowed === true; }),
+            new Promise(function (_, reject) {
+                timeout = setTimeout(function () {
+                    if (controller) controller.abort();
+                    var error = new Error('La vérification des droits administrateur a expiré. Vérifiez la connexion puis réessayez.');
+                    error.code = 'ADMIN_ACCESS_TIMEOUT';
+                    reject(error);
+                }, 12000);
+            })
+        ]).then(function (allowed) {
+            clearTimeout(timeout);
+            return allowed;
+        }).catch(function (error) {
+            clearTimeout(timeout);
+            if (error && error.code === 'ADMIN_ACCESS_TIMEOUT') throw error;
+            return !!(typeof auth().estAdmin === 'function' && auth().estAdmin());
+        });
     }
     function isOgCandidate(candidate) {
         var identity = candidate && candidate.candidate || {};
@@ -239,11 +256,13 @@
             var headers = { apikey: auth().key, Authorization: 'Bearer ' + token };
             if (options.body !== undefined) headers['Content-Type'] = 'application/json';
             if (options.prefer) headers.Prefer = options.prefer;
-            return fetch(auth().url.replace(/\/$/, '') + '/rest/v1/' + path, {
+            var request = {
                 method: options.method || 'GET',
                 headers: headers,
                 body: options.body === undefined ? undefined : JSON.stringify(options.body)
-            });
+            };
+            if (options.signal) request.signal = options.signal;
+            return fetch(auth().url.replace(/\/$/, '') + '/rest/v1/' + path, request);
         }).then(function (response) {
             return response.json().catch(function () { return {}; }).then(function (payload) {
                 if (!response.ok) {
