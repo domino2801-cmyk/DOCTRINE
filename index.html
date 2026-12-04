@@ -280,18 +280,6 @@
     <div class="modal-toolbar"><span>MODULE 2</span><div class="module-nav-controls" aria-label="Navigation entre les modules"><button class="module-nav-button module-nav-previous" type="button" aria-label="Module précédent" title="Module précédent" onclick="navigateModule('module1')">‹ <span>Précédent</span></button><button class="modal-return-btn" type="button" aria-label="Retour à tous les modules" title="Retour à tous les modules" onclick="closeModal('module2')">Retour</button><button class="module-nav-button module-nav-next" type="button" aria-label="Module suivant" title="Module suivant" onclick="navigateModule('module3')"><span>Suivant</span> ›</button></div></div>
     <div class="modal-content" style="max-width: 850px;">
         <h2 id="module2-title">MODULE 2 : BASE DOCUMENTAIRE & CADRE DOCTRINAL</h2>
-        <section class="ods-content" data-ods-module="2" hidden>
-            <h3>2.2. Méthodologie écrite ODS</h3>
-            <ul>
-                <li><strong>Note de synthèse :</strong> analyser la commande, extraire les faits utiles, hiérarchiser les idées et produire une réponse structurée, neutre et concise.</li>
-                <li><strong>Question associée :</strong> répondre à la problématique avec une argumentation démontrée, des références précises et une projection au niveau attendu.</li>
-                <li><strong>Contrôle final :</strong> vérifier la conformité à la consigne, la cohérence du plan, les transitions, la langue et le respect du volume demandé.</li>
-            </ul>
-            <p>Le tronc commun doctrinal du module 2.1 reste mutualisé avec le BM4.</p>
-            <div class="ods-resources" data-ods-resources="2" aria-live="polite"></div>
-            <button type="button" class="ods-complete-button" data-ods-complete="2">Valider la fin du module 2</button>
-            <p class="ods-completion-status" data-ods-completion-status="2" role="status" aria-live="polite"></p>
-        </section>
 <div class="mod-body" data-mod="2">
 
         <div style="margin-bottom: 25px;">
@@ -399,7 +387,14 @@
             </ul>
         </div>
 
-        <div>
+        <section class="ods-content" data-ods-module="2" hidden>
+            <p><strong>2.2. Référentiels Méthodologiques</strong></p>
+            <div class="ods-resources" data-ods-resources="2" aria-live="polite"></div>
+            <button type="button" class="ods-complete-button" data-ods-complete="2">Valider la fin du module 2</button>
+            <p class="ods-completion-status" data-ods-completion-status="2" role="status" aria-live="polite"></p>
+        </section>
+
+        <div data-module2-bm4-section="2.2">
             <p><strong>2.2. Référentiels Méthodologiques</strong></p>
             <ul style="list-style: none; padding-left: 0;">
                 <li style="margin-bottom: 10px;">
@@ -1298,7 +1293,7 @@ window.addEventListener('DOMContentLoaded', function () {
     if (target && target.matches('.anc-legal-disclosure')) target.open = true;
 });
 </script>
-<script src="app/multi-contest.js?v=20261204-MULTI-CONTEST-1"></script>
+<script src="app/multi-contest.js?v=20261204-MULTI-CONTEST-2"></script>
 <script src="app/ods-resources.js?v=20261204-ODS-RESOURCES-2"></script>
 <script src="app/app.js"></script>
 <script src="app/push-notifications.js?v=20261204-PUSH-AUTO-CONNECT-14" defer></script>

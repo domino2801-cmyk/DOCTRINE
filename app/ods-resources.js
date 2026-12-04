@@ -38,6 +38,41 @@
             return;
         }
 
+        if (moduleNum === 2) {
+            var methodologyList = document.createElement('ul');
+            methodologyList.style.listStyle = 'none';
+            methodologyList.style.paddingLeft = '0';
+            moduleRows.forEach(function (resource) {
+                var item = document.createElement('li');
+                item.style.marginBottom = '10px';
+                var row = document.createElement('div');
+                row.className = 'dossier-item';
+                row.style.display = 'flex';
+                row.style.justifyContent = 'space-between';
+                row.style.alignItems = 'center';
+                var title = document.createElement('span');
+                title.className = 'dossier-text';
+                title.textContent = resource.titre;
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'doc-link';
+                button.textContent = 'Ouvrir';
+                button.addEventListener('click', function () {
+                    var viewer = window.DoctrineViewer;
+                    if (!viewer || typeof viewer.openDrive !== 'function' ||
+                        !viewer.openDrive(resource.preview_url, resource.titre, String(moduleNum))) {
+                        showMessage(container, 'La visionneuse sécurisée est indisponible. Actualisez la page puis réessayez.', true);
+                    }
+                });
+                row.appendChild(title);
+                row.appendChild(button);
+                item.appendChild(row);
+                methodologyList.appendChild(item);
+            });
+            container.appendChild(methodologyList);
+            return;
+        }
+
         var groups = new Map();
         moduleRows.forEach(function (resource) {
             if (!groups.has(resource.dossier_drive)) groups.set(resource.dossier_drive, []);

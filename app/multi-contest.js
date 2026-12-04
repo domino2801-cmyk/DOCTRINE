@@ -70,6 +70,10 @@
                 moduleNumber === 7;
             child.hidden = contest === 'EMIA' || (isOds && !shared);
         });
+        if (moduleNumber === 2) {
+            var bm4Methodology = content.querySelector('[data-module2-bm4-section="2.2"]');
+            if (bm4Methodology) bm4Methodology.hidden = isOds;
+        }
         var odsContent = content.querySelector('.ods-content');
         if (odsContent) odsContent.hidden = !isOds;
     }
