@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  var authorizedConnection = null;
+
   function auth() { return window.DoctrineAuth; }
   function withTimeout(promise, milliseconds, message) {
     var timer;
@@ -47,15 +49,92 @@
       var key = config.publicKey.replace(/-/g, '+').replace(/_/g, '/');
       while (key.length % 4) key += '=';
       var appKey = Uint8Array.from(atob(key), function (ch) { return ch.charCodeAt(0); });
-      if (onStage) onStage('Création de l’abonnement dans Android…');
+      if (onStage) onStage('Création de l’abonnement sur cet appareil…');
       return withTimeout(
         registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }),
         15000,
-        'Android ne termine pas la création de l’abonnement.'
+        'Le navigateur ne termine pas la création de l’abonnement.'
       );
     }).then(function (sub) { return saveSubscription(sub, onStage); });
   }
-  function render() {
+
+  function isPushSupported() {
+    return !!(auth() && auth().jeton && 'serviceWorker' in navigator && 'PushManager' in window &&
+      'Notification' in window && window.isSecureContext);
+  }
+
+  function isAppleMobile() {
+    var userAgent = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/.test(userAgent) ||
+      navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  }
+
+  function isStandaloneApp() {
+    return navigator.standalone === true ||
+      !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  }
+
+  function getPermissionSettingsHint() {
+    var hostname = window.location.hostname;
+    if (isAppleMobile()) {
+      return 'Sur iPhone/iPad, ouvrez Réglages > Notifications, autorisez ANC/DOCTRINE, puis revenez ici.';
+    }
+    if (/Android/i.test(navigator.userAgent || '')) {
+      return 'Sur Android : Chrome > ⋮ > Paramètres > Paramètres des sites > Notifications > ' +
+        hostname + ' > Autoriser.';
+    }
+    return 'Ouvrez les paramètres du navigateur, autorisez les notifications pour ' + hostname +
+      ', puis revenez ici.';
+  }
+
+  function renderAppleMobileHint() {
+    var old = document.getElementById('doctrine-push-settings');
+    if (old) old.remove();
+
+    var panel = document.createElement('aside');
+    panel.id = 'doctrine-push-settings';
+    panel.setAttribute('aria-label', 'Notifications DOCTRINE');
+    panel.style.cssText = 'position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;width:min(340px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-sizing:border-box;padding:14px;background:linear-gradient(145deg,#24352d,#131c1b);color:#f2f5ee;border:1px solid rgba(216,184,91,.58);border-radius:12px;box-shadow:0 8px 26px #0008;font:14px/1.4 system-ui;';
+    var heading = document.createElement('strong');
+    heading.textContent = 'Notifications DOCTRINE';
+    var help = document.createElement('p');
+    help.setAttribute('role', 'status');
+    help.textContent = 'Sur iPhone/iPad, les alertes nécessitent iOS/iPadOS 16.4+ et l’application ajoutée à l’écran d’accueil. Dans Safari : Partager > Ajouter à l’écran d’accueil, puis ouvrez l’icône DOCTRINE.';
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = 'Fermer';
+    close.style.cssText = 'min-height:44px;padding:10px 14px;border:1px solid rgba(216,184,91,.7);border-radius:7px;background:#293d32;color:#f1f5ed;font:inherit;font-weight:700;touch-action:manipulation;';
+    close.addEventListener('click', function () { panel.remove(); });
+    panel.append(heading, help, close);
+    document.body.appendChild(panel);
+  }
+
+  function connectAuthorizedDevice() {
+    if (authorizedConnection) return authorizedConnection;
+    var connection = withTimeout(
+      navigator.serviceWorker.ready,
+      12000,
+      'Le service de notifications du navigateur ne démarre pas.'
+    ).then(function (registration) {
+      return withTimeout(
+        registration.pushManager.getSubscription(),
+        8000,
+        'Le navigateur ne répond pas à la vérification des notifications.'
+      ).then(function (sub) {
+        return sub ? saveSubscription(sub) : createSubscription(registration);
+      });
+    });
+    authorizedConnection = connection.then(function (result) {
+      authorizedConnection = null;
+      return result;
+    }, function (error) {
+      authorizedConnection = null;
+      throw error;
+    });
+    return authorizedConnection;
+  }
+
+  function render(initialError) {
     // Chaque carte possède son propre état : un second rendu (connexion,
     // actualisation ou reprise) ne peut plus piloter le bouton d'un autre rendu.
     var button, status, activationStarted = false;
@@ -63,8 +142,7 @@
     function hideWhenActivated() {
       if (panel && panel.parentNode) panel.remove();
     }
-    if (!auth() || !auth().jeton || !('serviceWorker' in navigator) || !('PushManager' in window) ||
-        !('Notification' in window) || !window.isSecureContext) return;
+    if (!isPushSupported()) return;
 
     var old = document.getElementById('doctrine-push-settings');
     if (old) old.remove();
@@ -72,7 +150,7 @@
     var panel = document.createElement('aside');
     panel.id = 'doctrine-push-settings';
     panel.setAttribute('aria-label', 'Notifications DOCTRINE');
-    panel.style.cssText = 'position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;width:min(340px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-sizing:border-box;padding:14px;background:#172536;color:#fff;border:1px solid #49627b;border-radius:12px;box-shadow:0 4px 18px #0004;font:14px/1.4 system-ui;pointer-events:auto;';
+    panel.style.cssText = 'position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;width:min(340px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-sizing:border-box;padding:14px;background:linear-gradient(145deg,#24352d,#131c1b);color:#f2f5ee;border:1px solid rgba(216,184,91,.58);border-radius:12px;box-shadow:0 8px 26px #0008;font:14px/1.4 system-ui;pointer-events:auto;';
     var heading = document.createElement('strong');
     heading.textContent = 'Notifications DOCTRINE';
     status = document.createElement('p');
@@ -84,7 +162,7 @@
     button.type = 'button';
     button.textContent = 'Autoriser les notifications';
     button.disabled = false;
-    button.style.cssText = 'display:block;width:100%;min-height:52px;padding:14px 16px;border:0;border-radius:7px;background:#d7e4ee;color:#172536;font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:rgba(0,0,0,.15);';
+    button.style.cssText = 'display:block;width:100%;min-height:52px;padding:14px 16px;border:1px solid rgba(216,184,91,.7);border-radius:7px;background:linear-gradient(145deg,#385640,#243c30);color:#f1f5ed;font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:rgba(216,184,91,.2);';
     panel.append(heading, status, button);
     document.body.appendChild(panel);
 
@@ -104,13 +182,13 @@
       if (event && event.preventDefault) event.preventDefault();
       if (button.disabled || activationStarted) return;
       activationStarted = true;
-      // Garde-fou global : aucune attente Android ne doit bloquer l'interface.
+      // Garde-fou global : aucun délai de notification ne doit bloquer l'interface.
       var activationWatchdog = setTimeout(function () {
         if (!activationStarted) return;
         activationStarted = false;
         button.disabled = false;
         button.textContent = 'Réessayer';
-        setStatus('Activation interrompue : Android ne répond pas. Fermez puis rouvrez le site et réessayez.');
+        setStatus('Activation interrompue : le navigateur ne répond pas. Fermez puis rouvrez le site et réessayez.');
       }, 45000);
       button.disabled = true;
       button.textContent = 'Activation…';
@@ -119,20 +197,21 @@
       // La demande de permission est déclenchée directement par le toucher utilisateur.
       (Notification.permission === 'granted'
         ? Promise.resolve('granted')
-        : withTimeout(Notification.requestPermission(), 20000, 'Chrome ne répond pas à la demande. Vérifiez l’autorisation du site puis réessayez.')).then(function (permission) {
+        : withTimeout(Notification.requestPermission(), 20000, 'Le navigateur ne répond pas à la demande. Vérifiez les autorisations du site puis réessayez.')).then(function (permission) {
         if (permission !== 'granted') {
           if (permission === 'denied') {
-            button.hidden = true;
-            setStatus('Notifications bloquées par le navigateur. Autorisez-les dans les réglages du site.');
+            button.disabled = false;
+            button.textContent = 'J’ai autorisé — vérifier';
+            setStatus(getPermissionSettingsHint());
             return null;
           }
           throw new Error('Autorisation non accordée.');
         }
-        setStatus('Démarrage du service de notifications Android…');
+        setStatus('Démarrage du service de notifications…');
         return withTimeout(navigator.serviceWorker.ready, 12000, 'Le service de notifications du navigateur ne démarre pas. Fermez puis rouvrez le site, et réessayez.').then(function (registration) {
-          setStatus('Vérification de l’abonnement sur le téléphone…');
+          setStatus('Vérification de l’abonnement sur cet appareil…');
           return withTimeout(registration.pushManager.getSubscription(), 8000,
-            'Android ne répond pas à la vérification de l’abonnement push. Fermez puis rouvrez le site.').then(function (sub) {
+            'Le navigateur ne répond pas à la vérification de l’abonnement push. Fermez puis rouvrez le site.').then(function (sub) {
             return withTimeout(sub ? saveSubscription(sub, setStatus) : createSubscription(registration, setStatus), 20000,
               'La création ou la synchronisation de l’abonnement prend trop de temps. Vérifiez le réseau et réessayez.');
           });
@@ -141,6 +220,7 @@
         if (result === null) {
           clearTimeout(activationWatchdog);
           activationStarted = false;
+          button.disabled = false;
           return;
         }
         clearTimeout(activationWatchdog);
@@ -153,19 +233,18 @@
     }
 
     if (Notification.permission === 'denied') {
-      // Chrome a mémorisé un refus : aucune API web ne peut lever ce blocage.
+      // Le navigateur a mémorisé un refus : aucune API web ne peut lever ce blocage.
       // Afficher une aide persistante et permettre de relancer immédiatement
       // l’activation après modification de l’autorisation du domaine courant.
       button.hidden = false;
       button.disabled = false;
       button.textContent = 'Débloquer les notifications';
       setStatus('Notifications bloquées pour ' + window.location.hostname +
-        '. Sur Android : Chrome > ⋮ > Paramètres > Paramètres des sites > Notifications > ' +
-        window.location.hostname + ' > Autoriser.');
+        '. ' + getPermissionSettingsHint());
       button.addEventListener('click', function () {
         var permission = Notification.permission;
         if (permission === 'granted') {
-          render();
+          connectForCurrentSession();
           return;
         }
         if (permission === 'default') {
@@ -173,27 +252,53 @@
           return;
         }
         button.textContent = 'J’ai autorisé — vérifier';
-        setStatus('Dans Chrome, ouvrez ⋮ > Paramètres > Paramètres des sites > Notifications. ' +
-          'Sélectionnez ' + window.location.hostname + ' puis choisissez « Autoriser ». ' +
-          'Revenez sur cette page et touchez « J’ai autorisé — vérifier ». ' +
-          'Si le domaine n’apparaît pas, ouvrez les paramètres du site depuis l’icône à gauche de son adresse.');
+        setStatus(getPermissionSettingsHint());
       }, false);
     } else {
       button.hidden = false;
       button.disabled = false;
       button.addEventListener('click', activateFromTap, false);
-      setStatus(Notification.permission === 'granted'
-        ? 'Touchez le bouton pour finaliser l’activation des alertes sur cet appareil.'
+      setStatus(initialError
+        ? 'Connexion automatique impossible : ' + (initialError.message || 'touchez pour réessayer.')
+        : Notification.permission === 'granted'
+          ? 'Autorisation déjà accordée. Touchez pour finaliser l’activation sur cet appareil.'
         : 'Touchez le bouton pour autoriser les alertes DOCTRINE.');
+      if (initialError) button.textContent = 'Réessayer';
     }
 
   }
+
+  function connectForCurrentSession() {
+    auth().jeton().then(function (token) {
+      if (!token) return;
+      if (!isPushSupported()) {
+        if (isAppleMobile()) renderAppleMobileHint();
+        return;
+      }
+      if (isAppleMobile() && !isStandaloneApp()) {
+        renderAppleMobileHint();
+        return;
+      }
+      if (Notification.permission !== 'granted') {
+        render();
+        return;
+      }
+      connectAuthorizedDevice().then(function () {
+        var panel = document.getElementById('doctrine-push-settings');
+        if (panel) panel.remove();
+      }).catch(function (error) {
+        console.warn('Reconnexion automatique des notifications impossible.', error);
+        render(error);
+      });
+    }).catch(function (error) {
+      console.warn('Vérification de la session notifications impossible.', error);
+    });
+  }
+
   function init() {
     if (!auth() || typeof auth().jeton !== 'function') return;
-    auth().jeton().then(function (token) { if (token) render(); }).catch(function () {});
-    document.addEventListener('doctrine:login', function () {
-      auth().jeton().then(function (token) { if (token) render(); }).catch(function () {});
-    });
+    connectForCurrentSession();
+    document.addEventListener('doctrine:login', connectForCurrentSession);
     document.addEventListener('doctrine:logout', function () {
       var panel = document.getElementById('doctrine-push-settings'); if (panel) panel.remove();
     });
