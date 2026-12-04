@@ -36,7 +36,7 @@ test('les rapports de jury ODS gardent leurs IDs et reçoivent les années deman
     assert.match(titlePatch, /1ZaVtyi6G042KdD_7_vD0gmEbBZNi_IVF' then 'Rapport du jury ODS 2025/);
     assert.match(titlePatch, /1_9yI8qvCOT6xFofyrCWRUKvf1sgTsLrh' then 'Rapport du jury ODS 2024/);
     assert.doesNotMatch(titlePatch, /Année [BCD]/);
-    assert.match(script, /function displayTitle\(resource, moduleNum\)/);
+    assert.match(script, /function displayTitle\(resource, moduleNum, container\)/);
     assert.match(script, /resource\.dossier_drive === '06 - Rapport jury'/);
     assert.match(script, /return isJuryReport \? resource\.titre : resource\.titre \+ ' \(' \+ resource\.format_fichier \+ '\)'/);
 });
@@ -53,6 +53,7 @@ test('le module 1 ODS reprend les cartes et accordéons BM4 avec ses ressources 
     assert.match(html, /class="dossier-item ods-module1-card"[\s\S]*1\.1\. Présentation et conditions d’accès/);
     assert.match(html, /data-ods-folder="01 - Présentation ODS"/);
     assert.match(html, /data-ods-folder="06 - Rapport jury"/);
+    assert.match(html, /data-ods-resources="1" data-ods-source-module="2" data-ods-folder="02 - Prépa épreuve écrites"/);
     assert.match(html, /id="ods-module1-guide"/);
     assert.match(html, /app\/ods-module1\.js\?v=/);
     assert.match(module1Script, /Points d’analyse communs aux voies COA et CTA/);

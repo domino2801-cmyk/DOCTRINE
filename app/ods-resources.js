@@ -3,6 +3,10 @@
 
     var requestId = 0;
     var containers = Array.from(document.querySelectorAll('[data-ods-resources]'));
+    var module1ExcludedDriveIds = [
+        '1utq1-TQPjo7u06JCXSUwkCOx0BUKJGwF',
+        '1bBU1tVmsDlqOytDa5cntRUmcvP1mQ2mv'
+    ];
 
     function showMessage(container, text, isError) {
         container.replaceChildren();
@@ -26,7 +30,10 @@
         });
     }
 
-    function displayTitle(resource, moduleNum) {
+    function displayTitle(resource, moduleNum, container) {
+        if (container.dataset.odsDisplayFormat === 'extension') {
+            return resource.titre + '.' + resource.format_fichier.toLowerCase();
+        }
         var isJuryReport = moduleNum === 1 &&
             resource.dossier_drive === '06 - Rapport jury' &&
             resource.titre.indexOf('Rapport du jury ODS ') === 0;
@@ -35,9 +42,11 @@
 
     function render(container, resources) {
         var moduleNum = Number(container.dataset.odsResources);
+        var sourceModuleNum = Number(container.dataset.odsSourceModule) || moduleNum;
         var moduleRows = resources.filter(function (resource) {
-            return Number(resource.module_num) === moduleNum &&
-                (!container.dataset.odsFolder || resource.dossier_drive === container.dataset.odsFolder);
+            return Number(resource.module_num) === sourceModuleNum &&
+                (!container.dataset.odsFolder || resource.dossier_drive === container.dataset.odsFolder) &&
+                !(moduleNum === 1 && module1ExcludedDriveIds.indexOf(resource.drive_id) !== -1);
         });
         container.replaceChildren();
         if (!moduleRows.length) {
@@ -62,7 +71,7 @@
                 var button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'ods-resource-button';
-                button.textContent = displayTitle(resource, moduleNum);
+                button.textContent = displayTitle(resource, moduleNum, container);
                 button.addEventListener('click', function () {
                     var viewer = window.DoctrineViewer;
                     if (!viewer || typeof viewer.openDrive !== 'function' ||
@@ -98,7 +107,7 @@
         containers.forEach(function (container) {
             showMessage(container, 'Chargement des ressources ODS…', false);
         });
-        var query = 'ressources_drive?select=module_num,dossier_drive,titre,format_fichier,preview_url,role_requis,ordre_affichage' +
+        var query = 'ressources_drive?select=module_num,dossier_drive,titre,format_fichier,drive_id,preview_url,role_requis,ordre_affichage' +
             '&concours=eq.ODS&order=module_num.asc,ordre_affichage.asc';
         api(query).then(function (resources) {
             if (current !== requestId) return;
