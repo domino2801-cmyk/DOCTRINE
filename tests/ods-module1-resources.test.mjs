@@ -50,20 +50,13 @@ class Element {
     }
 }
 
-test('le Module 1 ODS remplace les anciennes fiches par les deux méthodologies du Module 2', async () => {
+test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologies du Module 2', async () => {
     const presentation = new Element('div', {
         odsResources: '1',
         odsFolder: '01 - Présentation ODS',
         odsFolderTitle: 'Documents de présentation'
     });
-    const methodology = new Element('div', {
-        odsResources: '1',
-        odsSourceModule: '2',
-        odsFolder: '02 - Prépa épreuve écrites',
-        odsFolderTitle: 'Méthodologie des épreuves écrites',
-        odsDisplayFormat: 'extension'
-    });
-    const containers = [presentation, methodology];
+    const containers = [presentation];
     const profileText = new Element('p');
     const documentListeners = {};
     const viewerCalls = [];
@@ -151,20 +144,19 @@ test('le Module 1 ODS remplace les anciennes fiches par les deux méthodologies 
     assert.doesNotMatch(presentation.textContent, /La Fiche type État-Major/);
     assert.doesNotMatch(presentation.textContent, /La Fiche Support/);
     assert.deepEqual(
-        methodology.findAll('button').map(button => button.textContent),
-        [
-            'Méthodologie de la note de synthèse.pdf',
-            'Méthodologie de la Question Associée.pdf'
-        ]
+        presentation.findAll('button').map(button => button.textContent),
+        ['Document de campagne ODS (PDF)']
     );
+    assert.doesNotMatch(presentation.textContent, /Méthodologie de la note de synthèse|Méthodologie de la Question Associée/);
+    assert.doesNotMatch(presentation.textContent, /Les documents s’ouvrent dans la visionneuse sécurisée/);
 
-    methodology.findAll('button')[0].listeners.click();
+    presentation.findAll('button')[0].listeners.click();
     assert.deepEqual(viewerCalls[0], [
-        'https://drive.google.com/file/d/method1/view',
-        'Méthodologie de la note de synthèse',
+        'https://drive.google.com/file/d/new1/view',
+        'Document de campagne ODS',
         '1'
     ]);
 
     documentListeners['doctrine:concours']({ detail: { concours: 'BM4' } });
-    assert.equal(methodology.textContent, '');
+    assert.equal(presentation.textContent, '');
 });

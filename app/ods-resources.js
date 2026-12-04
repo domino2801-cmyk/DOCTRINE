@@ -30,10 +30,7 @@
         });
     }
 
-    function displayTitle(resource, moduleNum, container) {
-        if (container.dataset.odsDisplayFormat === 'extension') {
-            return resource.titre + '.' + resource.format_fichier.toLowerCase();
-        }
+    function displayTitle(resource, moduleNum) {
         var isJuryReport = moduleNum === 1 &&
             resource.dossier_drive === '06 - Rapport jury' &&
             resource.titre.indexOf('Rapport du jury ODS ') === 0;
@@ -42,9 +39,8 @@
 
     function render(container, resources) {
         var moduleNum = Number(container.dataset.odsResources);
-        var sourceModuleNum = Number(container.dataset.odsSourceModule) || moduleNum;
         var moduleRows = resources.filter(function (resource) {
-            return Number(resource.module_num) === sourceModuleNum &&
+            return Number(resource.module_num) === moduleNum &&
                 (!container.dataset.odsFolder || resource.dossier_drive === container.dataset.odsFolder) &&
                 !(moduleNum === 1 && module1ExcludedDriveIds.indexOf(resource.drive_id) !== -1);
         });
@@ -71,7 +67,7 @@
                 var button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'ods-resource-button';
-                button.textContent = displayTitle(resource, moduleNum, container);
+                button.textContent = displayTitle(resource, moduleNum);
                 button.addEventListener('click', function () {
                     var viewer = window.DoctrineViewer;
                     if (!viewer || typeof viewer.openDrive !== 'function' ||
@@ -85,10 +81,12 @@
             section.appendChild(list);
             container.appendChild(section);
         });
-        var help = document.createElement('p');
-        help.className = 'ods-resource-status';
-        help.textContent = 'Les documents s’ouvrent dans la visionneuse sécurisée ; le téléchargement est proposé depuis celle-ci.';
-        container.appendChild(help);
+        if (moduleNum !== 1) {
+            var help = document.createElement('p');
+            help.className = 'ods-resource-status';
+            help.textContent = 'Les documents s’ouvrent dans la visionneuse sécurisée ; le téléchargement est proposé depuis celle-ci.';
+            container.appendChild(help);
+        }
     }
 
     function load(profile) {
