@@ -29,7 +29,8 @@
     function render(container, resources) {
         var moduleNum = Number(container.dataset.odsResources);
         var moduleRows = resources.filter(function (resource) {
-            return Number(resource.module_num) === moduleNum;
+            return Number(resource.module_num) === moduleNum &&
+                (!container.dataset.odsFolder || resource.dossier_drive === container.dataset.odsFolder);
         });
         container.replaceChildren();
         if (!moduleRows.length) {
@@ -46,7 +47,7 @@
             var section = document.createElement('section');
             section.className = 'ods-resource-group';
             var heading = document.createElement('h4');
-            heading.textContent = folder;
+            heading.textContent = container.dataset.odsFolderTitle || folder;
             section.appendChild(heading);
             var list = document.createElement('ul');
             items.forEach(function (resource) {
@@ -75,6 +76,13 @@
     }
 
     function load(profile) {
+        var profileSummary = document.getElementById('ods-module1-profile');
+        if (profileSummary) {
+            profileSummary.textContent = profile && profile.concours === 'ODS'
+                ? 'Votre parcours : ' + (profile.voie || 'voie à confirmer') + ' — ' +
+                    (profile.specialite || 'spécialité à confirmer') + '.'
+                : '';
+        }
         var current = ++requestId;
         if (!profile || profile.concours !== 'ODS') {
             containers.forEach(function (container) { container.replaceChildren(); });

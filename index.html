@@ -132,15 +132,60 @@
     <div class="modal-content">
         <h2 id="module1-title">MODULE 1 : LE CADRE INSTITUTIONNEL & RETEX</h2>
         <section class="ods-content" data-ods-module="1" hidden>
-            <h3>Cadre institutionnel &amp; RETEX ODS</h3>
-            <p>Le concours des Officiers des Domaines de Spécialité valorise l’expérience des sous-officiers et militaires du rang qui souhaitent rejoindre le corps des officiers des armes (COA) ou le corps technique et administratif (CTA). La préparation articule rigueur analytique, hauteur de vue et exemplarité.</p>
-            <ol>
-                <li><strong>1.1. Présentation et conditions d’accès :</strong> consultez les textes de campagne applicables à votre voie et à votre spécialité.</li>
-                <li><strong>1.2. Rapports des jurys (2023–2026) :</strong> analysez les attentes, les critères d’évaluation et les erreurs récurrentes.</li>
-                <li><strong>1.3. Analyse par domaine :</strong> reliez les compétences détenues aux responsabilités attendues d’un officier.</li>
-                <li><strong>1.4. Rétroplanning de campagne :</strong> planifiez l’écrit, le dossier RAEP, l’oral de 50 minutes et la préparation sportive.</li>
-            </ol>
-            <div class="ods-resources" data-ods-resources="1" aria-live="polite"></div>
+            <ul class="ods-module1-list">
+                <li class="ods-module1-item">
+                    <div class="dossier-item ods-module1-card">
+                        <strong>1.1. Présentation et conditions d’accès</strong>
+                        <p>Retrouvez les textes de campagne, les modalités des voies COA et CTA, ainsi que les conseils de préparation.</p>
+                        <div class="ods-resources" data-ods-resources="1" data-ods-folder="01 - Présentation ODS" data-ods-folder-title="Documents de présentation" aria-live="polite"></div>
+                    </div>
+                </li>
+                <li class="ods-module1-item">
+                    <div class="dossier-item ods-module1-card">
+                        <strong>1.2. Rapports des jurys</strong>
+                        <p>Étudiez les rapports disponibles pour repérer les attentes du jury et les axes de progression.</p>
+                        <div class="ods-resources" data-ods-resources="1" data-ods-folder="06 - Rapport jury" data-ods-folder-title="Rapports des jurys ODS" aria-live="polite"></div>
+                    </div>
+                </li>
+                <li class="ods-module1-item">
+                    <div class="dossier-item ods-module1-card">
+                        <strong>1.3. Analyse par domaine de spécialité</strong>
+                        <p>Reliez votre expérience et vos compétences aux responsabilités attendues d’un officier dans la voie choisie.</p>
+                        <p id="ods-module1-profile" class="ods-module1-profile" aria-live="polite"></p>
+                    </div>
+                    <details class="fiche-dossier-viewer jury-accordeon ods-module1-details">
+                        <summary>Points d’analyse communs aux voies COA et CTA</summary>
+                        <ul>
+                            <li>Présentez les compétences acquises et les résultats obtenus dans vos emplois.</li>
+                            <li>Expliquez comment votre expérience peut servir le collectif et la mission d’officier.</li>
+                            <li>Illustrez votre capacité à prendre des responsabilités, décider et rendre compte.</li>
+                        </ul>
+                    </details>
+                    <details class="fiche-dossier-viewer jury-accordeon ods-module1-details">
+                        <summary>Préparer l’analyse de ma spécialité</summary>
+                        <ul>
+                            <li>Identifiez les enjeux actuels de votre domaine et les compétences requises pour les traiter.</li>
+                            <li>Appuyez votre analyse sur les textes de campagne et les rapports de jury publiés ci-dessus.</li>
+                            <li>Préparez des exemples précis reliant votre parcours à votre projet d’officier.</li>
+                        </ul>
+                    </details>
+                </li>
+                <li class="ods-module1-item">
+                    <div class="dossier-item ods-module1-card">
+                        <strong>1.4. Rétroplanning de campagne</strong>
+                        <p>Organisez votre préparation en fonction du calendrier officiel de la campagne.</p>
+                    </div>
+                    <details class="fiche-dossier-viewer jury-accordeon ods-module1-details">
+                        <summary>Afficher les étapes de préparation</summary>
+                        <ol>
+                            <li>Vérifier les conditions d’accès, la voie choisie et les échéances officielles.</li>
+                            <li>Préparer les épreuves écrites et travailler la méthodologie.</li>
+                            <li>Constituer le dossier RAEP, le CV et la lettre de motivation.</li>
+                            <li>S’entraîner à l’oral et planifier la préparation sportive.</li>
+                        </ol>
+                    </details>
+                </li>
+            </ul>
             <button type="button" class="ods-complete-button" data-ods-complete="1">Valider la fin du module 1</button>
             <p class="ods-completion-status" data-ods-completion-status="1" role="status" aria-live="polite"></p>
         </section>
@@ -1254,7 +1299,7 @@ window.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <script src="app/multi-contest.js?v=20261204-MULTI-CONTEST-1"></script>
-<script src="app/ods-resources.js?v=20261204-ODS-RESOURCES-1"></script>
+<script src="app/ods-resources.js?v=20261204-ODS-RESOURCES-2"></script>
 <script src="app/app.js"></script>
 <script src="app/push-notifications.js?v=20261204-PUSH-AUTO-CONNECT-14" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer crossorigin="anonymous"></script>

@@ -29,3 +29,13 @@ test('les ressources s’ouvrent par la visionneuse sécurisée dans les modules
     assert.match(script, /window\.DoctrineViewer[\s\S]*openDrive\(resource\.preview_url/);
     assert.match(script, /ressources_drive\?select=/);
 });
+
+test('le module 1 ODS reprend les cartes et accordéons BM4 avec ses ressources séparées', () => {
+    assert.match(html, /class="dossier-item ods-module1-card"[\s\S]*1\.1\. Présentation et conditions d’accès/);
+    assert.match(html, /data-ods-folder="01 - Présentation ODS"/);
+    assert.match(html, /data-ods-folder="06 - Rapport jury"/);
+    assert.match(html, /Points d’analyse communs aux voies COA et CTA/);
+    assert.match(html, /Afficher les étapes de préparation/);
+    assert.match(script, /resource\.dossier_drive === container\.dataset\.odsFolder/);
+    assert.match(script, /container\.dataset\.odsFolderTitle \|\| folder/);
+});
