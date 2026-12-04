@@ -600,7 +600,7 @@
         if (!drive) return;
         e.preventDefault();
         var ligne = lien.closest('.dossier-item');
-        var libelle = ligne && ligne.querySelector('label span:last-child');
+        var libelle = ligne && (ligne.querySelector('label span:last-child') || ligne.querySelector('.dossier-text'));
         var module = lien.closest('.mod-body[data-mod]');
         var url = new URL(lien.href);
         ouvrir(drive, (libelle && libelle.textContent.trim()) || lien.textContent.trim() || 'Document',

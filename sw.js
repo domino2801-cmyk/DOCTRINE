@@ -16,7 +16,7 @@ const SHELL_ASSETS = [
   new URL('./app/styles.css', self.location.href).toString(),
   new URL('./app/app.js', self.location.href).toString(),
   new URL('./app/multi-contest.js?v=20261204-MULTI-CONTEST-2', self.location.href).toString(),
-  new URL('./app/ods-resources.js?v=20261204-ODS-RESOURCES-2', self.location.href).toString(),
+  new URL('./app/ods-resources.js?v=20261204-ODS-RESOURCES-3', self.location.href).toString(),
   new URL('./app/push-notifications.js', self.location.href).toString(),
   new URL('./app/push-notifications.js?v=20261204-PUSH-AUTO-CONNECT-14', self.location.href).toString(),
   new URL('./app/guide-dashboard.css?v=20261203-ADMIN-UX-1', self.location.href).toString(),
