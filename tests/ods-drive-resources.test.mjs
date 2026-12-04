@@ -73,6 +73,7 @@ test('le module 2 ODS reprend BM4 et remplace uniquement les deux ressources du 
     const odsModule2 = html.slice(odsModule2Start, odsModule2End);
     assert.ok(odsModule2Start >= 0 && odsModule2End > odsModule2Start);
     assert.doesNotMatch(odsModule2, /Référentiels Méthodologiques|Valider la fin du module 2/);
+    assert.match(odsModule2, /id="ods-module2-methodologies-card"[\s\S]*2\.2\. Méthodologies des épreuves écrites/);
     assert.match(odsModule2, /Méthodologie de la note de synthèse\.pdf/);
     assert.match(odsModule2, /Méthodologie de la Question Associée\.pdf/);
     assert.match(odsModule2, /open\?id=1sJRc6Y-OV8L0bgQDpl2X8vG2-3oZ94IU&amp;usp=drive_copy/);
@@ -80,7 +81,6 @@ test('le module 2 ODS reprend BM4 et remplace uniquement les deux ressources du 
     assert.match(migration, /'Méthodologie de la note de synthèse'/);
     assert.match(migration, /'Méthodologie de la Question Associée'/);
     assert.match(html, /2\.1\. Les Piliers de l'Armée de Terre de Combat[\s\S]*2\.3\. Méthode de raisonnement général/);
-    assert.match(html, /data-module2-bm4-section="2\.2"/);
-    assert.match(html, /data-module2-bm4-section="2\.2"/);
+    assert.match(html, /data-module2-bm4-section="2\.2"[\s\S]*La Fiche type État-Major[\s\S]*La Fiche Support/);
     assert.match(multiContestScript, /bm4Methodology\.hidden = isOds/);
 });
