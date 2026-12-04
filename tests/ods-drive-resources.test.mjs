@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [migration, script, html, multiContestScript] = await Promise.all([
+const [migration, titlePatch, script, module1Script, html, multiContestScript] = await Promise.all([
     readFile(new URL('../supabase/ods-drive-resources.sql', import.meta.url), 'utf8'),
+    readFile(new URL('../supabase/patches/2026-12-04-ods-jury-report-titles.sql', import.meta.url), 'utf8'),
     readFile(new URL('../app/ods-resources.js', import.meta.url), 'utf8'),
+    readFile(new URL('../app/ods-module1.js', import.meta.url), 'utf8'),
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8')
 ]);
@@ -23,6 +25,22 @@ test('la table ODS applique les rôles et réserve les écritures à l’adminis
     assert.match(migration, /preview_url = 'https:\/\/drive\.google\.com\/file\/d\/' \|\| drive_id/i);
 });
 
+test('les rapports de jury ODS gardent leurs IDs et reçoivent les années demandées', () => {
+    assert.match(migration, /'Rapport du jury ODS 2023', 'PDF', '13WNI9JfxZTtZ0AE1k6uaqQQIsbEDRHXW', 6/);
+    assert.match(migration, /'Rapport du jury ODS 2025', 'PDF', '1ZaVtyi6G042KdD_7_vD0gmEbBZNi_IVF', 7/);
+    assert.match(migration, /'Rapport du jury ODS 2024', 'PDF', '1_9yI8qvCOT6xFofyrCWRUKvf1sgTsLrh', 8/);
+    assert.match(migration, /'Rapport du jury ODS 2026', 'PDF', '1ndU9gDQFI8JcTBsHR9gpZ1xY6dKx3Rgn', 9/);
+    assert.doesNotMatch(migration, /Année [BCD]/);
+    assert.match(titlePatch, /update public\.ressources_drive/);
+    assert.match(titlePatch, /update public\.doctrine_drive_resources/);
+    assert.match(titlePatch, /1ZaVtyi6G042KdD_7_vD0gmEbBZNi_IVF' then 'Rapport du jury ODS 2025/);
+    assert.match(titlePatch, /1_9yI8qvCOT6xFofyrCWRUKvf1sgTsLrh' then 'Rapport du jury ODS 2024/);
+    assert.doesNotMatch(titlePatch, /Année [BCD]/);
+    assert.match(script, /function displayTitle\(resource, moduleNum\)/);
+    assert.match(script, /resource\.dossier_drive === '06 - Rapport jury'/);
+    assert.match(script, /return isJuryReport \? resource\.titre : resource\.titre \+ ' \(' \+ resource\.format_fichier \+ '\)'/);
+});
+
 test('les ressources s’ouvrent par la visionneuse sécurisée dans les modules ODS fournis', () => {
     for (const moduleNum of [1, 5, 6]) {
         assert.ok(html.includes('data-ods-resources="' + moduleNum + '"'));
@@ -35,7 +53,11 @@ test('le module 1 ODS reprend les cartes et accordéons BM4 avec ses ressources 
     assert.match(html, /class="dossier-item ods-module1-card"[\s\S]*1\.1\. Présentation et conditions d’accès/);
     assert.match(html, /data-ods-folder="01 - Présentation ODS"/);
     assert.match(html, /data-ods-folder="06 - Rapport jury"/);
-    assert.match(html, /Points d’analyse communs aux voies COA et CTA/);
+    assert.match(html, /id="ods-module1-guide"/);
+    assert.match(html, /app\/ods-module1\.js\?v=/);
+    assert.match(module1Script, /Points d’analyse communs aux voies COA et CTA/);
+    assert.match(module1Script, /600 mots ± 15 %/);
+    assert.match(module1Script, /Fiche spécialité : /);
     assert.match(html, /Afficher les étapes de préparation/);
     assert.match(script, /resource\.dossier_drive === container\.dataset\.odsFolder/);
     assert.match(script, /container\.dataset\.odsFolderTitle \|\| folder/);

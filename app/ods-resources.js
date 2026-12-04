@@ -26,6 +26,13 @@
         });
     }
 
+    function displayTitle(resource, moduleNum) {
+        var isJuryReport = moduleNum === 1 &&
+            resource.dossier_drive === '06 - Rapport jury' &&
+            resource.titre.indexOf('Rapport du jury ODS ') === 0;
+        return isJuryReport ? resource.titre : resource.titre + ' (' + resource.format_fichier + ')';
+    }
+
     function render(container, resources) {
         var moduleNum = Number(container.dataset.odsResources);
         var moduleRows = resources.filter(function (resource) {
@@ -55,7 +62,7 @@
                 var button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'ods-resource-button';
-                button.textContent = resource.titre + ' (' + resource.format_fichier + ')';
+                button.textContent = displayTitle(resource, moduleNum);
                 button.addEventListener('click', function () {
                     var viewer = window.DoctrineViewer;
                     if (!viewer || typeof viewer.openDrive !== 'function' ||
