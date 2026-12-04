@@ -63,11 +63,6 @@ select
     'candidat',
     resource.ordre_affichage
 from (values
-    (1, '01 - Présentation ODS', 'Note d''inscription Concours ODS 2027', 'PDF', '1KF34njOOsDFRuc0KBaFRVQzLGOTQMDdL', 1),
-    (1, '01 - Présentation ODS', 'Circulaire ODS (COA - CTA) 2026', 'PDF', '1-cT8tjGjdFZa6EWRsKCu7zjc5obMdQqZ', 2),
-    (1, '01 - Présentation ODS', 'NDS Épreuves d''admissibilité ODS 2026', 'PDF', '1y7sNBP-E6tmiXxUMcQgfM7IAPrDMfTK2', 3),
-    (1, '01 - Présentation ODS', 'Présentation Focus ODS (Diaporama)', 'PPTX', '1wZVzCIhbZwHpjEoaibBkd_VenEKslA1X', 4),
-    (1, '01 - Présentation ODS', 'Conseils de préparation au concours ODS', 'DOCX', '1784I6_EHxONpKuYseoR5eHOiV1IIonNz', 5),
     (1, '06 - Rapport jury', 'Rapport du jury ODS 2023', 'PDF', '13WNI9JfxZTtZ0AE1k6uaqQQIsbEDRHXW', 6),
     (1, '06 - Rapport jury', 'Rapport du jury ODS 2025', 'PDF', '1ZaVtyi6G042KdD_7_vD0gmEbBZNi_IVF', 7),
     (1, '06 - Rapport jury', 'Rapport du jury ODS 2024', 'PDF', '1_9yI8qvCOT6xFofyrCWRUKvf1sgTsLrh', 8),

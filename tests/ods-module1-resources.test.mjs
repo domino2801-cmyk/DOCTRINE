@@ -64,6 +64,46 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
         {
             module_num: 1,
             dossier_drive: '01 - Présentation ODS',
+            titre: 'Note d’inscription Concours ODS 2027',
+            format_fichier: 'PDF',
+            drive_id: '1KF34njOOsDFRuc0KBaFRVQzLGOTQMDdL',
+            preview_url: 'https://drive.google.com/file/d/obsolete-1/view'
+        },
+        {
+            module_num: 1,
+            dossier_drive: '01 - Présentation ODS',
+            titre: 'Circulaire ODS (COA - CTA) 2026',
+            format_fichier: 'PDF',
+            drive_id: '1-cT8tjGjdFZa6EWRsKCu7zjc5obMdQqZ',
+            preview_url: 'https://drive.google.com/file/d/obsolete-2/view'
+        },
+        {
+            module_num: 1,
+            dossier_drive: '01 - Présentation ODS',
+            titre: 'NDS Épreuves d’admissibilité ODS 2026',
+            format_fichier: 'PDF',
+            drive_id: '1y7sNBP-E6tmiXxUMcQgfM7IAPrDMfTK2',
+            preview_url: 'https://drive.google.com/file/d/obsolete-3/view'
+        },
+        {
+            module_num: 1,
+            dossier_drive: '01 - Présentation ODS',
+            titre: 'Présentation Focus ODS (Diaporama)',
+            format_fichier: 'PPTX',
+            drive_id: '1wZVzCIhbZwHpjEoaibBkd_VenEKslA1X',
+            preview_url: 'https://drive.google.com/file/d/obsolete-4/view'
+        },
+        {
+            module_num: 1,
+            dossier_drive: '01 - Présentation ODS',
+            titre: 'Conseils de préparation au concours ODS',
+            format_fichier: 'DOCX',
+            drive_id: '1784I6_EHxONpKuYseoR5eHOiV1IIonNz',
+            preview_url: 'https://drive.google.com/file/d/obsolete-5/view'
+        },
+        {
+            module_num: 1,
+            dossier_drive: '01 - Présentation ODS',
             titre: 'La Fiche type État-Major',
             format_fichier: 'PDF',
             drive_id: '1utq1-TQPjo7u06JCXSUwkCOx0BUKJGwF',
@@ -141,11 +181,13 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
     await new Promise(resolve => setTimeout(resolve, 0));
 
     assert.match(presentation.textContent, /Document de campagne ODS/);
+    assert.match(presentation.textContent, /Document ODS/);
+    assert.doesNotMatch(presentation.textContent, /Note d’inscription Concours ODS|Circulaire ODS|NDS Épreuves d’admissibilité ODS|Présentation Focus ODS|Conseils de préparation au concours ODS/);
     assert.doesNotMatch(presentation.textContent, /La Fiche type État-Major/);
     assert.doesNotMatch(presentation.textContent, /La Fiche Support/);
     assert.deepEqual(
         presentation.findAll('button').map(button => button.textContent),
-        ['Document de campagne ODS (PDF)']
+        ['Document de campagne ODS (PDF)', 'Document ODS']
     );
     assert.doesNotMatch(presentation.textContent, /Méthodologie de la note de synthèse|Méthodologie de la Question Associée/);
     assert.doesNotMatch(presentation.textContent, /Les documents s’ouvrent dans la visionneuse sécurisée/);
@@ -154,6 +196,12 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
     assert.deepEqual(viewerCalls[0], [
         'https://drive.google.com/file/d/new1/view',
         'Document de campagne ODS',
+        '1'
+    ]);
+    presentation.findAll('button')[1].listeners.click();
+    assert.deepEqual(viewerCalls[1], [
+        'https://drive.google.com/file/d/1-Tk4g_heE2m8Cm_AEIa8ju3CaDnj_zLB/view',
+        'Document ODS',
         '1'
     ]);
 

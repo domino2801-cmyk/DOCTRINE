@@ -12,11 +12,20 @@ const [migration, titlePatch, script, module1Script, html, css, multiContestScri
     readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8')
 ]);
 
-test('les 17 ressources ODS reçues sont structurées par module et inscrites dans la liste blanche Drive', () => {
+test('les 12 ressources ODS restantes sont structurées par module et inscrites dans la liste blanche Drive', () => {
     const resourceRows = migration.match(/\(\s*(?:1|2|5|6), '/g) || [];
-    assert.equal(resourceRows.length, 17);
+    assert.equal(resourceRows.length, 12);
+    assert.doesNotMatch(migration, /Note d''inscription Concours ODS 2027|Circulaire ODS \(COA - CTA\) 2026|NDS Épreuves d''admissibilité ODS 2026|Présentation Focus ODS|Conseils de préparation au concours ODS/);
     assert.match(migration, /insert into public\.doctrine_drive_resources \(drive_folder_id, title\)/i);
     assert.match(migration, /on conflict \(drive_id\) do nothing/i);
+});
+
+test('le patch remplace les anciennes cartes ODS et autorise le lien unique dans la visionneuse', async () => {
+    const patch = await readFile(new URL('../supabase/patches/2026-12-04-ods-module1-document-swap.sql', import.meta.url), 'utf8');
+    assert.match(patch, /delete from public\.ressources_drive[\s\S]*concours = 'ODS'[\s\S]*module_num = 1/);
+    assert.match(patch, /1KF34njOOsDFRuc0KBaFRVQzLGOTQMDdL/);
+    assert.match(patch, /1784I6_EHxONpKuYseoR5eHOiV1IIonNz/);
+    assert.match(patch, /values \('1-Tk4g_heE2m8Cm_AEIa8ju3CaDnj_zLB', 'Document ODS', true\)/);
 });
 
 test('la table ODS applique les rôles et réserve les écritures à l’administration', () => {
@@ -39,7 +48,7 @@ test('les rapports de jury ODS gardent leurs IDs et reçoivent les années deman
     assert.doesNotMatch(titlePatch, /Année [BCD]/);
     assert.match(script, /function displayTitle\(resource, moduleNum\)/);
     assert.match(script, /resource\.dossier_drive === '06 - Rapport jury'/);
-    assert.match(script, /return isJuryReport \? resource\.titre : resource\.titre \+ ' \(' \+ resource\.format_fichier \+ '\)'/);
+    assert.match(script, /if \(isJuryReport \|\| !resource\.format_fichier\) return resource\.titre/);
 });
 
 test('les ressources s’ouvrent par la visionneuse sécurisée dans les modules ODS fournis', () => {

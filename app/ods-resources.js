@@ -7,6 +7,21 @@
         '1utq1-TQPjo7u06JCXSUwkCOx0BUKJGwF',
         '1bBU1tVmsDlqOytDa5cntRUmcvP1mQ2mv'
     ];
+    var module1ReplacedDriveIds = [
+        '1KF34njOOsDFRuc0KBaFRVQzLGOTQMDdL',
+        '1-cT8tjGjdFZa6EWRsKCu7zjc5obMdQqZ',
+        '1y7sNBP-E6tmiXxUMcQgfM7IAPrDMfTK2',
+        '1wZVzCIhbZwHpjEoaibBkd_VenEKslA1X',
+        '1784I6_EHxONpKuYseoR5eHOiV1IIonNz'
+    ];
+    var module1Replacement = {
+        module_num: 1,
+        dossier_drive: '01 - Présentation ODS',
+        titre: 'Document ODS',
+        format_fichier: '',
+        drive_id: '1-Tk4g_heE2m8Cm_AEIa8ju3CaDnj_zLB',
+        preview_url: 'https://drive.google.com/file/d/1-Tk4g_heE2m8Cm_AEIa8ju3CaDnj_zLB/view'
+    };
 
     function showMessage(container, text, isError) {
         container.replaceChildren();
@@ -34,7 +49,8 @@
         var isJuryReport = moduleNum === 1 &&
             resource.dossier_drive === '06 - Rapport jury' &&
             resource.titre.indexOf('Rapport du jury ODS ') === 0;
-        return isJuryReport ? resource.titre : resource.titre + ' (' + resource.format_fichier + ')';
+        if (isJuryReport || !resource.format_fichier) return resource.titre;
+        return resource.titre + ' (' + resource.format_fichier + ')';
     }
 
     function render(container, resources) {
@@ -42,8 +58,15 @@
         var moduleRows = resources.filter(function (resource) {
             return Number(resource.module_num) === moduleNum &&
                 (!container.dataset.odsFolder || resource.dossier_drive === container.dataset.odsFolder) &&
-                !(moduleNum === 1 && module1ExcludedDriveIds.indexOf(resource.drive_id) !== -1);
+                !(moduleNum === 1 && (
+                    module1ExcludedDriveIds.indexOf(resource.drive_id) !== -1 ||
+                    module1ReplacedDriveIds.indexOf(resource.drive_id) !== -1
+                ));
         });
+        if (moduleNum === 1 && container.dataset.odsFolder === module1Replacement.dossier_drive &&
+            !moduleRows.some(function (resource) { return resource.drive_id === module1Replacement.drive_id; })) {
+            moduleRows.push(module1Replacement);
+        }
         container.replaceChildren();
         if (!moduleRows.length) {
             showMessage(container, 'Aucune ressource ODS publiée dans ce module.', false);
