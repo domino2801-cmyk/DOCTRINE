@@ -62,7 +62,7 @@ test('le module 1 ODS reprend les cartes et accordéons BM4 avec ses ressources 
     assert.match(module1Script, /Points d’analyse communs aux voies COA et CTA/);
     assert.match(module1Script, /600 mots ± 15 %/);
     assert.match(module1Script, /Fiche spécialité : /);
-    assert.match(html, /Afficher les étapes de préparation/);
+    assert.doesNotMatch(odsModule1, /Rétroplanning de campagne|Afficher les étapes de préparation|data-ods-complete="1"|data-ods-completion-status="1"/);
     assert.match(script, /resource\.dossier_drive === container\.dataset\.odsFolder/);
     assert.match(script, /container\.dataset\.odsFolderTitle \|\| folder/);
 });
