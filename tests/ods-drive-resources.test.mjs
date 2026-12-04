@@ -82,5 +82,10 @@ test('le module 2 ODS reprend BM4 et remplace uniquement les deux ressources du 
     assert.match(migration, /'Méthodologie de la Question Associée'/);
     assert.match(html, /2\.1\. Les Piliers de l'Armée de Terre de Combat[\s\S]*2\.3\. Méthode de raisonnement général/);
     assert.match(html, /data-module2-bm4-section="2\.2"[\s\S]*La Fiche type État-Major[\s\S]*La Fiche Support/);
-    assert.match(multiContestScript, /bm4Methodology\.hidden = isOds/);
+    assert.match(multiContestScript, /markedSection\.hidden = isOds/);
+    assert.match(multiContestScript, /2\.2\. référentiels méthodologiques/);
+    assert.match(multiContestScript, /1utq1-TQPjo7u06JCXSUwkCOx0BUKJGwF/);
+    assert.match(multiContestScript, /1bBU1tVmsDlqOytDa5cntRUmcvP1mQ2mv/);
+    assert.match(multiContestScript, /new window\.MutationObserver/);
+    assert.match(multiContestScript, /window\.ANC_CONCOURS !== 'ODS'/);
 });

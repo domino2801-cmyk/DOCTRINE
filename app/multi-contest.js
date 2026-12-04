@@ -58,6 +58,59 @@
         status.hidden = !message;
     }
 
+    function updateModule2MethodologyVisibility(modal, isOds) {
+        var content = modal.querySelector('.modal-content');
+        if (!content) return;
+
+        var markedSection = content.querySelector('[data-module2-bm4-section="2.2"]');
+        if (markedSection) {
+            markedSection.hidden = isOds;
+            return;
+        }
+
+        var moduleBody = content.querySelector('.mod-body[data-mod="2"]');
+        if (!moduleBody) return;
+        var heading = Array.from(moduleBody.querySelectorAll('strong')).find(function (element) {
+            return element.textContent.trim().toLocaleLowerCase() === '2.2. référentiels méthodologiques';
+        });
+        if (!heading) return;
+
+        var driveIds = [
+            '1utq1-TQPjo7u06JCXSUwkCOx0BUKJGwF',
+            '1bBU1tVmsDlqOytDa5cntRUmcvP1mQ2mv'
+        ];
+        var section = heading.parentElement;
+        while (section && section !== moduleBody) {
+            var containsBothDocuments = driveIds.every(function (driveId) {
+                return section.querySelector('a[href*="' + driveId + '"]');
+            });
+            if (containsBothDocuments) {
+                section.hidden = isOds;
+                return;
+            }
+            section = section.parentElement;
+        }
+
+        var headingRow = heading.closest('p') || heading;
+        headingRow.hidden = isOds;
+        driveIds.forEach(function (driveId) {
+            var link = moduleBody.querySelector('a[href*="' + driveId + '"]');
+            var row = link && (link.closest('.dossier-item') || link.closest('li') || link);
+            if (row) row.hidden = isOds;
+        });
+    }
+
+    function observeModule2Content() {
+        var moduleBody = document.querySelector('#modal-module2 .mod-body[data-mod="2"]');
+        if (!moduleBody || !window.MutationObserver) return;
+
+        new window.MutationObserver(function () {
+            if (window.ANC_CONCOURS !== 'ODS') return;
+            var modal = document.getElementById('modal-module2');
+            if (modal) updateModule2MethodologyVisibility(modal, true);
+        }).observe(moduleBody, { childList: true, subtree: true });
+    }
+
     function toggleBm4Children(modal, contest) {
         var content = modal.querySelector('.modal-content');
         if (!content) return;
@@ -71,8 +124,7 @@
             child.hidden = contest === 'EMIA' || (isOds && !shared);
         });
         if (moduleNumber === 2) {
-            var bm4Methodology = content.querySelector('[data-module2-bm4-section="2.2"]');
-            if (bm4Methodology) bm4Methodology.hidden = isOds;
+            updateModule2MethodologyVisibility(modal, isOds);
         }
         var odsContent = content.querySelector('.ods-content');
         if (odsContent) odsContent.hidden = !isOds;
@@ -332,5 +384,6 @@
         document.body.dataset.concours = 'BM4';
         setStatus('');
     });
+    observeModule2Content();
     if (window.DoctrineAuth && window.DoctrineAuth.email()) loadProfile();
 })();
