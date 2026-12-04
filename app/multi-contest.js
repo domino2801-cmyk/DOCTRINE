@@ -58,45 +58,50 @@
         status.hidden = !message;
     }
 
+    function setBm4MethodologyHidden(element, isOds) {
+        element.hidden = isOds;
+        element.classList.toggle('ods-bm4-methodology-hidden', isOds);
+    }
+
     function updateModule2MethodologyVisibility(modal, isOds) {
         var content = modal.querySelector('.modal-content');
         if (!content) return;
 
         var markedSection = content.querySelector('[data-module2-bm4-section="2.2"]');
         if (markedSection) {
-            markedSection.hidden = isOds;
+            setBm4MethodologyHidden(markedSection, isOds);
             return;
         }
 
         var moduleBody = content.querySelector('.mod-body[data-mod="2"]');
         if (!moduleBody) return;
-        var heading = Array.from(moduleBody.querySelectorAll('strong')).find(function (element) {
-            return element.textContent.trim().toLocaleLowerCase() === '2.2. référentiels méthodologiques';
-        });
-        if (!heading) return;
-
         var driveIds = [
             '1utq1-TQPjo7u06JCXSUwkCOx0BUKJGwF',
             '1bBU1tVmsDlqOytDa5cntRUmcvP1mQ2mv'
         ];
-        var section = heading.parentElement;
-        while (section && section !== moduleBody) {
-            var containsBothDocuments = driveIds.every(function (driveId) {
-                return section.querySelector('a[href*="' + driveId + '"]');
-            });
-            if (containsBothDocuments) {
-                section.hidden = isOds;
-                return;
+        var heading = Array.from(moduleBody.querySelectorAll('strong, b, h1, h2, h3, h4, h5, h6, p')).find(function (element) {
+            return element.textContent.trim().replace(/\s+/g, ' ').toLocaleLowerCase() === '2.2. référentiels méthodologiques';
+        });
+        if (heading) {
+            var section = heading.parentElement;
+            while (section && section !== moduleBody) {
+                var containsBothDocuments = driveIds.every(function (driveId) {
+                    return section.querySelector('a[href*="' + driveId + '"]');
+                });
+                if (containsBothDocuments) {
+                    setBm4MethodologyHidden(section, isOds);
+                    return;
+                }
+                section = section.parentElement;
             }
-            section = section.parentElement;
+            var headingRow = heading.closest('p, h1, h2, h3, h4, h5, h6') || heading;
+            setBm4MethodologyHidden(headingRow, isOds);
         }
 
-        var headingRow = heading.closest('p') || heading;
-        headingRow.hidden = isOds;
         driveIds.forEach(function (driveId) {
             var link = moduleBody.querySelector('a[href*="' + driveId + '"]');
             var row = link && (link.closest('.dossier-item') || link.closest('li') || link);
-            if (row) row.hidden = isOds;
+            if (row) setBm4MethodologyHidden(row, isOds);
         });
     }
 

@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [migration, titlePatch, script, module1Script, html, multiContestScript] = await Promise.all([
+const [migration, titlePatch, script, module1Script, html, css, multiContestScript] = await Promise.all([
     readFile(new URL('../supabase/ods-drive-resources.sql', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/patches/2026-12-04-ods-jury-report-titles.sql', import.meta.url), 'utf8'),
     readFile(new URL('../app/ods-resources.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/ods-module1.js', import.meta.url), 'utf8'),
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../app/styles.css', import.meta.url), 'utf8'),
     readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8')
 ]);
 
@@ -82,10 +83,12 @@ test('le module 2 ODS reprend BM4 et remplace uniquement les deux ressources du 
     assert.match(migration, /'Méthodologie de la Question Associée'/);
     assert.match(html, /2\.1\. Les Piliers de l'Armée de Terre de Combat[\s\S]*2\.3\. Méthode de raisonnement général/);
     assert.match(html, /data-module2-bm4-section="2\.2"[\s\S]*La Fiche type État-Major[\s\S]*La Fiche Support/);
-    assert.match(multiContestScript, /markedSection\.hidden = isOds/);
+    assert.match(multiContestScript, /setBm4MethodologyHidden\(markedSection, isOds\)/);
     assert.match(multiContestScript, /2\.2\. référentiels méthodologiques/);
     assert.match(multiContestScript, /1utq1-TQPjo7u06JCXSUwkCOx0BUKJGwF/);
     assert.match(multiContestScript, /1bBU1tVmsDlqOytDa5cntRUmcvP1mQ2mv/);
+    assert.match(multiContestScript, /setBm4MethodologyHidden\(row, isOds\)/);
     assert.match(multiContestScript, /new window\.MutationObserver/);
     assert.match(multiContestScript, /window\.ANC_CONCOURS !== 'ODS'/);
+    assert.match(css, /body\[data-concours="ODS"\] #modal-module2 \.ods-bm4-methodology-hidden\[hidden\]\s*\{\s*display:\s*none !important;/);
 });

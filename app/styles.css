@@ -1785,6 +1785,10 @@ background-color: #0056b3; /* Effet de survol sur le bouton */
         list-style: none;
     }
 
+    body[data-concours="ODS"] #modal-module2 .ods-bm4-methodology-hidden[hidden] {
+        display: none !important;
+    }
+
     .modal-content .ods-module1-card p {
         margin: 8px 0 0;
         color: #d2ddd4;
