@@ -46,9 +46,8 @@ test('le module 2 ODS reprend BM4 et remplace uniquement les deux ressources du 
     const odsModule2End = html.indexOf('</section>', odsModule2Start);
     const odsModule2 = html.slice(odsModule2Start, odsModule2End);
     assert.ok(odsModule2Start >= 0 && odsModule2End > odsModule2Start);
-    assert.match(odsModule2, /2\.2\. Référentiels Méthodologiques/);
     assert.match(odsModule2, /data-ods-resources="2"/);
-    assert.doesNotMatch(odsModule2, /Fiche type État-Major|Fiche Support/);
+    assert.doesNotMatch(odsModule2, /Référentiels Méthodologiques|Valider la fin du module 2/);
     assert.match(migration, /'Méthodologie de la note de synthèse'/);
     assert.match(migration, /'Méthodologie de la Question Associée'/);
     assert.match(html, /2\.1\. Les Piliers de l'Armée de Terre de Combat[\s\S]*2\.3\. Méthode de raisonnement général/);
