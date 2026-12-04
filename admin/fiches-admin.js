@@ -9,8 +9,10 @@
     var TAILLE_PAGE = 1000;
 
     var dialogue, titre, sousTitre, corps, etat, actions, mode = null;
-    var signalements = [], synthese = null;
+    var signalements = [], synthese = null, retexRows = [];
     var filtreStatut = 'pending';
+    var filtreRetexConcours = '';
+    var filtreRetexEcole = '';
 
     function auth() { return window.DoctrineAuth; }
 
@@ -362,9 +364,10 @@
         actions.replaceChildren(bouton('Exporter en PDF', exporterPdf), bouton('Actualiser', chargerRetex), bouton('Fermer', fermer));
         corps.replaceChildren();
         etat.textContent = 'Chargement des RETEX…';
-        api('doctrine_retex?select=candidate_email,specialty,modules,navigation,design,resources,viewer,used_report,recommendation,comment,created_at' +
+        api('doctrine_retex?select=candidate_email,concours,voie,specialty,ecole,modules,navigation,design,resources,viewer,used_report,recommendation,comment,created_at' +
             '&order=created_at.desc&limit=' + TAILLE_PAGE).then(function (lignes) {
-            afficherRetex(Array.isArray(lignes) ? lignes : []);
+            retexRows = Array.isArray(lignes) ? lignes : [];
+            afficherRetex(retexRows);
         }).catch(function (err) {
             etat.textContent = messageErreur(err);
         });
@@ -415,21 +418,60 @@
 
     function afficherRetex(lignes) {
         if (mode !== 'retex') return;
+        synthese = null;
         corps.replaceChildren();
+        var filtres = el('div', 'adm-fiches-filters');
+        var concoursLabel = el('label', '', 'Concours');
+        var concours = document.createElement('select');
+        concours.add(new Option('Tous les concours', ''));
+        [['BM4', 'BM4'], ['ODS', 'ODS'], ['EMIA', 'EMIA']].forEach(function (option) {
+            concours.add(new Option(option[1], option[0]));
+        });
+        concours.value = filtreRetexConcours;
+        concoursLabel.appendChild(concours);
+        var schoolLabel = el('label', '', 'École d’affectation');
+        var school = document.createElement('input');
+        school.type = 'search';
+        school.maxLength = 120;
+        school.placeholder = 'Toutes les écoles';
+        school.value = filtreRetexEcole;
+        schoolLabel.appendChild(school);
+        filtres.append(concoursLabel, schoolLabel);
+        corps.appendChild(filtres);
+        concours.addEventListener('change', function () {
+            filtreRetexConcours = concours.value;
+            afficherRetex(retexRows);
+        });
+        school.addEventListener('change', function () {
+            filtreRetexEcole = school.value;
+            afficherRetex(retexRows);
+        });
+
+        lignes = lignes.filter(function (row) {
+            return (!filtreRetexConcours || row.concours === filtreRetexConcours) &&
+                (!filtreRetexEcole || String(row.ecole || '').toLocaleLowerCase('fr').includes(
+                    filtreRetexEcole.toLocaleLowerCase('fr')
+                ));
+        });
         if (!lignes.length) {
-            etat.textContent = 'Aucun RETEX reçu pour le moment.';
+            etat.textContent = retexRows.length
+                ? 'Aucun RETEX ne correspond aux filtres sélectionnés.'
+                : 'Aucun RETEX reçu pour le moment.';
             return;
         }
         etat.textContent = '';
         var dates = lignes.map(function (l) { return new Date(l.created_at); }).filter(function (d) { return !isNaN(d.getTime()); });
         var debut = new Date(Math.min.apply(null, dates));
         var fin = new Date(Math.max.apply(null, dates));
-        titre.textContent = 'RETEX DOCTRINE – Synthèse pour le commandement';
+        titre.textContent = 'RETEX DOCTRINE – Synthèse multi-concours';
         sousTitre.textContent = lignes.length + ' retour(s) analysé(s) – édité le ' + formaterJour(new Date()) +
             ' – période du ' + formaterJour(debut) + ' au ' + formaterJour(fin) + '.';
 
         var cartes = [
-            ['Spécialité BM4', compter(lignes, function (l) { return l.specialty || 'Non renseignée'; })],
+            ['Concours / voie / spécialité', compter(lignes, function (l) {
+                return [l.concours, l.voie, l.specialty].filter(Boolean).join(' · ') || 'Non renseigné';
+            })],
+            ['École d’affectation', compter(lignes, function (l) { return l.ecole || 'Non renseignée'; })],
             ['Modules les plus consultés', compter(lignes, function (l) { return l.modules || []; })],
             ['Navigation dans l’application', compter(lignes, function (l) { return l.navigation; })],
             ['Design visuel', compter(lignes, function (l) { return l.design; })],

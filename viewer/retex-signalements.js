@@ -55,6 +55,8 @@
     var retexEmail = document.getElementById('retexEmail');
     var retexSpecialty = document.getElementById('retexSpecialty');
     var specialtyValue = '';
+    var concoursValue = 'BM4';
+    var voieValue = null;
     var requestId = 0;
 
     var retexCard = document.getElementById('retexCard');
@@ -106,15 +108,21 @@
         var current = ++requestId;
         retexEmail.textContent = auth.email() || 'Non renseigné';
         specialtyValue = '';
+        concoursValue = 'BM4';
+        voieValue = null;
         retexSpecialty.textContent = 'Non renseignée';
         unlockRetex();
         setStatus(retexStatus, '', true);
 
-        auth.specialite().then(function (value) {
+        auth.profil().then(function (profile) {
             if (current !== requestId) return;
-            specialtyValue = value || '';
-            retexSpecialty.textContent = specialtyValue || 'Non renseignée';
-        }).catch(function () {});
+            specialtyValue = profile.specialite || '';
+            concoursValue = profile.concours || 'BM4';
+            voieValue = profile.voie || null;
+            retexSpecialty.textContent = [concoursValue, voieValue, specialtyValue].filter(Boolean).join(' · ') || 'Non renseignée';
+        }).catch(function (error) {
+            console.error('Chargement du profil RETEX impossible.', error);
+        });
 
         auth.jeton().then(function (token) {
             if (!token) return;
@@ -147,6 +155,9 @@
         );
         var row = {
             specialty: specialtyValue || null,
+            concours: concoursValue,
+            voie: voieValue,
+            ecole: document.getElementById('retexSchool').value.trim() || null,
             modules: modules,
             navigation: checked(retexForm, 'retex-navigation'),
             design: checked(retexForm, 'retex-design'),
@@ -232,6 +243,9 @@
     document.addEventListener('doctrine:login', refreshRetexProfile);
     document.addEventListener('doctrine:logout', function () {
         requestId++;
+        specialtyValue = '';
+        concoursValue = 'BM4';
+        voieValue = null;
         retexForm.reset();
         signalementForm.reset();
         sigCount.textContent = '0';

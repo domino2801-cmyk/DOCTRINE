@@ -1,0 +1,332 @@
+(function () {
+    'use strict';
+
+    var labels = {
+        BM4: {
+            brand: 'ANC / RÉSEAU OPÉRATIONNEL / BM4 — ÉDITION 2027',
+            title: 'Corpus de Préparation au BM4 - Édition 2027',
+            modules: [
+                'Mod. 1 : Institutionnel', 'Mod. 2 : Doctrine', 'Mod. 3 : Rédaction',
+                'Mod. 4 : Corrections', 'Mod. 5 : QCM', 'Mod. 6 : Admission',
+                'Mod. 7 : Retex et Signalements'
+            ]
+        },
+        ODS: {
+            brand: 'ANC / RÉSEAU OPÉRATIONNEL / CONCOURS ODS (COA - CTA) — ÉDITION 2027',
+            title: 'Concours ODS COA / CTA — ANC, édition 2027',
+            modules: [
+                'Mod. 1 : Institutionnel ODS', 'Mod. 2 : Doctrine & méthode',
+                'Mod. 3 : Écrits ODS', 'Mod. 4 : Copies & corrections',
+                'Mod. 5 : Dossier RAEP', 'Mod. 6 : Oral & sport',
+                'Mod. 7 : RETEX'
+            ]
+        }
+    };
+
+    var headings = {
+        BM4: [
+            'MODULE 1 : LE CADRE INSTITUTIONNEL & RETEX',
+            'MODULE 2 : BASE DOCUMENTAIRE & CADRE DOCTRINAL',
+            'MODULE 3 : EXERCICES DE RÉDACTION',
+            "MODULE 4 : PROPOSITIONS DE CORRECTION (L'ANALYSE)",
+            'MODULE 5 : ENTRAÎNEMENT INTENSIF AU QCM DOCTRINAL',
+            "MODULE 6 : PRÉPARATION À L'ADMISSION (L'ORAL & SPORT)",
+            'MODULE 7 : RETEX ET SIGNALEMENTS'
+        ],
+        ODS: [
+            'MODULE 1 : CADRE INSTITUTIONNEL & RETEX ODS',
+            'MODULE 2 : BASE DOCUMENTAIRE & MÉTHODOLOGIE ODS',
+            'MODULE 3 : EXERCICES ÉCRITS ODS',
+            'MODULE 4 : CORRIGÉS & DÉPÔT DES COPIES',
+            'MODULE 5 : DOSSIER RAEP, CV & LETTRE DE MOTIVATION',
+            'MODULE 6 : ADMISSION — ORAL 50 MIN & SPORT CCPG',
+            'MODULE 7 : RETEX & SIGNALEMENTS'
+        ]
+    };
+
+    function setStatus(message) {
+        var status = document.getElementById('contestProfileStatus');
+        if (!status) {
+            status = document.createElement('p');
+            status.id = 'contestProfileStatus';
+            status.className = 'status-chip';
+            status.setAttribute('role', 'status');
+            status.setAttribute('aria-live', 'polite');
+            document.querySelector('.app-utility-bar')?.appendChild(status);
+        }
+        status.textContent = message;
+        status.hidden = !message;
+    }
+
+    function toggleBm4Children(modal, contest) {
+        var content = modal.querySelector('.modal-content');
+        if (!content) return;
+        var moduleNumber = Number(modal.id.match(/module(\d+)/)?.[1]);
+        var isOds = contest === 'ODS';
+        Array.from(content.children).forEach(function (child) {
+            var shared = child.matches('h2, .ods-content') ||
+                (moduleNumber === 1 && child.id === 'candidateGuideCodeCard') ||
+                (moduleNumber === 2 && child.matches('.mod-body')) ||
+                moduleNumber === 7;
+            child.hidden = contest === 'EMIA' || (isOds && !shared);
+        });
+        var odsContent = content.querySelector('.ods-content');
+        if (odsContent) odsContent.hidden = !isOds;
+    }
+
+    function updateProgress(profile, isOds) {
+        var dashboard = document.querySelector('.study-dashboard');
+        if (!dashboard) return;
+        if (!isOds) {
+            dashboard.hidden = profile.concours === 'EMIA';
+            return;
+        }
+        dashboard.hidden = false;
+        var label = dashboard.querySelector('.study-progress-label');
+        var text = document.getElementById('overallProgressText');
+        var bar = document.getElementById('overallProgress');
+        if (label) label.textContent = 'Modules ODS validés';
+        if (text) text.textContent = 'Chargement de votre progression ODS…';
+        if (bar) {
+            bar.max = 7;
+            bar.value = 0;
+        }
+
+        var auth = window.DoctrineAuth;
+        auth.jeton().then(function (token) {
+            if (!token) throw new Error('Session authentifiée indisponible.');
+            var query = 'doctrine_progress_events?select=module_id&event_type=eq.module_completed' +
+                '&concours=eq.ODS&module_id=in.(1,2,3,4,5,6,7)';
+            return fetch(auth.url.replace(/\/$/, '') + '/rest/v1/' + query, {
+                headers: { apikey: auth.key, Authorization: 'Bearer ' + token }
+            }).then(function (response) {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            });
+        }).then(function (rows) {
+            var completed = new Set(rows.map(function (row) { return String(row.module_id); })).size;
+            if (bar) bar.value = completed;
+            if (text) text.textContent = completed + ' / 7 modules ODS validés';
+        }).catch(function (error) {
+            console.error('Chargement de la progression ODS impossible.', error);
+            if (text) text.textContent = 'Progression ODS indisponible. Réessayez après avoir vérifié votre connexion.';
+        });
+    }
+
+    function applyProfile(profile) {
+        var contest = profile && profile.concours;
+        if (!['BM4', 'ODS', 'EMIA'].includes(contest)) {
+            throw new Error('Le profil ne contient pas un concours ANC valide.');
+        }
+        window.ANC_CONCOURS = contest;
+        window.ANC_VOIE = profile.voie || null;
+        window.ANC_PROFILE = profile;
+        document.body.dataset.concours = contest;
+
+        var isOds = contest === 'ODS';
+        var isEmia = contest === 'EMIA';
+        var corpus = document.getElementById('corpusPreface');
+        var odsPreface = document.getElementById('odsPreface');
+        var emiaPending = document.getElementById('emiaPending');
+        if (corpus) corpus.hidden = isOds || isEmia;
+        if (odsPreface) odsPreface.hidden = !isOds;
+        if (emiaPending) emiaPending.hidden = !isEmia;
+        document.querySelector('nav[aria-label="Modules de préparation"]')?.toggleAttribute('hidden', isEmia);
+
+        var content = labels[contest] || labels.BM4;
+        var kicker = document.querySelector('.brand-kicker');
+        if (kicker) kicker.textContent = content.brand;
+        document.title = content.title;
+        content.modules.forEach(function (label, index) {
+            var button = document.getElementById('btn-mod' + (index + 1));
+            if (button) button.textContent = label;
+            var heading = document.getElementById('module' + (index + 1) + '-title');
+            if (heading) heading.textContent = (headings[contest] || headings.BM4)[index];
+        });
+
+        document.querySelectorAll('#modal-module1, #modal-module2, #modal-module3, #modal-module4, #modal-module5, #modal-module6, #modal-module7')
+            .forEach(function (modal) { toggleBm4Children(modal, contest); });
+        if (typeof window.bm4UpdateModuleLocks === 'function') window.bm4UpdateModuleLocks();
+        var module1Validation = document.getElementById('chkModule1Valid');
+        if (module1Validation) module1Validation.closest('div').hidden = isOds || isEmia;
+        var module3Notice = document.getElementById('odsWritingDraft');
+        if (module3Notice && module3Notice.dataset.wordCounterBound !== 'true') {
+            module3Notice.dataset.wordCounterBound = 'true';
+            module3Notice.addEventListener('input', function () {
+                var count = module3Notice.value.trim().match(/\S+/g)?.length || 0;
+                var output = document.getElementById('odsWordCount');
+                if (output) output.textContent = count + (count === 1 ? ' mot' : ' mots');
+            });
+        }
+        updateProgress(profile, isOds);
+        document.dispatchEvent(new CustomEvent('doctrine:concours', { detail: profile }));
+    }
+
+    function loadProfile() {
+        var auth = window.DoctrineAuth;
+        if (!auth || typeof auth.profil !== 'function' || !auth.email()) return;
+        setStatus('Chargement du concours associé à votre profil…');
+        auth.profil().then(function (profile) {
+            applyProfile(profile);
+            setStatus('');
+        }).catch(function (error) {
+            console.error('Lecture du concours candidat impossible.', error);
+            setStatus('Impossible de charger votre concours. Reconnectez-vous après vérification de la migration multi-concours.');
+        });
+    }
+
+    function uploadSubmission(form) {
+        var status = form.querySelector('.ods-submission-status');
+        var submit = form.querySelector('[type="submit"]');
+        var file = form.elements.namedItem('file').files[0];
+        var type = form.elements.namedItem('type_document').value;
+        var dossierRef = form.elements.namedItem('dossier_ref').value.trim();
+        var extension = file && file.name.match(/\.(pdf|docx?)$/i)?.[1].toLowerCase();
+        var mime = extension === 'pdf' ? 'application/pdf' :
+            extension === 'doc' ? 'application/msword' :
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        if (!file || !extension || !file.size || file.size > 20 * 1024 * 1024) {
+            status.textContent = 'Sélectionnez un PDF, DOC ou DOCX non vide de 20 Mo maximum.';
+            return;
+        }
+        if (!window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') {
+            status.textContent = 'Le profil ODS n’est pas chargé. Reconnectez-vous puis réessayez.';
+            return;
+        }
+        if (!window.crypto || typeof window.crypto.randomUUID !== 'function') {
+            status.textContent = 'Le navigateur ne permet pas de générer un identifiant sécurisé pour le dépôt.';
+            return;
+        }
+        submit.disabled = true;
+        status.textContent = 'Transmission sécurisée en cours…';
+        var auth = window.DoctrineAuth;
+        var filePath = window.ANC_PROFILE.user_id + '/' + crypto.randomUUID() + '.' + extension;
+        var baseUrl = auth.url.replace(/\/$/, '');
+        var token;
+        var uploaded = false;
+        auth.jeton().then(function (value) {
+            if (!value) throw new Error('Session expirée : reconnectez-vous puis réessayez.');
+            token = value;
+            return fetch(baseUrl + '/storage/v1/object/anc-submissions/' +
+                encodeURIComponent(window.ANC_PROFILE.user_id) + '/' + encodeURIComponent(filePath.split('/')[1]), {
+                method: 'POST',
+                headers: {
+                    apikey: auth.key,
+                    Authorization: 'Bearer ' + token,
+                    'Content-Type': mime,
+                    'x-upsert': 'false'
+                },
+                body: file
+            });
+        }).then(function (response) {
+            if (!response.ok) {
+                return response.text().then(function (detail) {
+                    throw new Error('Téléversement refusé (HTTP ' + response.status + '). ' + detail.slice(0, 180));
+                });
+            }
+            uploaded = true;
+            return fetch(baseUrl + '/rest/v1/doctrine_submissions', {
+                method: 'POST',
+                headers: {
+                    apikey: auth.key,
+                    Authorization: 'Bearer ' + token,
+                    'Content-Type': 'application/json',
+                    Prefer: 'return=minimal'
+                },
+                body: JSON.stringify({
+                    user_id: window.ANC_PROFILE.user_id,
+                    concours: 'ODS',
+                    voie: window.ANC_PROFILE.voie,
+                    specialite: window.ANC_PROFILE.specialite,
+                    type_document: type,
+                    dossier_ref: dossierRef || null,
+                    file_path: filePath
+                })
+            });
+        }).then(function (response) {
+            if (!response.ok) {
+                return response.text().then(function (detail) {
+                    throw new Error('Fichier transmis mais enregistrement de suivi refusé (HTTP ' +
+                        response.status + '). ' + detail.slice(0, 180));
+                });
+            }
+            form.reset();
+            status.textContent = 'Document transmis en toute sécurité à votre Officier Guide.';
+        }).catch(function (error) {
+            console.error('Dépôt de document ODS impossible.', error);
+            if (uploaded && token) {
+                fetch(baseUrl + '/storage/v1/object/anc-submissions/' +
+                    encodeURIComponent(window.ANC_PROFILE.user_id) + '/' + encodeURIComponent(filePath.split('/')[1]), {
+                    method: 'DELETE',
+                    headers: { apikey: auth.key, Authorization: 'Bearer ' + token }
+                }).then(function (response) {
+                    if (!response.ok) console.error('Nettoyage du fichier ODS incomplet.', response.status);
+                }).catch(function (cleanupError) {
+                    console.error('Nettoyage du fichier ODS impossible.', cleanupError);
+                });
+            }
+            status.textContent = error.message || 'Dépôt impossible. Réessayez.';
+        }).finally(function () {
+            submit.disabled = false;
+        });
+    }
+
+    function bindModuleCompletionButtons() {
+        document.querySelectorAll('[data-ods-complete]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var moduleId = button.dataset.odsComplete;
+                var status = document.querySelector('[data-ods-completion-status="' + moduleId + '"]');
+                var auth = window.DoctrineAuth;
+                if (!window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') {
+                    if (status) status.textContent = 'Profil ODS indisponible. Reconnectez-vous puis réessayez.';
+                    return;
+                }
+                button.disabled = true;
+                if (status) status.textContent = 'Enregistrement de la validation…';
+                auth.jeton().then(function (token) {
+                    if (!token) throw new Error('Session expirée : reconnectez-vous puis réessayez.');
+                    return fetch(auth.url.replace(/\/$/, '') + '/rest/v1/doctrine_progress_events', {
+                        method: 'POST',
+                        headers: {
+                            apikey: auth.key,
+                            Authorization: 'Bearer ' + token,
+                            'Content-Type': 'application/json',
+                            Prefer: 'return=minimal'
+                        },
+                        body: JSON.stringify({
+                            event_type: 'module_completed',
+                            module_id: moduleId,
+                            concours: 'ODS',
+                            voie: window.ANC_PROFILE.voie
+                        })
+                    });
+                }).then(function (response) {
+                    if (!response.ok) throw new Error('Validation non synchronisée (HTTP ' + response.status + ').');
+                    if (status) status.textContent = 'Module ' + moduleId + ' validé et synchronisé.';
+                    updateProgress(window.ANC_PROFILE, true);
+                }).catch(function (error) {
+                    console.error('Validation du module ODS impossible.', error);
+                    if (status) status.textContent = error.message || 'Validation impossible. Réessayez.';
+                    button.disabled = false;
+                });
+            });
+        });
+    }
+
+    document.querySelectorAll('[data-document-submission]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            uploadSubmission(form);
+        });
+    });
+    bindModuleCompletionButtons();
+    document.addEventListener('doctrine:login', loadProfile);
+    document.addEventListener('doctrine:logout', function () {
+        window.ANC_PROFILE = null;
+        window.ANC_CONCOURS = 'BM4';
+        window.ANC_VOIE = null;
+        document.body.dataset.concours = 'BM4';
+        setStatus('');
+    });
+    if (window.DoctrineAuth && window.DoctrineAuth.email()) loadProfile();
+})();

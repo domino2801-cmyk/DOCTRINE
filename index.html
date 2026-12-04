@@ -52,7 +52,7 @@
 
     </header>
 
-    <nav aria-label="Modules de préparation BM4">
+    <nav aria-label="Modules de préparation">
         <ul>
             <li><button id="btn-mod1" type="button" aria-haspopup="dialog" aria-controls="modal-module1" aria-expanded="false" onclick="openModal('module1')">Mod. 1 : Institutionnel</button></li>
             <li><button id="btn-mod2" type="button" aria-haspopup="dialog" aria-controls="modal-module2" aria-expanded="false" onclick="openModal('module2')">Mod. 2 : Doctrine</button></li>
@@ -61,7 +61,7 @@
             <li><button id="btn-mod5" type="button" aria-haspopup="dialog" aria-controls="modal-module5" aria-expanded="false" onclick="openModal('module5')">Mod. 5 : QCM</button></li>
             <li><button id="btn-mod6" type="button" aria-haspopup="dialog" aria-controls="modal-module6" aria-expanded="false" onclick="openModal('module6')">Mod. 6 : Admission</button></li>
             <li><button id="btn-mod7" type="button" aria-haspopup="dialog" aria-controls="modal-module7" aria-expanded="false" onclick="openModal('module7')">Mod. 7 : Retex et Signalements</button></li>
-            <li id="guideModule8Nav" hidden><button id="btn-mod8" type="button" aria-haspopup="dialog" aria-controls="modal-module8" aria-expanded="false" onclick="openModal('module8')">Mod. 8 : Officier guide</button></li>
+            <li id="guideModule8Nav" hidden><button id="btn-mod8" type="button" aria-haspopup="dialog" aria-controls="modal-module8" aria-expanded="false" onclick="openModal('module8')">Mod. 8 : Officier guide — Cohorte unifiée</button></li>
             <li><button id="btn-mod-og" type="button" aria-haspopup="dialog" aria-controls="modal-module-og" aria-expanded="false" onclick="openModal('module-og')" hidden>OG : Cours & Corrections</button></li>
         </ul>
     </nav>
@@ -92,6 +92,20 @@
             <p id="progressionSyncStatus" class="study-progress-text" role="status" aria-live="polite" hidden></p>
         </section>
 
+        <section id="odsPreface" class="preface-section ods-preface" hidden>
+            <h2 class="preface-title">Concours des Officiers des Domaines de Spécialité (ODS)</h2>
+            <div class="preface-box">
+                <p>Le concours des Officiers des Domaines de Spécialité valorise l'expérience des sous-officiers et militaires du rang pour accéder au corps des officiers des armes (COA) ou au corps technique et administratif (CTA). Sa réussite repose sur trois piliers : <strong>la rigueur analytique</strong> (note de synthèse), <strong>la hauteur de vue</strong> (dossier RAEP et projection dans le statut d'officier) et <strong>l'exemplarité</strong> (grand oral de 50 minutes et épreuves sportives).</p>
+                <p class="ods-resource-placeholder">Les ressources ODS validées sont regroupées par module et s’ouvrent dans la visionneuse sécurisée de l’application.</p>
+            </div>
+        </section>
+        <section id="emiaPending" class="preface-section ods-preface" hidden>
+            <h2 class="preface-title">Parcours EMIA en préparation</h2>
+            <div class="preface-box">
+                <p>Votre voie EMIA est enregistrée. Les modules, ressources et grilles d’évaluation EMIA seront activés après validation de leur contenu. Le parcours BM4 n’est pas affiché comme substitut.</p>
+            </div>
+        </section>
+
 <section id="corpusPreface" class="preface-section">
     <h2 class="preface-title">À propos du corpus</h2>
     <div class="preface-box">
@@ -117,6 +131,19 @@
     <div class="modal-toolbar"><span>MODULE 1</span><div class="module-nav-controls" aria-label="Navigation entre les modules"><button class="module-nav-button module-nav-previous" type="button" aria-label="Module précédent" title="Module précédent" onclick="navigateModule('module1')">‹ <span>Précédent</span></button><button class="modal-return-btn" type="button" aria-label="Retour à tous les modules" title="Retour à tous les modules" onclick="closeModal('module1')">Retour</button><button class="module-nav-button module-nav-next" type="button" aria-label="Module suivant" title="Module suivant" onclick="navigateModule('module2')"><span>Suivant</span> ›</button></div></div>
     <div class="modal-content">
         <h2 id="module1-title">MODULE 1 : LE CADRE INSTITUTIONNEL & RETEX</h2>
+        <section class="ods-content" data-ods-module="1" hidden>
+            <h3>Cadre institutionnel &amp; RETEX ODS</h3>
+            <p>Le concours des Officiers des Domaines de Spécialité valorise l’expérience des sous-officiers et militaires du rang qui souhaitent rejoindre le corps des officiers des armes (COA) ou le corps technique et administratif (CTA). La préparation articule rigueur analytique, hauteur de vue et exemplarité.</p>
+            <ol>
+                <li><strong>1.1. Présentation et conditions d’accès :</strong> consultez les textes de campagne applicables à votre voie et à votre spécialité.</li>
+                <li><strong>1.2. Rapports des jurys (2023–2026) :</strong> analysez les attentes, les critères d’évaluation et les erreurs récurrentes.</li>
+                <li><strong>1.3. Analyse par domaine :</strong> reliez les compétences détenues aux responsabilités attendues d’un officier.</li>
+                <li><strong>1.4. Rétroplanning de campagne :</strong> planifiez l’écrit, le dossier RAEP, l’oral de 50 minutes et la préparation sportive.</li>
+            </ol>
+            <div class="ods-resources" data-ods-resources="1" aria-live="polite"></div>
+            <button type="button" class="ods-complete-button" data-ods-complete="1">Valider la fin du module 1</button>
+            <p class="ods-completion-status" data-ods-completion-status="1" role="status" aria-live="polite"></p>
+        </section>
 <div class="mod-body" data-mod="1">
         <ul style="list-style: none; padding-left: 0;">
             <!-- SECTION 1.1 -->
@@ -208,6 +235,18 @@
     <div class="modal-toolbar"><span>MODULE 2</span><div class="module-nav-controls" aria-label="Navigation entre les modules"><button class="module-nav-button module-nav-previous" type="button" aria-label="Module précédent" title="Module précédent" onclick="navigateModule('module1')">‹ <span>Précédent</span></button><button class="modal-return-btn" type="button" aria-label="Retour à tous les modules" title="Retour à tous les modules" onclick="closeModal('module2')">Retour</button><button class="module-nav-button module-nav-next" type="button" aria-label="Module suivant" title="Module suivant" onclick="navigateModule('module3')"><span>Suivant</span> ›</button></div></div>
     <div class="modal-content" style="max-width: 850px;">
         <h2 id="module2-title">MODULE 2 : BASE DOCUMENTAIRE & CADRE DOCTRINAL</h2>
+        <section class="ods-content" data-ods-module="2" hidden>
+            <h3>2.2. Méthodologie écrite ODS</h3>
+            <ul>
+                <li><strong>Note de synthèse :</strong> analyser la commande, extraire les faits utiles, hiérarchiser les idées et produire une réponse structurée, neutre et concise.</li>
+                <li><strong>Question associée :</strong> répondre à la problématique avec une argumentation démontrée, des références précises et une projection au niveau attendu.</li>
+                <li><strong>Contrôle final :</strong> vérifier la conformité à la consigne, la cohérence du plan, les transitions, la langue et le respect du volume demandé.</li>
+            </ul>
+            <p>Le tronc commun doctrinal du module 2.1 reste mutualisé avec le BM4.</p>
+            <div class="ods-resources" data-ods-resources="2" aria-live="polite"></div>
+            <button type="button" class="ods-complete-button" data-ods-complete="2">Valider la fin du module 2</button>
+            <p class="ods-completion-status" data-ods-completion-status="2" role="status" aria-live="polite"></p>
+        </section>
 <div class="mod-body" data-mod="2">
 
         <div style="margin-bottom: 25px;">
@@ -364,6 +403,14 @@
     <div class="modal-toolbar"><span>MODULE 3</span><div class="module-nav-controls" aria-label="Navigation entre les modules"><button class="module-nav-button module-nav-previous" type="button" aria-label="Module précédent" title="Module précédent" onclick="navigateModule('module2')">‹ <span>Précédent</span></button><button class="modal-return-btn" type="button" aria-label="Retour à tous les modules" title="Retour à tous les modules" onclick="closeModal('module3')">Retour</button><button class="module-nav-button module-nav-next" type="button" aria-label="Module suivant" title="Module suivant" onclick="navigateModule('module4')"><span>Suivant</span> ›</button></div></div>
     <div class="modal-content">
         <h2 id="module3-title">MODULE 3 : EXERCICES DE RÉDACTION</h2>
+        <section class="ods-content" data-ods-module="3" hidden>
+            <h3>Annales et entraînement écrit ODS</h3>
+            <p>Les sujets annoncés pour les campagnes 2023 à 2026 couvrent notamment la haute intensité, le mercenariat, le service militaire européen et les drones aériens militaires. Les dossiers officiels seront ajoutés aux quatre répertoires documentaires dès que leurs liens seront fournis.</p>
+            <p class="ods-resource-placeholder">Ressources à configurer : sujets, dossiers documentaires et corrigés ODS 2023–2026.</p>
+            <label for="odsWritingDraft">Entraînement libre — compteur de mots</label>
+            <textarea id="odsWritingDraft" rows="12" maxlength="30000" placeholder="Rédigez votre synthèse ou votre réponse à la question associée…"></textarea>
+            <p class="ods-word-count" id="odsWordCount" role="status" aria-live="polite">0 mot</p>
+        </section>
 <div class="mod-body" data-mod="3">
         <p><strong>3.1. Exercices Thématiques Gradués (De 1 à 4 étoiles) :</strong></p>
 
@@ -477,6 +524,26 @@
     <div class="modal-toolbar"><span>MODULE 4</span><div class="module-nav-controls" aria-label="Navigation entre les modules"><button class="module-nav-button module-nav-previous" type="button" aria-label="Module précédent" title="Module précédent" onclick="navigateModule('module3')">‹ <span>Précédent</span></button><button class="modal-return-btn" type="button" aria-label="Retour à tous les modules" title="Retour à tous les modules" onclick="closeModal('module4')">Retour</button><button class="module-nav-button module-nav-next" type="button" aria-label="Module suivant" title="Module suivant" onclick="navigateModule('module5')"><span>Suivant</span> ›</button></div></div>
     <div class="modal-content">
         <h2 id="module4-title">MODULE 4 : PROPOSITIONS DE CORRECTION (L'ANALYSE)</h2>
+        <section class="ods-content" data-ods-module="4" hidden>
+            <h3>Grilles, corrigés et dépôt des copies ODS</h3>
+            <p>Grille de référence ODS : 70 % pour le fond et 30 % pour la forme, complétée par les pénalités prévues au règlement de l’épreuve. Les corrigés types seront publiés après validation éditoriale.</p>
+            <form class="ods-submission-form" data-document-submission>
+                <label>Production
+                    <select name="type_document" required>
+                        <option value="synthese">Note de synthèse</option>
+                        <option value="question_associee">Question associée</option>
+                        <option value="dissertation">Dissertation / production écrite</option>
+                        <option value="oral_support">Support oral</option>
+                    </select>
+                </label>
+                <label>Référence du sujet (facultatif)<input name="dossier_ref" type="text" maxlength="160" placeholder="Ex. : ODS_2026_Drones"></label>
+                <label>Copie (PDF, DOC ou DOCX, 20 Mo maximum)<input name="file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
+                <button type="submit">Transmettre à mon Officier Guide</button>
+                <p class="ods-submission-status" role="status" aria-live="polite"></p>
+            </form>
+            <button type="button" class="ods-complete-button" data-ods-complete="4">Valider la fin du module 4</button>
+            <p class="ods-completion-status" data-ods-completion-status="4" role="status" aria-live="polite"></p>
+        </section>
 <div class="mod-body" data-mod="4">
         <ul>
             <li><strong>4.1. Grilles d'Évaluation & Analyses Méthodologiques</strong>
@@ -606,6 +673,30 @@
     <div class="modal-toolbar"><span>MODULE 5</span><div class="module-nav-controls" aria-label="Navigation entre les modules"><button class="module-nav-button module-nav-previous" type="button" aria-label="Module précédent" title="Module précédent" onclick="navigateModule('module4')">‹ <span>Précédent</span></button><button class="modal-return-btn" type="button" aria-label="Retour à tous les modules" title="Retour à tous les modules" onclick="closeModal('module5')">Retour</button><button class="module-nav-button module-nav-next" type="button" aria-label="Module suivant" title="Module suivant" onclick="navigateModule('module6')"><span>Suivant</span> ›</button></div></div>
     <div class="modal-content">
         <h2 id="module5-title">MODULE 5 : ENTRAÎNEMENT INTENSIF AU QCM DOCTRINAL</h2>
+        <section class="ods-content" data-ods-module="5" hidden>
+            <h3>Dossier RAEP, CV et lettre de motivation</h3>
+            <h4>5.1. Guide RAEP</h4>
+            <p>Présentez les acquis et responsabilités en vous appuyant sur les données CONCERTO et les fiches d’emploi ETR/AUDACE disponibles. Formulez chaque compétence selon la structure : <strong>verbe d’action + quoi + finalité + comment</strong>, puis explicitez la projection dans le statut d’officier.</p>
+            <h4>5.2. CV et lettre de motivation</h4>
+            <p>Respectez le format demandé par la campagne en vigueur. La lettre suit une progression « VOUS / MOI / NOUS » et le code épistolaire militaire applicable.</p>
+            <div class="ods-resources" data-ods-resources="5" aria-live="polite"></div>
+            <h4>5.3. Dépôt pour validation hiérarchique</h4>
+            <form class="ods-submission-form" data-document-submission>
+                <label>Document
+                    <select name="type_document" required>
+                        <option value="raep">Dossier RAEP</option>
+                        <option value="cv">CV</option>
+                        <option value="lettre_motivation">Lettre de motivation</option>
+                    </select>
+                </label>
+                <label>Campagne ou référence (facultatif)<input name="dossier_ref" type="text" maxlength="160" placeholder="Ex. : ODS_2027"></label>
+                <label>Fichier (PDF, DOC ou DOCX, 20 Mo maximum)<input name="file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
+                <button type="submit">Déposer mon document</button>
+                <p class="ods-submission-status" role="status" aria-live="polite"></p>
+            </form>
+            <button type="button" class="ods-complete-button" data-ods-complete="5">Valider la fin du module 5</button>
+            <p class="ods-completion-status" data-ods-completion-status="5" role="status" aria-live="polite"></p>
+        </section>
 <div class="mod-body" data-mod="5">
         <p><strong>5.1. Banque de questions</strong></p>
         <div class="qcm-chiffres"><span><strong>1 000</strong> questions</span><span><strong>20</strong> séries</span></div>
@@ -626,6 +717,21 @@
     <div class="modal-toolbar"><span>MODULE 6</span><div class="module-nav-controls" aria-label="Navigation entre les modules"><button class="module-nav-button module-nav-previous" type="button" aria-label="Module précédent" title="Module précédent" onclick="navigateModule('module5')">‹ <span>Précédent</span></button><button class="modal-return-btn" type="button" aria-label="Retour à tous les modules" title="Retour à tous les modules" onclick="closeModal('module6')">Retour</button><button class="module-nav-button module-nav-next" type="button" aria-label="Module suivant" title="Module suivant"     onclick="navigateModule('module7')"><span>Suivant</span> ›</button></div></div>
     <div class="modal-content">
         <h2 id="module6-title">MODULE 6 : PRÉPARATION À L'ADMISSION (L'ORAL &amp; SPORT)</h2>
+        <section class="ods-content" data-ods-module="6" hidden>
+            <h3>Admission ODS : oral de 50 minutes et préparation sportive</h3>
+            <h4>6.1. Entretien d’aptitude — 50 minutes, coefficient 60</h4>
+            <p>Préparez une présentation cohérente de votre parcours, l’analyse de votre domaine, votre motivation et votre capacité à exercer les responsabilités d’officier. Entraînez-vous à argumenter, écouter et répondre avec précision.</p>
+            <h4>6.2. Ressources et sport</h4>
+            <ul>
+                <li>Préparer le grand oral à partir de questions liées à sa spécialité.</li>
+                <li>Réviser l’anglais militaire et les termes professionnels.</li>
+                <li>Vérifier le barème CCPG officiel en vigueur avant toute préparation aux épreuves physiques.</li>
+            </ul>
+            <div class="ods-resources" data-ods-resources="6" aria-live="polite"></div>
+            <p>Les dépôts de CV sont disponibles dans le module 5. Les grilles d’oraux blancs seront ajoutées lorsque leur version de référence sera validée.</p>
+            <button type="button" class="ods-complete-button" data-ods-complete="6">Valider la fin du module 6</button>
+            <p class="ods-completion-status" data-ods-completion-status="6" role="status" aria-live="polite"></p>
+        </section>
 <div class="mod-body" data-mod="6">
 
         <ul class="modal-list">
@@ -773,17 +879,25 @@
     <div class="modal-toolbar"><span>MODULE 7</span><div class="module-nav-controls" aria-label="Navigation entre les modules"><button class="module-nav-button module-nav-previous" type="button" aria-label="Module précédent" title="Module précédent" onclick="navigateModule('module6')">‹ <span>Précédent</span></button><button class="modal-return-btn" type="button" aria-label="Retour à tous les modules" title="Retour à tous les modules" onclick="closeModal('module7')">Retour</button><button class="module-nav-button module-nav-next" type="button" aria-label="Module suivant" title="Module suivant" onclick="navigateModule('module8')"><span>Suivant</span> ›</button></div></div>
     <div class="modal-content">
         <h2 id="module7-title">MODULE 7 : RETEX ET SIGNALEMENTS</h2>
+        <section class="ods-content" data-ods-module="7" hidden>
+            <h3>RETEX et signalements — tous concours</h3>
+            <p>Évaluez les ressources de votre filière et indiquez le concours, la voie et l’école d’affectation dans votre retour d’expérience. Ces informations servent à orienter les améliorations et ne remplacent pas les consignes officielles de campagne.</p>
+            <button type="button" class="ods-complete-button" data-ods-complete="7">Valider la fin du module 7</button>
+            <p class="ods-completion-status" data-ods-completion-status="7" role="status" aria-live="polite"></p>
+        </section>
 <section class="part-card fiche-card" id="retexCard">
     <p><strong>7.1. Fiche RETEX DOCTRINE</strong></p>
     <form id="retexForm" class="fiche-form" novalidate hidden>
-        <p class="fiche-intro">Pour t’aider à valider ton <strong>BM4</strong>, nous avons besoin de ton retour terrain sur l’armoire numérique. Prends <strong>2 minutes</strong> pour cocher ton ressenti (une seule fiche par compte).</p>
+        <p class="fiche-intro">Partagez votre retour terrain sur l’armoire numérique et les ressources de votre concours. Prévoyez <strong>2 minutes</strong> (une seule fiche par compte).</p>
 
         <fieldset class="fiche-group">
             <legend><span class="fiche-step">1</span> Ton profil</legend>
             <dl class="fiche-profile">
                 <div><dt>Compte</dt><dd id="retexEmail">Non renseigné</dd></div>
-                <div><dt>Spécialité BM4</dt><dd id="retexSpecialty">Non renseignée</dd></div>
+                <div><dt>Concours / spécialité</dt><dd id="retexSpecialty">Non renseignée</dd></div>
             </dl>
+            <label class="fiche-question" for="retexSchool">École d’affectation (facultatif)</label>
+            <input id="retexSchool" name="ecole" type="text" maxlength="120" placeholder="École ou organisme concerné">
             <p class="fiche-question">Quels modules as-tu le plus consultés ? (plusieurs choix possibles)</p>
             <label><input type="checkbox" name="retex-modules" value="1. Cadre institutionnel &amp; RETEX"> 1. Cadre institutionnel &amp; RETEX</label>
             <label><input type="checkbox" name="retex-modules" value="2. Base documentaire &amp; cadre doctrinal"> 2. Base documentaire &amp; cadre doctrinal</label>
@@ -819,7 +933,7 @@
 
         <fieldset class="fiche-group">
             <legend><span class="fiche-step">4</span> Note globale &amp; recommandation</legend>
-            <p class="fiche-question">Conseillerais-tu cette armoire numérique dans une préparation BM4 ?</p>
+            <p class="fiche-question">Conseillerais-tu cette armoire numérique dans une préparation à ton concours ?</p>
             <label><input type="radio" name="retex-note" value="1 à 3 (Négatif)"> 1 à 3 (Négatif)</label>
             <label><input type="radio" name="retex-note" value="4 à 6 (Neutre)"> 4 à 6 (Neutre)</label>
             <label><input type="radio" name="retex-note" value="7 à 8 (Bon)"> 7 à 8 (Bon)</label>
@@ -899,7 +1013,7 @@
     <div class="modal-toolbar"><span>MODULE 8</span><div class="module-nav-controls" aria-label="Navigation entre les modules"><button class="module-nav-button module-nav-previous" type="button" aria-label="Module précédent" title="Module précédent" onclick="navigateModule('module7')">‹ <span>Précédent</span></button><button class="modal-return-btn" type="button" aria-label="Retour à tous les modules" title="Retour à tous les modules" onclick="closeModal('module8')">Retour</button><button class="module-nav-button module-nav-next" type="button" aria-label="Module suivant" title="Module suivant" onclick="navigateModule('module8')"><span>Suivant</span> ›</button></div></div>
     <div class="modal-content module8-modal-content">
         <h2 id="module8-title" class="module8-title-banner"><img src="./espace-officier-guide.jpg?v=20261128-4" alt="Espace Officier Guide" decoding="async"></h2>
-        <iframe id="guideModule8Frame" class="module8-frame" title="Espace Officier Guide BM4" src="about:blank" data-src="app/guide-module8.html?embedded=1"></iframe>
+        <iframe id="guideModule8Frame" class="module8-frame" title="Espace Officier Guide multi-concours" src="about:blank" data-src="app/guide-module8.html?embedded=1"></iframe>
     </div>
 </div>
 
@@ -1139,6 +1253,8 @@ window.addEventListener('DOMContentLoaded', function () {
     if (target && target.matches('.anc-legal-disclosure')) target.open = true;
 });
 </script>
+<script src="app/multi-contest.js?v=20261204-MULTI-CONTEST-1"></script>
+<script src="app/ods-resources.js?v=20261204-ODS-RESOURCES-1"></script>
 <script src="app/app.js"></script>
 <script src="app/push-notifications.js?v=20261203-PUSH-SINGLE-FLOW-13" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer crossorigin="anonymous"></script>

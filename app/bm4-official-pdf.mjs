@@ -217,6 +217,19 @@ function evaluationByType(report, type) {
     return (report.evaluations || []).find((evaluation) => evaluation.type === type) || null;
 }
 
+const LEGACY_RUBRIC_KEYS = {
+    oral_introduction: 'introduction',
+    oral_argumentaire: 'argumentaire',
+    oral_conclusion: 'conclusion'
+};
+
+function rubricValue(values, key) {
+    const value = values?.[key];
+    if (value !== undefined && value !== null && value !== '') return value;
+    const legacyKey = LEGACY_RUBRIC_KEYS[key];
+    return legacyKey ? values?.[legacyKey] : value;
+}
+
 const JURY_CHECKLIST_PDF_FIELDS = {
     proposition: [
         'cb_em_1_1', 'cb_em_1_2', 'cb_em_1_3', 'cb_em_1_4',
@@ -281,10 +294,10 @@ export async function createOfficialBm4Pdf(report, options = {}) {
     if (proposition) {
         proposition.criteria.forEach((criterion, index) => {
             const number = index + 1;
-            setFieldText('note_em_' + number, formatGrade(proposition.rubricScores?.[criterion.key]));
-            const structuredObservation = String(proposition.rubricObservations?.[criterion.key] ||
+            setFieldText('note_em_' + number, formatGrade(rubricValue(proposition.rubricScores, criterion.key)));
+            const structuredObservation = String(rubricValue(proposition.rubricObservations, criterion.key) ||
                 (criterion.key === 'form' ? proposition.formObservations : '') || '').trim();
-            const structuredEvidence = String(proposition.rubricEvidence?.[criterion.key] ||
+            const structuredEvidence = String(rubricValue(proposition.rubricEvidence, criterion.key) ||
                 (criterion.key === 'form' ? proposition.formEvidence : '') || '').trim();
             // Chaque critère utilise ses champs structurés ; le commentaire ne sert
             // qu'à relire les évaluations historiques antérieures à cette migration.
@@ -306,10 +319,10 @@ export async function createOfficialBm4Pdf(report, options = {}) {
     if (oral) {
         oral.criteria.forEach((criterion, index) => {
             const number = index + 1;
-            setFieldText('note_oral_' + number, formatGrade(oral.rubricScores?.[criterion.key]));
-            const structuredObservation = String(oral.rubricObservations?.[criterion.key] ||
+            setFieldText('note_oral_' + number, formatGrade(rubricValue(oral.rubricScores, criterion.key)));
+            const structuredObservation = String(rubricValue(oral.rubricObservations, criterion.key) ||
                 (criterion.key === 'operatoire_forme' ? oral.formObservations : '') || '').trim();
-            const structuredEvidence = String(oral.rubricEvidence?.[criterion.key] ||
+            const structuredEvidence = String(rubricValue(oral.rubricEvidence, criterion.key) ||
                 (criterion.key === 'operatoire_forme' ? oral.formEvidence : '') || '').trim();
             const observation = structuredObservation
                 ? [structuredObservation, structuredEvidence ? 'Indice : ' + structuredEvidence : ''].filter(Boolean).join(' · ')

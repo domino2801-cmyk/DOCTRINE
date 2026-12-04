@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#20352b">
-    <meta name="description" content="Espace Officier Guide BM4 — suivi sécurisé des candidats rattachés.">
+    <meta name="description" content="Espace Officier Guide multi-concours — suivi sécurisé des candidats rattachés.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="manifest" href="../manifest.webmanifest">
@@ -16,8 +16,8 @@
     <script src="../auth/auth.js"></script>
     <script src="../viewer/viewer.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer crossorigin="anonymous"></script>
-    <script src="guide-module8.js?v=20261201-BM4-EXPORT-2" defer></script>
-    <title>Espace Officier Guide BM4 — DOCTRINE</title>
+    <script src="guide-module8.js?v=20261204-MULTI-CONTEST-1" defer></script>
+    <title>Espace Officier Guide — DOCTRINE</title>
 </head>
 <body class="guide-module8-page">
     <main id="guideModule8App" class="guide-app" hidden>
@@ -57,7 +57,7 @@
             <div class="guide-panel-heading">
                 <div>
                     <p class="guide-kicker">SYNTHÈSE OPÉRATIONNELLE</p>
-                    <h2 id="guideCohortTitle">Vue d’ensemble de la cohorte</h2>
+                    <h2 id="guideCohortTitle">Vue d’ensemble de la cohorte multi-concours</h2>
                 </div>
                 <span id="guideCohortCount" class="guide-count">0 candidat</span>
             </div>
@@ -66,8 +66,8 @@
                     <thead>
                         <tr>
                             <th scope="col">Candidat</th>
-                            <th scope="col">Statut QCM-MAJOR</th>
-                            <th scope="col">Productions</th>
+                            <th scope="col">Résultat BM4 / filière</th>
+                            <th scope="col">Productions &amp; dépôts</th>
                             <th scope="col">Dernière activité</th>
                             <th scope="col"><span class="sr-only">Actions</span></th>
                         </tr>
@@ -133,7 +133,7 @@
             </div>
 
             <div id="guidePanelComplete" class="guide-tab-panel is-active" role="tabpanel" aria-labelledby="guideTabComplete" data-guide-panel="complete">
-                <section class="guide-section" aria-labelledby="guideQcmSummaryTitle">
+                <section id="guideQcmSummary" class="guide-section" aria-labelledby="guideQcmSummaryTitle">
                     <h3 id="guideQcmSummaryTitle">A. Performance QCM-MAJOR</h3>
                     <div class="guide-metric-grid">
                         <article class="guide-metric"><span>Moyenne générale</span><strong id="guideAverage">—</strong></article>
@@ -146,12 +146,12 @@
                     <h3 id="guideProgressTitle">B. Progression DOCTRINE</h3>
                     <div id="guideProgressModules" class="guide-progress-grid"></div>
                 </section>
-                <section class="guide-section" aria-labelledby="guideCandidateCvTitle">
+                <section id="guideCandidateCvSection" class="guide-section" aria-labelledby="guideCandidateCvTitle">
                     <h3 id="guideCandidateCvTitle">C. CV du candidat — Module 6</h3>
                     <p id="guideCandidateCvStatus" class="guide-muted" role="status" aria-live="polite">Sélectionnez un candidat pour vérifier le dépôt de son CV.</p>
                     <div id="guideCandidateCvActions"></div>
                 </section>
-                <section class="guide-section" aria-labelledby="guideSubmissionsTitle">
+                <section id="guideBm4SubmissionsSection" class="guide-section" aria-labelledby="guideSubmissionsTitle">
                     <div class="guide-section-heading">
                         <h3 id="guideSubmissionsTitle">C. Fiches transmises — Module 3</h3>
                         <span id="guideProductionCount" class="guide-count">0 / 8 fiches validées</span>
@@ -170,6 +170,15 @@
                     </aside>
                     <p id="guideReviewAlert" class="guide-alert" hidden></p>
                     <div id="guideSubmissions" class="guide-submissions"></div>
+                </section>
+                <section id="guideMultiContestSection" class="guide-section" aria-labelledby="guideMultiContestTitle" hidden>
+                    <div class="guide-section-heading">
+                        <h3 id="guideMultiContestTitle">Dépôts multi-concours</h3>
+                        <span id="guideMultiContestCount" class="guide-count">0 document</span>
+                    </div>
+                    <p class="guide-muted">Documents privés transmis par le candidat. Les notes et commentaires ci-dessous sont visibles par le candidat et son Officier Guide rattaché.</p>
+                    <div id="guideMultiContestSubmissions" class="guide-multi-submissions"></div>
+                    <p id="guideMultiContestEmpty" class="guide-empty" hidden>Aucun dépôt pour ce candidat.</p>
                 </section>
             </div>
 

@@ -52,6 +52,52 @@
     display: none !important;
 }
 
+.guide-contest-badge {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 900;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.guide-contest-bm4 { color: #dce8f7; background: #254d77; }
+.guide-contest-ods { color: #f7e3b1; background: #72531c; }
+.guide-contest-emia { color: #d8c8f3; background: #573d79; }
+
+.guide-multi-submission {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid var(--guide-line);
+    border-radius: 9px;
+    background: rgba(8, 15, 12, .48);
+}
+
+.guide-multi-submission h4 { margin: 0 0 6px; }
+.guide-multi-submission-meta { color: var(--guide-muted); font-size: .86rem; }
+.guide-multi-submission form { display: grid; grid-column: 1 / -1; gap: 10px; }
+.guide-multi-submission label { display: grid; gap: 5px; font-size: .88rem; font-weight: 700; }
+.guide-multi-submission input,
+.guide-multi-submission textarea {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid var(--guide-line);
+    border-radius: 6px;
+    color: var(--guide-ink);
+    background: var(--guide-paper);
+    font: inherit;
+}
+
+@media (max-width: 640px) {
+    .guide-multi-submission { grid-template-columns: 1fr; }
+}
+
 .guide-app {
     width: min(1440px, 100%);
     margin: 0 auto;

@@ -123,24 +123,34 @@
         });
     }
 
-    function chargerSpecialite() {
+    function chargerProfilCandidat() {
         return verifier().then(function (s) {
             if (!s) throw new Error('Aucune session candidate active.');
             return appel('/user', { methode: 'GET', jeton: s.access_token }).then(function (user) {
                 if (!user || !user.id) throw new Error('Identifiant candidat indisponible.');
-                return chargerProfil(s, user, 'speciality').catch(function (err) {
+                return chargerProfil(s, user, 'specialite,speciality,concours,voie').catch(function (err) {
                     var detail = (err.message + ' ' + err.details + ' ' + err.code).toLowerCase();
                     var colonneAbsente = err.status === 400 &&
                         detail.indexOf('speciality') !== -1 &&
                         (detail.indexOf('column') !== -1 || detail.indexOf('schema cache') !== -1);
                     if (!colonneAbsente) throw err;
-                    return chargerProfil(s, user, 'specialty');
+                    return chargerProfil(s, user, 'specialty,concours,voie');
                 }).then(function (profile) {
-                    var specialty = profile && (profile.speciality || profile.specialty);
-                    return String(specialty || (user.user_metadata && user.user_metadata.specialty) || '').trim();
+                    var metadata = user.user_metadata || {};
+                    return {
+                        user_id: user.id,
+                        concours: String((profile && profile.concours) || metadata.concours || 'BM4').trim(),
+                        voie: String((profile && profile.voie) || metadata.voie || '').trim() || null,
+                        specialite: String((profile && (profile.specialite || profile.speciality || profile.specialty)) ||
+                            metadata.specialty || metadata.specialite || '').trim()
+                    };
                 });
             });
         });
+    }
+
+    function chargerSpecialite() {
+        return chargerProfilCandidat().then(function (profile) { return profile.specialite; });
     }
 
     function estConfirme(user) {
@@ -502,7 +512,8 @@
                 return false;
             }
         },
-        specialite: chargerSpecialite
+        specialite: chargerSpecialite,
+        profil: chargerProfilCandidat
     };
 
     function recupererSessionHandoff() {

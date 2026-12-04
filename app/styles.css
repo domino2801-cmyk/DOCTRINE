@@ -7,6 +7,70 @@
         --overlay: rgba(0, 0, 0, 0.5);
     }
 
+    .ods-content {
+        margin: 18px 0;
+        padding: 18px;
+        border: 1px solid #d5deea;
+        border-left: 4px solid #1f5b87;
+        border-radius: 8px;
+        background: #f8fafc;
+        line-height: 1.65;
+    }
+    .ods-content h3 { margin-top: 0; color: #0b2240; }
+    .ods-content h4 { margin: 18px 0 6px; color: #243f5b; }
+    .ods-resource-placeholder {
+        padding: 12px;
+        border-radius: 6px;
+        background: #fff7e6;
+        color: #633d00;
+    }
+    .ods-resource-group { margin: 14px 0; }
+    .ods-resource-group h4 { margin: 10px 0 6px; }
+    .ods-resource-group ul { margin: 0; padding-left: 20px; }
+    .ods-resource-group li { margin: 5px 0; }
+    .ods-resource-button {
+        padding: 4px 8px; border: 0; border-radius: 4px; background: transparent;
+        color: #155b83; font: inherit; text-align: left; text-decoration: underline; cursor: pointer;
+    }
+    .ods-resource-button:hover, .ods-resource-button:focus-visible { color: #0b2240; }
+    .ods-resource-status { margin: 8px 0; color: #46596c; font-size: .92em; }
+    .ods-resource-error { color: #9c2525; }
+    .ods-submission-form {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+        padding: 16px;
+        border: 1px solid #d5deea;
+        border-radius: 8px;
+        background: #fff;
+    }
+    .ods-submission-form label { display: grid; gap: 6px; font-weight: 600; }
+    .ods-submission-form input,
+    .ods-submission-form select,
+    .ods-content textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        border: 1px solid #aeb9c8;
+        border-radius: 5px;
+        font: inherit;
+    }
+    .ods-submission-form button {
+        justify-self: start;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 5px;
+        background: #0b2240;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .ods-submission-form button:disabled { opacity: .6; cursor: wait; }
+    .ods-submission-status { margin: 0; min-height: 1.5em; }
+    .ods-word-count { text-align: right; color: #526174; }
+    .ods-preface .preface-box { border-left-color: #1f5b87; }
+
     /* Base globale */
     html, body {
         margin: 0;

@@ -55,6 +55,9 @@ body.adm-on .adm-toolbar-toggle { background: #e5c158; color: #0b2240; }
 .adm-fiches th, .adm-fiches td { border-bottom-color: rgba(177, 201, 181, .2); }
 .adm-fiches-filtre { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 .adm-fiches-filtre select { padding: 7px; border-radius: 5px; border: 1px solid #99a; font: inherit; }
+.adm-fiches-filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 14px; }
+.adm-fiches-filters label { display: grid; gap: 4px; color: #e8f2ea; font-size: 13px; }
+.adm-fiches-filters select, .adm-fiches-filters input { min-width: 190px; padding: 7px; border: 1px solid #99a; border-radius: 5px; font: inherit; }
 .adm-fiches-priorite { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid currentColor; }
 .adm-fiches-priorite-info { color: #8fdca0; }
 .adm-fiches-priorite-correction { color: #e5c158; }

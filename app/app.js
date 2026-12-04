@@ -1,5 +1,10 @@
 const module1Key = 'module1_validated';
     const lastModuleKey = 'bm4-last-module';
+function contestStorageKey(key) {
+    return window.ANC_CONCOURS && window.ANC_CONCOURS !== 'BM4'
+        ? 'anc-' + window.ANC_CONCOURS.toLowerCase() + '-' + key
+        : key;
+}
     const modulesToLock = ['btn-mod2', 'btn-mod3', 'btn-mod4', 'btn-mod5', 'btn-mod6', 'btn-mod7'];
     const moduleButtonMap = {
         module1: 'btn-mod1',
@@ -115,7 +120,12 @@ const module1Key = 'module1_validated';
 
         return auth.jeton().then(function(token) {
             if (!token) throw new Error('Session authentifiée indisponible.');
-            const event = { event_type: typeEvenement, module_id: moduleId };
+            const event = {
+                event_type: typeEvenement,
+                module_id: moduleId,
+                concours: window.ANC_CONCOURS || 'BM4',
+                voie: window.ANC_VOIE || null
+            };
             if (dossierId !== undefined && dossierId !== null) event.dossier = Number(dossierId);
             return fetch(auth.url + '/rest/v1/doctrine_progress_events', {
                 method: 'POST',
@@ -164,7 +174,7 @@ const module1Key = 'module1_validated';
 
         let alreadyValidated = false;
         try {
-            alreadyValidated = localStorage.getItem('doctrine-module3-auto-validated') === 'true';
+            alreadyValidated = localStorage.getItem(contestStorageKey('doctrine-module3-auto-validated')) === 'true';
         } catch (error) {
             // La synchronisation serveur reste prioritaire si le stockage local est indisponible.
         }
@@ -181,7 +191,7 @@ const module1Key = 'module1_validated';
                 return false;
             }
             try {
-                localStorage.setItem('doctrine-module3-auto-validated', 'true');
+                localStorage.setItem(contestStorageKey('doctrine-module3-auto-validated'), 'true');
             } catch (error) {
                 // L'événement serveur est déjà enregistré.
             }
@@ -365,10 +375,12 @@ const module1Key = 'module1_validated';
     }
 
     function canOpenModule(id) {
+        if (window.ANC_CONCOURS === 'EMIA') return false;
         if (id === 'module8') {
             const guideModule8Nav = document.getElementById('guideModule8Nav');
             return Boolean(guideModule8Nav && !guideModule8Nav.hidden);
         }
+        if (window.ANC_CONCOURS === 'ODS') return Object.prototype.hasOwnProperty.call(moduleButtonMap, id);
         if (qcmModuleAccess) return true;
         if (id === 'module1') return true;
         if (id === 'module-og') return true; // OG module always accessible
@@ -715,7 +727,7 @@ const module1Key = 'module1_validated';
 
     function getModule1State() {
         try {
-            return localStorage.getItem(module1Key) === 'true';
+            return localStorage.getItem(contestStorageKey(module1Key)) === 'true';
         } catch (error) {
             return false;
         }
@@ -729,13 +741,14 @@ const module1Key = 'module1_validated';
 
     function setModule1State(value) {
         try {
-            localStorage.setItem(module1Key, String(value));
+            localStorage.setItem(contestStorageKey(module1Key), String(value));
         } catch (error) {
             // localStorage may be unavailable in some contexts; ignore safely
         }
     }
 
     function isModule1Unlocked() {
+        if (window.ANC_CONCOURS === 'ODS') return true;
         const checkbox = document.getElementById('chkModule1Valid');
         return Boolean((checkbox && checkbox.checked) || getModule1State());
     }
@@ -770,6 +783,7 @@ const module1Key = 'module1_validated';
         updateModuleNavigation();
         updateResumeModule(getLastModule());
     }
+    window.bm4UpdateModuleLocks = updateModuleLockUI;
 
     // Les modules verrouillés ou réservés sont ignorés par les flèches.
     function neighborModule(index, step) {
@@ -798,7 +812,7 @@ const module1Key = 'module1_validated';
     }
 
     function navigateModule(id) {
-        if (id === 'module4' && isModule1Unlocked() && !canOpenModule(id)) {
+        if (id === 'module4' && window.ANC_CONCOURS !== 'ODS' && isModule1Unlocked() && !canOpenModule(id)) {
             const currentModal = Array.from(document.querySelectorAll('.modal')).find(function(item) {
                 return item.style.display === 'block';
             });
@@ -814,6 +828,7 @@ const module1Key = 'module1_validated';
 
     function openModal(id) {
         if (!Object.prototype.hasOwnProperty.call(moduleButtonMap, id)) return;
+        if (window.ANC_CONCOURS === 'EMIA') return;
         // Réafficher les deux fiches à chaque ouverture normale du Module 7.
         // Le parcours Officier Guide masque ensuite la fiche opposée à son choix.
         if (id === 'module7') {
@@ -822,7 +837,7 @@ const module1Key = 'module1_validated';
                 if (card) card.hidden = false;
             });
         }
-        if (id === 'module4' && isModule1Unlocked() && !canOpenModule(id)) {
+        if (id === 'module4' && window.ANC_CONCOURS !== 'ODS' && isModule1Unlocked() && !canOpenModule(id)) {
             alert('Marquez au moins un dossier « Fait » dans le module 3 pour accéder au module 4.');
             return;
         }
@@ -874,7 +889,7 @@ const module1Key = 'module1_validated';
             }
             if (id !== 'module8') enregistrerEvenementProgression('module_started', id.replace('module', ''));
             try {
-                localStorage.setItem(lastModuleKey, id);
+                localStorage.setItem(contestStorageKey(lastModuleKey), id);
             } catch (error) {
                 console.warn('La reprise du dernier module ne peut pas être mémorisée.', error);
             }
@@ -924,7 +939,7 @@ const module1Key = 'module1_validated';
 
     function getLastModule() {
         try {
-            const id = localStorage.getItem(lastModuleKey);
+            const id = localStorage.getItem(contestStorageKey(lastModuleKey));
             return Object.prototype.hasOwnProperty.call(moduleButtonMap, id) ? id : 'module1';
         } catch (error) {
             return 'module1';
@@ -1514,7 +1529,7 @@ const module1Key = 'module1_validated';
         ];
 
         function studyStorageKey(kind, id, field) {
-            return 'bm4-study-' + kind + '-' + id + '-' + field;
+            return contestStorageKey('bm4-study-' + kind + '-' + id + '-' + field);
         }
 
         function readStudyValue(key) {

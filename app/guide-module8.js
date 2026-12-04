@@ -333,10 +333,23 @@
     }
 
     function candidateMeta(candidate) {
-        return [candidate.unit, candidate.specialty, candidate.email].filter(Boolean).join(' · ');
+        return [
+            candidate.voie ? candidate.concours + ' ' + candidate.voie : candidate.concours,
+            candidate.specialty,
+            candidate.unit,
+            candidate.email
+        ].filter(Boolean).join(' · ');
+    }
+
+    function candidateContestBadge(candidate) {
+        const contest = ['BM4', 'ODS', 'EMIA'].includes(candidate.concours) ? candidate.concours : 'BM4';
+        const badge = element('span', 'guide-contest-badge guide-contest-' + contest.toLowerCase(), contest);
+        if (candidate.voie) badge.textContent += ' · ' + candidate.voie;
+        return badge;
     }
 
     function addCandidateCell(parent, candidate) {
+        parent.appendChild(candidateContestBadge(candidate));
         parent.appendChild(element('span', 'guide-person-name', candidateName(candidate)));
         parent.appendChild(element('span', 'guide-person-meta', candidateMeta(candidate) || 'Profil incomplet'));
     }
@@ -351,9 +364,10 @@
         const email = candidate.candidate.email;
         const reminder = email && shouldShowRelaunch(candidate) ? element('a', 'guide-button', 'Relancer') : null;
         if (reminder) {
+            const contestLabel = candidate.candidate.concours || 'BM4';
             reminder.href = 'mailto:' + encodeURIComponent(email) +
-                '?subject=' + encodeURIComponent('Suivi de votre préparation BM4') +
-                '&body=' + encodeURIComponent('Bonjour,\n\nJe vous contacte au sujet de votre préparation BM4.\n\nCordialement,');
+                '?subject=' + encodeURIComponent('Suivi de votre préparation ' + contestLabel) +
+                '&body=' + encodeURIComponent('Bonjour,\n\nJe vous contacte au sujet de votre préparation ' + contestLabel + '.\n\nCordialement,');
             reminder.setAttribute('aria-label', 'Relancer ' + candidateName(candidate));
             actions.appendChild(reminder);
         }
@@ -366,15 +380,24 @@
         const identity = document.createElement('td');
         addCandidateCell(identity, candidate.candidate);
         const qcm = document.createElement('td');
-        qcm.appendChild(element('span', 'guide-status-badge ' + status.className, status.label));
-        qcm.appendChild(element('span', 'guide-score-line',
-            (status.score === null ? 'Aucune moyenne' : status.score.toFixed(2) + ' / 20') +
-            ' · Palier ' + String(candidate.qcm?.progress?.max_unlocked_questions || 10) + ' Q'));
+        if ((candidate.candidate.concours || 'BM4') === 'BM4') {
+            qcm.appendChild(element('span', 'guide-status-badge ' + status.className, status.label));
+            qcm.appendChild(element('span', 'guide-score-line',
+                (status.score === null ? 'Aucune moyenne' : status.score.toFixed(2) + ' / 20') +
+                ' · Palier ' + String(candidate.qcm?.progress?.max_unlocked_questions || 10) + ' Q'));
+        } else {
+            qcm.appendChild(element('span', 'guide-score-line', 'QCM BM4 : sans objet'));
+        }
         const productions = document.createElement('td');
-        productions.appendChild(element('span', '', Math.min(8, validDossierCount(candidate)) + ' / 8 fiches validées'));
-        const needsWork = reworkCount(candidate);
-        productions.appendChild(element('span', 'guide-production-line',
-            needsWork + ' fiche(s) à corriger'));
+        if ((candidate.candidate.concours || 'BM4') === 'BM4') {
+            productions.appendChild(element('span', '', Math.min(8, validDossierCount(candidate)) + ' / 8 fiches validées'));
+            productions.appendChild(element('span', 'guide-production-line', reworkCount(candidate) + ' fiche(s) à corriger'));
+        } else {
+            const documents = candidate.doctrine?.multi_submissions || [];
+            productions.appendChild(element('span', '', documents.length + ' dépôt(s)'));
+            productions.appendChild(element('span', 'guide-production-line',
+                documents.filter(function (document) { return document.statut === 'en_attente'; }).length + ' en attente'));
+        }
         const activity = document.createElement('td');
         activity.appendChild(element('span', 'guide-activity-line', relativeDate(candidate.doctrine?.last_activity)));
         const actionCell = document.createElement('td');
@@ -390,13 +413,19 @@
         addCandidateCell(identity, candidate.candidate);
         card.appendChild(identity);
         const score = element('div');
-        score.appendChild(element('span', 'guide-status-badge ' + status.className, status.label));
-        score.appendChild(element('span', 'guide-score-line',
-            (status.score === null ? 'Aucune moyenne' : status.score.toFixed(2) + ' / 20') +
-            ' · Palier ' + String(candidate.qcm?.progress?.max_unlocked_questions || 10) + ' Q'));
+        if ((candidate.candidate.concours || 'BM4') === 'BM4') {
+            score.appendChild(element('span', 'guide-status-badge ' + status.className, status.label));
+            score.appendChild(element('span', 'guide-score-line',
+                (status.score === null ? 'Aucune moyenne' : status.score.toFixed(2) + ' / 20') +
+                ' · Palier ' + String(candidate.qcm?.progress?.max_unlocked_questions || 10) + ' Q'));
+        } else {
+            score.appendChild(element('span', 'guide-score-line', 'Cohorte ' + candidateContestBadge(candidate.candidate).textContent));
+        }
         card.appendChild(score);
         card.appendChild(element('div', 'guide-production-line',
-            Math.min(8, validDossierCount(candidate)) + ' / 8 fiches validées · ' + reworkCount(candidate) + ' à corriger'));
+            (candidate.candidate.concours || 'BM4') === 'BM4'
+                ? Math.min(8, validDossierCount(candidate)) + ' / 8 fiches validées · ' + reworkCount(candidate) + ' à corriger'
+                : (candidate.doctrine?.multi_submissions || []).length + ' dépôt(s) de document'));
         card.appendChild(element('div', 'guide-activity-line',
             'Dernière activité : ' + relativeDate(candidate.doctrine?.last_activity)));
         card.appendChild(createActions(candidate));
@@ -683,6 +712,23 @@
         if (!panel) return;
         panel.hidden = !candidate;
         if (!candidate) return;
+        const isBm4 = (candidate.candidate.concours || 'BM4') === 'BM4';
+        const qcmSummary = document.getElementById('guideQcmSummary');
+        const qcmTab = document.getElementById('guideTabQcm');
+        const qcmPanel = document.getElementById('guidePanelQcm');
+        const cvSection = document.getElementById('guideCandidateCvSection');
+        const bm4SubmissionSection = document.getElementById('guideBm4SubmissionsSection');
+        const multiContestSection = document.getElementById('guideMultiContestSection');
+        if (qcmSummary) qcmSummary.hidden = !isBm4;
+        if (qcmTab) qcmTab.hidden = !isBm4;
+        if (qcmPanel) qcmPanel.hidden = !isBm4;
+        if (cvSection) cvSection.hidden = !isBm4;
+        if (bm4SubmissionSection) bm4SubmissionSection.hidden = !isBm4;
+        if (multiContestSection) multiContestSection.hidden = isBm4;
+        if (!isBm4) {
+            activateTab('complete');
+            if (qcmPanel) qcmPanel.hidden = true;
+        }
         const title = document.getElementById('guideDetailTitle');
         const subtitle = document.getElementById('guideDetailSubtitle');
         if (title) title.textContent = candidateName(candidate.candidate);
@@ -708,10 +754,13 @@
             : (current30 - previous30 >= 0 ? '+' : '') + (current30 - previous30).toFixed(2) + ' pt';
         const maxLevel = document.getElementById('guideMaxLevel');
         if (maxLevel) maxLevel.textContent = (candidate.qcm?.progress?.max_unlocked_questions || 10) + ' Q';
-        renderThemeHistory(candidate);
+        if (isBm4) renderThemeHistory(candidate);
         renderProgress(candidate);
-        renderCandidateCv(candidate);
-        renderSubmissions(candidate);
+        if (isBm4) {
+            renderCandidateCv(candidate);
+            renderSubmissions(candidate);
+        }
+        renderMultiContestSubmissions(candidate);
         renderAdmission(candidate);
     }
 
@@ -761,12 +810,130 @@
         }
     }
 
+    function renderMultiContestSubmissions(candidate) {
+        const container = document.getElementById('guideMultiContestSubmissions');
+        const count = document.getElementById('guideMultiContestCount');
+        const empty = document.getElementById('guideMultiContestEmpty');
+        if (!container) return;
+        container.replaceChildren();
+        const submissions = candidate.doctrine?.multi_submissions || [];
+        if (count) count.textContent = submissions.length + (submissions.length === 1 ? ' document' : ' documents');
+        if (empty) empty.hidden = submissions.length > 0;
+        const labels = {
+            synthese: 'Note de synthèse',
+            question_associee: 'Question associée',
+            raep: 'Dossier RAEP',
+            cv: 'CV',
+            lettre_motivation: 'Lettre de motivation',
+            dissertation: 'Dissertation / production écrite',
+            oral_support: 'Support oral'
+        };
+        submissions.forEach(function (submission) {
+            const card = element('article', 'guide-multi-submission');
+            const summary = element('div');
+            summary.appendChild(element('h4', '', labels[submission.type_document] || submission.type_document));
+            const details = [
+                candidate.candidate.concours || 'Concours non renseigné',
+                candidate.candidate.voie || '',
+                submission.specialite || candidate.candidate.specialty || '',
+                submission.dossier_ref || '',
+                formatDate(submission.created_at),
+                submission.statut === 'corrige' ? 'Corrigé' : 'En attente'
+            ].filter(Boolean).join(' · ');
+            summary.appendChild(element('div', 'guide-multi-submission-meta', details));
+            card.appendChild(summary);
+
+            const download = element('button', 'guide-button guide-button-primary', 'Consulter le dépôt');
+            download.type = 'button';
+            download.addEventListener('click', async function () {
+                download.disabled = true;
+                let tab = null;
+                try {
+                    tab = window.open('about:blank', '_blank');
+                    if (!tab) throw new Error('Autorisez les fenêtres contextuelles pour consulter le document.');
+                    tab.opener = null;
+                    const path = submission.file_path.split('/').map(encodeURIComponent).join('/');
+                    const signed = await api('/storage/v1/object/sign/anc-submissions/' + path, {
+                        method: 'POST',
+                        body: { expiresIn: 300 }
+                    });
+                    const signedUrl = signed.signedURL || signed.signedUrl;
+                    if (!signedUrl) throw new Error('Lien temporaire de consultation indisponible.');
+                    tab.location.href = relativeStorageUrl(signedUrl);
+                } catch (error) {
+                    if (tab && !tab.closed) tab.close();
+                    setStatus(document.getElementById('guideStatus'),
+                        error.message || 'Ouverture du dépôt impossible.', 'error');
+                } finally {
+                    download.disabled = false;
+                }
+            });
+            card.appendChild(download);
+
+            const review = document.createElement('form');
+            const gradeLabel = element('label', '', 'Note simulée /20');
+            const grade = document.createElement('input');
+            grade.type = 'number';
+            grade.min = '0';
+            grade.max = '20';
+            grade.step = '0.01';
+            grade.value = submission.note_simulee === null ? '' : String(submission.note_simulee);
+            gradeLabel.appendChild(grade);
+            const commentLabel = element('label', '', 'Commentaire Officier Guide');
+            const comment = document.createElement('textarea');
+            comment.rows = 3;
+            comment.maxLength = 4000;
+            comment.value = submission.commentaire_og || '';
+            commentLabel.appendChild(comment);
+            const save = element('button', 'guide-button guide-button-primary', 'Enregistrer la correction');
+            save.type = 'submit';
+            const feedback = element('p', 'guide-form-status');
+            feedback.setAttribute('role', 'status');
+            review.append(gradeLabel, commentLabel, save, feedback);
+            review.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                if (!grade.value && !comment.value.trim()) {
+                    setStatus(feedback, 'Saisissez une note ou un commentaire avant d’enregistrer.', 'error');
+                    return;
+                }
+                save.disabled = true;
+                setStatus(feedback, 'Enregistrement en cours…');
+                try {
+                    const score = grade.value === '' ? null : Number(grade.value);
+                    if (score !== null && (!Number.isFinite(score) || score < 0 || score > 20)) {
+                        throw new Error('La note doit être comprise entre 0 et 20.');
+                    }
+                    await api('/rest/v1/doctrine_submissions?id=eq.' + encodeURIComponent(submission.id), {
+                        method: 'PATCH',
+                        body: {
+                            statut: 'corrige',
+                            note_simulee: score,
+                            commentaire_og: comment.value.trim() || null,
+                            updated_at: new Date().toISOString()
+                        }
+                    });
+                    submission.statut = 'corrige';
+                    submission.note_simulee = score;
+                    submission.commentaire_og = comment.value.trim() || null;
+                    setStatus(feedback, 'Correction enregistrée et visible par le candidat.', 'success');
+                } catch (error) {
+                    setStatus(feedback, error.message || 'Enregistrement de la correction impossible.', 'error');
+                } finally {
+                    save.disabled = false;
+                }
+            });
+            card.appendChild(review);
+            container.appendChild(card);
+        });
+    }
+
     async function enrichCandidateProgress(candidate) {
         const candidateId = encodeURIComponent(candidate.candidate.id);
+        const contest = encodeURIComponent(candidate.candidate.concours || 'BM4');
         const doctrine = candidate.doctrine || (candidate.doctrine = {});
         const requests = await Promise.allSettled([
             api('/rest/v1/doctrine_progress_events?select=event_type,module_id,dossier,created_at&user_id=eq.' +
-                candidateId + '&order=created_at.desc'),
+                candidateId + '&concours=eq.' + contest + '&order=created_at.desc'),
             api('/rest/v1/doctrine_retex?select=created_at&user_id=eq.' + candidateId + '&limit=1'),
             api('/rest/v1/doctrine_candidate_cvs?select=uploaded_at,original_filename,file_size&candidate_id=eq.' +
                 candidateId + '&limit=1')
@@ -790,6 +957,19 @@
             if (generation !== requestGeneration) return;
             candidates = Array.isArray(result.candidates) ? result.candidates : [];
             await enrichCandidatePseudonyms();
+            if (candidates.length) {
+                const candidateIds = candidates.map(function (candidate) {
+                    return encodeURIComponent(candidate.candidate.id);
+                });
+                const multiSubmissions = await api('/rest/v1/doctrine_submissions?select=id,user_id,concours,voie,specialite,type_document,dossier_ref,file_path,statut,note_simulee,commentaire_og,created_at&user_id=in.(' +
+                    candidateIds.join(',') + ')&order=created_at.desc');
+                candidates.forEach(function (candidate) {
+                    const doctrine = candidate.doctrine || (candidate.doctrine = {});
+                    doctrine.multi_submissions = multiSubmissions.filter(function (submission) {
+                        return String(submission.user_id) === String(candidate.candidate.id);
+                    });
+                });
+            }
             const submissionIds = candidates.flatMap(function (candidate) {
                 return (candidate.doctrine?.submissions || []).map(function (submission) { return submission.id; });
             }).filter(Boolean);

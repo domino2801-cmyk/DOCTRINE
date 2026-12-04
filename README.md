@@ -1,6 +1,6 @@
 # DOCTRINE
 
-DOCTRINE, l’Armoire numérique de campagne, rassemble les ressources de préparation au Brevet militaire de 4e niveau (BM4). Elle complète QCM-MAJOR : les deux applications utilisent les mêmes comptes candidats.
+DOCTRINE, l’Armoire numérique de campagne (ANC), organise la préparation BM4 et ODS dans un portail commun et prépare l’activation ultérieure des voies EMIA sur épreuves et sur titres. Elle complète QCM-MAJOR : les deux applications utilisent les mêmes comptes candidats et le même projet Supabase.
 
 ## Accéder à l’Armoire
 
@@ -10,7 +10,7 @@ Vous pouvez aussi ouvrir directement [DOCTRINE sur GitHub Pages](https://domino2
 
 ## Les modules
 
-L’Armoire propose sept modules aux candidats et un espace réservé aux officiers guides et aux administrateurs :
+Le parcours conserve ses sept modules et un espace réservé aux officiers guides et aux administrateurs. Le BM4 conserve son contenu ; le choix ODS charge ses rubriques dédiées et partage le tronc commun doctrinal du module 2. Les modules EMIA restent masqués jusqu’à validation de leur contenu :
 
 1. **Cadre institutionnel et RETEX**
 2. **Base documentaire et cadre doctrinal**
@@ -20,6 +20,10 @@ L’Armoire propose sept modules aux candidats et un espace réservé aux offici
 6. **Préparation à l’admission : oral et sport**
 7. **RETEX et signalements**
 8. **Poste de commandement Officier Guide BM4** — suivi des candidats rattachés, évaluations des fiches et suivi admission. Cette entrée est visible pour les comptes de spécialité `OG` ainsi que pour les rôles `guide`, `officier_guide` ou `admin`.
+
+L’inscription QCM-MAJOR enregistre le concours, la voie et la spécialité du candidat. Les voies ODS disponibles sont COA et CTA ; les voies EMIA (EPREUVES et TITRES) sont conservées dans le profil sans ouvrir prématurément le parcours. La progression serveur inclut le concours et la voie pour éviter de mélanger les validations BM4 et ODS. Les ressources ODS configurées sont affichées dans les modules 1, 2, 5 et 6 et transitent par la visionneuse Drive sécurisée.
+
+Pour préserver les contrôles d’accès déjà en place, le rôle d’autorisation n’est pas modifiable dans `profiles` : il reste dans les métadonnées Auth Supabase. Les codes Officier Guide restent dans `doctrine_candidate_guide_codes`, générés par RPC ; ils ne sont pas exposés dans un champ de profil éditable. Le journal de progression reste la source de vérité pour les états de module ; `profiles.progression_modules` est disponible pour les intégrations ultérieures.
 
 Validez le module 1 pour poursuivre. Sa section 1.5 affiche un code candidat de 8 caractères à transmettre à l’Officier Guide pour le rattachement. Dans le module 3, la barre de progression atteint 100 % lorsque la moitié des dossiers (8 sur 16) est marquée **« Fait »** ; les autres exercices restent accessibles. Le suivi indique le module entièrement terminé quand les 16 dossiers sont faits. Dans le module 4, les candidats accèdent au corrigé d’un dossier après l’avoir marqué **« Fait »** dans le module 3 et transmis sa fiche ; les comptes de spécialité **OG** y accèdent directement. Les liens Google Drive s’ouvrent dans une visionneuse intégrée ; leur accès et le téléchargement dépendent des autorisations disponibles.
 
@@ -53,6 +57,7 @@ Le site est développé en HTML, CSS et JavaScript sans étape de compilation. S
 
 | Fonction | Configuration requise |
 | --- | --- |
+| Architecture multi-concours | Après `retex-signalements.sql`, `progression-events.sql` et `guide_module8.sql`, exécuter `supabase/multi-contest.sql` dans le SQL Editor. Réexécuter ensuite `supabase/guide_module8.sql` pour publier les concours et voies dans le RPC de cohorte. Déployer ensuite QCM-MAJOR avec les champs d’inscription multi-concours. Le script ajoute les métadonnées de profil, distingue les événements de progression par concours et crée `doctrine_submissions` avec son bucket privé `anc-submissions` (PDF/DOC/DOCX, 20 Mo maximum) ; la RLS limite la lecture au candidat, à son Officier Guide rattaché et à l’administration. |
 | Contenu administrable | Exécuter `supabase/doctrine-content.sql`. |
 | Suivi des consultations | Exécuter `supabase/documentation-consultations.sql`. Le script configure aussi la purge des événements de plus de 12 mois. |
 | RETEX et signalements | Exécuter `supabase/retex-signalements.sql`. Les candidats peuvent consulter leur propre RETEX ; les administrateurs traitent les signalements. |
@@ -63,6 +68,7 @@ Le site est développé en HTML, CSS et JavaScript sans étape de compilation. S
 | Notifications de signalement | Exécuter `supabase/retex-notifications.sql`, puis `supabase/guide-signalement-notifications.sql` après `guide-officer-feedback.sql`. Configurer les secrets VAPID et `DOCTRINE_REPORT_PUSH_WEBHOOK_SECRET`, puis déployer `doctrine-report-push` et renseigner les secrets correspondants dans Supabase Vault. Les notifications distinguent les signalements candidats et Officier Guide et ouvrent directement la file concernée. |
 | Documents Drive privés | Déployer `drive-proxy` avec `GOOGLE_SERVICE_ACCOUNT_JSON`, après avoir accordé au compte de service Google l’accès en lecture au dossier documentaire. |
 | Liste blanche Drive et gestion administrateur | Exécuter `supabase/patches/2026-11-26-drive-resource-allowlist.sql` dans Supabase SQL Editor, puis déployer `drive-proxy`. Les 16 dossiers historiques sont préenregistrés ; les candidats, Officiers Guides et administrateurs y ont accès. L’administration propose le bouton « Supports Drive » pour ajouter ou désactiver un dossier. Tout nouveau dossier doit être partagé en lecture avec le compte de service Google. Les identifiants non enregistrés sont refusés par défaut. |
+| Ressources Drive ODS | Après `guide_module8.sql` et `supabase/patches/2026-11-26-drive-resource-allowlist.sql`, exécuter `supabase/ods-drive-resources.sql`. La migration inscrit les 17 ressources fournies dans `ressources_drive`, applique la RLS par rôle et ajoute leurs identifiants à la liste blanche utilisée par `drive-proxy`. Partager chaque fichier avec le compte de service Google. Le déploiement ne peut réussir que si les tables, rôles, policies et fonction `drive-proxy` prérequis sont déjà configurés. |
 
 ### Correspondance des 16 dossiers de référence Google Drive
 
