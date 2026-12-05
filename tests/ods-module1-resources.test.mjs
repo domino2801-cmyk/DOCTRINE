@@ -130,7 +130,7 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
             dossier_drive: '02 - Prépa épreuve écrites',
             titre: 'Méthodologie de la note de synthèse',
             format_fichier: 'PDF',
-            drive_id: '1sJRc6Y-OV8L0bgQDpl2X8vG2-3oZ94IU',
+            drive_id: '1mXgZPuk0C5jwviQ_IZMzGcQJ-NYQ4hsa',
             preview_url: 'https://drive.google.com/file/d/method1/view'
         },
         {
@@ -138,7 +138,7 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
             dossier_drive: '02 - Prépa épreuve écrites',
             titre: 'Méthodologie de la Question Associée',
             format_fichier: 'PDF',
-            drive_id: '1DQvoItwmjmTJLDJOwBPG5rlK_50_pFsB',
+            drive_id: '1yiG18UO_TwzqfRj1omcQq1YQrvqDAk3i',
             preview_url: 'https://drive.google.com/file/d/method2/view'
         },
         {

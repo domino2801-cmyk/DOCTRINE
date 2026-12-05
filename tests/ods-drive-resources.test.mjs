@@ -86,8 +86,8 @@ test('le module 2 ODS reprend BM4 et remplace uniquement les deux ressources du 
     assert.match(odsModule2, /id="ods-module2-methodologies-card"[\s\S]*2\.2\. Méthodologies des épreuves écrites/);
     assert.match(odsModule2, /Méthodologie de la note de synthèse\.pdf/);
     assert.match(odsModule2, /Méthodologie de la Question Associée\.pdf/);
-    assert.match(odsModule2, /open\?id=1sJRc6Y-OV8L0bgQDpl2X8vG2-3oZ94IU&amp;usp=drive_copy/);
-    assert.match(odsModule2, /open\?id=1DQvoItwmjmTJLDJOwBPG5rlK_50_pFsB&amp;usp=drive_copy/);
+    assert.match(odsModule2, /file\/d\/1mXgZPuk0C5jwviQ_IZMzGcQJ-NYQ4hsa&amp;usp=drive_copy/);
+    assert.match(odsModule2, /file\/d\/1yiG18UO_TwzqfRj1omcQq1YQrvqDAk3i&amp;usp=drive_copy/);
     assert.match(migration, /'Méthodologie de la note de synthèse'/);
     assert.match(migration, /'Méthodologie de la Question Associée'/);
     assert.match(html, /2\.1\. Les Piliers de l'Armée de Terre de Combat[\s\S]*2\.3\. Méthode de raisonnement général/);
