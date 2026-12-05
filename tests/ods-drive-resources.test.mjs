@@ -122,7 +122,7 @@ test('le module 5 ODS sépare le RAEP du CV en deux cartes assorties au portail'
     assert.doesNotMatch(odsModule5, /5\.2\. CV et lettre de motivation/);
     assert.match(odsModule5, /5\.3\. Dépôt pour validation hiérarchique[\s\S]*<form class="ods-submission-form" data-document-submission>[\s\S]*<select name="type_document" required>[\s\S]*Dossier RAEP[\s\S]*CV[\s\S]*Lettre de motivation[\s\S]*name="dossier_ref"[\s\S]*name="file"[\s\S]*Déposer mon document/);
     assert.match(css, /\.modal-content \.ods-module5-cards\s*\{\s*display: grid/);
-    assert.match(css, /\.modal-content \.ods-content \.ods-module5-card\s*\{/);
+    assert.match(css, /\.modal-content \.ods-content \.ods-module5-card,\s*\.modal-content \.ods-content \.ods-module6-card\s*\{/);
     assert.match(css, /\.modal-content \.ods-module5-card \.ods-submission-form\s*\{/);
     assert.match(script, /container\.dataset\.odsHideFolderTitle !== 'true'/);
     assert.match(script, /if \(moduleNum !== 1 && !container\.dataset\.odsFolder\)/);
@@ -149,6 +149,20 @@ test('le contenu et le dépôt des copies ODS du module 4 sont regroupés dans u
     assert.match(css, /\.modal-content \.ods-content \.ods-module4-card,/);
     assert.match(css, /\.modal-content \.ods-module4-card \.ods-submission-form,\s*\.modal-content \.ods-module5-card \.ods-submission-form\s*\{/);
     assert.match(odsModule4, /data-ods-complete="4"/);
+});
+
+test('les sections d’admission ODS du module 6 sont présentées dans deux cartes', () => {
+    const odsModule6Start = html.indexOf('<section class="ods-content" data-ods-module="6"');
+    const odsModule6End = html.indexOf('</section>', odsModule6Start);
+    const odsModule6 = html.slice(odsModule6Start, odsModule6End);
+    assert.ok(odsModule6Start >= 0 && odsModule6End > odsModule6Start);
+    assert.equal((odsModule6.match(/class="dossier-item ods-module6-card"/g) || []).length, 2);
+    assert.match(odsModule6, /Admission ODS : oral de 50 minutes et préparation sportive[\s\S]*6\.1\. Entretien d’aptitude — 50 minutes, coefficient 60[\s\S]*votre capacité à exercer les responsabilités d’officier/);
+    assert.match(odsModule6, /6\.2\. Ressources et sport[\s\S]*questions liées à sa spécialité[\s\S]*anglais militaire[\s\S]*barème CCPG officiel[\s\S]*data-ods-resources="6"[\s\S]*Les dépôts de CV sont disponibles dans le module 5/);
+    assert.match(odsModule6, /data-ods-complete="6"/);
+    assert.match(css, /\.modal-content \.ods-module6-cards\s*\{\s*display: grid/);
+    assert.match(css, /\.modal-content \.ods-content \.ods-module5-card,\s*\.modal-content \.ods-content \.ods-module6-card\s*\{/);
+    assert.match(css, /\.modal-content \.ods-module6-card > ul\s*\{/);
 });
 
 test('le bouton de validation du module 7 ODS suit les sections 7.1 et 7.2', () => {
