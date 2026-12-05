@@ -128,6 +128,16 @@ test('le module 5 ODS sépare le RAEP du CV en deux cartes assorties au portail'
     assert.match(script, /if \(moduleNum !== 1 && !container\.dataset\.odsFolder\)/);
 });
 
+test('les annales et l’entraînement ODS du module 3 sont regroupés dans une carte', () => {
+    const odsModule3Start = html.indexOf('<section class="ods-content" data-ods-module="3"');
+    const odsModule3End = html.indexOf('</section>', odsModule3Start);
+    const odsModule3 = html.slice(odsModule3Start, odsModule3End);
+    assert.ok(odsModule3Start >= 0 && odsModule3End > odsModule3Start);
+    assert.match(odsModule3, /<article class="dossier-item ods-module3-card">[\s\S]*Annales et entraînement écrit ODS[\s\S]*campagnes 2023 à 2026[\s\S]*Ressources à configurer[\s\S]*for="odsWritingDraft"[\s\S]*id="odsWritingDraft"[\s\S]*id="odsWordCount"/);
+    assert.match(css, /\.modal-content \.ods-content \.ods-module3-card,/);
+    assert.match(css, /\.modal-content \.ods-module3-card > label\s*\{/);
+});
+
 test('le bouton de validation du module 7 ODS suit les sections 7.1 et 7.2', () => {
     const module7Start = html.indexOf('<div id="modal-module7"');
     const module8Start = html.indexOf('<!-- MODULE 8:', module7Start);
