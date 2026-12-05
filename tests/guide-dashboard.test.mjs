@@ -815,10 +815,29 @@ test('la bibliothèque exercices et corrections est commune, avec gestion admin 
     assert.match(script, /is_published=eq\.true/);
 });
 
-test('la bibliothèque des supports inclut le dossier Drive ODS avec une action d’ouverture', () => {
-    assert.match(odsCoursePatch, /'Dossier des supports ODS',\s*'Supports ODS'/);
-    assert.match(odsCoursePatch, /https:\/\/drive\.google\.com\/drive\/folders\/1nRcJPLUcx1hUHnAcZFuvK3itVUS6tahz\?usp=drive_link/);
-    assert.match(odsCoursePatch, /where not exists[\s\S]*drive_url = seed\.drive_url/);
+test('la bibliothèque ajoute les huit supports ODS absents avec leurs titres et supprime ODS 9', () => {
+    const newSupports = [
+        ['Plan de bataille ODS', '1jZWiIBCGWBr6aPqeQJA5JtbSP1Ft2HGc'],
+        ['Lettre de motivation ODS', '1Td7rw77CsqrZKBfTn0F-7VYh2z0azL_2'],
+        ['Réussir son oral', '1w_kogvkRaaZ2diQuM3Yoghpi8HZDxjKi'],
+        ['La recette de la note de synthèse', '1eRy37ljoEni6EXjKxhTMRRpVOu6BOEDi'],
+        ['Guide dossier RAEP', '1a_RIcjzUidgfT6p7xjLcxb29AoH8MVr6'],
+        ['Présentation du concours ODS', '1ituYNgHV0Q5bRJaoWEbUE2NGwK7ZOF7q'],
+        ['La note de synthèse', '19UwQbbviM068HEBdIu29F06kmy1PKpVx'],
+        ['Le CV', '1iHQ6__S6i23OIujctCNyBxfdQQQnWxNh']
+    ];
+    const seedSupports = Array.from(
+        odsCoursePatch.matchAll(/\(\s*'([^']+)',\s*'Supports ODS',\s*'Document de préparation ODS\.',\s*'([^']+)'\s*\)/g),
+        match => [match[1], match[2]]
+    );
+    assert.deepEqual(seedSupports, newSupports);
+    for (const [, id] of newSupports) {
+        assert.ok(!seed.includes(id), 'le support est déjà présent dans le catalogue seed : ' + id);
+    }
+    assert.match(odsCoursePatch, /where not exists[\s\S]*position\(seed\.drive_id in existing\.drive_url\) > 0/);
+    assert.match(odsCoursePatch, /delete from public\.guide_course_catalog[\s\S]*drive\/folders\/1nRcJPLUcx1hUHnAcZFuvK3itVUS6tahz/);
+    assert.match(odsCoursePatch, /delete from public\.guide_course_catalog\s+where category = 'Supports ODS'\s+and position\('1JBJ-PRvb5eD3nOGnndBORJwwa8bSLcIV' in drive_url\) > 0/);
+    assert.match(odsCoursePatch, /update public\.guide_course_catalog existing[\s\S]*set title = seed\.title/);
     assert.match(script, /function isDriveFolderUrl\(value\)/);
     assert.match(script, /isFolder \? 'Ouvrir le dossier' : 'Télécharger'/);
     assert.match(script, /isFolder \? safeDriveUrl\(course\.drive_url\) : driveDownload\(course\.drive_url\)/);
