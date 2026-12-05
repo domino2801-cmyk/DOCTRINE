@@ -35,7 +35,7 @@
     <script src="viewer/retex-signalements.js" defer></script>
     <script src="viewer/module6-cv.js" defer></script>
     <title>Corpus de Préparation au BM4 - Édition 2027</title>
-    <link rel="stylesheet" href="app/styles.css?v=20261205-ODS-MODULE5-CARDS-1">
+    <link rel="stylesheet" href="app/styles.css?v=20261205-ODS-MODULE5-CARDS-2">
 
 </head>
 
@@ -706,21 +706,23 @@
                     <p>Respectez le format demandé par la campagne en vigueur. La lettre suit une progression « VOUS / MOI / NOUS » et le code épistolaire militaire applicable.</p>
                     <div class="ods-resources" data-ods-resources="5" data-ods-folder="05 - cv ods" data-ods-hide-folder-title="true" aria-live="polite"></div>
                 </article>
+                <article class="dossier-item ods-module5-card">
+                    <strong>5.3. Dépôt pour validation hiérarchique</strong>
+                    <form class="ods-submission-form" data-document-submission>
+                        <label>Document
+                            <select name="type_document" required>
+                                <option value="raep">Dossier RAEP</option>
+                                <option value="cv">CV</option>
+                                <option value="lettre_motivation">Lettre de motivation</option>
+                            </select>
+                        </label>
+                        <label>Campagne ou référence (facultatif)<input name="dossier_ref" type="text" maxlength="160" placeholder="Ex. : ODS_2027"></label>
+                        <label>Fichier (PDF, DOC ou DOCX, 20 Mo maximum)<input name="file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
+                        <button type="submit">Déposer mon document</button>
+                        <p class="ods-submission-status" role="status" aria-live="polite"></p>
+                    </form>
+                </article>
             </div>
-            <h4>5.3. Dépôt pour validation hiérarchique</h4>
-            <form class="ods-submission-form" data-document-submission>
-                <label>Document
-                    <select name="type_document" required>
-                        <option value="raep">Dossier RAEP</option>
-                        <option value="cv">CV</option>
-                        <option value="lettre_motivation">Lettre de motivation</option>
-                    </select>
-                </label>
-                <label>Campagne ou référence (facultatif)<input name="dossier_ref" type="text" maxlength="160" placeholder="Ex. : ODS_2027"></label>
-                <label>Fichier (PDF, DOC ou DOCX, 20 Mo maximum)<input name="file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
-                <button type="submit">Déposer mon document</button>
-                <p class="ods-submission-status" role="status" aria-live="polite"></p>
-            </form>
             <button type="button" class="ods-complete-button" data-ods-complete="5">Valider la fin du module 5</button>
             <p class="ods-completion-status" data-ods-completion-status="5" role="status" aria-live="polite"></p>
         </section>

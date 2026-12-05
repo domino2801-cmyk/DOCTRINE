@@ -1790,6 +1790,13 @@ background-color: #0056b3; /* Effet de survol sur le bouton */
         font-size: 0.92rem;
     }
 
+    .modal-content .ods-module5-card .ods-submission-form {
+        margin-top: 12px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
     .modal-content .ods-module2-methodologies {
         display: grid;
         gap: 8px;
