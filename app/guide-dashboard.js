@@ -328,6 +328,10 @@
         if (!/^https:\/\/(?:drive\.google\.com|docs\.google\.com)\//i.test(url)) return '';
         return url;
     }
+    function isDriveFolderUrl(value) {
+        var url = safeDriveUrl(value);
+        return !!url && /^https:\/\/drive\.google\.com\/drive\/folders\/[a-zA-Z0-9_-]+(?:[/?#]|$)/i.test(url);
+    }
     function openDriveInViewer(value, title) {
         var viewer = window.DoctrineViewer;
         try { if (window.top && window.top.DoctrineViewer) viewer = window.top.DoctrineViewer; } catch (_) {}
@@ -3879,8 +3883,10 @@
                     remove.addEventListener('click', function () { deleteCourseAdmin(course); });
                     item.append(edit, remove);
                 }
-                var link = node('a', 'og-dashboard-download', 'Télécharger');
-                link.href = driveDownload(course.drive_url); link.target = '_blank'; link.rel = 'noopener noreferrer';
+                var isFolder = isDriveFolderUrl(course.drive_url);
+                var link = node('a', 'og-dashboard-download', isFolder ? 'Ouvrir le dossier' : 'Télécharger');
+                link.href = isFolder ? safeDriveUrl(course.drive_url) : driveDownload(course.drive_url);
+                link.target = '_blank'; link.rel = 'noopener noreferrer';
                 if (!link.href || !safeDriveUrl(course.drive_url)) { link.removeAttribute('href'); link.setAttribute('aria-disabled', 'true'); link.textContent = 'Lien indisponible'; }
                 item.append(link); group.append(item);
             });
@@ -4205,7 +4211,7 @@
             courseContent.hidden = !expanded;
         });
         courseSection.append(courseToggle,
-            node('p', 'og-dashboard-muted', '6 catégories · Supports consultables et téléchargeables.'));
+            node('p', 'og-dashboard-muted', '7 catégories · Supports consultables et téléchargeables.'));
         coursesNode = node('div', 'og-dashboard-courses');
         courseContent.append(coursesNode);
         courseSection.append(courseContent);

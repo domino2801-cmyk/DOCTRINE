@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [html, script, css, seed, viewerScript, viewerCss, appScript, cohortDashboardScript, authScript, adminRoleSql, guideModuleSql, cvDownloadMigration] = await Promise.all([
+const [html, script, css, seed, viewerScript, viewerCss, appScript, cohortDashboardScript, authScript, adminRoleSql, guideModuleSql, cvDownloadMigration, odsCoursePatch, serviceWorker] = await Promise.all([
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.css', import.meta.url), 'utf8'),
@@ -14,7 +14,9 @@ const [html, script, css, seed, viewerScript, viewerCss, appScript, cohortDashbo
     readFile(new URL('../auth/auth.js', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/admin-role-qcm-major-compatibility.sql', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/guide_module8.sql', import.meta.url), 'utf8'),
-    readFile(new URL('../supabase/patches/2026-11-28-track-og-cv-downloads.sql', import.meta.url), 'utf8')
+    readFile(new URL('../supabase/patches/2026-11-28-track-og-cv-downloads.sql', import.meta.url), 'utf8'),
+    readFile(new URL('../supabase/patches/2026-12-05-guide-course-catalog-add-ods.sql', import.meta.url), 'utf8'),
+    readFile(new URL('../sw.js', import.meta.url), 'utf8')
 ]);
 
 test('l’espace Officier Guide est chargé séparément des modules existants', () => {
@@ -455,7 +457,7 @@ test('les deux bibliothèques utilisent des cartes de largeur identique, titres 
 
 
 test('la page principale recharge la version du tableau de bord contenant les bibliothèques', () => {
-    assert.ok(html.includes('app/guide-dashboard.js?v=20261203-ADMIN-UX-1'));
+    assert.ok(html.includes('app/guide-dashboard.js?v=20261205-ODS-COURSE-CATALOG-1'));
     assert.ok(html.includes('app/guide-dashboard.css?v=20261203-ADMIN-UX-1'));
     assert.ok(html.includes('pdf-lib@1.17.1/dist/pdf-lib.min.js'));
     assert.ok(html.indexOf('pdf-lib@1.17.1/dist/pdf-lib.min.js') < html.indexOf('app/guide-dashboard.js'));
@@ -793,7 +795,7 @@ test('la bibliothèque exercices et corrections est commune, avec gestion admin 
     const end = script.indexOf('// Carte de proposition documentaire', start);
     const libraries = script.slice(start, end);
     assert.match(libraries, /libraryGrid\.append\(courseSection, exerciseSection\)/);
-    assert.match(libraries, /6 catégories · Supports consultables et téléchargeables\./);
+    assert.match(libraries, /7 catégories · Supports consultables et téléchargeables\./);
     assert.match(script, /if \(dashboardMode === 'admin'\) \{[\s\S]*?\+ Ajouter un cours/);
     assert.match(script, /if \(dashboardMode === 'admin'\) \{[\s\S]*?'Modifier'/);
     assert.match(script, /if \(dashboardMode === 'admin'\) \{[\s\S]*?'Supprimer'/);
@@ -811,6 +813,17 @@ test('la bibliothèque exercices et corrections est commune, avec gestion admin 
     assert.match(script, /Publier pour les Officiers Guides/);
     assert.match(script, /dashboardMode === 'admin'/);
     assert.match(script, /is_published=eq\.true/);
+});
+
+test('la bibliothèque des supports inclut le dossier Drive ODS avec une action d’ouverture', () => {
+    assert.match(odsCoursePatch, /'Dossier des supports ODS',\s*'Supports ODS'/);
+    assert.match(odsCoursePatch, /https:\/\/drive\.google\.com\/drive\/folders\/1nRcJPLUcx1hUHnAcZFuvK3itVUS6tahz\?usp=drive_link/);
+    assert.match(odsCoursePatch, /where not exists[\s\S]*drive_url = seed\.drive_url/);
+    assert.match(script, /function isDriveFolderUrl\(value\)/);
+    assert.match(script, /isFolder \? 'Ouvrir le dossier' : 'Télécharger'/);
+    assert.match(script, /isFolder \? safeDriveUrl\(course\.drive_url\) : driveDownload\(course\.drive_url\)/);
+    assert.match(html, /app\/guide-dashboard\.js\?v=20261205-ODS-COURSE-CATALOG-1/);
+    assert.match(serviceWorker, /guide-dashboard\.js\?v=20261205-ODS-COURSE-CATALOG-1/);
 });
 
 
