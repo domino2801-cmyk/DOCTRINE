@@ -63,10 +63,10 @@ select
     'candidat',
     resource.ordre_affichage
 from (values
-    (1, '06 - Rapport jury', 'Rapport du jury ODS 2023', 'PDF', '13WNI9JfxZTtZ0AE1k6uaqQQIsbEDRHXW', 6),
-    (1, '06 - Rapport jury', 'Rapport du jury ODS 2025', 'PDF', '1ZaVtyi6G042KdD_7_vD0gmEbBZNi_IVF', 8),
-    (1, '06 - Rapport jury', 'Rapport du jury ODS 2024', 'PDF', '1_9yI8qvCOT6xFofyrCWRUKvf1sgTsLrh', 7),
-    (1, '06 - Rapport jury', 'Rapport du jury ODS 2026', 'PDF', '1ndU9gDQFI8JcTBsHR9gpZ1xY6dKx3Rgn', 9),
+    (1, '06 - Rapport jury', '2023', 'PDF', '13WNI9JfxZTtZ0AE1k6uaqQQIsbEDRHXW', 6),
+    (1, '06 - Rapport jury', '2025', 'PDF', '1ZaVtyi6G042KdD_7_vD0gmEbBZNi_IVF', 8),
+    (1, '06 - Rapport jury', '2024', 'PDF', '1_9yI8qvCOT6xFofyrCWRUKvf1sgTsLrh', 7),
+    (1, '06 - Rapport jury', '2026', 'PDF', '1ndU9gDQFI8JcTBsHR9gpZ1xY6dKx3Rgn', 9),
     (2, '02 - Prépa épreuve écrites', 'Méthodologie de la note de synthèse', 'PDF', '1mXgZPuk0C5jwviQ_IZMzGcQJ-NYQ4hsa', 1),
     (2, '02 - Prépa épreuve écrites', 'Méthodologie de la Question Associée', 'PDF', '1yiG18UO_TwzqfRj1omcQq1YQrvqDAk3i', 2),
     (5, '04 - Le RAEP', 'Guide utilisateur du dossier RAEP', 'PDF', '1qdOx-e35shy4ioq_9fv55x03lstM0BG8', 1),
