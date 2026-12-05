@@ -14,6 +14,12 @@
         '1wZVzCIhbZwHpjEoaibBkd_VenEKslA1X',
         '1784I6_EHxONpKuYseoR5eHOiV1IIonNz'
     ];
+    var module5ExcludedDriveIds = [
+        '18itzZiNOP8-fPvk_ThFAwk6b1Dj5lwLc',
+        '1MVTOHVF2wUHUMttuqnL1xd2P17bRXo_R',
+        '1Ed4yxZXyGLIGIKrp_SmECdfNYOCByx0Z',
+        '1yOdtEbyWUpTiL6Yl8n4Oet-QIBlVTNpg'
+    ];
     var module1Replacement = {
         module_num: 1,
         dossier_drive: '01 - Présentation ODS',
@@ -53,6 +59,11 @@
         return resource.titre + ' (' + resource.format_fichier + ')';
     }
 
+    function juryReportYear(resource) {
+        var match = /^Rapport du jury ODS (\d{4})$/.exec(resource.titre);
+        return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+    }
+
     function render(container, resources) {
         var moduleNum = Number(container.dataset.odsResources);
         var moduleRows = resources.filter(function (resource) {
@@ -61,8 +72,13 @@
                 !(moduleNum === 1 && (
                     module1ExcludedDriveIds.indexOf(resource.drive_id) !== -1 ||
                     module1ReplacedDriveIds.indexOf(resource.drive_id) !== -1
-                ));
+                )) &&
+                !(moduleNum === 5 && module5ExcludedDriveIds.indexOf(resource.drive_id) !== -1);
         });
+        var isJuryReports = moduleNum === 1 && container.dataset.odsFolder === '06 - Rapport jury';
+        if (isJuryReports) {
+            moduleRows.sort(function (a, b) { return juryReportYear(a) - juryReportYear(b); });
+        }
         if (moduleNum === 1 && container.dataset.odsFolder === module1Replacement.dossier_drive &&
             !moduleRows.some(function (resource) { return resource.drive_id === module1Replacement.drive_id; })) {
             moduleRows.push(module1Replacement);
@@ -80,7 +96,7 @@
         });
         groups.forEach(function (items, folder) {
             var section = document.createElement('section');
-            section.className = 'ods-resource-group';
+            section.className = isJuryReports ? 'ods-resource-group ods-jury-reports' : 'ods-resource-group';
             var heading = document.createElement('h4');
             heading.textContent = container.dataset.odsFolderTitle || folder;
             section.appendChild(heading);

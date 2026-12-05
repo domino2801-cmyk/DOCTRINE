@@ -12,10 +12,11 @@ const [migration, titlePatch, script, module1Script, html, css, multiContestScri
     readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8')
 ]);
 
-test('les 12 ressources ODS restantes sont structurées par module et inscrites dans la liste blanche Drive', () => {
+test('les ressources ODS restantes sont structurées par module et inscrites dans la liste blanche Drive', () => {
     const resourceRows = migration.match(/\(\s*(?:1|2|5|6), '/g) || [];
-    assert.equal(resourceRows.length, 12);
+    assert.equal(resourceRows.length, 11);
     assert.doesNotMatch(migration, /Note d''inscription Concours ODS 2027|Circulaire ODS \(COA - CTA\) 2026|NDS Épreuves d''admissibilité ODS 2026|Présentation Focus ODS|Conseils de préparation au concours ODS/);
+    assert.doesNotMatch(migration, /Trame officielle Dossier RAEP \(Modèle [AB]\)|ODS 2026 — Guide CV & Lettre de motivation \(Support [12]\)/);
     assert.match(migration, /insert into public\.doctrine_drive_resources \(drive_folder_id, title\)/i);
     assert.match(migration, /on conflict \(drive_id\) do nothing/i);
 });
@@ -36,10 +37,10 @@ test('la table ODS applique les rôles et réserve les écritures à l’adminis
 });
 
 test('les rapports de jury ODS gardent leurs IDs et reçoivent les années demandées', () => {
-    assert.match(migration, /'Rapport du jury ODS 2023', 'PDF', '13WNI9JfxZTtZ0AE1k6uaqQQIsbEDRHXW', 6/);
-    assert.match(migration, /'Rapport du jury ODS 2025', 'PDF', '1ZaVtyi6G042KdD_7_vD0gmEbBZNi_IVF', 7/);
-    assert.match(migration, /'Rapport du jury ODS 2024', 'PDF', '1_9yI8qvCOT6xFofyrCWRUKvf1sgTsLrh', 8/);
-    assert.match(migration, /'Rapport du jury ODS 2026', 'PDF', '1ndU9gDQFI8JcTBsHR9gpZ1xY6dKx3Rgn', 9/);
+    assert.match(migration, /'2023', 'PDF', '13WNI9JfxZTtZ0AE1k6uaqQQIsbEDRHXW', 6/);
+    assert.match(migration, /'2025', 'PDF', '1ZaVtyi6G042KdD_7_vD0gmEbBZNi_IVF', 8/);
+    assert.match(migration, /'2024', 'PDF', '1_9yI8qvCOT6xFofyrCWRUKvf1sgTsLrh', 7/);
+    assert.match(migration, /'2026', 'PDF', '1ndU9gDQFI8JcTBsHR9gpZ1xY6dKx3Rgn', 9/);
     assert.doesNotMatch(migration, /Année [BCD]/);
     assert.match(titlePatch, /update public\.ressources_drive/);
     assert.match(titlePatch, /update public\.doctrine_drive_resources/);
@@ -49,6 +50,31 @@ test('les rapports de jury ODS gardent leurs IDs et reçoivent les années deman
     assert.match(script, /function displayTitle\(resource, moduleNum\)/);
     assert.match(script, /resource\.dossier_drive === '06 - Rapport jury'/);
     assert.match(script, /if \(isJuryReport \|\| !resource\.format_fichier\) return resource\.titre/);
+    assert.match(script, /moduleRows\.sort\(function \(a, b\) \{ return juryReportYear\(a\) - juryReportYear\(b\); \}\)/);
+    assert.match(css, /\.modal-content \.ods-jury-reports ul\s*\{\s*grid-template-columns: repeat\(auto-fit,/);
+});
+
+test('le patch remet les rapports ODS dans l’ordre chronologique en base', async () => {
+    const orderPatch = await readFile(new URL('../supabase/patches/2026-12-05-ods-jury-report-order.sql', import.meta.url), 'utf8');
+    assert.match(orderPatch, /13WNI9JfxZTtZ0AE1k6uaqQQIsbEDRHXW' then 6/);
+    assert.match(orderPatch, /1_9yI8qvCOT6xFofyrCWRUKvf1sgTsLrh' then 7/);
+    assert.match(orderPatch, /1ZaVtyi6G042KdD_7_vD0gmEbBZNi_IVF' then 8/);
+    assert.match(orderPatch, /1ndU9gDQFI8JcTBsHR9gpZ1xY6dKx3Rgn' then 9/);
+    assert.match(orderPatch, /where concours = 'ODS'[\s\S]*and module_num = 1/);
+});
+
+test('le patch retire les quatre modèles RAEP et supports CV ODS', async () => {
+    const removalPatch = await readFile(new URL('../supabase/patches/2026-12-05-ods-remove-raep-cv-templates.sql', import.meta.url), 'utf8');
+    for (const driveId of [
+        '18itzZiNOP8-fPvk_ThFAwk6b1Dj5lwLc',
+        '1MVTOHVF2wUHUMttuqnL1xd2P17bRXo_R',
+        '1Ed4yxZXyGLIGIKrp_SmECdfNYOCByx0Z',
+        '1yOdtEbyWUpTiL6Yl8n4Oet-QIBlVTNpg'
+    ]) {
+        assert.ok(removalPatch.includes(driveId));
+    }
+    assert.match(removalPatch, /delete from public\.ressources_drive[\s\S]*module_num = 5/);
+    assert.match(removalPatch, /delete from public\.doctrine_drive_resources/);
 });
 
 test('les ressources s’ouvrent par la visionneuse sécurisée dans les modules ODS fournis', () => {

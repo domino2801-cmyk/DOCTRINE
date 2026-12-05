@@ -56,7 +56,13 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
         odsFolder: '01 - Présentation ODS',
         odsFolderTitle: 'Documents de présentation'
     });
-    const containers = [presentation];
+    const juryReports = new Element('div', {
+        odsResources: '1',
+        odsFolder: '06 - Rapport jury',
+        odsFolderTitle: 'Rapports des jurys ODS'
+    });
+    const raepResources = new Element('div', { odsResources: '5' });
+    const containers = [presentation, juryReports, raepResources];
     const profileText = new Element('p');
     const documentListeners = {};
     const viewerCalls = [];
@@ -148,6 +154,78 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
             format_fichier: 'PDF',
             drive_id: 'other-document-id-123',
             preview_url: 'https://drive.google.com/file/d/other/view'
+        },
+        {
+            module_num: 1,
+            dossier_drive: '06 - Rapport jury',
+            titre: 'Rapport du jury ODS 2023',
+            format_fichier: 'PDF',
+            drive_id: 'report-2023',
+            preview_url: 'https://drive.google.com/file/d/report-2023/view'
+        },
+        {
+            module_num: 1,
+            dossier_drive: '06 - Rapport jury',
+            titre: 'Rapport du jury ODS 2025',
+            format_fichier: 'PDF',
+            drive_id: 'report-2025',
+            preview_url: 'https://drive.google.com/file/d/report-2025/view'
+        },
+        {
+            module_num: 1,
+            dossier_drive: '06 - Rapport jury',
+            titre: 'Rapport du jury ODS 2024',
+            format_fichier: 'PDF',
+            drive_id: 'report-2024',
+            preview_url: 'https://drive.google.com/file/d/report-2024/view'
+        },
+        {
+            module_num: 1,
+            dossier_drive: '06 - Rapport jury',
+            titre: 'Rapport du jury ODS 2026',
+            format_fichier: 'PDF',
+            drive_id: 'report-2026',
+            preview_url: 'https://drive.google.com/file/d/report-2026/view'
+        },
+        {
+            module_num: 5,
+            dossier_drive: '04 - Le RAEP',
+            titre: 'Guide utilisateur du dossier RAEP',
+            format_fichier: 'PDF',
+            drive_id: '1qdOx-e35shy4ioq_9fv55x03lstM0BG8',
+            preview_url: 'https://drive.google.com/file/d/raep-guide/view'
+        },
+        {
+            module_num: 5,
+            dossier_drive: '04 - Le RAEP',
+            titre: 'Trame officielle Dossier RAEP (Modèle A)',
+            format_fichier: 'DOCX',
+            drive_id: '18itzZiNOP8-fPvk_ThFAwk6b1Dj5lwLc',
+            preview_url: 'https://drive.google.com/file/d/raep-a/view'
+        },
+        {
+            module_num: 5,
+            dossier_drive: '04 - Le RAEP',
+            titre: 'Trame officielle Dossier RAEP (Modèle B)',
+            format_fichier: 'DOCX',
+            drive_id: '1MVTOHVF2wUHUMttuqnL1xd2P17bRXo_R',
+            preview_url: 'https://drive.google.com/file/d/raep-b/view'
+        },
+        {
+            module_num: 5,
+            dossier_drive: '05 - cv ods',
+            titre: 'ODS 2026 — Guide CV & Lettre de motivation (Support 1)',
+            format_fichier: 'PPTX',
+            drive_id: '1Ed4yxZXyGLIGIKrp_SmECdfNYOCByx0Z',
+            preview_url: 'https://drive.google.com/file/d/cv-1/view'
+        },
+        {
+            module_num: 5,
+            dossier_drive: '05 - cv ods',
+            titre: 'ODS 2026 — Guide CV & Lettre de motivation (Support 2)',
+            format_fichier: 'PPTX',
+            drive_id: '1yOdtEbyWUpTiL6Yl8n4Oet-QIBlVTNpg',
+            preview_url: 'https://drive.google.com/file/d/cv-2/view'
         }
     ];
     const document = {
@@ -181,14 +259,29 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
     await new Promise(resolve => setTimeout(resolve, 0));
 
     assert.match(presentation.textContent, /Document de campagne ODS/);
-    assert.match(presentation.textContent, /Document ODS/);
+    assert.match(presentation.textContent, /Présentation du concours ODS/);
     assert.doesNotMatch(presentation.textContent, /Note d’inscription Concours ODS|Circulaire ODS|NDS Épreuves d’admissibilité ODS|Présentation Focus ODS|Conseils de préparation au concours ODS/);
     assert.doesNotMatch(presentation.textContent, /La Fiche type État-Major/);
     assert.doesNotMatch(presentation.textContent, /La Fiche Support/);
     assert.deepEqual(
         presentation.findAll('button').map(button => button.textContent),
-        ['Document de campagne ODS (PDF)', 'Document ODS']
+        ['Document de campagne ODS (PDF)', 'Présentation du concours ODS']
     );
+    assert.deepEqual(
+        juryReports.findAll('button').map(button => button.textContent),
+        [
+            'Rapport du jury ODS 2023',
+            'Rapport du jury ODS 2024',
+            'Rapport du jury ODS 2025',
+            'Rapport du jury ODS 2026'
+        ]
+    );
+    assert.match(juryReports.findAll('section')[0].className, /ods-jury-reports/);
+    assert.deepEqual(
+        raepResources.findAll('button').map(button => button.textContent),
+        ['Guide utilisateur du dossier RAEP (PDF)']
+    );
+    assert.doesNotMatch(raepResources.textContent, /Trame officielle Dossier RAEP|Guide CV & Lettre de motivation/);
     assert.doesNotMatch(presentation.textContent, /Méthodologie de la note de synthèse|Méthodologie de la Question Associée/);
     assert.doesNotMatch(presentation.textContent, /Les documents s’ouvrent dans la visionneuse sécurisée/);
 
@@ -201,10 +294,12 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
     presentation.findAll('button')[1].listeners.click();
     assert.deepEqual(viewerCalls[1], [
         'https://drive.google.com/file/d/1-Tk4g_heE2m8Cm_AEIa8ju3CaDnj_zLB/view',
-        'Document ODS',
+        'Présentation du concours ODS',
         '1'
     ]);
 
     documentListeners['doctrine:concours']({ detail: { concours: 'BM4' } });
     assert.equal(presentation.textContent, '');
+    assert.equal(juryReports.textContent, '');
+    assert.equal(raepResources.textContent, '');
 });

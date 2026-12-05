@@ -1822,6 +1822,10 @@ background-color: #0056b3; /* Effet de survol sur le bouton */
         list-style: none;
     }
 
+    .modal-content .ods-jury-reports ul {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    }
+
     .modal-content .ods-resource-group li { margin: 0; }
 
     .modal-content .ods-resource-button {
