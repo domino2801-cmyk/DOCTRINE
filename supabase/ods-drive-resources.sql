@@ -70,8 +70,7 @@ from (values
     (2, '02 - Prépa épreuve écrites', 'Méthodologie de la note de synthèse', 'PDF', '1mXgZPuk0C5jwviQ_IZMzGcQJ-NYQ4hsa', 1),
     (2, '02 - Prépa épreuve écrites', 'Méthodologie de la Question Associée', 'PDF', '1yiG18UO_TwzqfRj1omcQq1YQrvqDAk3i', 2),
     (5, '04 - Le RAEP', 'Guide utilisateur du dossier RAEP', 'PDF', '1qdOx-e35shy4ioq_9fv55x03lstM0BG8', 1),
-    (5, '04 - Le RAEP', 'Trame officielle Dossier RAEP (Modèle A)', 'DOCX', '18itzZiNOP8-fPvk_ThFAwk6b1Dj5lwLc', 2),
-    (5, '04 - Le RAEP', 'Trame officielle Dossier RAEP (Modèle B)', 'DOCX', '1MVTOHVF2wUHUMttuqnL1xd2P17bRXo_R', 3),
+    (5, '04 - Le RAEP', 'Trame officielle Dossier RAEP', 'PDF', '1bowCpZIlkfpj0XMwIYbECLV_Cv7bqj51', 2),
     (5, '05 - cv ods', 'Lettre de motivation', 'PDF', '1dg0yX8EWmQgD--5nPi4UOf4dg8a9Vktc', 4),
     (5, '05 - cv ods', 'Le CV', 'PDF', '1oNgfqsCihLn7qWvm0S1ZGbkB-5TuQrBw', 5),
     (6, '03 - Prépa épreuve orale', 'Comment réussir son oral', 'PDF', '1CPG2guiERrXuW6fIDSE4JhSQQ9HJLrvD', 1)
