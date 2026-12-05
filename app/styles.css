@@ -1761,6 +1761,7 @@ background-color: #0056b3; /* Effet de survol sur le bouton */
     .modal-content .ods-content .ods-module1-card,
     .modal-content .ods-content .ods-module2-card,
     .modal-content .ods-content .ods-module3-card,
+    .modal-content .ods-content .ods-module4-card,
     .modal-content .ods-content .ods-module5-card {
         display: block;
         margin: 0;
@@ -1775,6 +1776,7 @@ background-color: #0056b3; /* Effet de survol sur le bouton */
     .modal-content .ods-module1-card > strong,
     .modal-content .ods-module2-card > strong,
     .modal-content .ods-module3-card > strong,
+    .modal-content .ods-module4-card > strong,
     .modal-content .ods-module5-card > strong {
         display: block;
         color: #e7c56e;
@@ -1792,6 +1794,7 @@ background-color: #0056b3; /* Effet de survol sur le bouton */
         font-size: 0.92rem;
     }
 
+    .modal-content .ods-module4-card .ods-submission-form,
     .modal-content .ods-module5-card .ods-submission-form {
         margin-top: 12px;
         padding: 0;
@@ -1813,6 +1816,7 @@ background-color: #0056b3; /* Effet de survol sur le bouton */
 
     .modal-content .ods-module1-card p,
     .modal-content .ods-module3-card p,
+    .modal-content .ods-module4-card p,
     .modal-content .ods-module5-card p {
         margin: 8px 0 0;
         color: #d2ddd4;

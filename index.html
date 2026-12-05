@@ -35,7 +35,7 @@
     <script src="viewer/retex-signalements.js" defer></script>
     <script src="viewer/module6-cv.js" defer></script>
     <title>Corpus de Préparation au BM4 - Édition 2027</title>
-    <link rel="stylesheet" href="app/styles.css?v=20261205-ODS-MODULE3-CARD-1">
+    <link rel="stylesheet" href="app/styles.css?v=20261205-ODS-MODULE4-CARD-1">
 
 </head>
 
@@ -548,22 +548,24 @@
     <div class="modal-content">
         <h2 id="module4-title">MODULE 4 : PROPOSITIONS DE CORRECTION (L'ANALYSE)</h2>
         <section class="ods-content" data-ods-module="4" hidden>
-            <h3>Grilles, corrigés et dépôt des copies ODS</h3>
-            <p>Grille de référence ODS : 70 % pour le fond et 30 % pour la forme, complétée par les pénalités prévues au règlement de l’épreuve. Les corrigés types seront publiés après validation éditoriale.</p>
-            <form class="ods-submission-form" data-document-submission>
-                <label>Production
-                    <select name="type_document" required>
-                        <option value="synthese">Note de synthèse</option>
-                        <option value="question_associee">Question associée</option>
-                        <option value="dissertation">Dissertation / production écrite</option>
-                        <option value="oral_support">Support oral</option>
-                    </select>
-                </label>
-                <label>Référence du sujet (facultatif)<input name="dossier_ref" type="text" maxlength="160" placeholder="Ex. : ODS_2026_Drones"></label>
-                <label>Copie (PDF, DOC ou DOCX, 20 Mo maximum)<input name="file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
-                <button type="submit">Transmettre à mon Officier Guide</button>
-                <p class="ods-submission-status" role="status" aria-live="polite"></p>
-            </form>
+            <article class="dossier-item ods-module4-card">
+                <strong>Grilles, corrigés et dépôt des copies ODS</strong>
+                <p>Grille de référence ODS : 70 % pour le fond et 30 % pour la forme, complétée par les pénalités prévues au règlement de l’épreuve. Les corrigés types seront publiés après validation éditoriale.</p>
+                <form class="ods-submission-form" data-document-submission>
+                    <label>Production
+                        <select name="type_document" required>
+                            <option value="synthese">Note de synthèse</option>
+                            <option value="question_associee">Question associée</option>
+                            <option value="dissertation">Dissertation / production écrite</option>
+                            <option value="oral_support">Support oral</option>
+                        </select>
+                    </label>
+                    <label>Référence du sujet (facultatif)<input name="dossier_ref" type="text" maxlength="160" placeholder="Ex. : ODS_2026_Drones"></label>
+                    <label>Copie (PDF, DOC ou DOCX, 20 Mo maximum)<input name="file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
+                    <button type="submit">Transmettre à mon Officier Guide</button>
+                    <p class="ods-submission-status" role="status" aria-live="polite"></p>
+                </form>
+            </article>
             <button type="button" class="ods-complete-button" data-ods-complete="4">Valider la fin du module 4</button>
             <p class="ods-completion-status" data-ods-completion-status="4" role="status" aria-live="polite"></p>
         </section>
