@@ -17,7 +17,7 @@
     var module1Replacement = {
         module_num: 1,
         dossier_drive: '01 - Présentation ODS',
-        titre: 'Document ODS',
+        titre: 'Présentation du concours ODS',
         format_fichier: '',
         drive_id: '1-Tk4g_heE2m8Cm_AEIa8ju3CaDnj_zLB',
         preview_url: 'https://drive.google.com/file/d/1-Tk4g_heE2m8Cm_AEIa8ju3CaDnj_zLB/view'
