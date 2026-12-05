@@ -72,8 +72,8 @@ from (values
     (5, '04 - Le RAEP', 'Guide utilisateur du dossier RAEP', 'PDF', '1qdOx-e35shy4ioq_9fv55x03lstM0BG8', 1),
     (5, '04 - Le RAEP', 'Trame officielle Dossier RAEP (Modèle A)', 'DOCX', '18itzZiNOP8-fPvk_ThFAwk6b1Dj5lwLc', 2),
     (5, '04 - Le RAEP', 'Trame officielle Dossier RAEP (Modèle B)', 'DOCX', '1MVTOHVF2wUHUMttuqnL1xd2P17bRXo_R', 3),
-    (5, '05 - cv ods', 'ODS 2026 — Guide CV & Lettre de motivation (Support 1)', 'PPTX', '1Ed4yxZXyGLIGIKrp_SmECdfNYOCByx0Z', 4),
-    (5, '05 - cv ods', 'ODS 2026 — Guide CV & Lettre de motivation (Support 2)', 'PPTX', '1yOdtEbyWUpTiL6Yl8n4Oet-QIBlVTNpg', 5),
+    (5, '05 - cv ods', 'Lettre de motivation', 'PDF', '1dg0yX8EWmQgD--5nPi4UOf4dg8a9Vktc', 4),
+    (5, '05 - cv ods', 'Le CV', 'PDF', '1oNgfqsCihLn7qWvm0S1ZGbkB-5TuQrBw', 5),
     (6, '03 - Prépa épreuve orale', 'Comment réussir son oral', 'PDF', '1CPG2guiERrXuW6fIDSE4JhSQQ9HJLrvD', 1)
 ) as resource(module_num, dossier_drive, titre, format_fichier, drive_id, ordre_affichage)
 on conflict (drive_id) do nothing;
