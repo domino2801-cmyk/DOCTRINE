@@ -109,10 +109,13 @@ test('le module 5 ODS sépare le RAEP du CV en deux cartes assorties au portail'
     const odsModule5 = html.slice(odsModule5Start, odsModule5End);
     assert.ok(odsModule5Start >= 0 && odsModule5End > odsModule5Start);
     assert.equal((odsModule5.match(/class="dossier-item ods-module5-card"/g) || []).length, 2);
-    assert.match(odsModule5, /5\.1 - Le RAEP[\s\S]*5\.1\. Guide RAEP[\s\S]*CONCERTO[\s\S]*data-ods-folder="04 - Le RAEP"/);
-    assert.match(odsModule5, /5\.2 - CV et lettre de motivation[\s\S]*5\.2\. CV et lettre de motivation[\s\S]*VOUS \/ MOI \/ NOUS[\s\S]*data-ods-folder="05 - cv ods"/);
+    assert.match(odsModule5, /5\.1 - Le RAEP[\s\S]*CONCERTO[\s\S]*data-ods-folder="04 - Le RAEP" data-ods-hide-folder-title="true"/);
+    assert.doesNotMatch(odsModule5, /5\.1\. Guide RAEP/);
+    assert.match(odsModule5, /5\.2 - CV et lettre de motivation[\s\S]*VOUS \/ MOI \/ NOUS[\s\S]*data-ods-folder="05 - cv ods" data-ods-hide-folder-title="true"/);
+    assert.doesNotMatch(odsModule5, /5\.2\. CV et lettre de motivation/);
     assert.match(css, /\.modal-content \.ods-module5-cards\s*\{\s*display: grid/);
     assert.match(css, /\.modal-content \.ods-content \.ods-module5-card\s*\{/);
+    assert.match(script, /container\.dataset\.odsHideFolderTitle !== 'true'/);
     assert.match(script, /if \(moduleNum !== 1 && !container\.dataset\.odsFolder\)/);
 });
 

@@ -64,12 +64,12 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
     const raepResources = new Element('div', {
         odsResources: '5',
         odsFolder: '04 - Le RAEP',
-        odsFolderTitle: '04 - LE RAEP'
+        odsHideFolderTitle: 'true'
     });
     const cvResources = new Element('div', {
         odsResources: '5',
         odsFolder: '05 - cv ods',
-        odsFolderTitle: '05 - cv ods'
+        odsHideFolderTitle: 'true'
     });
     const containers = [presentation, juryReports, raepResources, cvResources];
     const profileText = new Element('p');
@@ -306,12 +306,14 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
         raepResources.findAll('button').map(button => button.textContent),
         ['Guide utilisateur du dossier RAEP (PDF)']
     );
+    assert.doesNotMatch(raepResources.textContent, /04 - LE RAEP|04 - Le RAEP/);
     assert.doesNotMatch(raepResources.textContent, /Trame officielle Dossier RAEP|Guide CV & Lettre de motivation/);
     assert.doesNotMatch(raepResources.textContent, /Les documents s’ouvrent dans la visionneuse sécurisée/);
     assert.deepEqual(
         cvResources.findAll('button').map(button => button.textContent),
         ['Lettre de motivation (PDF)', 'Le CV (PDF)']
     );
+    assert.doesNotMatch(cvResources.textContent, /05 - cv ods|05 - CV ODS/);
     assert.doesNotMatch(cvResources.textContent, /Trame officielle Dossier RAEP|Guide CV & Lettre de motivation|Les documents s’ouvrent dans la visionneuse sécurisée/);
     assert.doesNotMatch(presentation.textContent, /Méthodologie de la note de synthèse|Méthodologie de la Question Associée/);
     assert.doesNotMatch(presentation.textContent, /Les documents s’ouvrent dans la visionneuse sécurisée/);

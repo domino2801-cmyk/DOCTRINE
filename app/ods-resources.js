@@ -97,9 +97,11 @@
         groups.forEach(function (items, folder) {
             var section = document.createElement('section');
             section.className = isJuryReports ? 'ods-resource-group ods-jury-reports' : 'ods-resource-group';
-            var heading = document.createElement('h4');
-            heading.textContent = container.dataset.odsFolderTitle || folder;
-            section.appendChild(heading);
+            if (container.dataset.odsHideFolderTitle !== 'true') {
+                var heading = document.createElement('h4');
+                heading.textContent = container.dataset.odsFolderTitle || folder;
+                section.appendChild(heading);
+            }
             var list = document.createElement('ul');
             items.forEach(function (resource) {
                 var item = document.createElement('li');
