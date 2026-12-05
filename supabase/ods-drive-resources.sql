@@ -74,7 +74,7 @@ from (values
     (5, '04 - Le RAEP', 'Trame officielle Dossier RAEP (Modèle B)', 'DOCX', '1MVTOHVF2wUHUMttuqnL1xd2P17bRXo_R', 3),
     (5, '05 - cv ods', 'ODS 2026 — Guide CV & Lettre de motivation (Support 1)', 'PPTX', '1Ed4yxZXyGLIGIKrp_SmECdfNYOCByx0Z', 4),
     (5, '05 - cv ods', 'ODS 2026 — Guide CV & Lettre de motivation (Support 2)', 'PPTX', '1yOdtEbyWUpTiL6Yl8n4Oet-QIBlVTNpg', 5),
-    (6, '03 - Prépa épreuve orale', 'ODS 2026 — Comment réussir son oral', 'PPTX', '1w_kogvkRaaZ2diQuM3Yoghpi8HZDxjKi', 1)
+    (6, '03 - Prépa épreuve orale', 'Comment réussir son oral', 'PDF', '1CPG2guiERrXuW6fIDSE4JhSQQ9HJLrvD', 1)
 ) as resource(module_num, dossier_drive, titre, format_fichier, drive_id, ordre_affichage)
 on conflict (drive_id) do nothing;
 
