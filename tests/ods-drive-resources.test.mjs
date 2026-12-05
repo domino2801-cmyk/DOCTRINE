@@ -157,7 +157,8 @@ test('les sections d’admission ODS du module 6 sont présentées dans deux car
     const odsModule6 = html.slice(odsModule6Start, odsModule6End);
     assert.ok(odsModule6Start >= 0 && odsModule6End > odsModule6Start);
     assert.equal((odsModule6.match(/class="dossier-item ods-module6-card"/g) || []).length, 2);
-    assert.match(odsModule6, /Admission ODS : oral de 50 minutes et préparation sportive[\s\S]*6\.1\. Entretien d’aptitude — 50 minutes, coefficient 60[\s\S]*votre capacité à exercer les responsabilités d’officier/);
+    assert.doesNotMatch(odsModule6, /<h3>Admission ODS : oral de 50 minutes et préparation sportive<\/h3>/);
+    assert.match(odsModule6, /6\.1\. Entretien d’aptitude — 50 minutes, coefficient 60[\s\S]*votre capacité à exercer les responsabilités d’officier/);
     assert.match(odsModule6, /6\.2\. Ressources et sport[\s\S]*questions liées à sa spécialité[\s\S]*anglais militaire[\s\S]*barème CCPG officiel[\s\S]*data-ods-resources="6"[\s\S]*Les dépôts de CV sont disponibles dans le module 5/);
     assert.match(odsModule6, /data-ods-complete="6"/);
     assert.match(css, /\.modal-content \.ods-module6-cards\s*\{\s*display: grid/);
@@ -170,6 +171,11 @@ test('le bouton de validation du module 7 ODS suit les sections 7.1 et 7.2', () 
     const module8Start = html.indexOf('<!-- MODULE 8:', module7Start);
     const module7 = html.slice(module7Start, module8Start);
     assert.ok(module7Start >= 0 && module8Start > module7Start);
+    const odsModule7Start = module7.indexOf('<section class="ods-content" data-ods-module="7"');
+    const odsModule7End = module7.indexOf('</section>', odsModule7Start);
+    const odsModule7 = module7.slice(odsModule7Start, odsModule7End);
+    assert.ok(odsModule7Start >= 0 && odsModule7End > odsModule7Start);
+    assert.doesNotMatch(odsModule7, /<h3>RETEX et signalements — tous concours<\/h3>/);
     assert.ok(module7.indexOf('id="retexCard"') < module7.indexOf('id="signalementCard"'));
     assert.ok(module7.indexOf('id="signalementCard"') < module7.indexOf('data-ods-complete="7"'));
     assert.match(module7, /class="ods-module7-completion"[\s\S]*data-ods-complete="7"[\s\S]*data-ods-completion-status="7"/);
