@@ -71,7 +71,8 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
         odsFolder: '05 - cv ods',
         odsHideFolderTitle: 'true'
     });
-    const containers = [presentation, juryReports, raepResources, cvResources];
+    const oralResources = new Element('div', { odsResources: '6' });
+    const containers = [presentation, juryReports, raepResources, cvResources, oralResources];
     const profileText = new Element('p');
     const documentListeners = {};
     const viewerCalls = [];
@@ -251,6 +252,22 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
             format_fichier: 'PPTX',
             drive_id: '1yOdtEbyWUpTiL6Yl8n4Oet-QIBlVTNpg',
             preview_url: 'https://drive.google.com/file/d/cv-2/view'
+        },
+        {
+            module_num: 6,
+            dossier_drive: '03 - Prépa épreuve orale',
+            titre: 'Comment réussir son oral',
+            format_fichier: 'PDF',
+            drive_id: '1CPG2guiERrXuW6fIDSE4JhSQQ9HJLrvD',
+            preview_url: 'https://drive.google.com/file/d/oral-pdf/view'
+        },
+        {
+            module_num: 6,
+            dossier_drive: '03 - Prépa épreuve orale',
+            titre: 'ODS 2026 — Comment réussir son oral',
+            format_fichier: 'PPTX',
+            drive_id: '1w_kogvkRaaZ2diQuM3Yoghpi8HZDxjKi',
+            preview_url: 'https://drive.google.com/file/d/oral-pptx/view'
         }
     ];
     const document = {
@@ -315,6 +332,11 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
     );
     assert.doesNotMatch(cvResources.textContent, /05 - cv ods|05 - CV ODS/);
     assert.doesNotMatch(cvResources.textContent, /Trame officielle Dossier RAEP|Guide CV & Lettre de motivation|Les documents s’ouvrent dans la visionneuse sécurisée/);
+    assert.deepEqual(
+        oralResources.findAll('button').map(button => button.textContent),
+        ['Comment réussir son oral (PDF)']
+    );
+    assert.doesNotMatch(oralResources.textContent, /ODS 2026 — Comment réussir son oral/);
     assert.doesNotMatch(presentation.textContent, /Méthodologie de la note de synthèse|Méthodologie de la Question Associée/);
     assert.doesNotMatch(presentation.textContent, /Les documents s’ouvrent dans la visionneuse sécurisée/);
 
@@ -336,4 +358,5 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
     assert.equal(juryReports.textContent, '');
     assert.equal(raepResources.textContent, '');
     assert.equal(cvResources.textContent, '');
+    assert.equal(oralResources.textContent, '');
 });

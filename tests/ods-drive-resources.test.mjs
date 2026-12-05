@@ -77,6 +77,13 @@ test('le patch retire les quatre modèles RAEP et supports CV ODS', async () => 
     assert.match(removalPatch, /delete from public\.doctrine_drive_resources/);
 });
 
+test('le patch retire uniquement le support PPTX ODS de préparation orale', async () => {
+    const removalPatch = await readFile(new URL('../supabase/patches/2026-12-05-ods-remove-oral-pptx.sql', import.meta.url), 'utf8');
+    assert.match(removalPatch, /1w_kogvkRaaZ2diQuM3Yoghpi8HZDxjKi/);
+    assert.match(removalPatch, /delete from public\.ressources_drive[\s\S]*concours = 'ODS'[\s\S]*module_num = 6/);
+    assert.match(removalPatch, /delete from public\.doctrine_drive_resources/);
+});
+
 test('les ressources s’ouvrent par la visionneuse sécurisée dans les modules ODS fournis', () => {
     for (const moduleNum of [1, 5, 6]) {
         assert.ok(html.includes('data-ods-resources="' + moduleNum + '"'));
@@ -119,6 +126,18 @@ test('le module 5 ODS sépare le RAEP du CV en deux cartes assorties au portail'
     assert.match(css, /\.modal-content \.ods-module5-card \.ods-submission-form\s*\{/);
     assert.match(script, /container\.dataset\.odsHideFolderTitle !== 'true'/);
     assert.match(script, /if \(moduleNum !== 1 && !container\.dataset\.odsFolder\)/);
+});
+
+test('le bouton de validation du module 7 ODS suit les sections 7.1 et 7.2', () => {
+    const module7Start = html.indexOf('<div id="modal-module7"');
+    const module8Start = html.indexOf('<!-- MODULE 8:', module7Start);
+    const module7 = html.slice(module7Start, module8Start);
+    assert.ok(module7Start >= 0 && module8Start > module7Start);
+    assert.ok(module7.indexOf('id="retexCard"') < module7.indexOf('id="signalementCard"'));
+    assert.ok(module7.indexOf('id="signalementCard"') < module7.indexOf('data-ods-complete="7"'));
+    assert.match(module7, /class="ods-module7-completion"[\s\S]*data-ods-complete="7"[\s\S]*data-ods-completion-status="7"/);
+    assert.match(css, /\.ods-module7-completion \{ display: none; \}/);
+    assert.match(css, /body\[data-concours="ODS"\] \.ods-module7-completion \{ display: block; \}/);
 });
 
 test('le module 2 ODS reprend BM4 et remplace uniquement les deux ressources du 2.2 par les ressources ODS', () => {

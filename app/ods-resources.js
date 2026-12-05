@@ -20,6 +20,9 @@
         '1Ed4yxZXyGLIGIKrp_SmECdfNYOCByx0Z',
         '1yOdtEbyWUpTiL6Yl8n4Oet-QIBlVTNpg'
     ];
+    var module6ExcludedDriveIds = [
+        '1w_kogvkRaaZ2diQuM3Yoghpi8HZDxjKi'
+    ];
     var module1Replacement = {
         module_num: 1,
         dossier_drive: '01 - Présentation ODS',
@@ -73,7 +76,8 @@
                     module1ExcludedDriveIds.indexOf(resource.drive_id) !== -1 ||
                     module1ReplacedDriveIds.indexOf(resource.drive_id) !== -1
                 )) &&
-                !(moduleNum === 5 && module5ExcludedDriveIds.indexOf(resource.drive_id) !== -1);
+                !(moduleNum === 5 && module5ExcludedDriveIds.indexOf(resource.drive_id) !== -1) &&
+                !(moduleNum === 6 && module6ExcludedDriveIds.indexOf(resource.drive_id) !== -1);
         });
         var isJuryReports = moduleNum === 1 && container.dataset.odsFolder === '06 - Rapport jury';
         if (isJuryReports) {

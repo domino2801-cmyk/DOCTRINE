@@ -1895,6 +1895,9 @@ background-color: #0056b3; /* Effet de survol sur le bouton */
         cursor: pointer;
     }
 
+    .ods-module7-completion { display: none; }
+    body[data-concours="ODS"] .ods-module7-completion { display: block; }
+
     .modal-content .ods-complete-button:hover:not(:disabled) {
         background: linear-gradient(145deg, #46694e, #2d4d3a);
     }
