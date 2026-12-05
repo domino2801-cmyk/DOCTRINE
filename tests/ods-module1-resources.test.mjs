@@ -61,8 +61,17 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
         odsFolder: '06 - Rapport jury',
         odsFolderTitle: 'Rapports des jurys ODS'
     });
-    const raepResources = new Element('div', { odsResources: '5' });
-    const containers = [presentation, juryReports, raepResources];
+    const raepResources = new Element('div', {
+        odsResources: '5',
+        odsFolder: '04 - Le RAEP',
+        odsFolderTitle: '04 - LE RAEP'
+    });
+    const cvResources = new Element('div', {
+        odsResources: '5',
+        odsFolder: '05 - cv ods',
+        odsFolderTitle: '05 - cv ods'
+    });
+    const containers = [presentation, juryReports, raepResources, cvResources];
     const profileText = new Element('p');
     const documentListeners = {};
     const viewerCalls = [];
@@ -214,6 +223,22 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
         {
             module_num: 5,
             dossier_drive: '05 - cv ods',
+            titre: 'Lettre de motivation',
+            format_fichier: 'PDF',
+            drive_id: '1dg0yX8EWmQgD--5nPi4UOf4dg8a9Vktc',
+            preview_url: 'https://drive.google.com/file/d/cover-letter/view'
+        },
+        {
+            module_num: 5,
+            dossier_drive: '05 - cv ods',
+            titre: 'Le CV',
+            format_fichier: 'PDF',
+            drive_id: '1oNgfqsCihLn7qWvm0S1ZGbkB-5TuQrBw',
+            preview_url: 'https://drive.google.com/file/d/cv/view'
+        },
+        {
+            module_num: 5,
+            dossier_drive: '05 - cv ods',
             titre: 'ODS 2026 — Guide CV & Lettre de motivation (Support 1)',
             format_fichier: 'PPTX',
             drive_id: '1Ed4yxZXyGLIGIKrp_SmECdfNYOCByx0Z',
@@ -282,6 +307,12 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
         ['Guide utilisateur du dossier RAEP (PDF)']
     );
     assert.doesNotMatch(raepResources.textContent, /Trame officielle Dossier RAEP|Guide CV & Lettre de motivation/);
+    assert.doesNotMatch(raepResources.textContent, /Les documents s’ouvrent dans la visionneuse sécurisée/);
+    assert.deepEqual(
+        cvResources.findAll('button').map(button => button.textContent),
+        ['Lettre de motivation (PDF)', 'Le CV (PDF)']
+    );
+    assert.doesNotMatch(cvResources.textContent, /Trame officielle Dossier RAEP|Guide CV & Lettre de motivation|Les documents s’ouvrent dans la visionneuse sécurisée/);
     assert.doesNotMatch(presentation.textContent, /Méthodologie de la note de synthèse|Méthodologie de la Question Associée/);
     assert.doesNotMatch(presentation.textContent, /Les documents s’ouvrent dans la visionneuse sécurisée/);
 
@@ -302,4 +333,5 @@ test('le Module 1 ODS masque les anciennes fiches sans afficher les méthodologi
     assert.equal(presentation.textContent, '');
     assert.equal(juryReports.textContent, '');
     assert.equal(raepResources.textContent, '');
+    assert.equal(cvResources.textContent, '');
 });

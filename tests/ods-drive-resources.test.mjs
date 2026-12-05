@@ -103,6 +103,19 @@ test('le module 1 ODS reprend les cartes et accordéons BM4 avec ses ressources 
     assert.match(script, /container\.dataset\.odsFolderTitle \|\| folder/);
 });
 
+test('le module 5 ODS sépare le RAEP du CV en deux cartes assorties au portail', () => {
+    const odsModule5Start = html.indexOf('<section class="ods-content" data-ods-module="5"');
+    const odsModule5End = html.indexOf('</section>', odsModule5Start);
+    const odsModule5 = html.slice(odsModule5Start, odsModule5End);
+    assert.ok(odsModule5Start >= 0 && odsModule5End > odsModule5Start);
+    assert.equal((odsModule5.match(/class="dossier-item ods-module5-card"/g) || []).length, 2);
+    assert.match(odsModule5, /5\.1 - Le RAEP[\s\S]*5\.1\. Guide RAEP[\s\S]*CONCERTO[\s\S]*data-ods-folder="04 - Le RAEP"/);
+    assert.match(odsModule5, /5\.2 - CV et lettre de motivation[\s\S]*5\.2\. CV et lettre de motivation[\s\S]*VOUS \/ MOI \/ NOUS[\s\S]*data-ods-folder="05 - cv ods"/);
+    assert.match(css, /\.modal-content \.ods-module5-cards\s*\{\s*display: grid/);
+    assert.match(css, /\.modal-content \.ods-content \.ods-module5-card\s*\{/);
+    assert.match(script, /if \(moduleNum !== 1 && !container\.dataset\.odsFolder\)/);
+});
+
 test('le module 2 ODS reprend BM4 et remplace uniquement les deux ressources du 2.2 par les ressources ODS', () => {
     const odsModule2Start = html.indexOf('<section class="ods-content" data-ods-module="2"');
     const odsModule2End = html.indexOf('</section>', odsModule2Start);

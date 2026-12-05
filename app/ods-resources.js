@@ -120,7 +120,7 @@
             section.appendChild(list);
             container.appendChild(section);
         });
-        if (moduleNum !== 1) {
+        if (moduleNum !== 1 && !container.dataset.odsFolder) {
             var help = document.createElement('p');
             help.className = 'ods-resource-status';
             help.textContent = 'Les documents s’ouvrent dans la visionneuse sécurisée ; le téléchargement est proposé depuis celle-ci.';
