@@ -192,6 +192,11 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(aiFunction, /doctrine-candidate-cv/);
     assert.match(aiFunction, /CV_REVIEW_PROMPT/);
     assert.match(aiFunction, /CV_REVIEW_SYSTEM_INSTRUCTION/);
+    assert.match(aiFunction, /Orthographe et syntaxe/);
+    assert.match(aiFunction, /Présence de quelques fautes ou tournures perfectibles dans les descriptions/);
+    assert.match(aiFunction, /Guidage du regard par mots-clés en gras sans titres en gras/);
+    assert.match(aiFunction, /Les titres de rubriques utilisent actuellement des codes graphiques ou soulignés/);
+    assert.match(aiFunction, /les contrôles obligatoires d’orthographe et de guidage visuel sont absents/);
     assert.match(aiFunction, /getJuryReferenceDocuments\(\)/);
     assert.match(aiFunction, /parseCvReview\(parsedOutput\)/);
     assert.match(aiFunction, /missingDataQuestions\.length !== 3/);
