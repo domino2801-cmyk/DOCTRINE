@@ -332,6 +332,11 @@
         var search = form && form.elements.namedItem('dossier_search');
         var datalist = form && form.querySelector('#ods-exercise-options');
         if (!select || !search || !datalist || select.dataset.loaded === 'true') return;
+        var auth = window.DoctrineAuth;
+        if (!auth || !window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') {
+            search.placeholder = 'Connexion requise pour charger les exercices';
+            return;
+        }
         search.disabled = true;
         search.value = '';
         search.addEventListener('input', function () {
@@ -341,9 +346,6 @@
             });
             select.value = match ? match.value : '';
         });
-        var auth = window.DoctrineAuth;
-        if (!auth || !window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') return;
-        select.disabled = true;
         auth.jeton().then(function (token) {
             if (!token) throw new Error('Session expirée.');
             var url = auth.url.replace(/\/$/, '') + '/rest/v1/ods_exercise_folders?select=folder_number,title,drive_folder_id&is_published=eq.true&order=folder_number.asc.nullslast,created_at.asc';
