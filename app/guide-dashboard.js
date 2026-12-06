@@ -744,6 +744,35 @@
         document.body.append(dialog);
         dialog.showModal();
     }
+    async function loadCandidateCvAiReview(candidateId, cvUploadedAt) {
+        var rows = await api('doctrine_candidate_cv_reviews?select=candidate_id,cv_uploaded_at,report,generated_at&candidate_id=eq.' +
+            encodeURIComponent(candidateId) + '&limit=1');
+        if (!Array.isArray(rows) || !rows.length) return { current: false, previous: false };
+        var record = rows[0];
+        var sameCv = Number.isFinite(Date.parse(record.cv_uploaded_at)) &&
+            Number.isFinite(Date.parse(cvUploadedAt)) &&
+            Date.parse(record.cv_uploaded_at) === Date.parse(cvUploadedAt);
+        if (!sameCv) return { current: false, previous: true, record: record };
+        return {
+            current: true,
+            previous: true,
+            record: record,
+            review: Object.assign({}, record.report || {}, { generatedAt: record.generated_at })
+        };
+    }
+
+    async function saveCandidateCvAiReview(candidateId, cvUploadedAt, review) {
+        var rows = await api('doctrine_candidate_cv_reviews?on_conflict=candidate_id', {
+            method: 'POST',
+            prefer: 'resolution=merge-duplicates,return=representation',
+            body: { candidate_id: candidateId, cv_uploaded_at: cvUploadedAt, report: review }
+        });
+        if (!Array.isArray(rows) || !rows.length) {
+            throw new Error('Supabase n’a pas confirmé l’enregistrement du rapport.');
+        }
+        return rows[0];
+    }
+
     async function downloadCandidateCvAiReport(candidate, review, button, status) {
         var originalLabel = button.textContent;
         button.disabled = true;
@@ -754,7 +783,7 @@
             var pdfModule = await import('./cv-ai-report-pdf.mjs');
             var pdf = await pdfModule.createCvAiReportPdf(Object.assign({}, review, {
                 candidateName: candidateName(candidate),
-                generatedAt: new Date().toISOString()
+                generatedAt: review.generatedAt || new Date().toISOString()
             }), { PDFLib: window.PDFLib });
             var url = URL.createObjectURL(pdf);
             var link = node('a');
@@ -780,6 +809,10 @@
         target.append(node('h4', '', 'Résultat du contrôle IA — CV BM4'));
         target.append(node('p', 'og-dashboard-cv-ai-warning',
             'Proposition indicative générée par Gemini. L’Officier Guide vérifie les constats et valide toute modification avec le candidat.'));
+        if (review.generatedAt && Number.isFinite(Date.parse(review.generatedAt))) {
+            target.append(node('p', 'og-dashboard-cv-ai-saved-at',
+                'Rapport enregistré le ' + new Date(review.generatedAt).toLocaleString('fr-FR')));
+        }
         var reportActions = node('div', 'og-dashboard-ai-actions');
         var downloadReport = node('button', 'og-dashboard-ai-action is-primary', 'Télécharger le rapport complet pour le candidat (PDF)');
         downloadReport.type = 'button';
@@ -1085,14 +1118,13 @@
                 documents.append(downloadCvButton);
                 var aiButton = node('button', 'og-dashboard-ai-action is-primary', 'Contrôler le CV avec l’IA');
                 aiButton.type = 'button';
-                var aiStatus = node('p', 'og-dashboard-cv-ai-status',
-                    'Le CV et les rapports BM4 seront transmis au modèle Google Gemini configuré. Résultat indicatif, non enregistré.');
+                var aiStatus = node('p', 'og-dashboard-cv-ai-status', 'Recherche du rapport de correction déjà enregistré…');
                 aiStatus.setAttribute('role', 'status');
                 aiStatus.setAttribute('aria-live', 'polite');
                 var aiResult = node('section', 'og-dashboard-cv-ai-result');
                 aiResult.hidden = true;
                 aiButton.addEventListener('click', async function () {
-                    if (!window.confirm('Le PDF du CV et les rapports officiels du jury BM4 seront transmis à Google Gemini pour analyse. Le résultat sera indicatif et ne sera pas enregistré. Continuer ?')) return;
+                    if (!window.confirm('Un nouveau contrôle du CV va être demandé à Google Gemini. Le rapport enregistré pour ce CV sera remplacé. Continuer ?')) return;
                     aiButton.disabled = true;
                     aiButton.textContent = 'Contrôle en cours…';
                     aiStatus.textContent = 'Analyse du CV et chargement des rapports du jury BM4…';
@@ -1104,20 +1136,42 @@
                             method: 'POST',
                             body: { document_type: 'candidate_cv', candidate_id: candidateId }
                         });
+                        var savedRecord = await saveCandidateCvAiReview(candidateId, cv.uploaded_at, review);
+                        review = Object.assign({}, review, { generatedAt: savedRecord.generated_at });
                         renderCandidateCvAiResult(aiResult, review, candidate);
                         aiStatus.textContent = review.readable
-                            ? 'Contrôle terminé. La proposition reste à vérifier par l’Officier Guide.'
-                            : 'Contrôle terminé avec des limites de lecture.';
+                            ? 'Contrôle terminé et rapport enregistré. Il restera disponible dans cette fiche candidat pour les prochains accès.'
+                            : 'Contrôle terminé avec des limites de lecture. Le rapport est enregistré et restera disponible.';
+                        aiButton.textContent = 'Recontrôler le CV avec l’IA';
                     } catch (error) {
                         aiResult.replaceChildren();
-                        aiStatus.textContent = 'Contrôle du CV impossible : ' + (error.message || error);
+                        aiStatus.textContent = 'Contrôle ou enregistrement du rapport impossible : ' + (error.message || error);
                         aiStatus.classList.add('is-error');
                     } finally {
                         aiButton.disabled = false;
-                        aiButton.textContent = 'Relancer le contrôle IA du CV';
+                        if (!aiStatus.classList.contains('is-error') && aiButton.textContent === 'Contrôle en cours…') {
+                            aiButton.textContent = 'Recontrôler le CV avec l’IA';
+                        }
                     }
                 });
                 documents.append(aiButton, aiStatus, aiResult);
+                loadCandidateCvAiReview(candidateId, cv.uploaded_at).then(function (saved) {
+                    if (saved.current) {
+                        renderCandidateCvAiResult(aiResult, saved.review, candidate);
+                        aiResult.hidden = false;
+                        aiButton.textContent = 'Recontrôler le CV avec l’IA';
+                        aiStatus.textContent = 'Rapport de correction enregistré le ' +
+                            new Date(saved.record.generated_at).toLocaleString('fr-FR') +
+                            ' — disponible à chaque ouverture de cette fiche candidat.';
+                    } else if (saved.previous) {
+                        aiStatus.textContent = 'Un ancien rapport existe, mais le CV a été remplacé depuis. Un nouveau contrôle est nécessaire.';
+                    } else {
+                        aiStatus.textContent = 'Aucun rapport enregistré pour ce CV. Lancez le contrôle IA une seule fois ; le résultat sera conservé.';
+                    }
+                }).catch(function (error) {
+                    aiStatus.textContent = 'Lecture du rapport enregistré impossible : ' + (error.message || error);
+                    aiStatus.classList.add('is-error');
+                });
             } else {
                 documents.append(node('p', 'og-qcm-empty', cvStatusAvailable
                     ? 'Aucun document transmis dans le suivi des CV.'
