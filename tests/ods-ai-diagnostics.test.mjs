@@ -12,12 +12,12 @@ const [engine, dashboard, multiContest, migration, html, docxHelper] = await Pro
 ]);
 
 test('l’interface Officier Guide sépare le référentiel ODS du circuit de correction BM4', () => {
-  assert.match(dashboard, /if \(isOdsCandidate\) \{[\s\S]*renderOdsEvaluationOverview\(\)[\s\S]*\} else \{[\s\S]*renderAiCorrection\(candidate\)/);
+  assert.match(dashboard, /if \(isOdsCandidate\) \{[\s\S]*renderOdsEvaluationOverview\(String\(identity\.id \|\| ''\), odsWorkHistorySection, odsWorkHistoryContent\)[\s\S]*\} else \{[\s\S]*renderAiCorrection\(candidate\)/);
   assert.match(dashboard, /PARCOURS DE PRÉPARATION · ODS/);
   assert.match(dashboard, /Référentiel de diagnostic qualitatif ODS/);
   assert.match(dashboard, /CV ODS/);
   assert.match(dashboard, /Note de synthèse/);
-  assert.match(dashboard, /Question associée/);
+  assert.match(dashboard, /Question associée/);\n  assert.match(dashboard, /Lancer le diagnostic IA — /);\n  assert.match(dashboard, /diagnose-ods-submission/);\n  assert.match(dashboard, /type_document=eq\\./);
   assert.match(dashboard, /aucune note, aucun classement et aucune décision automatique/i);
   assert.match(dashboard, /renderAiCorrection\(candidate\)/);
 });
