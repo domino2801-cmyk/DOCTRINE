@@ -64,16 +64,18 @@ test('l’Officier Guide consulte les versions ODS et valide chaque version sép
 });
 
 test('la fiche Officier Guide affiche le diagnostic qualitatif ODS sans grille BM4', () => {
-    assert.match(guideDashboard, /if \(isOdsCandidate\) \{[\s\S]*renderOdsEvaluationOverview\(\)[\s\S]*\} else \{[\s\S]*renderAiCorrection\(candidate\)/);
+    assert.match(guideDashboard, /if \(isOdsCandidate\) \{[\s\S]*renderOdsEvaluationOverview\(String\(identity\.id \|\| ''\), odsWorkHistorySection, odsWorkHistoryContent\)[\s\S]*\} else \{[\s\S]*renderAiCorrection\(candidate\)/);
     assert.match(guideDashboard, /PARCOURS DE PRÉPARATION · ODS/);
     assert.match(guideDashboard, /Référentiel de diagnostic qualitatif ODS/);
     assert.match(guideDashboard, /CV ODS/);
     assert.match(guideDashboard, /Note de synthèse/);
-    assert.match(guideDashboard, /Question associée/);\n    assert.match(guideDashboard, /Lancer le diagnostic IA — /);\n    assert.match(guideDashboard, /diagnose-ods-submission/);\n    assert.match(guideDashboard, /type_document=eq\./);
+    assert.match(guideDashboard, /Question associée/);
+    assert.match(guideDashboard, /Lancer le diagnostic IA — /);
+    assert.match(guideDashboard, /diagnose-ods-submission/);
+    assert.match(guideDashboard, /type_document=eq\./);
     assert.match(guideDashboard, /aucune note, aucun classement et aucune décision automatique/i);
     assert.match(guideDashboard, /fiche de proposition 70 %, fiche support oral 30 %/);
 });
-
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
     assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-3/);
     assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-3/);
