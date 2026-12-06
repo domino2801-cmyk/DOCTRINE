@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [engine, dashboard, multiContest, migration, html, docxHelper] = await Promise.all([
+const [engine, dashboard, multiContest, migration, html, docxHelper, styles] = await Promise.all([
   readFile(new URL('../supabase/functions/diagnose-ods-submission/index.ts', import.meta.url), 'utf8'),
   readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
   readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8'),
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
-  readFile(new URL('../supabase/functions/diagnose-ods-submission/docx-text.ts', import.meta.url), 'utf8')
+  readFile(new URL('../supabase/functions/diagnose-ods-submission/docx-text.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../app/styles.css', import.meta.url), 'utf8')
 ]);
 
 test('l’interface Officier Guide sépare le référentiel ODS du circuit de correction BM4', () => {
@@ -159,4 +160,19 @@ test('le patch SQL ODS est complet, unique et conserve les deux protections RLS'
   assert.match(migration, /Un nouveau travail ODS doit être déposé en PDF ou DOCX/);
   assert.ok(migration.includes("relname = 'doctrine_submissions'"));
   assert.ok(migration.includes("relname = 'objects'"));
+});
+
+
+test('le module 4 candidat ODS présente un thème sombre et un historique structuré par statut', () => {
+  assert.match(multiContest, /ods-version-history-item/);
+  assert.match(multiContest, /ods-version-history-title/);
+  assert.match(multiContest, /ods-version-status-/);
+  assert.match(multiContest, /date\.dateTime = row\.created_at/);
+  assert.match(styles, /#modal-module4 \.ods-version-history/);
+  assert.match(styles, /#modal-module4 \.ods-version-history-item/);
+  assert.match(styles, /#modal-module4 \.ods-version-status-valide_og/);
+  assert.match(styles, /#modal-module4 \.ods-version-status-diagnostic_ia_termine/);
+  assert.match(styles, /#modal-module4 \.ods-version-status-a_revoir_og/);
+  assert.match(styles, /#modal-module4 \.ods-complete-button/);
+  assert.match(styles, /background: #080e0c/);
 });
