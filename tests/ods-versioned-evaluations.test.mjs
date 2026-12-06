@@ -96,17 +96,19 @@ test('la fiche Officier Guide affiche le diagnostic qualitatif ODS sans grille B
     assert.match(guideDashboard, /fiche de proposition 70 %, fiche support oral 30 %/);
 });
 test('le diagnostic ODS reste intégralement lisible avec un fond gris et une écriture noire', () => {
-    assert.match(guideDashboard, /JSON\.stringify\(record\.ai_diagnostic, null, 2\)/);
-    assert.match(guideDashboardCss, /\.og-ods-work-json[\s\S]*max-height:none/);
-    assert.match(guideDashboardCss, /background:#d1d5db; color:#000/);
+    assert.match(guideDashboard, /renderOdsDiagnostic\(record\.ai_diagnostic\)/);
+    assert.match(guideDashboard, /DIAGNOSTIC QUALITATIF · ODS/);
+    assert.match(guideDashboard, /Appréciation générale/);
+    assert.match(guideDashboardCss, /\.og-ods-diagnostic-report/);
+    assert.match(guideDashboardCss, /\.og-ods-report-columns/);
     assert.match(guideDashboardCss, /\.og-ods-work-version[\s\S]*background:#e5e7eb; color:#000/);
 });
 
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
-    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-8/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-8/);
-    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-8/);
-    assert.match(serviceWorker, /bm4-shell-v201/);
+    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-9/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-9/);
+    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-9/);
+    assert.match(serviceWorker, /bm4-shell-v202/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261206-ODS-EXERCISE-FOLDERS-1/);
 });
 
