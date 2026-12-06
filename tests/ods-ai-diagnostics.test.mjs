@@ -22,7 +22,8 @@ test('le CV ODS exploite uniquement les rapports de jury ODS et ses six piliers'
   assert.match(engine, /type === "cv" \? 1 : 2/);
   assert.match(engine, /06 - Rapport jury/);
   assert.match(engine, /rapport.*jury/i);
-  assert.match(engine, /six_pillars/);\n  assert.match(engine, /TRAVAIL : CV ODS/);
+  assert.match(engine, /six_pillars/);
+  assert.match(engine, /TRAVAIL : CV ODS/);
   assert.match(engine, /exactly three questions|exactement trois questions/i);
   assert.match(engine, /N'utilise aucun référentiel BM4/);
 });
