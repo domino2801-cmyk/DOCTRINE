@@ -17,6 +17,7 @@ test('le patch ODS est additif, réutilise doctrine_submissions et conserve RLS'
     assert.match(migration, /add column if not exists og_review jsonb/i);
     assert.match(migration, /create unique index if not exists doctrine_submissions_ods_version_unique/i);
     assert.match(migration, /alter table public\.doctrine_submissions enable row level security/i);
+    assert.match(migration, /and c\.relrowsecurity/i);
     assert.doesNotMatch(migration, /disable row level security/i);
     assert.doesNotMatch(migration, /create table/i);
 });
