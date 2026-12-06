@@ -304,16 +304,12 @@
 
     function syncOdsSourceFields(form) {
         var typeField = form.elements.namedItem('type_document');
-        var sourceFields = form.querySelector('[data-ods-source-fields]');
         var exerciseFields = form.querySelector('[data-ods-exercise-field]');
         var exerciseSelect = form.elements.namedItem('dossier_ref');
-        if (!typeField || !sourceFields) return;
+        if (!typeField) return;
         var needsSource = typeField.value === 'synthese' || typeField.value === 'question_associee';
-        sourceFields.hidden = !needsSource;
         if (exerciseFields) exerciseFields.hidden = !needsSource;
         if (exerciseSelect) exerciseSelect.required = needsSource;
-        var promptField = form.elements.namedItem('source_prompt');
-        if (promptField) promptField.required = needsSource;
     }
 
     function loadOdsExerciseFolders(form) {
@@ -373,22 +369,9 @@
         var file = form.elements.namedItem('file').files[0];
         var type = form.elements.namedItem('type_document').value;
         var dossierRef = form.elements.namedItem('dossier_ref').value.trim();
-        var sourceFileField = form.elements.namedItem('source_file');
-        var sourceFile = sourceFileField && sourceFileField.files ? sourceFileField.files[0] : null;
-        var sourcePromptField = form.elements.namedItem('source_prompt');
-        var sourcePrompt = sourcePromptField ? sourcePromptField.value.trim() : '';
         var needsSource = type === 'synthese' || type === 'question_associee';
         if (needsSource && !dossierRef) {
             status.textContent = 'Sélectionnez le dossier d’exercice correspondant à la note de synthèse ou à la question associée.';
-            return;
-        }
-        if (needsSource && !sourcePrompt) {
-            status.textContent = 'Renseignez l’intitulé exact du sujet et la consigne intégrale de l’épreuve.';
-            return;
-        }
-        var sourceExtension = sourceFile && sourceFile.name.match(/\.(pdf)$/i)?.[1].toLowerCase();
-        if (sourceFile && (!sourceExtension || !sourceFile.size || sourceFile.size > 10 * 1024 * 1024)) {
-            status.textContent = 'Le dossier source doit être un PDF non vide de 10 Mo maximum.';
             return;
         }
         var extension = file && file.name.match(/\.(pdf|docx?)$/i)?.[1].toLowerCase();
@@ -415,11 +398,9 @@
         status.textContent = 'Transmission sécurisée en cours…';
         var auth = window.DoctrineAuth;
         var filePath = window.ANC_PROFILE.user_id + '/' + crypto.randomUUID() + '.' + extension;
-        var sourceFilePath = sourceFile ? window.ANC_PROFILE.user_id + '/' + crypto.randomUUID() + '.pdf' : null;
         var baseUrl = auth.url.replace(/\/$/, '');
         var token;
         var uploaded = false;
-        var uploadedSource = false;
         auth.jeton().then(function (value) {
             if (!value) throw new Error('Session expirée : reconnectez-vous puis réessayez.');
             token = value;
@@ -441,26 +422,6 @@
                 });
             }
             uploaded = true;
-            if (sourceFile && needsSource) {
-                return fetch(baseUrl + '/storage/v1/object/anc-submissions/' +
-                    encodeURIComponent(window.ANC_PROFILE.user_id) + '/' + encodeURIComponent(sourceFilePath.split('/')[1]), {
-                    method: 'POST',
-                    headers: {
-                        apikey: auth.key,
-                        Authorization: 'Bearer ' + token,
-                        'Content-Type': 'application/pdf',
-                        'x-upsert': 'false'
-                    },
-                    body: sourceFile
-                }).then(function (sourceResponse) {
-                    if (!sourceResponse.ok) {
-                        return sourceResponse.text().then(function (detail) {
-                            throw new Error('Téléversement du dossier source refusé (HTTP ' + sourceResponse.status + '). ' + detail.slice(0, 180));
-                        });
-                    }
-                    uploadedSource = true;
-                });
-            }
         }).then(function () {
             return fetch(baseUrl + '/rest/v1/doctrine_submissions', {
                 method: 'POST',
@@ -479,8 +440,6 @@
                     dossier_ref: dossierRef || null,
                     file_path: filePath,
                     original_filename: file.name,
-                    source_file_path: needsSource ? sourceFilePath : null,
-                    source_prompt: needsSource ? (sourcePrompt || null) : null
                 })
             });
         }).then(function (response) {
@@ -501,15 +460,6 @@
             refreshOdsSubmissionHistory(form);
         }).catch(function (error) {
             console.error('Dépôt de document ODS impossible.', error);
-            if (uploadedSource && token) {
-                fetch(baseUrl + '/storage/v1/object/anc-submissions/' +
-                    encodeURIComponent(window.ANC_PROFILE.user_id) + '/' + encodeURIComponent(sourceFilePath.split('/')[1]), {
-                    method: 'DELETE',
-                    headers: { apikey: auth.key, Authorization: 'Bearer ' + token }
-                }).catch(function (cleanupError) {
-                    console.error('Nettoyage du dossier source ODS impossible.', cleanupError);
-                });
-            }
             if (uploaded && token) {
                 fetch(baseUrl + '/storage/v1/object/anc-submissions/' +
                     encodeURIComponent(window.ANC_PROFILE.user_id) + '/' + encodeURIComponent(filePath.split('/')[1]), {

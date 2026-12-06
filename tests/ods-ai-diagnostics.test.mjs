@@ -84,7 +84,7 @@ test('le moteur contrôle le compte OG, le rattachement candidat et l’identifi
   assert.match(engine, /\.eq\("concours", "ODS"\)/);
 });
 
-test('le dossier source et la consigne exacte sont rattachés de façon immuable à chaque version', () => {
+test('le dossier d’exercice est requis pour les écrits ODS sans pièce ni consigne additionnelle dans le formulaire', () => {
   assert.match(migration, /add column if not exists source_file_path text/i);
   assert.match(migration, /add column if not exists source_prompt text/i);
   assert.match(migration, /new\.source_file_path is distinct from old\.source_file_path/i);
@@ -102,14 +102,10 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(multiContest, /loadOdsExerciseFolders/);
   assert.match(multiContest, /ods_exercise_folders\?select=folder_number,title,drive_folder_id/);
   assert.match(multiContest, /Sélectionnez le dossier d’exercice correspondant à la note de synthèse ou à la question associée/);
-  assert.match(multiContest, /promptField\.required = needsSource/);
-  assert.match(multiContest, /Renseignez l’intitulé exact du sujet et la consigne intégrale de l’épreuve/);
-  assert.match(html, /Intitulé exact du sujet et consigne intégrale de l’épreuve/);
-  assert.match(html, /name="source_file"/);
-  assert.match(html, /name="source_prompt"/);
-  assert.match(multiContest, /source_file_path: needsSource \? sourceFilePath : null/);
+  assert.doesNotMatch(multiContest, /source_prompt|source_file|promptField\.required/);
+  assert.doesNotMatch(html, /Pièce documentaire complémentaire|Intitulé exact du sujet|name="source_file"|name="source_prompt"/);
+  assert.match(multiContest, /Sélectionnez le dossier d’exercice correspondant à la note de synthèse ou à la question associée/);
   assert.match(multiContest, /original_filename: file\.name/);
-  assert.match(multiContest, /source_prompt: needsSource \? \(sourcePrompt \|\| null\) : null/);
   assert.match(engine, /submission\.source_file_path/);
   assert.match(engine, /submission\.source_prompt/);
   assert.match(engine, /extractDocxText/);
