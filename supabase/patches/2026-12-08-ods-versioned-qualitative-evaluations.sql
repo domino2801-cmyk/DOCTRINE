@@ -99,6 +99,22 @@ alter table public.doctrine_submissions
             or file_path ~ ('^' || user_id::text || '/[0-9a-f-]{36}[.](pdf|docx?)$')
         );
 
+-- Refuser explicitement les collisions historiques avant de créer l'index unique.
+do $
+begin
+    if exists (
+        select 1
+        from public.doctrine_submissions s
+        where s.concours = 'ODS'
+          and s.type_document in ('cv', 'synthese', 'question_associee')
+        group by s.user_id, s.type_document, coalesce(s.dossier_ref, ''), s.version_number
+        having count(*) > 1
+    ) then
+        raise exception 'Des numéros de version ODS historiques sont déjà en doublon. Corrigez ces collisions avant d’appliquer le patch.';
+    end if;
+end;
+$;
+
 create unique index if not exists doctrine_submissions_ods_version_unique
     on public.doctrine_submissions (
         user_id,
