@@ -1128,7 +1128,7 @@
                     if (!window.confirm('Un nouveau contrôle du CV va être demandé à Google Gemini. Le rapport enregistré pour ce CV sera remplacé. Continuer ?')) return;
                     aiButton.disabled = true;
                     aiButton.textContent = 'Contrôle en cours…';
-                    aiStatus.textContent = 'Analyse du CV selon le référentiel ' + cvContestType + (cvContestType === 'BM4' ? ' et chargement des rapports du jury BM4…' : '…');
+                    aiStatus.textContent = 'Analyse du CV selon le référentiel ' + cvContestType + (cvContestType === 'BM4' ? ' et chargement des rapports du jury BM4…' : ' et chargement des rapports des jurys ODS 2023 à 2026…');
                     aiStatus.classList.remove('is-error');
                     aiResult.hidden = false;
                     aiResult.replaceChildren(node('p', '', 'Gemini analyse le CV. Cela peut prendre quelques instants.'));
