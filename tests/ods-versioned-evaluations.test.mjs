@@ -72,7 +72,7 @@ test('les dépôts ODS s’ouvrent dans la visionneuse intégrée et le bucket p
     assert.doesNotMatch(odsOpenHandler, /target = '_blank'/);
     assert.match(viewerScript, /guide-document-proposals\|anc-submissions/);
     assert.match(viewerScript, /urlDocument\.searchParams\.has\('token'\)/);
-    assert.match(viewerScript, /storage\\\/v1\\\/)\?object/);
+    assert.ok(viewerScript.includes("(?:storage\\/v1\\/)?object"));
     assert.match(viewerScript, /montrer\(resultat\.type, urlObjet, null\)/);
 });
 
