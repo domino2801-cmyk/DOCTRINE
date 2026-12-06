@@ -2372,3 +2372,117 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .og-ods-report-cv-text { margin:0; padding:14px; border:1px solid #d8e0e9; border-radius:8px; background:#f1f5f9; color:#172033; white-space:pre-wrap; overflow-wrap:anywhere; font: .9rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; }
 .og-ods-report-copy-cv { justify-self:start; width:fit-content; padding:8px 12px; border:1px solid #64748b; border-radius:7px; background:#334155; color:#fff; font-weight:750; cursor:pointer; }
 @media(max-width:680px) { .og-ods-report-pillar-grid { grid-template-columns:minmax(0,1fr); } }
+
+
+/* Cartes des travaux ODS — identité ANC (anthracite, kaki, or et rouge). */
+.og-candidate-profile-ods-works .og-ods-work-version {
+  position:relative;
+  display:grid;
+  gap:12px;
+  margin:14px 0;
+  padding:16px;
+  overflow:hidden;
+  border:1px solid rgba(185,198,174,.24);
+  border-left:4px solid #9a8750;
+  border-radius:12px;
+  background:linear-gradient(145deg,#1c2922 0%,#111b16 72%);
+  color:#edf1e8;
+  box-shadow:0 8px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.og-candidate-profile-ods-works .og-ods-work-version[data-status="valide_og"] { border-left-color:#8fbd83; }
+.og-candidate-profile-ods-works .og-ods-work-version[data-status="a_revoir_og"] { border-left-color:#c5a45a; }
+.og-candidate-profile-ods-works .og-ods-work-version[data-status="diagnostic_ia_termine"] { border-left-color:#80a9a0; }
+.og-candidate-profile-ods-works .og-ods-work-version[data-status="a_evaluer"] { border-left-color:#aab3a7; }
+.og-candidate-profile-ods-works .og-ods-work-version,
+.og-candidate-profile-ods-works .og-ods-work-version > * { color:#edf1e8; }
+.og-candidate-profile-ods-works .og-ods-work-version-heading {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 14px;
+  margin:0;
+  padding:0 0 12px;
+  border-bottom:1px solid rgba(185,198,174,.18);
+}
+.og-candidate-profile-ods-works .og-ods-work-version-heading > strong {
+  color:#f2df9b;
+  font-size:15px;
+  font-weight:850;
+  letter-spacing:.025em;
+}
+.og-candidate-profile-ods-works .og-ods-work-version-meta {
+  display:inline-flex;
+  align-items:center;
+  width:fit-content;
+  padding:5px 9px;
+  border:1px solid rgba(216,184,91,.35);
+  border-radius:999px;
+  background:rgba(216,184,91,.09);
+  color:#e4d6a5;
+  font-size:11px;
+  font-weight:700;
+}
+.og-candidate-profile-ods-works .og-ods-work-version .og-dashboard-ai-action {
+  min-height:40px;
+  border-color:rgba(185,198,174,.32);
+  border-radius:7px;
+  background:#2b3c31;
+  color:#f2f4eb;
+}
+.og-candidate-profile-ods-works .og-ods-work-version .og-dashboard-ai-action.is-primary {
+  border-color:#c8ad60;
+  background:linear-gradient(135deg,#d9bd6c,#b99a4e);
+  color:#172019;
+}
+.og-candidate-profile-ods-works .og-ods-work-version .og-dashboard-ai-action:disabled {
+  opacity:.55;
+}
+.og-candidate-profile-ods-works .og-ods-work-review-input {
+  box-sizing:border-box;
+  width:100%;
+  min-height:86px;
+  margin:0;
+  border:1px solid rgba(185,198,174,.3);
+  border-radius:8px;
+  background:#0d1712;
+  color:#f2f4eb;
+  caret-color:#e6c96f;
+  resize:vertical;
+}
+.og-candidate-profile-ods-works .og-ods-work-review-input::placeholder { color:#aab8ac; }
+.og-candidate-profile-ods-works .og-ods-work-review-input:focus {
+  outline:2px solid #d8b85b;
+  outline-offset:2px;
+}
+.og-candidate-profile-ods-works .og-ods-work-version .og-dashboard-cv-ai-status {
+  margin:0;
+  padding:9px 11px;
+  border:1px solid rgba(185,198,174,.17);
+  border-radius:7px;
+  background:rgba(255,255,255,.035);
+  color:#c8d4c8;
+}
+.og-candidate-profile-ods-works .og-ods-work-version .og-dashboard-cv-ai-status:not(.is-error) {
+  border-left:3px solid #8fbd83;
+}
+.og-candidate-profile-ods-works .og-ods-work-version .og-dashboard-cv-ai-status.is-error {
+  border-left:3px solid #c76b65;
+  color:#ffc0b8;
+}
+.og-candidate-profile-ods-works .og-ods-work-diagnostic > summary {
+  padding:10px 12px;
+  border:1px solid rgba(185,198,174,.2);
+  border-radius:8px;
+  background:#26372d;
+  color:#e8d18a;
+  cursor:pointer;
+  font-weight:800;
+}
+.og-candidate-profile-ods-works .og-ods-work-diagnostic[open] > summary { margin-bottom:10px; }
+.og-candidate-profile-ods-works .og-ods-work-version > .og-dashboard-muted { color:#b8c8bb; }
+@media(max-width:600px) {
+  .og-candidate-profile-ods-works .og-ods-work-version { padding:13px; }
+  .og-candidate-profile-ods-works .og-ods-work-version-heading { align-items:flex-start; flex-direction:column; }
+  .og-candidate-profile-ods-works .og-ods-work-version .og-dashboard-ai-action { width:100%; }
+}
