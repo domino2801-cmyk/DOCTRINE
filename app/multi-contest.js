@@ -280,18 +280,31 @@
                 return;
             }
             rows.forEach(function (row) {
-                var item = document.createElement('p');
-                var date = row.created_at && Number.isFinite(Date.parse(row.created_at))
-                    ? new Date(row.created_at).toLocaleString('fr-FR') : 'Date non renseignée';
+                var item = document.createElement('article');
+                item.className = 'ods-version-history-item';
+                var title = document.createElement('strong');
+                title.className = 'ods-version-history-title';
+                title.textContent = (labels[row.type_document] || row.type_document) +
+                    (row.version_number ? ' — V' + row.version_number : '');
+                var date = document.createElement('time');
+                date.className = 'ods-version-history-date';
+                if (row.created_at && Number.isFinite(Date.parse(row.created_at))) {
+                    date.dateTime = row.created_at;
+                    date.textContent = new Date(row.created_at).toLocaleString('fr-FR');
+                } else {
+                    date.textContent = 'Date non renseignée';
+                }
                 var statusLabels = {
                     a_evaluer: 'À évaluer',
                     diagnostic_ia_termine: 'Diagnostic IA effectué',
                     a_revoir_og: 'À vérifier par l’Officier Guide',
                     valide_og: 'Validée par l’Officier Guide'
                 };
-                item.textContent = (labels[row.type_document] || row.type_document) +
-                    (row.version_number ? ' — V' + row.version_number : '') +
-                    ' · ' + date + ' · ' + (statusLabels[row.evaluation_status] || 'Déposée');
+                var status = document.createElement('span');
+                status.className = 'ods-version-status ods-version-status-' +
+                    (statusLabels[row.evaluation_status] ? row.evaluation_status : 'default');
+                status.textContent = statusLabels[row.evaluation_status] || 'Déposée';
+                item.append(title, date, status);
                 listNode.appendChild(item);
             });
         }).catch(function (error) {
