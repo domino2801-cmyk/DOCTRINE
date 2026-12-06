@@ -312,6 +312,8 @@
         sourceFields.hidden = !needsSource;
         if (exerciseFields) exerciseFields.hidden = !needsSource;
         if (exerciseSelect) exerciseSelect.required = needsSource;
+        var promptField = form.elements.namedItem('source_prompt');
+        if (promptField) promptField.required = needsSource;
     }
 
     function loadOdsExerciseFolders(form) {
@@ -378,6 +380,10 @@
         var needsSource = type === 'synthese' || type === 'question_associee';
         if (needsSource && !dossierRef) {
             status.textContent = 'Sélectionnez le dossier d’exercice correspondant à la note de synthèse ou à la question associée.';
+            return;
+        }
+        if (needsSource && !sourcePrompt) {
+            status.textContent = 'Renseignez l’intitulé exact du sujet et la consigne intégrale de l’épreuve.';
             return;
         }
         var sourceExtension = sourceFile && sourceFile.name.match(/\.(pdf)$/i)?.[1].toLowerCase();
