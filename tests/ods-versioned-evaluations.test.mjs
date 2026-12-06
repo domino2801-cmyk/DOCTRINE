@@ -27,6 +27,7 @@ test('les numéros de version sont attribués côté serveur et les versions ant
     assert.match(migration, /coalesce\(max\(s\.version_number\), 0\) \+ 1/i);
     assert.match(migration, /new\.version_number := next_version/i);
     assert.match(migration, /Un dépôt ODS versionné est immuable/i);
+    assert.match(migration, /Cette version ODS est déjà validée et ne peut plus être modifiée/i);
     assert.match(migration, /type_document in \('cv', 'synthese', 'question_associee'\)/i);
 });
 
@@ -60,6 +61,8 @@ test('l’Officier Guide consulte les versions ODS et valide chaque version sép
     assert.match(guideDashboard, /async function renderOdsWorkHistory\(target, candidateId\)/);
     assert.match(guideDashboard, /Travaux ODS et historique des versions/);
     assert.match(guideDashboard, /evaluation_status: validated \? 'valide_og' : 'a_revoir_og'/);
+    assert.match(guideDashboard, /var alreadyValidated = record\.evaluation_status === 'valide_og'/);
+    assert.match(guideDashboard, /validate\.disabled = alreadyValidated/);
     assert.match(guideDashboard, /og_review: \{ observation: reviewInput\.value\.trim\(\) \}/);
     assert.match(guideDashboard, /record\.ai_diagnostic/);
     assert.match(guideDashboard, /cvContestType === 'ODS'[\s\S]*?ai_diagnostic: review/);
