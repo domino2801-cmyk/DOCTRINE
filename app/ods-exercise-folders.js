@@ -19,23 +19,12 @@
             return response.status === 204 ? [] : response.json();
         });
     }
-    function isGuideOG() {
-        return auth().jeton().then(function (token) {
-            if (!token) return false;
-            var claims;
-            try {
-                var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-                claims = JSON.parse(decodeURIComponent(escape(atob(part))));
-            } catch (_) { return false; }
-            var role = String((claims.app_metadata || {}).role || '').trim().toLowerCase();
-            if (role !== 'guide' && role !== 'officier_guide') return false;
-            return api('profiles?id=eq.' + encodeURIComponent(claims.sub) + '&select=speciality')
-                .then(function (rows) {
-                    return Array.isArray(rows) && rows.some(function (p) {
-                        return String(p.speciality || '').trim().toUpperCase() === 'OG';
-                    });
-                }).catch(function () { return false; });
-        }).catch(function () { return false; });
+    function isAdministrator() {
+        return api('rpc/doctrine_is_admin', { method: 'POST', body: {} })
+            .then(function (allowed) { return allowed === true; })
+            .catch(function () {
+                return !!(auth() && typeof auth().estAdmin === 'function' && auth().estAdmin());
+            });
     }
     function message(container, value, error) {
         var p = document.createElement('p'); p.className = 'ods-resource-status' + (error ? ' ods-resource-error' : '');
@@ -96,7 +85,7 @@
         if (!profile || profile.concours !== 'ODS') { containers.forEach(function (c) { c.replaceChildren(); }); return; }
         Promise.all([
             api('ods_exercise_folders?select=id,folder_number,title,description,drive_folder_id,is_published,created_at&is_published=eq.true&order=folder_number.asc.nullslast,created_at.asc'),
-            isGuideOG()
+            isAdministrator()
         ]).then(function (result) {
             containers.forEach(function (container) { render(container, result[0], result[1]); });
         }).catch(function (error) {
