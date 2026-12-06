@@ -78,3 +78,16 @@ test('le diagnostic est enregistré sur la bonne version sans note et sans touch
   assert.match(dashboard, /record\.evaluation_status === 'valide_og'/);
   assert.match(dashboard, /proposition\.grade \* 0\.7 \+ oral\.grade \* 0\.3/);
 });
+
+
+test('la validation ODS est imposée côté base et réservée à un OG affecté', () => {
+  assert.match(migration, /current_user = 'service_role'/);
+  assert.match(migration, /request\.jwt\.claim\.role/);
+  assert.match(migration, /auth\.jwt\(\) -> 'app_metadata' ->> 'role'/);
+  assert.match(migration, /p\.speciality = 'OG'/);
+  assert.match(migration, /gc\.guide_id = auth\.uid\(\)[\s\S]*gc\.candidate_id = old\.user_id/);
+  assert.match(migration, /Le compte technique ne peut enregistrer que le diagnostic IA ODS/);
+  assert.match(migration, /Les métadonnées de validation sont gérées exclusivement par le serveur/);
+  assert.match(engine, /authData\.user\.app_metadata\?\.role/);
+  assert.match(engine, /speciality !== "OG"/);
+});
