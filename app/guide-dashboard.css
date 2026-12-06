@@ -2359,3 +2359,16 @@ body.og-guide-entry-only #guideDashboardNav > button {
 @media(max-width:680px) {
   .og-ods-report-ideas { grid-template-columns:minmax(0,1fr); }
 }
+
+
+/* Présentation spécifique du CV ODS : piliers, parcours et CV proposé. */
+.og-ods-report-pillar-area { display:grid; gap:9px; }
+.og-ods-report-pillar-area > h4 { margin:0; color:#263449; }
+.og-ods-report-pillar-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.og-ods-report-pillar-card { display:grid; align-content:start; gap:7px; min-width:0; padding:13px; border:1px solid #d8e0e9; border-radius:9px; background:#fff; }
+.og-ods-report-pillar-card h5 { margin:0; color:#263449; font-size:.94rem; }
+.og-ods-report-pillar-card p { margin:0; }
+.og-ods-report-pillar-index { color:#64748b; font-size:.68rem; font-weight:850; letter-spacing:.08em; }
+.og-ods-report-cv-text { margin:0; padding:14px; border:1px solid #d8e0e9; border-radius:8px; background:#f1f5f9; color:#172033; white-space:pre-wrap; overflow-wrap:anywhere; font: .9rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.og-ods-report-copy-cv { justify-self:start; width:fit-content; padding:8px 12px; border:1px solid #64748b; border-radius:7px; background:#334155; color:#fff; font-weight:750; cursor:pointer; }
+@media(max-width:680px) { .og-ods-report-pillar-grid { grid-template-columns:minmax(0,1fr); } }
