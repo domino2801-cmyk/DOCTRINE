@@ -219,17 +219,39 @@ Deno.serve(async (req) => {
     if (assignmentError || !assignment) return json({ error: "Cette version n’est pas rattachée à votre suivi Officier Guide." }, 403);
     const filePath = String(submission.file_path || "");
     const parts = filePath.split("/");
-    if (parts.length !== 2 || parts[0] !== submission.user_id || !/^[0-9a-f-]{36}\.(pdf|docx)$/i.test(parts[1])) {
+    if (parts.length !== 2 || parts[0] !== submission.user_id || !/^[0-9a-f-]{36}\.(pdf|docx|doc)$/i.test(parts[1])) {
       return json({ error: "Chemin du document ODS invalide." }, 400);
     }
     const { data: blob, error: downloadError } = await db.storage.from(BUCKET).download(filePath);
     if (downloadError || !blob || blob.size > MAX_PDF_BYTES) return json({ error: "Document candidat introuvable ou trop volumineux." }, 404);
     const candidateBytes = new Uint8Array(await blob.arrayBuffer());
-    if (new TextDecoder().decode(candidateBytes.subarray(0, 5)) !== "%PDF-") return json({ error: "Le document doit être un PDF exploitable." }, 415);
-    const { refs, sourceAvailable } = await loadReferences(db, type, submission.dossier_ref ? String(submission.dossier_ref) : null);
+    const extension = parts[1].split(".").pop()?.toLowerCase();
+    const candidateMime = extension === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/pdf";
+    const isPdf = new TextDecoder().decode(candidateBytes.subarray(0, 5)) === "%PDF-";
+    const isDocx = candidateBytes[0] === 0x50 && candidateBytes[1] === 0x4b;
+    if ((extension === "pdf" && !isPdf) || (extension === "docx" && !isDocx) || extension === "doc") {
+      return json({ error: "Pour le diagnostic IA, le document doit être fourni en PDF ou DOCX (les anciens DOC doivent être convertis)." }, 415);
+    }
+    const { refs, sourceAvailable: librarySourceAvailable } = await loadReferences(db, type, submission.dossier_ref ? String(submission.dossier_ref) : null);
+    let sourceFile: RefDoc | null = null;
+    const sourcePath = submission.source_file_path ? String(submission.source_file_path) : "";
+    if (sourcePath) {
+      const sourceParts = sourcePath.split("/");
+      if (sourceParts.length !== 2 || sourceParts[0] !== submission.user_id || !/^[0-9a-f-]{36}\.pdf$/i.test(sourceParts[1])) {
+        return json({ error: "Chemin du dossier source ODS invalide." }, 400);
+      }
+      const { data: sourceBlob, error: sourceError } = await db.storage.from(BUCKET).download(sourcePath);
+      if (sourceError || !sourceBlob || sourceBlob.size > MAX_PDF_BYTES) return json({ error: "Dossier source introuvable ou trop volumineux." }, 409);
+      const sourceBytes = new Uint8Array(await sourceBlob.arrayBuffer());
+      if (new TextDecoder().decode(sourceBytes.subarray(0, 5)) !== "%PDF-") return json({ error: "Le dossier source doit être un PDF exploitable." }, 415);
+      sourceFile = { name: "Dossier documentaire et sujet source ODS", mimeType: "application/pdf", bytes: sourceBytes };
+    }
+    const sourcePrompt = typeof submission.source_prompt === "string" ? submission.source_prompt.slice(0, 6000) : "";
+    const sourceAvailable = librarySourceAvailable || !!sourceFile;
     const apiKey = Deno.env.get("GOOGLE_API_KEY") || Deno.env.get("GEMINI_API_KEY");
     if (!apiKey) return json({ error: "Clé Gemini non configurée." }, 503);
-    const allDocs: RefDoc[] = [{ name: "Travail ODS candidat — " + type, mimeType: "application/pdf", bytes: candidateBytes }, ...refs];
+    const allDocs: RefDoc[] = [{ name: "Travail ODS candidat — " + type, mimeType: candidateMime, bytes: candidateBytes },
+      ...(sourceFile ? [sourceFile] : []), ...refs];
     const uploaded: Uploaded[] = [];
     let output = "";
     try {
