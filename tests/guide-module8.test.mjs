@@ -198,7 +198,7 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(aiFunction, /Les titres de rubriques utilisent actuellement des codes graphiques ou soulignés/);
     assert.match(aiFunction, /les contrôles obligatoires d’orthographe et de guidage visuel sont absents/);
     assert.match(aiFunction, /getJuryReferenceDocuments\(\)/);
-    assert.match(aiFunction, /parseCvReview\(parsedOutput\)/);
+    assert.match(aiFunction, /parseCvReview\(parsedOutput, cvContestType\)/);
     assert.match(aiFunction, /missingDataQuestions\.length !== 3/);
     assert.match(aiFunction, /N’invente aucun fait, chiffre, diplôme/);
     assert.match(aiFunction, /[À] compléter : chiffre\/échelle/);
