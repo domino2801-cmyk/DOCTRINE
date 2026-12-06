@@ -91,3 +91,12 @@ test('la validation ODS est imposée côté base et réservée à un OG affecté
   assert.match(engine, /authData\.user\.app_metadata\?\.role/);
   assert.match(engine, /speciality !== "OG"/);
 });
+
+
+test('les fichiers liés à une version ODS ne peuvent plus être remplacés ou supprimés par le candidat', () => {
+  assert.match(migration, /drop policy if exists anc_submissions_candidate_update_own on storage\.objects/i);
+  assert.match(migration, /drop policy if exists anc_submissions_candidate_delete_own on storage\.objects/i);
+  assert.match(migration, /ds\.file_path = objects\.name or ds\.source_file_path = objects\.name/);
+  assert.match(migration, /create policy anc_submissions_candidate_delete_own[\s\S]*?not exists[\s\S]*?ds\.source_file_path = objects\.name/i);
+  assert.match(migration, /create policy anc_submissions_candidate_update_own[\s\S]*?with check[\s\S]*?not exists[\s\S]*?ds\.source_file_path = objects\.name/i);
+});
