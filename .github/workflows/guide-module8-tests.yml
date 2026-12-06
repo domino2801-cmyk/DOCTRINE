@@ -46,6 +46,8 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/diagnose-ods-submission/index.ts
       - name: Run ODS versioned qualitative evaluation tests
         run: node --test tests/ods-versioned-evaluations.test.mjs
+      - name: Test DOCX extraction used by ODS diagnostics
+        run: deno test --node-modules-dir=auto supabase/functions/diagnose-ods-submission/docx-text.test.ts
       - name: Test ODS qualitative AI diagnostics
         run: node --test tests/ods-ai-diagnostics.test.mjs
       - name: Check ODS upload scripts
