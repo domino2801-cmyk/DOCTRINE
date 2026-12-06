@@ -1,5 +1,5 @@
 -- Dossiers d'exercices ODS : réutilisation des 16 dossiers BM4.
--- Ajout par un compte Officier Guide : rôle guide/officier_guide ET profiles.speciality = OG.
+-- Ajout réservé aux administrateurs applicatifs vérifiés par doctrine_is_admin().
 -- Le déclencheur inscrit automatiquement chaque nouveau dossier dans la liste blanche Drive.
 begin;
 create table if not exists public.ods_exercise_folders (
@@ -22,8 +22,9 @@ drop policy if exists ods_exercise_folders_read on public.ods_exercise_folders;
 create policy ods_exercise_folders_read on public.ods_exercise_folders
     for select to authenticated using (is_published or public.doctrine_is_admin() or public.doctrine_is_guide());
 drop policy if exists ods_exercise_folders_guide_insert on public.ods_exercise_folders;
-create policy ods_exercise_folders_guide_insert on public.ods_exercise_folders
-    for insert to authenticated with check (public.doctrine_is_guide() and created_by = auth.uid());
+drop policy if exists ods_exercise_folders_admin_insert on public.ods_exercise_folders;
+create policy ods_exercise_folders_admin_insert on public.ods_exercise_folders
+    for insert to authenticated with check (public.doctrine_is_admin() and created_by = auth.uid());
 
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
@@ -34,8 +35,8 @@ as $
 begin
     if auth.uid() is null
        or new.created_by is distinct from auth.uid()
-       or not public.doctrine_is_guide() then
-        raise exception 'Ajout réservé aux Officiers Guides habilités.';
+       or not public.doctrine_is_admin() then
+        raise exception 'Ajout réservé aux administrateurs.';
     end if;
     insert into public.doctrine_drive_resources (drive_folder_id, title, is_active, created_by)
     values (new.drive_folder_id, new.title, true, new.created_by)
@@ -70,5 +71,5 @@ values
 on conflict (drive_folder_id) do update
 set folder_number = excluded.folder_number, title = excluded.title, is_published = true;
 comment on table public.ods_exercise_folders is
-    'Dossiers documentaires ODS réutilisant les 16 dossiers BM4 ; ajout réservé aux Officiers Guides OG.';
+    'Dossiers documentaires ODS réutilisant les 16 dossiers BM4 ; ajout réservé aux administrateurs.';
 commit;
