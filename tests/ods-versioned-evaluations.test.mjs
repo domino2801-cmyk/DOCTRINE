@@ -67,7 +67,9 @@ test('l’Officier Guide consulte les versions ODS et valide chaque version sép
 test('les dépôts ODS s’ouvrent dans la visionneuse intégrée et le bucket privé est autorisé', () => {
     assert.match(guideDashboard, /window\.DoctrineViewer\.openSignedDocument\(/);
     assert.match(guideDashboard, /application\/pdf/);
-    assert.doesNotMatch(guideDashboard, /link\.target = '_blank'/);
+    const odsOpenHandler = guideDashboard.match(/var openDocument = [\s\S]*?documentActions\.append\(openDocument\);/)?.[0] || '';
+    assert.ok(odsOpenHandler);
+    assert.doesNotMatch(odsOpenHandler, /target = '_blank'/);
     assert.match(viewerScript, /guide-document-proposals\|anc-submissions/);
     assert.match(viewerScript, /urlDocument\.searchParams\.has\('token'\)/);
     assert.match(viewerScript, /montrer\(resultat\.type, urlObjet, null\)/);
@@ -88,8 +90,8 @@ test('la fiche Officier Guide affiche le diagnostic qualitatif ODS sans grille B
 });
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
     assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-4/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-3/);
-    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-3/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-4/);
+    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-4/);
     assert.match(serviceWorker, /bm4-shell-v196/);
 });
 
