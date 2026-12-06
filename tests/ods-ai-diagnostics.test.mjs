@@ -43,6 +43,15 @@ test('le CV ODS exploite uniquement les rapports de jury ODS et ses six piliers'
   assert.match(engine, /N'utilise aucun référentiel BM4/);
 });
 
+test('une référence méthodologique ODS en doublon est ignorée si son fichier Drive ne fournit pas un PDF', () => {
+  assert.match(engine, /const candidates = new Map<string, Record<string, unknown>\[\]>/);
+  assert.match(engine, /candidates\.get\(title\)!\.push\(row\)/);
+  assert.match(engine, /for \(const row of rowsForTitle\)/);
+  assert.match(engine, /await loadDrivePdf\(String\(row\.drive_id\)/);
+  assert.match(engine, /if \(!loaded\)[\s\S]*Aucune version PDF exploitable/);
+  assert.match(engine, /references de la bibliothèque ont été vérifiées/);
+});
+
 test('la note de synthèse et la question associée utilisent chacune leur méthodologie dédiée', () => {
   assert.match(engine, /Méthodologie.*note de synthèse/i);
   assert.match(engine, /Méthodologie.*question associée/i);
