@@ -1044,7 +1044,8 @@ test('le suivi global administrateur affiche les cohortes par pseudo Officier Gu
     assert.match(script, /candidateById\.get\(String\(assignment\.candidate_id \|\| ''\)\)/);
     assert.match(script, /if \(!candidate \|\| !assignment\.guide_id\) return/);
     assert.match(script, /cohortMap\.get\(key\)\.candidates\.push\(candidate\)/);
-    assert.match(script, /activeCandidates = cohort\.candidates/);
+    assert.match(script, /appendCandidateContestGroups\(cohortList, cohort\.candidates/);
+    assert.match(script, /activeCandidates = contestCandidates/);
     assert.match(script, /var unassigned = regularCandidates\.filter\(function \(candidate\)/);
     assert.match(script, /activeCandidates = unassigned/);
     assert.match(script, /CANDIDATS SANS COHORTE/);
