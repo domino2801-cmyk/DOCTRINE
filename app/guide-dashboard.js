@@ -1260,9 +1260,55 @@
         }
 
         accordion('Suivi CV', 'og-candidate-profile-dossiers', function (content) {
-            var cv = candidateCvs[candidate.candidate && candidate.candidate.id];
             var candidateId = String(candidate.candidate && candidate.candidate.id || '');
             var cvContestType = candidateContestInfo(candidate.candidate || {}).key === 'ODS' ? 'ODS' : 'BM4';
+            if (cvContestType === 'ODS') {
+                var odsDocuments = node('section', 'og-candidate-profile-documents');
+                odsDocuments.append(node('h4', '', 'Documents transmis'));
+                var odsCvStatus = node('p', 'og-qcm-empty', 'Recherche du CV ODS validé…');
+                odsCvStatus.setAttribute('role', 'status');
+                odsCvStatus.setAttribute('aria-live', 'polite');
+                odsDocuments.append(odsCvStatus);
+                content.append(odsDocuments);
+                api('doctrine_submissions?select=id,type_document,version_number,original_filename,created_at,og_validated_at,evaluation_status&user_id=eq.' +
+                    encodeURIComponent(candidateId) + '&concours=eq.ODS&type_document=eq.cv&evaluation_status=eq.valide_og&order=og_validated_at.desc,created_at.desc&limit=1')
+                    .then(function (rows) {
+                        odsCvStatus.remove();
+                        if (!Array.isArray(rows) || !rows.length) {
+                            odsDocuments.append(node('p', 'og-qcm-empty', 'Aucun CV ODS validé par l’Officier Guide dans le suivi des versions.'));
+                            return;
+                        }
+                        var approvedCv = rows[0];
+                        var approvedAt = approvedCv.og_validated_at || approvedCv.created_at;
+                        var approvedDate = approvedAt && Number.isFinite(Date.parse(approvedAt))
+                            ? new Date(approvedAt).toLocaleString('fr-FR') : 'Horodatage non renseigné';
+                        var cvCard = node('article', 'og-candidate-profile-line og-ods-validated-cv');
+                        cvCard.append(node('strong', '', (approvedCv.original_filename || 'CV ODS') + ' — V' + approvedCv.version_number));
+                        cvCard.append(node('span', '', 'Validé par l’Officier Guide le ' + approvedDate));
+                        var openCv = node('button', 'og-dashboard-ai-action is-primary', 'Consulter le CV dans la visionneuse');
+                        openCv.type = 'button';
+                        openCv.addEventListener('click', async function () {
+                            openCv.disabled = true;
+                            try {
+                                if (!window.DoctrineViewer || typeof window.DoctrineViewer.openOdsSubmission !== 'function') {
+                                    throw new Error('Visionneuse documentaire indisponible. Rechargez la page.');
+                                }
+                                await window.DoctrineViewer.openOdsSubmission(approvedCv.id, approvedCv.original_filename || 'CV ODS V' + approvedCv.version_number, '2');
+                            } catch (error) {
+                                window.alert('Ouverture du CV impossible : ' + (error.message || error));
+                            } finally {
+                                openCv.disabled = false;
+                            }
+                        });
+                        cvCard.append(openCv);
+                        odsDocuments.append(cvCard);
+                    }).catch(function (error) {
+                        odsCvStatus.textContent = 'Lecture du CV ODS validé impossible : ' + (error.message || error);
+                        odsCvStatus.classList.add('is-error');
+                    });
+                return;
+            }
+            var cv = candidateCvs[candidate.candidate && candidate.candidate.id];
             var documents = node('section', 'og-candidate-profile-documents');
             documents.append(node('h4', '', 'Documents transmis'));
             if (cv) {
