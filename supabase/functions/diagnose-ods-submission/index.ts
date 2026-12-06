@@ -108,7 +108,7 @@ async function loadReferences(db: ReturnType<typeof createClient>, type: string,
     for (const row of sourceRows) {
       const id = String(row.drive_id || "");
       const title = String(row.titre || "Dossier source ODS");
-      if (!id || seen.has(title) || /méthodologie/i.test(title)) continue;
+      if (!id || seen.has(title) || /méthodologie/i.test(title) || /rapport.*jury/i.test(title)) continue;
       refs.push(await loadDrivePdf(id, title, token));
       seen.add(title);
       sourceAvailable = true;
