@@ -5,9 +5,12 @@ on:
     branches: [main]
     paths:
       - "app/guide-dashboard.js"
+      - "app/multi-contest.js"
+      - "viewer/module6-cv.js"
       - "app/guide-module8.js"
       - "tests/guide-module8.test.mjs"
       - "tests/guide-dashboard.test.mjs"
+      - "tests/ods-versioned-evaluations.test.mjs"
       - "tests/guide-feedback.test.mjs"
       - "tests/push-notifications.test.mjs"
       - "app/push-notifications.js"
@@ -18,6 +21,8 @@ on:
     branches: [main]
     paths:
       - "app/guide-dashboard.js"
+      - "app/multi-contest.js"
+      - "viewer/module6-cv.js"
       - "app/guide-module8.js"
       - "tests/guide-module8.test.mjs"
       - "supabase/**"
@@ -32,6 +37,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Run ODS versioned qualitative evaluation tests
+        run: node --test tests/ods-versioned-evaluations.test.mjs
+      - name: Check ODS upload scripts
+        run: node --check app/multi-contest.js && node --check viewer/module6-cv.js
       - name: Run Guide Module 8 regression tests
         run: node --test tests/guide-module8.test.mjs
       - name: Check Officier Guide and push notification scripts
