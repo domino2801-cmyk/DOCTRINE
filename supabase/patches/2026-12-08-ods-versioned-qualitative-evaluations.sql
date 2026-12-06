@@ -111,6 +111,15 @@ begin
 
     if old.concours = 'ODS'
        and old.type_document in ('cv', 'synthese', 'question_associee') then
+        if old.evaluation_status = 'valide_og'
+           and (
+               new.ai_diagnostic is distinct from old.ai_diagnostic
+               or new.og_review is distinct from old.og_review
+               or new.evaluation_status is distinct from old.evaluation_status
+           ) then
+            raise exception 'Cette version ODS est déjà validée et ne peut plus être modifiée.'
+                using errcode = '55000';
+        end if;
         if new.user_id is distinct from old.user_id
            or new.concours is distinct from old.concours
            or new.voie is distinct from old.voie
