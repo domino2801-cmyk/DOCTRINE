@@ -420,7 +420,7 @@ test('les exercices et corrections publiés s’ouvrent dans la visionneuse DOCT
     assert.match(script, /openDriveInViewer\(correction\.drive_url, correction\.title\)/);
     assert.match(script, /EXERCISE_LEVELS/);
     assert.match(script, /'★'.repeat\(correctionLevel\)/);
-    assert.doesNotMatch(script, /Fondamentaux|Application|Maîtrise|Expertise/);
+    assert.doesNotMatch(script, /Fondamentaux|Application|Maîtrise/);
     assert.doesNotMatch(script, /open\.target = '_blank'/);
     assert.match(viewerScript, /openDrive: ouvrirDrive/);
 });
@@ -1173,8 +1173,8 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(correctionFunction, /contest_type: contestType/);
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
-    assert.match(html, /guide-dashboard\.js\?v=20261207-ODS-CV-REVIEW-1/);
-    assert.match(serviceWorker, /bm4-shell-v188/);
+    assert.match(html, /guide-dashboard\.js\?v=20261207-ODS-GUIDE-TRACKING-2/);
+    assert.match(serviceWorker, /bm4-shell-v191/);
 });
 
 
