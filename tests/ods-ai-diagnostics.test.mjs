@@ -100,3 +100,13 @@ test('les fichiers liés à une version ODS ne peuvent plus être remplacés ou 
   assert.match(migration, /create policy anc_submissions_candidate_delete_own[\s\S]*?not exists[\s\S]*?ds\.source_file_path = objects\.name/i);
   assert.match(migration, /create policy anc_submissions_candidate_update_own[\s\S]*?with check[\s\S]*?not exists[\s\S]*?ds\.source_file_path = objects\.name/i);
 });
+
+
+test('le patch SQL ODS est complet, unique et conserve les deux protections RLS', () => {
+  assert.equal((migration.match(/\\bbegin;/g) || []).length, 1);
+  assert.equal((migration.match(/\\bcommit;/g) || []).length, 1);
+  assert.equal((migration.match(/create or replace function public\\.doctrine_ods_submission_versioning/g) || []).length, 1);
+  assert.match(migration, /file_path ~ \\('\^' \\|\\| user_id::text \\|\\| '\/\[0-9a-f-\]\{36\}\[.\]\(pdf\|docx\)\$'\\)/);
+  assert.match(migration, /relname = 'doctrine_submissions'[\\s\\S]*?relrowsecurity/);
+  assert.match(migration, /relname = 'objects'[\\s\\S]*?relrowsecurity/);
+});
