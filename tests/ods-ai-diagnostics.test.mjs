@@ -51,6 +51,7 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(migration, /new\.source_prompt is distinct from old\.source_prompt/i);
   assert.match(migration, /doctrine_submissions_ods_source_path_check/i);
   assert.match(migration, /doctrine_submissions_ods_source_prompt_length_check/i);
+  assert.match(migration, /doctrine_submissions_ods_file_path_check/i);
   assert.match(html, /name="source_file"/);
   assert.match(html, /name="source_prompt"/);
   assert.match(multiContest, /source_file_path: needsSource \? sourceFilePath : null/);
