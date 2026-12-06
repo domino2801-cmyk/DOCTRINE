@@ -1060,46 +1060,51 @@
             return details;
         }
 
-        var progressSection = node('section', 'og-candidate-profile-progress-card');
-        progressSection.append(node('h4', '', 'Progression des modules 1 à 7'));
-        var progressGrid = node('div', 'og-candidate-profile-progress-grid');
-        for (var moduleNumber = 1; moduleNumber <= 7; moduleNumber += 1) {
-            var moduleEvents = (Array.isArray(doctrine.progress_events) ? doctrine.progress_events : [])
-                .filter(function (event) {
-                    return Number(String(event.module_id || '').match(/\\d+/)?.[0]) === moduleNumber;
-                });
-            var status = moduleState(candidate, String(moduleNumber));
-            var progressRow = node('article', 'og-candidate-profile-module-row ' + status.className);
-            var copy = node('div', 'og-candidate-profile-module-copy');
-            copy.append(node('strong', '', String(moduleNumber)));
-            copy.append(node('span', '', status.label));
-            var track = node('div', 'og-candidate-profile-module-track');
-            track.setAttribute('role', 'img');
-            track.setAttribute('aria-label', 'Module ' + moduleNumber + ' : ' + status.label);
-            var fill = node('span', 'og-candidate-profile-module-fill');
-            fill.style.width = status.className === 'is-ok' ? '100%' :
-                status.className === 'is-warning' ? '50%' : '0%';
-            track.append(fill);
-            progressRow.append(copy, track);
-            if (moduleEvents.length) {
-                var meta = node('small', 'og-candidate-profile-module-meta',
-                    moduleEvents.length + ' activité(s) enregistrée(s)');
-                progressRow.append(meta);
+        var isOdsCandidate = contestInfo.key === 'ODS';
+        if (isOdsCandidate) {
+            accordion('Progression du parcours ODS', 'og-candidate-profile-ods-progress', function (content) {
+                content.append(renderOdsCandidateTracking(candidate));
+            });
+        } else {
+            var progressSection = node('section', 'og-candidate-profile-progress-card');
+            progressSection.append(node('h4', '', 'Progression des modules 1 à 7'));
+            var progressGrid = node('div', 'og-candidate-profile-progress-grid');
+            for (var moduleNumber = 1; moduleNumber <= 7; moduleNumber += 1) {
+                var moduleEvents = (Array.isArray(doctrine.progress_events) ? doctrine.progress_events : [])
+                    .filter(function (event) {
+                        return Number(String(event.module_id || '').match(/\\d+/)?.[0]) === moduleNumber;
+                    });
+                var status = moduleState(candidate, String(moduleNumber));
+                var progressRow = node('article', 'og-candidate-profile-module-row ' + status.className);
+                var copy = node('div', 'og-candidate-profile-module-copy');
+                copy.append(node('strong', '', String(moduleNumber)));
+                copy.append(node('span', '', status.label));
+                var track = node('div', 'og-candidate-profile-module-track');
+                track.setAttribute('role', 'img');
+                track.setAttribute('aria-label', 'Module ' + moduleNumber + ' : ' + status.label);
+                var fill = node('span', 'og-candidate-profile-module-fill');
+                fill.style.width = status.className === 'is-ok' ? '100%' :
+                    status.className === 'is-warning' ? '50%' : '0%';
+                track.append(fill);
+                progressRow.append(copy, track);
+                if (moduleEvents.length) {
+                    progressRow.append(node('small', 'og-candidate-profile-module-meta',
+                        moduleEvents.length + ' activité(s) enregistrée(s)'));
+                }
+                progressGrid.append(progressRow);
             }
-            progressGrid.append(progressRow);
+            if (!moduleEventsAvailable) {
+                progressGrid.prepend(node('p', 'og-qcm-empty', 'Les données de progression sont momentanément indisponibles.'));
+            }
+            progressSection.append(progressGrid);
+            accordion('Progression des modules 1 à 7', 'og-candidate-profile-progress', function (content) {
+                content.append(progressSection);
+            });
+            accordion('Suivi d’admission', 'og-candidate-profile-admission', function (content) {
+                content.append(renderOralTracking(candidate));
+                content.append(renderCcpmTracking(candidate));
+            });
         }
-        if (!moduleEventsAvailable) {
-            progressGrid.prepend(node('p', 'og-qcm-empty', 'Les données de progression sont momentanément indisponibles.'));
-        }
-        progressSection.append(progressGrid);
-        accordion('Progression des modules 1 à 7', 'og-candidate-profile-progress', function (content) {
-            content.append(progressSection);
-        });
-
-        accordion('Suivi d’admission', 'og-candidate-profile-admission', function (content) {
-            content.append(renderOralTracking(candidate));
-            content.append(renderCcpmTracking(candidate));
-        });
 
         accordion('Suivi CV', 'og-candidate-profile-dossiers', function (content) {
             var cv = candidateCvs[candidate.candidate && candidate.candidate.id];
@@ -2556,6 +2561,89 @@
                 return Object.assign({}, event, { user_id: userId });
             }));
         }, []);
+    }
+    var ODS_TRACKING_STAGES = [
+        'Cadrage du parcours et des attendus',
+        'Constitution / actualisation du dossier',
+        'Préparation des épreuves écrites',
+        'Préparation de l’entretien / de l’oral',
+        'Préparation finale et retours'
+    ];
+    var ODS_PILLARS = [
+        'Réalisations et résultats obtenus',
+        'Résolution de problèmes',
+        'Analyse et capacité de synthèse',
+        'Commandement et leadership',
+        'Travail en équipe et coopération',
+        'Expertise professionnelle'
+    ];
+    function renderOdsCandidateTracking(candidate) {
+        var data = candidate.odsTracking || {};
+        var progress = data.progress && typeof data.progress === 'object' ? data.progress : {};
+        var pillars = data.pillars && typeof data.pillars === 'object' ? data.pillars : {};
+        var section = node('div', 'og-ods-tracking');
+        section.append(node('p', 'og-dashboard-muted',
+            'Repères de suivi de l’Officier Guide, adaptables au parcours COA ou CTA. Ils ne remplacent pas le calendrier officiel du concours.'));
+        section.append(node('h4', '', 'Étapes de préparation'));
+        var stageRows = [];
+        ODS_TRACKING_STAGES.forEach(function (label, index) {
+            var key = 'stage_' + (index + 1);
+            var row = node('label', 'og-ods-tracking-row');
+            row.append(node('span', '', label));
+            var select = node('select', 'og-ods-tracking-select');
+            [['not_started','À engager'],['in_progress','En cours'],['done','Réalisé'],['blocked','À accompagner']].forEach(function (option) {
+                var item = node('option', '', option[1]); item.value = option[0]; select.append(item);
+            });
+            select.value = progress[key] || 'not_started';
+            stageRows.push({ key: key, input: select });
+            row.append(select); section.append(row);
+        });
+        section.append(node('h4', '', 'Évaluation des six piliers'));
+        section.append(node('p', 'og-dashboard-muted',
+            'Positionnez chaque pilier à partir de faits observés. Le niveau est un repère de progression, pas une note de concours.'));
+        var pillarRows = [];
+        ODS_PILLARS.forEach(function (label, index) {
+            var key = 'pillar_' + (index + 1);
+            var saved = pillars[key] || {};
+            var card = node('article', 'og-ods-pillar-card');
+            card.append(node('strong', '', label));
+            var level = node('select', 'og-ods-tracking-select');
+            [['','Niveau à renseigner'],['1','À développer'],['2','En progression'],['3','Maîtrisé'],['4','Point d’appui']].forEach(function (option) {
+                var item = node('option', '', option[1]); item.value = option[0]; level.append(item);
+            });
+            level.value = saved.level == null ? '' : String(saved.level);
+            var notes = node('textarea', 'og-ods-pillar-notes');
+            notes.rows = 2; notes.maxLength = 1200;
+            notes.placeholder = 'Faits observés, exemples concrets et axe de travail…';
+            notes.value = saved.notes || '';
+            card.append(level, notes); section.append(card);
+            pillarRows.push({ key: key, level: level, notes: notes });
+        });
+        var save = node('button', 'og-dashboard-save-oral', 'Enregistrer le suivi ODS');
+        save.type = 'button';
+        var feedback = node('span', 'og-dashboard-oral-feedback');
+        save.addEventListener('click', function () {
+            var nextProgress = {};
+            var nextPillars = {};
+            stageRows.forEach(function (row) { nextProgress[row.key] = row.input.value; });
+            pillarRows.forEach(function (row) {
+                nextPillars[row.key] = { level: row.level.value || null, notes: row.notes.value.trim() };
+            });
+            save.disabled = true; save.textContent = 'Enregistrement…'; feedback.textContent = '';
+            api('candidate_admission_tracking?on_conflict=candidate_id', {
+                method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+                body: { candidate_id: candidate.candidate.id, ods_progress: nextProgress, ods_pillars: nextPillars }
+            }).then(function () {
+                candidate.odsTracking = { progress: nextProgress, pillars: nextPillars };
+                feedback.textContent = 'Suivi ODS enregistré.';
+                feedback.classList.remove('is-error');
+            }).catch(function (error) {
+                feedback.textContent = 'Enregistrement impossible : ' + error.message;
+                feedback.classList.add('is-error');
+            }).finally(function () { save.disabled = false; save.textContent = 'Enregistrer le suivi ODS'; });
+        });
+        section.append(save, feedback);
+        return section;
     }
     function moduleState(candidate, moduleId) {
         if (!moduleEventsAvailable) return { label: 'Non vérifiable', className: 'is-unknown' };
@@ -4178,6 +4266,14 @@
         var progressRequest = candidateRequest.then(function (payload) {
             return extractModuleProgressEvents(payload);
         });
+        var odsTrackingRequest = candidateRequest.then(function (payload) {
+            var odsIds = (payload.candidates || []).filter(function (candidate) {
+                return candidateContestInfo(candidate.candidate || {}).key === 'ODS';
+            }).map(function (candidate) { return candidate.candidate && candidate.candidate.id; }).filter(Boolean);
+            if (!odsIds.length) return [];
+            return api('candidate_admission_tracking?select=candidate_id,ods_progress,ods_pillars&candidate_id=in.(' +
+                odsIds.map(encodeURIComponent).join(',') + ')');
+        });
         var cvRequest = idsRequest.then(function (ids) {
             if (!ids.length) return [];
             return api('doctrine_candidate_cvs?select=candidate_id,storage_path,original_filename,uploaded_at,downloaded_at,downloaded_by&candidate_id=in.(' +
@@ -4198,7 +4294,7 @@
         var cohortAssignmentsRequest = dashboardMode === 'admin'
             ? api('rpc/get_admin_candidate_cohorts', { method: 'POST', body: {} })
             : Promise.resolve([]);
-        Promise.allSettled([candidateRequest, courseRequest, progressRequest, cvRequest, reviewRequest, blockedAccountsRequest, inactivityEmailsRequest, cohortAssignmentsRequest, profileYearsRequest]).then(function (results) {
+        Promise.allSettled([candidateRequest, courseRequest, progressRequest, cvRequest, reviewRequest, blockedAccountsRequest, inactivityEmailsRequest, cohortAssignmentsRequest, profileYearsRequest, odsTrackingRequest]).then(function (results) {
             if (results[0].status === 'fulfilled') {
                 candidates = Array.isArray(results[0].value.candidates) ? results[0].value.candidates : [];
             } else {
@@ -4324,12 +4420,25 @@
                     candidateCvs[cv.candidate_id] = cv;
                 });
             }
+            var odsTrackingAvailable = results[9] && results[9].status === 'fulfilled';
+            var odsTrackingByCandidate = new Map();
+            if (odsTrackingAvailable && Array.isArray(results[9].value)) {
+                results[9].value.forEach(function (row) {
+                    odsTrackingByCandidate.set(String(row.candidate_id), {
+                        progress: row.ods_progress || {}, pillars: row.ods_pillars || {}
+                    });
+                });
+            }
             candidates.forEach(function (candidate) {
                 candidate.doctrine = candidate.doctrine || {};
                 candidate.doctrine.progress_events = progressEvents.filter(function (event) {
                     return event.user_id === candidate.candidate.id;
                 });
+                if (candidateContestInfo(candidate.candidate || {}).key === 'ODS') {
+                    candidate.odsTracking = odsTrackingByCandidate.get(String(candidate.candidate.id)) || {};
+                }
             });
+            if (!odsTrackingAvailable) console.warn('Suivi ODS indisponible : vérifiez la migration ods_guide_tracking.');
             renderMetrics();
             renderCourses();
             loadExerciseLibraries();
