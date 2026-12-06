@@ -52,6 +52,7 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(html, /name="source_file"/);
   assert.match(html, /name="source_prompt"/);
   assert.match(multiContest, /source_file_path: needsSource \? sourceFilePath : null/);
+  assert.match(multiContest, /original_filename: file\\.name/);
   assert.match(multiContest, /source_prompt: needsSource \? \(sourcePrompt \|\| null\) : null/);
   assert.match(engine, /submission\.source_file_path/);
   assert.match(engine, /submission\.source_prompt/);
