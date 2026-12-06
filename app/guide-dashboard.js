@@ -788,7 +788,7 @@
             var url = URL.createObjectURL(pdf);
             var link = node('a');
             link.href = url;
-            link.download = 'Rapport_controle_CV_BM4.pdf';
+            link.download = 'Rapport_controle_CV_' + (review.contest_type === 'ODS' ? 'ODS' : 'BM4') + '.pdf';
             link.hidden = true;
             document.body.append(link);
             link.click();
@@ -806,7 +806,7 @@
 
     function renderCandidateCvAiResult(target, review, candidate) {
         target.replaceChildren();
-        target.append(node('h4', '', 'Résultat du contrôle IA — CV BM4'));
+        target.append(node('h4', '', 'Résultat du contrôle IA — CV ' + (review.contest_type === 'ODS' ? 'ODS' : 'BM4')));
         target.append(node('p', 'og-dashboard-cv-ai-warning',
             'Proposition indicative générée par Gemini. L’Officier Guide vérifie les constats et valide toute modification avec le candidat.'));
         if (review.generatedAt && Number.isFinite(Date.parse(review.generatedAt))) {
@@ -1104,6 +1104,7 @@
         accordion('Suivi CV', 'og-candidate-profile-dossiers', function (content) {
             var cv = candidateCvs[candidate.candidate && candidate.candidate.id];
             var candidateId = String(candidate.candidate && candidate.candidate.id || '');
+            var cvContestType = candidateContestInfo(candidate.candidate || {}).key === 'ODS' ? 'ODS' : 'BM4';
             var documents = node('section', 'og-candidate-profile-documents');
             documents.append(node('h4', '', 'Documents transmis'));
             if (cv) {
@@ -1127,14 +1128,14 @@
                     if (!window.confirm('Un nouveau contrôle du CV va être demandé à Google Gemini. Le rapport enregistré pour ce CV sera remplacé. Continuer ?')) return;
                     aiButton.disabled = true;
                     aiButton.textContent = 'Contrôle en cours…';
-                    aiStatus.textContent = 'Analyse du CV et chargement des rapports du jury BM4…';
+                    aiStatus.textContent = 'Analyse du CV selon le référentiel ' + cvContestType + (cvContestType === 'BM4' ? ' et chargement des rapports du jury BM4…' : '…')';
                     aiStatus.classList.remove('is-error');
                     aiResult.hidden = false;
                     aiResult.replaceChildren(node('p', '', 'Gemini analyse le CV. Cela peut prendre quelques instants.'));
                     try {
                         var review = await functionsApi('/functions/v1/correct-fiche-ai', {
                             method: 'POST',
-                            body: { document_type: 'candidate_cv', candidate_id: candidateId }
+                            body: { document_type: 'candidate_cv', candidate_id: candidateId, contest_type: cvContestType }
                         });
                         var savedRecord = await saveCandidateCvAiReview(candidateId, cv.uploaded_at, review);
                         review = Object.assign({}, review, { generatedAt: savedRecord.generated_at });
