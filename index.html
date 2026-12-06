@@ -561,7 +561,14 @@
                             <option value="oral_support">Support oral</option>
                         </select>
                     </label>
-                    <label>Référence du sujet (facultatif)<input name="dossier_ref" type="text" maxlength="160" placeholder="Ex. : ODS_2026_Drones"></label>
+                    <div data-ods-exercise-field hidden>
+                        <label>Dossier d’exercice correspondant au sujet
+                            <select name="dossier_ref">
+                                <option value="">Chargement des dossiers ODS…</option>
+                            </select>
+                        </label>
+                        <small>Le dossier sélectionné sera transmis à l’IA avec toutes ses pièces documentaires exploitables. Les corrigés types sont exclus.</small>
+                    </div>
                     <div class="ods-source-reference-fields" data-ods-source-fields>
                         <label>Dossier documentaire / sujet de référence (PDF, 10 Mo maximum)
                             <input name="source_file" type="file" accept=".pdf,application/pdf">
