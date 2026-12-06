@@ -49,7 +49,7 @@ test('une référence méthodologique ODS en doublon est ignorée si son fichier
   assert.match(engine, /for \(const row of rowsForTitle\)/);
   assert.match(engine, /await loadDrivePdf\(String\(row\.drive_id\)/);
   assert.match(engine, /if \(!loaded\)[\s\S]*Aucune version PDF exploitable/);
-  assert.match(engine, /references de la bibliothèque ont été vérifiées/);
+  assert.match(engine, /références de la bibliothèque ont été vérifiées/);
 });
 
 test('la note de synthèse et la question associée utilisent chacune leur méthodologie dédiée', () => {
