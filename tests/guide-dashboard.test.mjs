@@ -471,7 +471,7 @@ test('la page principale charge le tableau de bord et synchronise sa version ave
     assert.ok(dashboardAssetMatch, 'le script du tableau de bord Officier Guide doit être chargé');
     assert.ok(serviceWorker.includes("new URL('./" + dashboardAssetMatch[1] + "', self.location.href)"),
         'le service worker doit précharger exactement la même version du tableau de bord');
-    const dashboardCssAssetMatch = html.match(/<link rel="stylesheet" href="(app\\/guide-dashboard\\.css\\?v=[^"]+)">/);
+    const dashboardCssAssetMatch = html.match(/<link rel="stylesheet" href="(app\/guide-dashboard\.css\?v=[^"]+)">/);
     assert.ok(dashboardCssAssetMatch, 'la feuille de style Officier Guide doit être chargée');
     assert.ok(serviceWorker.includes("new URL('./" + dashboardCssAssetMatch[1] + "', self.location.href)"),
         'le service worker doit précharger la même version CSS que index.html');
