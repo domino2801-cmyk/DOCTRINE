@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction, viewerScript] = await Promise.all([
+const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction, viewerScript, guideDashboardCss] = await Promise.all([
     readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8'),
     readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../sw.js', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/functions/correct-fiche-ai/index.ts', import.meta.url), 'utf8'),
-    readFile(new URL('../viewer/viewer.js', import.meta.url), 'utf8')
+    readFile(new URL('../viewer/viewer.js', import.meta.url), 'utf8'),
+    readFile(new URL('../app/guide-dashboard.css', import.meta.url), 'utf8')
 ]);
 
 test('le patch ODS est additif, réutilise doctrine_submissions et conserve RLS', () => {
@@ -89,11 +90,18 @@ test('la fiche Officier Guide affiche le diagnostic qualitatif ODS sans grille B
     assert.match(guideDashboard, /aucune note, aucun classement et aucune décision automatique/i);
     assert.match(guideDashboard, /fiche de proposition 70 %, fiche support oral 30 %/);
 });
+test('le diagnostic ODS reste intégralement lisible avec un fond gris et une écriture noire', () => {
+    assert.match(guideDashboard, /JSON\.stringify\(record\.ai_diagnostic, null, 2\)/);
+    assert.match(guideDashboardCss, /\.og-ods-work-json[\s\S]*max-height:none/);
+    assert.match(guideDashboardCss, /background:#d1d5db; color:#000/);
+    assert.match(guideDashboardCss, /\.og-ods-work-version[\s\S]*background:#e5e7eb; color:#000/);
+});
+
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
-    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-4/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-4/);
-    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-4/);
-    assert.match(serviceWorker, /bm4-shell-v196/);
+    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-5/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-5/);
+    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-5/);
+    assert.match(serviceWorker, /bm4-shell-v197/);
 });
 
 test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règle ODS ne remplace le barème BM4', () => {
