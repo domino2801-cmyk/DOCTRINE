@@ -32,9 +32,9 @@ create or replace function private.ods_register_exercise_drive_folder()
 returns trigger language plpgsql security definer set search_path = ''
 as $function$
 begin
-    if auth.uid() is null
-       or new.created_by is distinct from auth.uid()
-       or not public.doctrine_is_guide() then
+    if auth.uid() is not null
+       and (new.created_by is distinct from auth.uid()
+            or not public.doctrine_is_guide()) then
         raise exception 'Ajout réservé aux Officiers Guides habilités.';
     end if;
     insert into public.doctrine_drive_resources (drive_folder_id, title, is_active, created_by)
