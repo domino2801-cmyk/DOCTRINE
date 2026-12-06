@@ -175,6 +175,16 @@ const WRITTEN_SCHEMA = { type: "object", properties: { ...commonProperties,
   }, required: ["dimension","observation","evidence","recommendation"] } },
   plan_analysis: { type: "string" }, argumentation_analysis: { type: "string" }, writing_quality: { type: "string" }
 }, required: ["readable","limitations","overall_diagnostic","strengths","vigilance_points","priority_actions","methodology_alignment","source_checks","confidence","structure_analysis","plan_analysis","argumentation_analysis","writing_quality"] };
+const SYNTHESE_SCHEMA = { ...WRITTEN_SCHEMA, properties: { ...WRITTEN_SCHEMA.properties,
+  document_hierarchy: { type: "string" }, problem_statement: { type: "string" }, main_idea: { type: "string" },
+  neutrality_and_fidelity: { type: "string" }
+}, required: [...WRITTEN_SCHEMA.required, "document_hierarchy", "problem_statement", "main_idea", "neutrality_and_fidelity"] };
+const QUESTION_SCHEMA = { ...WRITTEN_SCHEMA, properties: { ...WRITTEN_SCHEMA.properties,
+  critical_thinking: { type: "string" },
+  ideas_directrices: { type: "array", minItems: 2, maxItems: 2, items: { type: "string" } },
+  idees_secondaires: { type: "array", minItems: 4, maxItems: 4, items: { type: "string" } },
+  thesis_antithesis: { type: "string" }, examples_analysis: { type: "string" }
+}, required: [...WRITTEN_SCHEMA.required, "critical_thinking", "ideas_directrices", "idees_secondaires", "thesis_antithesis", "examples_analysis"] };
 function promptFor(type: string, sourceAvailable: boolean, sourcePrompt: string) {
   const sourceNotice = sourceAvailable
     ? "Le dossier source identifié dans la bibliothèque est également fourni : confronte les faits et exemples à cette source."
@@ -258,7 +268,7 @@ Deno.serve(async (req) => {
       for (const doc of allDocs) uploaded.push(await uploadGemini(apiKey, doc));
       const input = [...uploaded.map(f => ({ type: "document", uri: f.uri, mime_type: f.mimeType })),
         { type: "text", text: promptFor(type, sourceAvailable, sourcePrompt) }];
-      const schema = type === "cv" ? CV_SCHEMA : WRITTEN_SCHEMA;
+      const schema = type === "cv" ? CV_SCHEMA : type === "synthese" ? SYNTHESE_SCHEMA : QUESTION_SCHEMA;
       const call = async (model: string) => {
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey, "Api-Revision": "2026-05-20" },
@@ -283,6 +293,11 @@ Deno.serve(async (req) => {
     if (type === "cv" && (!Array.isArray(diagnostic.six_pillars) || diagnostic.six_pillars.length !== 6 ||
       !Array.isArray(diagnostic.questions_to_candidate) || diagnostic.questions_to_candidate.length !== 3)) {
       return json({ error: "Le diagnostic CV ODS doit contenir les six piliers et exactement trois questions." }, 502);
+    }
+    if (type === "question_associee" && (!Array.isArray(diagnostic.ideas_directrices) ||
+      diagnostic.ideas_directrices.length !== 2 || !Array.isArray(diagnostic.idees_secondaires) ||
+      diagnostic.idees_secondaires.length !== 4)) {
+      return json({ error: "Le diagnostic de question associée doit expliciter deux idées directrices et quatre idées secondaires." }, 502);
     }
     const safeDiagnostic = { ...diagnostic, concours: "ODS", type_document: type,
       version_number: submission.version_number, generated_at: new Date().toISOString(),
