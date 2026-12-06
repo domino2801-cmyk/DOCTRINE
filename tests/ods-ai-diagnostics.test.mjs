@@ -59,9 +59,11 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(multiContest, /source_prompt: needsSource \? \(sourcePrompt \|\| null\) : null/);
   assert.match(engine, /submission\.source_file_path/);
   assert.match(engine, /submission\.source_prompt/);
-  assert.match(engine, /unzipSync/);
+  assert.match(engine, /extractDocxText/);
   assert.match(engine, /candidateMime = "text\/plain"/);
   assert.match(engine, /visual_layout_assessable: !docxTextExtracted/);
+  assert.match(engine, /order\("created_at", \{ ascending: false \}\)/);
+  assert.match(engine, /rapport\.\*jury.*test\(title\)/);
   assert.match(engine, /ideas_directrices\.length !== 2/);
   assert.match(engine, /idees_secondaires\.length !== 4/);
 });
