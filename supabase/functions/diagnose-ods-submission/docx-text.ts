@@ -12,7 +12,7 @@ function decodeXmlText(value: string): string {
     try { return String.fromCodePoint(code); } catch { return ""; }
   });
 }
-function extractDocxText(bytes: Uint8Array): string {
+export function extractDocxText(bytes: Uint8Array): string {
   let entries: Record<string, Uint8Array>;
   try { entries = unzipSync(bytes); } catch { throw new Error("Le fichier DOCX est endommagé ou illisible."); }
   const documentXml = entries["word/document.xml"];
