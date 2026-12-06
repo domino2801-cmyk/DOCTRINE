@@ -220,6 +220,9 @@
             });
         }
         updateProgress(profile, isOds);
+        document.querySelectorAll('[data-document-submission]').forEach(function (form) {
+            if (isOds) refreshOdsSubmissionHistory(form);
+        });
         document.dispatchEvent(new CustomEvent('doctrine:concours', { detail: profile }));
     }
 
@@ -233,6 +236,65 @@
         }).catch(function (error) {
             console.error('Lecture du concours candidat impossible.', error);
             setStatus('Impossible de charger votre concours. Reconnectez-vous après vérification de la migration multi-concours.');
+        });
+    }
+
+    function refreshOdsSubmissionHistory(form) {
+        if (!form || !window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') return;
+        var panel = form.querySelector('.ods-version-history');
+        if (!panel) {
+            panel = document.createElement('details');
+            panel.className = 'ods-version-history';
+            var summary = document.createElement('summary');
+            summary.textContent = 'Historique de mes travaux ODS';
+            var list = document.createElement('div');
+            list.className = 'ods-version-history-list';
+            panel.append(summary, list);
+            form.appendChild(panel);
+        }
+        var listNode = panel.querySelector('.ods-version-history-list');
+        listNode.replaceChildren();
+        var auth = window.DoctrineAuth;
+        auth.jeton().then(function (token) {
+            if (!token) throw new Error('Session expirée.');
+            var query = 'doctrine_submissions?select=id,type_document,version_number,original_filename,created_at,evaluation_status' +
+                '&concours=eq.ODS&user_id=eq.' + encodeURIComponent(window.ANC_PROFILE.user_id) +
+                '&type_document=in.(cv,synthese,question_associee)&order=created_at.desc&limit=100';
+            return fetch(auth.url.replace(/\/$/, '') + '/rest/v1/' + query, {
+                headers: { apikey: auth.key, Authorization: 'Bearer ' + token }
+            }).then(function (response) {
+                if (!response.ok) throw new Error('Lecture de l’historique refusée (HTTP ' + response.status + ').');
+                return response.json();
+            });
+        }).then(function (rows) {
+            listNode.replaceChildren();
+            var labels = { cv: 'CV ODS', synthese: 'Note de synthèse', question_associee: 'Question associée' };
+            if (!Array.isArray(rows) || !rows.length) {
+                var empty = document.createElement('p');
+                empty.textContent = 'Aucune version déposée pour le moment.';
+                listNode.appendChild(empty);
+                return;
+            }
+            rows.forEach(function (row) {
+                var item = document.createElement('p');
+                var date = row.created_at && Number.isFinite(Date.parse(row.created_at))
+                    ? new Date(row.created_at).toLocaleString('fr-FR') : 'Date non renseignée';
+                var statusLabels = {
+                    a_evaluer: 'À évaluer',
+                    diagnostic_ia_termine: 'Diagnostic IA effectué',
+                    a_revoir_og: 'À vérifier par l’Officier Guide',
+                    valide_og: 'Validée par l’Officier Guide'
+                };
+                item.textContent = (labels[row.type_document] || row.type_document) +
+                    (row.version_number ? ' — V' + row.version_number : '') +
+                    ' · ' + date + ' · ' + (statusLabels[row.evaluation_status] || 'Déposée');
+                listNode.appendChild(item);
+            });
+        }).catch(function (error) {
+            console.warn('Historique ODS indisponible.', error);
+            var warning = document.createElement('p');
+            warning.textContent = 'Historique momentanément indisponible.';
+            listNode.replaceChildren(warning);
         });
     }
 
@@ -292,7 +354,7 @@
                     apikey: auth.key,
                     Authorization: 'Bearer ' + token,
                     'Content-Type': 'application/json',
-                    Prefer: 'return=minimal'
+                    Prefer: 'return=representation'
                 },
                 body: JSON.stringify({
                     user_id: window.ANC_PROFILE.user_id,
@@ -311,8 +373,14 @@
                         response.status + '). ' + detail.slice(0, 180));
                 });
             }
+            return response.json();
+        }).then(function (rows) {
+            var saved = Array.isArray(rows) && rows.length ? rows[0] : null;
             form.reset();
-            status.textContent = 'Document transmis en toute sécurité à votre Officier Guide.';
+            status.textContent = saved && saved.version_number
+                ? 'Document transmis à votre Officier Guide — version V' + saved.version_number + '.'
+                : 'Document transmis en toute sécurité à votre Officier Guide.';
+            refreshOdsSubmissionHistory(form);
         }).catch(function (error) {
             console.error('Dépôt de document ODS impossible.', error);
             if (uploaded && token) {
@@ -384,6 +452,9 @@
     document.addEventListener('doctrine:login', loadProfile);
     document.addEventListener('doctrine:logout', function () {
         window.ANC_PROFILE = null;
+        document.querySelectorAll('.ods-version-history-list').forEach(function (list) {
+            list.replaceChildren();
+        });
         window.ANC_CONCOURS = 'BM4';
         window.ANC_VOIE = null;
         document.body.dataset.concours = 'BM4';
