@@ -101,14 +101,21 @@ test('le diagnostic ODS reste intégralement lisible avec un fond gris et une é
     assert.match(guideDashboard, /Appréciation générale/);
     assert.match(guideDashboardCss, /\.og-ods-diagnostic-report/);
     assert.match(guideDashboardCss, /\.og-ods-report-columns/);
+    assert.match(guideDashboard, /Vérification du dossier source impossible/);
+    assert.match(guideDashboard, /Articulation thèse \/ antithèse/);
+    assert.match(guideDashboard, /Idées directrices/);
+    assert.match(guideDashboard, /Idées secondaires/);
+    assert.match(guideDashboard, /Esprit critique/);
+    assert.match(guideDashboardCss, /\.og-ods-report-source-warning/);
+    assert.match(guideDashboardCss, /\.og-ods-report-ideas/);
     assert.match(guideDashboardCss, /\.og-ods-work-version[\s\S]*background:#e5e7eb; color:#000/);
 });
 
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
-    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-9/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-9/);
-    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-9/);
-    assert.match(serviceWorker, /bm4-shell-v202/);
+    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-10/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-10/);
+    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-10/);
+    assert.match(serviceWorker, /bm4-shell-v203/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261206-ODS-EXERCISE-FOLDERS-1/);
 });
 
