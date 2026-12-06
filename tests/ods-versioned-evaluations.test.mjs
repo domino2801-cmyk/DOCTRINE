@@ -48,12 +48,12 @@ test('le dépôt du CV ODS utilise le dépôt versionné commun sans changer le 
 });
 
 test('Suivi CV affiche les versions CV ODS, leur validation horodatée et la visionneuse intégrée', () => {
-    assert.match(guideDashboard, /async function renderOdsCvFollowup\\(target, candidateId\\)/);
-    assert.match(guideDashboard, /type_document=eq\\.cv/);
-    assert.match(guideDashboard, /record\\.og_validated_at/);
+    assert.match(guideDashboard, /async function renderOdsCvFollowup\(target, candidateId\)/);
+    assert.match(guideDashboard, /type_document=eq\.cv/);
+    assert.match(guideDashboard, /record\.og_validated_at/);
     assert.match(guideDashboard, /Validation horodatée le/);
-    assert.match(guideDashboard, /openOdsSubmission\\(record\\.id/);
-    assert.match(guideDashboard, /if \\(isOdsCandidate\\) \\{[\\s\\S]*renderOdsCvFollowup/);
+    assert.match(guideDashboard, /openOdsSubmission\(record\.id/);
+    assert.match(guideDashboard, /if \(isOdsCandidate\) \{[\s\S]*renderOdsCvFollowup/);
 });
 
 test('les notes de synthèse et questions associées affichent l’historique des versions ODS', () => {
