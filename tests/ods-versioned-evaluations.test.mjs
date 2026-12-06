@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction, viewerScript, guideDashboardCss] = await Promise.all([
+const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction, viewerScript, guideDashboardCss, odsProxy] = await Promise.all([
     readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8'),
     readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
@@ -10,7 +10,8 @@ const [migration, multiContest, guideDashboard, html, serviceWorker, correctionF
     readFile(new URL('../sw.js', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/functions/correct-fiche-ai/index.ts', import.meta.url), 'utf8'),
     readFile(new URL('../viewer/viewer.js', import.meta.url), 'utf8'),
-    readFile(new URL('../app/guide-dashboard.css', import.meta.url), 'utf8')
+    readFile(new URL('../app/guide-dashboard.css', import.meta.url), 'utf8'),
+    readFile(new URL('../supabase/functions/ods-document-proxy/index.ts', import.meta.url), 'utf8')
 ]);
 
 test('le patch ODS est additif, réutilise doctrine_submissions et conserve RLS', () => {
@@ -113,4 +114,15 @@ test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règl
     assert.match(correctionFunction, /CROISEMENT OBLIGATOIRE AVEC LES RAPPORTS ODS/);
     assert.match(guideDashboard, /proposition\.grade \* 0\.7 \+ oral\.grade \* 0\.3/);
     assert.match(guideDashboard, /fiche de proposition 70 %, fiche support oral 30 %/);
+});
+
+test('la visionneuse ODS passe par un proxy serveur avec contrôle OG et affectation', () => {
+    assert.match(guideDashboard, /openOdsSubmission\\(record\\.id/);
+    assert.doesNotMatch(guideDashboard, /storage\\/v1\\/object\\/sign\\/anc-submissions/);
+    assert.match(viewerScript, /functions\\/v1\\/ods-document-proxy\\?submission_id=/);
+    assert.match(odsProxy, /auth\\.getUser\\(bearer\\)/);
+    assert.match(odsProxy, /profile\\.speciality !== "OG"/);
+    assert.match(odsProxy, /guide_candidates/);
+    assert.match(odsProxy, /anc-submissions/);
+    assert.match(odsProxy, /Content-Disposition.*inline/);
 });
