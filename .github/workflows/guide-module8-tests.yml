@@ -10,7 +10,7 @@ on:
       - "app/guide-module8.js"
       - "tests/guide-module8.test.mjs"
       - "tests/guide-dashboard.test.mjs"
-      - "tests/ods-versioned-evaluations.test.mjs"
+      - "tests/ods-versioned-evaluations.test.mjs"\n      - "tests/ods-ai-diagnostics.test.mjs"
       - "tests/guide-feedback.test.mjs"
       - "tests/push-notifications.test.mjs"
       - "app/push-notifications.js"
@@ -39,7 +39,7 @@ jobs:
           node-version: 22
       - name: Run ODS versioned qualitative evaluation tests
         run: node --test tests/ods-versioned-evaluations.test.mjs
-      - name: Check ODS upload scripts
+      - name: Test ODS qualitative AI diagnostics\n        run: node --test tests/ods-ai-diagnostics.test.mjs\n      - name: Check ODS upload scripts
         run: node --check app/multi-contest.js && node --check viewer/module6-cv.js
       - name: Run Guide Module 8 regression tests
         run: node --test tests/guide-module8.test.mjs
