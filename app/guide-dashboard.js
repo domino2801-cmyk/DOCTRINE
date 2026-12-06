@@ -922,7 +922,7 @@
                     try {
                         var token = await auth().jeton();
                         if (!token) throw new Error('Session expirée.');
-                        var response = await fetch(auth().url.replace(/\\/$/, '') +
+                        var response = await fetch(auth().url.replace(/\/$/, '') +
                             '/storage/v1/object/sign/anc-submissions/' + record.file_path, {
                             method: 'POST',
                             headers: {
@@ -938,8 +938,8 @@
                         }
                         var signedUrl = payload.signedURL || payload.signedUrl;
                         var link = node('a');
-                        link.href = /^https?:\\/\\//i.test(signedUrl)
-                            ? signedUrl : auth().url.replace(/\\/$/, '') + signedUrl;
+                        link.href = /^https?:\/\//i.test(signedUrl)
+                            ? signedUrl : auth().url.replace(/\/$/, '') + signedUrl;
                         link.target = '_blank';
                         link.rel = 'noopener noreferrer';
                         link.hidden = true;
