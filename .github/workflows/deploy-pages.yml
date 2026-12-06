@@ -35,7 +35,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check ODS qualitative diagnostic Edge Function
-        run: deno check supabase/functions/diagnose-ods-submission/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/diagnose-ods-submission/index.ts
       - name: Test ODS versioned qualitative evaluations
         run: node --test tests/ods-versioned-evaluations.test.mjs
       - name: Test ODS qualitative AI diagnostics
