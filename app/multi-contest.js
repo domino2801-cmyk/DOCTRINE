@@ -337,8 +337,8 @@
         var mime = extension === 'pdf' ? 'application/pdf' :
             extension === 'doc' ? 'application/msword' :
                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-        if (!file || !extension || !file.size || file.size > 20 * 1024 * 1024) {
-            status.textContent = 'Sélectionnez un PDF, DOC ou DOCX non vide de 20 Mo maximum.';
+        if (!file || !extension || !file.size || file.size > 10 * 1024 * 1024) {
+            status.textContent = 'Sélectionnez un PDF, DOC ou DOCX non vide de 10 Mo maximum.';
             return;
         }
         if (!window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') {
