@@ -651,21 +651,21 @@ test('l’Officier Guide télécharge automatiquement le CV depuis Supabase Stor
 });
 
 test('la cohorte Officier Guide sépare les candidats BM4, ODS et EMIA et précise le parcours dans la fiche', () => {
-    assert.match(script, /function candidateContestInfo\\(identity\\)/);
-    assert.match(script, /identity\\.concours \\|\\| 'BM4'/);
-    assert.match(script, /ODS: \\['COA', 'CTA'\\]/);
-    assert.match(script, /EMIA: \\['EPREUVES', 'TITRES'\\]/);
-    assert.match(script, /function appendCandidateContestGroups\\(container, candidateList, onSelect\\)/);
-    assert.match(script, /appendCandidateContestGroups\\(guideContestGroups, regularCandidates/);
-    assert.match(script, /appendCandidateContestGroups\\(cohortList, cohort\\.candidates/);
+    assert.match(script, /function candidateContestInfo\(identity\)/);
+    assert.match(script, /identity\.concours \|\| 'BM4'/);
+    assert.match(script, /ODS: \['COA', 'CTA'\]/);
+    assert.match(script, /EMIA: \['EPREUVES', 'TITRES'\]/);
+    assert.match(script, /function appendCandidateContestGroups\(container, candidateList, onSelect\)/);
+    assert.match(script, /appendCandidateContestGroups\(guideContestGroups, regularCandidates/);
+    assert.match(script, /appendCandidateContestGroups\(cohortList, cohort\.candidates/);
     const profileStart = script.indexOf('function renderCandidateProfileDetail(target, candidate)');
     const profileEnd = script.indexOf('function openGuideCandidates()', profileStart);
     const profile = script.slice(profileStart, profileEnd);
-    assert.match(profile, /Concours \\/ parcours : ' \\+ contestInfo\\.label/);
-    assert.match(guideModuleSql, /'concours', coalesce\\(to_jsonb\\(profile\\) ->> 'concours'/);
-    assert.match(guideModuleSql, /'voie', coalesce\\(to_jsonb\\(profile\\) ->> 'voie'/);
-    assert.match(css, /\\.og-dashboard-admin-cohort-contest/);
-    assert.match(css, /\\.og-candidate-profile-contest/);
+    assert.match(profile, /Concours \/ parcours : ' \+ contestInfo\.label/);
+    assert.match(guideModuleSql, /'concours', coalesce\(to_jsonb\(profile\) ->> 'concours'/);
+    assert.match(guideModuleSql, /'voie', coalesce\(to_jsonb\(profile\) ->> 'voie'/);
+    assert.match(css, /\.og-dashboard-admin-cohort-contest/);
+    assert.match(css, /\.og-candidate-profile-contest/);
 });
 
 test('la fiche candidat utilise des accordéons repliés et ne duplique pas les statistiques QCM', () => {
