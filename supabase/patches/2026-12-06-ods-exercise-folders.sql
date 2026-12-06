@@ -22,8 +22,9 @@ drop policy if exists ods_exercise_folders_read on public.ods_exercise_folders;
 create policy ods_exercise_folders_read on public.ods_exercise_folders
     for select to authenticated using (is_published or public.doctrine_is_admin() or public.doctrine_is_guide());
 drop policy if exists ods_exercise_folders_guide_insert on public.ods_exercise_folders;
-create policy ods_exercise_folders_guide_insert on public.ods_exercise_folders
-    for insert to authenticated with check (public.doctrine_is_guide() and created_by = auth.uid());
+drop policy if exists ods_exercise_folders_admin_insert on public.ods_exercise_folders;
+create policy ods_exercise_folders_admin_insert on public.ods_exercise_folders
+    for insert to authenticated with check (public.doctrine_is_admin() and created_by = auth.uid());
 
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
@@ -70,5 +71,5 @@ values
 on conflict (drive_folder_id) do update
 set folder_number = excluded.folder_number, title = excluded.title, is_published = true;
 comment on table public.ods_exercise_folders is
-    'Dossiers documentaires ODS réutilisant les 16 dossiers BM4 ; ajout réservé aux Officiers Guides OG.';
+    'Dossiers documentaires ODS réutilisant les 16 dossiers BM4 ; ajout réservé aux administrateurs.';
 commit;
