@@ -469,7 +469,7 @@ test('les deux bibliothèques utilisent des cartes de largeur identique, titres 
 test('la page principale charge le tableau de bord et synchronise sa version avec le service worker', () => {
     const dashboardAssetMatch = html.match(/<script src="(app\/guide-dashboard\.js\?v=[^"]+)" defer><\/script>/);
     assert.ok(dashboardAssetMatch, 'le script du tableau de bord Officier Guide doit être chargé');
-    assert.ok(serviceWorker.includes(\`new URL('./\${dashboardAssetMatch[1]}', self.location.href)\`),
+    assert.ok(serviceWorker.includes("new URL('./" + dashboardAssetMatch[1] + "', self.location.href)"),
         'le service worker doit précharger exactement la même version du tableau de bord');
     assert.ok(html.includes('app/guide-dashboard.css?v=20261206-BM4-CV-AI-1'));
     assert.ok(html.includes('pdf-lib@1.17.1/dist/pdf-lib.min.js'));
@@ -856,7 +856,7 @@ test('la bibliothèque ajoute les huit supports ODS absents avec leurs titres et
     assert.match(script, /isFolder \? safeDriveUrl\(course\.drive_url\) : driveDownload\(course\.drive_url\)/);
     const dashboardAssetMatch = html.match(/<script src="(app\/guide-dashboard\.js\?v=[^"]+)" defer><\/script>/);
     assert.ok(dashboardAssetMatch, 'le tableau de bord doit être chargé depuis index.html');
-    assert.ok(serviceWorker.includes(\`new URL('./\${dashboardAssetMatch[1]}', self.location.href)\`),
+    assert.ok(serviceWorker.includes("new URL('./" + dashboardAssetMatch[1] + "', self.location.href)"),
         'le cache hors ligne doit référencer la même version que index.html');
     assert.match(serviceWorker, /cv-ai-report-pdf\.mjs/);
 });
