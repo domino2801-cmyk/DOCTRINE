@@ -96,17 +96,34 @@ test('la fiche Officier Guide affiche le diagnostic qualitatif ODS sans grille B
     assert.match(guideDashboard, /fiche de proposition 70 %, fiche support oral 30 %/);
 });
 test('le diagnostic ODS reste intégralement lisible avec un fond gris et une écriture noire', () => {
-    assert.match(guideDashboard, /JSON\.stringify\(record\.ai_diagnostic, null, 2\)/);
-    assert.match(guideDashboardCss, /\.og-ods-work-json[\s\S]*max-height:none/);
-    assert.match(guideDashboardCss, /background:#d1d5db; color:#000/);
+    assert.match(guideDashboard, /renderOdsDiagnostic\(record\.ai_diagnostic\)/);
+    assert.match(guideDashboard, /DIAGNOSTIC QUALITATIF · ODS/);
+    assert.match(guideDashboard, /Appréciation générale/);
+    assert.match(guideDashboardCss, /\.og-ods-diagnostic-report/);
+    assert.match(guideDashboardCss, /\.og-ods-report-columns/);
+    assert.match(guideDashboard, /Vérification du dossier source impossible/);
+    assert.match(guideDashboard, /Articulation thèse \/ antithèse/);
+    assert.match(guideDashboard, /Idées directrices/);
+    assert.match(guideDashboard, /Idées secondaires/);
+    assert.match(guideDashboard, /Esprit critique/);
+    assert.match(guideDashboard, /Analyse des six piliers du parcours/);
+    assert.match(guideDashboard, /Niveau de preuve/);
+    assert.match(guideDashboard, /Cohérence et progression du parcours/);
+    assert.match(guideDashboard, /Questions à poser au candidat/);
+    assert.match(guideDashboard, /Proposition de CV restructuré/);
+    assert.match(guideDashboard, /Copier la proposition de CV/);
+    assert.match(guideDashboard, /Vérification du sujet et des sources à compléter/);
+    assert.match(guideDashboard, /Hiérarchie et exploitation des pièces/);
+    assert.match(guideDashboardCss, /\.og-ods-report-source-warning/);
+    assert.match(guideDashboardCss, /\.og-ods-report-ideas/);
     assert.match(guideDashboardCss, /\.og-ods-work-version[\s\S]*background:#e5e7eb; color:#000/);
 });
 
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
-    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-8/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-8/);
-    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-8/);
-    assert.match(serviceWorker, /bm4-shell-v201/);
+    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-11/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-11/);
+    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-11/);
+    assert.match(serviceWorker, /bm4-shell-v204/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261206-ODS-EXERCISE-FOLDERS-1/);
 });
 

@@ -884,6 +884,235 @@
         }
     }
 
+    // Présentation structurée du diagnostic qualitatif ODS : aucune donnée JSON brute à l'écran.
+    function renderOdsDiagnostic(data) {
+        var panel = node('section', 'og-ods-diagnostic-report');
+        function addText(parent, tag, className, value) {
+            if (value === undefined || value === null || value === '') return null;
+            var el = node(tag, className || '', String(value));
+            parent.append(el);
+            return el;
+        }
+        function addList(parent, title, values, className) {
+            if (!Array.isArray(values) || !values.length) return;
+            var section = node('section', 'og-ods-report-section ' + (className || ''));
+            addText(section, 'h4', '', title);
+            var list = node('ul', 'og-ods-report-list');
+            values.forEach(function (value) {
+                var text = typeof value === 'string' ? value :
+                    value && (value.observation || value.finding || value.requirement || value.source || value.dimension || '');
+                if (!text) return;
+                var li = node('li', '');
+                if (value && typeof value === 'object') {
+                    if (value.status) {
+                        var status = String(value.status);
+                        li.append(node('span', 'og-ods-report-status ' +
+                            (status === 'conforme' || status === 'corrobore' ? 'is-ok' : 'is-watch'), status.replace(/_/g, ' ')));
+                    } else if (value.reliability) {
+                        li.append(node('span', 'og-ods-report-status ' +
+                            (value.reliability === 'corrobore' ? 'is-ok' : 'is-watch'), value.reliability.replace(/_/g, ' ')));
+                    }
+                    var copy = node('div', 'og-ods-report-item-copy');
+                    if (value.dimension) addText(copy, 'strong', '', value.dimension);
+                    if (value.source) addText(copy, 'strong', '', value.source);
+                    if (value.requirement) addText(copy, 'strong', '', value.requirement);
+                    if (value.observation) addText(copy, 'p', '', value.observation);
+                    if (value.finding) addText(copy, 'p', '', value.finding);
+                    if (value.evidence) addText(copy, 'p', 'og-ods-report-evidence', 'Élément relevé : ' + value.evidence);
+                    if (value.recommendation) addText(copy, 'p', 'og-ods-report-recommendation', 'À travailler : ' + value.recommendation);
+                    li.append(copy);
+                } else addText(li, 'span', '', text);
+                list.append(li);
+            });
+            if (list.children.length) { section.append(list); parent.append(section); }
+        }
+        var top = node('div', 'og-ods-report-top');
+        top.append(node('span', 'og-ods-report-eyebrow', 'DIAGNOSTIC QUALITATIF · ODS'));
+        top.append(node('span', 'og-ods-report-confidence', 'Confiance : ' + (data.confidence || 'non précisée')));
+        top.append(node('span', 'og-ods-report-readability ' + (data.readable ? 'is-ok' : 'is-watch'),
+            data.readable ? 'Document exploitable' : 'Lisibilité à vérifier'));
+        panel.append(top);
+        addText(panel, 'h3', 'og-ods-report-title', 'Appréciation générale');
+        addText(panel, 'p', 'og-ods-report-summary', data.overall_diagnostic);
+        if (data.main_idea || data.problem_statement) {
+            var synthesis = node('div', 'og-ods-report-synthesis');
+            if (data.problem_statement) {
+                addText(synthesis, 'span', 'og-ods-report-label', 'Problématique');
+                addText(synthesis, 'p', 'og-ods-report-question', data.problem_statement);
+            }
+            if (data.main_idea) {
+                addText(synthesis, 'span', 'og-ods-report-label', 'Idée maîtresse');
+                addText(synthesis, 'p', 'og-ods-report-main-idea', data.main_idea);
+            }
+            panel.append(synthesis);
+        }
+        if (data.type_document === 'question_associee') {
+            var sourceWarning = node('section', 'og-ods-report-source-warning');
+            sourceWarning.append(node('strong', '', 'Vérification du dossier source impossible'));
+            addText(sourceWarning, 'p', '', data.source_dossier_available
+                ? 'Le dossier source est disponible.'
+                : 'Aucun dossier source propre au sujet n’a été identifié ou joint.');
+            addText(sourceWarning, 'p', '', data.exact_prompt_provided
+                ? 'La consigne exacte a été fournie.'
+                : 'La consigne exacte n’a pas été renseignée dans le dépôt.');
+            addText(sourceWarning, 'p', 'og-ods-report-warning-consequence',
+                'Le diagnostic porte donc sur la structure et la méthode de la copie. Les faits, exemples et réponses au sujet ne peuvent pas être vérifiés par rapport au dossier.');
+            panel.append(sourceWarning);
+            if (data.thesis_antithesis) {
+                var debate = node('section', 'og-ods-report-debate');
+                addText(debate, 'h4', '', 'Articulation thèse / antithèse');
+                addText(debate, 'p', '', data.thesis_antithesis);
+                panel.append(debate);
+            }
+            var ideas = node('div', 'og-ods-report-ideas');
+            addList(ideas, 'Idées directrices', data.ideas_directrices, 'is-ideas-directrices');
+            addList(ideas, 'Idées secondaires', data.idees_secondaires, 'is-ideas-secondary');
+            if (ideas.children.length) panel.append(ideas);
+            if (data.critical_thinking || data.examples_analysis) {
+                var reasoning = node('div', 'og-ods-report-reasoning');
+                if (data.critical_thinking) {
+                    addText(reasoning, 'h4', '', 'Esprit critique');
+                    addText(reasoning, 'p', '', data.critical_thinking);
+                }
+                if (data.examples_analysis) {
+                    addText(reasoning, 'h4', '', 'Analyse des exemples');
+                    addText(reasoning, 'p', '', data.examples_analysis);
+                }
+                panel.append(reasoning);
+            }
+        } else if (data.type_document === 'cv') {
+            if (Array.isArray(data.six_pillars) && data.six_pillars.length) {
+                var pillars = node('section', 'og-ods-report-pillar-area');
+                addText(pillars, 'h4', '', 'Analyse des six piliers du parcours');
+                var pillarGrid = node('div', 'og-ods-report-pillar-grid');
+                data.six_pillars.forEach(function (pillar, index) {
+                    var card = node('article', 'og-ods-report-pillar-card');
+                    var level = String(pillar.proof_level || 'non précisé').replace(/_/g, ' ');
+                    addText(card, 'span', 'og-ods-report-pillar-index', 'PILIER ' + (index + 1));
+                    addText(card, 'h5', '', pillar.pillar || 'Pilier');
+                    addText(card, 'span', 'og-ods-report-status ' +
+                        (level === 'fort' ? 'is-ok' : level === 'partiel' ? 'is-watch' : ''), 'Niveau de preuve : ' + level);
+                    addText(card, 'p', 'og-ods-report-evidence', pillar.evidence ? 'Éléments relevés : ' + pillar.evidence : '');
+                    addText(card, 'p', 'og-ods-report-recommendation', pillar.recommendation ? 'Recommandation : ' + pillar.recommendation : '');
+                    pillarGrid.append(card);
+                });
+                pillars.append(pillarGrid);
+                panel.append(pillars);
+            }
+            if (data.career_coherence) {
+                var career = node('section', 'og-ods-report-reasoning');
+                addText(career, 'h4', '', 'Cohérence et progression du parcours');
+                addText(career, 'p', '', data.career_coherence);
+                panel.append(career);
+            }
+            if (Array.isArray(data.anonymity_alerts) && data.anonymity_alerts.length) {
+                addList(panel, 'Anonymat — éléments à vérifier', data.anonymity_alerts.map(function (alert) {
+                    return {
+                        dimension: alert.nature || 'Alerte anonymat',
+                        status: alert.severity || 'a_verifier',
+                        observation: alert.emplacement ? 'Emplacement : ' + alert.emplacement : ''
+                    };
+                }), 'is-vigilance');
+            }
+            if (Array.isArray(data.questions_to_candidate) && data.questions_to_candidate.length) {
+                addList(panel, 'Questions à poser au candidat', data.questions_to_candidate);
+            }
+            if (data.proposed_cv_text) {
+                var cvDetails = node('details', 'og-ods-report-details og-ods-report-proposed-cv');
+                cvDetails.append(node('summary', '', 'Proposition de CV restructuré'));
+                var cvBody = node('div', 'og-ods-report-details-body');
+                addText(cvBody, 'p', 'og-ods-report-cv-text', data.proposed_cv_text);
+                var copyCv = node('button', 'og-ods-report-copy-cv', 'Copier la proposition de CV');
+                copyCv.type = 'button';
+                copyCv.addEventListener('click', function () {
+                    var text = data.proposed_cv_text;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(function () {
+                            copyCv.textContent = 'CV copié';
+                        }).catch(function () { copyCv.textContent = 'Copie indisponible'; });
+                    } else {
+                        var field = document.createElement('textarea');
+                        field.value = text;
+                        field.setAttribute('readonly', 'readonly');
+                        field.style.position = 'absolute';
+                        field.style.left = '-9999px';
+                        document.body.append(field);
+                        field.select();
+                        try { document.execCommand('copy'); copyCv.textContent = 'CV copié'; }
+                        catch (_) { copyCv.textContent = 'Copie indisponible'; }
+                        field.remove();
+                    }
+                });
+                cvBody.append(copyCv);
+                cvDetails.append(cvBody);
+                panel.append(cvDetails);
+            }
+        } else if (data.type_document === 'synthese') {
+            if (data.source_dossier_available === false || data.exact_prompt_provided === false) {
+                var synthWarning = node('section', 'og-ods-report-source-warning');
+                addText(synthWarning, 'strong', '', 'Vérification du sujet et des sources à compléter');
+                if (data.source_dossier_available === false) addText(synthWarning, 'p', '', 'Le dossier documentaire propre au sujet est absent : les faits et références ne peuvent pas être contrôlés.');
+                if (data.exact_prompt_provided === false) addText(synthWarning, 'p', '', 'La consigne exacte du sujet n’a pas été fournie.');
+                panel.append(synthWarning);
+            }
+            if (data.document_hierarchy) {
+                var hierarchy = node('section', 'og-ods-report-reasoning');
+                addText(hierarchy, 'h4', '', 'Hiérarchie et exploitation des pièces');
+                addText(hierarchy, 'p', '', data.document_hierarchy);
+                panel.append(hierarchy);
+            }
+            if (data.plan_analysis) {
+                var plan = node('section', 'og-ods-report-reasoning');
+                addText(plan, 'h4', '', 'Analyse du plan');
+                addText(plan, 'p', '', data.plan_analysis);
+                panel.append(plan);
+            }
+        }
+        var columns = node('div', 'og-ods-report-columns');
+        addList(columns, 'Points forts', data.strengths, 'is-strengths');
+        addList(columns, 'Actions prioritaires', data.priority_actions, 'is-priorities');
+        addList(columns, 'Points de vigilance', data.vigilance_points, 'is-vigilance');
+        if (columns.children.length) panel.append(columns);
+        addList(panel, 'Respect de la méthodologie', data.methodology_alignment, 'is-methodology');
+        addList(panel, 'Vérification des pièces du dossier', data.source_checks, 'is-sources');
+        if (data.plan_analysis || data.document_hierarchy || data.argumentation_analysis ||
+            data.writing_quality || data.neutrality_and_fidelity || data.structure_analysis) {
+            var analysis = node('details', 'og-ods-report-details');
+            analysis.append(node('summary', '', 'Analyse détaillée de la copie'));
+            var body = node('div', 'og-ods-report-details-body');
+            [
+                ['Analyse du plan', data.plan_analysis],
+                ['Hiérarchisation des documents', data.document_hierarchy],
+                ['Argumentation', data.argumentation_analysis],
+                ['Qualité rédactionnelle', data.writing_quality],
+                ['Neutralité et fidélité au dossier', data.neutrality_and_fidelity]
+            ].forEach(function (entry) {
+                if (entry[1]) {
+                    addText(body, 'h5', '', entry[0]);
+                    addText(body, 'p', '', entry[1]);
+                }
+            });
+            if (Array.isArray(data.structure_analysis)) addList(body, 'Structure et organisation', data.structure_analysis);
+            analysis.append(body);
+            panel.append(analysis);
+        }
+        var metadata = node('details', 'og-ods-report-details');
+        metadata.append(node('summary', '', 'Références et limites du diagnostic'));
+        var metaBody = node('div', 'og-ods-report-details-body');
+        addList(metaBody, 'Références consultées', data.references);
+        if (data.exercise_folder) addText(metaBody, 'p', '', 'Dossier d’exercice : ' + data.exercise_folder);
+        if (data.limitations) addText(metaBody, 'p', 'og-ods-report-limitation', data.limitations);
+        if (Array.isArray(data.excluded_reference_categories) && data.excluded_reference_categories.length) {
+            addText(metaBody, 'p', '', 'Références volontairement exclues : ' + data.excluded_reference_categories.join(', '));
+        }
+        if (data.generated_at && Number.isFinite(Date.parse(data.generated_at))) {
+            addText(metaBody, 'p', 'og-ods-report-generated', 'Diagnostic généré le ' + new Date(data.generated_at).toLocaleString('fr-FR'));
+        }
+        metadata.append(metaBody);
+        panel.append(metadata);
+        return panel;
+    }
+
     // Fiche individuelle : données issues des sources DOCTRINE, sans dupliquer les statistiques QCM.
     // Les indicateurs de la fiche sont calculés à partir des événements et dépôts réellement chargés.
     async function renderOdsWorkHistory(target, candidateId) {
@@ -962,9 +1191,9 @@
                 item.append(documentActions);
                 if (record.ai_diagnostic) {
                     var diagnostic = node('details', 'og-ods-work-diagnostic');
-                    diagnostic.append(node('summary', '', 'Consulter le diagnostic qualitatif IA'));
-                    var diagnosticText = node('pre', 'og-ods-work-json', JSON.stringify(record.ai_diagnostic, null, 2));
-                    diagnostic.append(diagnosticText);
+                    diagnostic.open = true;
+                    diagnostic.append(node('summary', '', 'Diagnostic qualitatif IA — consulter le compte rendu'));
+                    diagnostic.append(renderOdsDiagnostic(record.ai_diagnostic));
                     item.append(diagnostic);
                 } else {
                     item.append(node('p', 'og-dashboard-muted', 'Aucun diagnostic IA enregistré pour cette version.'));

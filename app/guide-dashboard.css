@@ -2276,3 +2276,99 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .ods-version-history summary { cursor:pointer; font-weight:700; }
 .ods-version-history-list { display:grid; gap:6px; margin-top:10px; }
 .ods-version-history-list p { margin:0; padding:7px 0; border-top:1px solid #e2e8f0; font-size:.88rem; }
+
+
+/* Compte rendu ODS lisible — remplace l'affichage technique du JSON. */
+.og-ods-diagnostic-report {
+  display:grid;
+  gap:14px;
+  margin:12px 0;
+  padding:16px;
+  border:1px solid #cbd5e1;
+  border-radius:12px;
+  background:#f8fafc;
+  color:#172033;
+  font: .94rem/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.og-ods-diagnostic-report * { color:inherit; }
+.og-ods-report-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.og-ods-report-eyebrow { color:#334155; font-size:.72rem; font-weight:850; letter-spacing:.09em; }
+.og-ods-report-confidence,.og-ods-report-readability,.og-ods-report-status {
+  display:inline-flex; align-items:center; width:fit-content; padding:4px 9px;
+  border:1px solid #cbd5e1; border-radius:999px; background:#fff;
+  color:#334155; font-size:.76rem; font-weight:750;
+}
+.og-ods-report-readability.is-ok,.og-ods-report-status.is-ok { border-color:#86b99a; background:#e9f6ed; color:#17633a; }
+.og-ods-report-readability.is-watch,.og-ods-report-status.is-watch { border-color:#d6b66b; background:#fff7df; color:#805b10; }
+.og-ods-report-title { margin:0; color:#172033; font-size:1.12rem; }
+.og-ods-report-summary { margin:0; color:#263449; }
+.og-ods-report-synthesis { display:grid; gap:5px; padding:13px 15px; border-left:4px solid #64748b; border-radius:7px; background:#e9eef5; }
+.og-ods-report-label { color:#475569; font-size:.7rem; font-weight:850; letter-spacing:.08em; text-transform:uppercase; }
+.og-ods-report-question { margin:0 0 7px; font-weight:750; }
+.og-ods-report-main-idea { margin:0; }
+.og-ods-report-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.og-ods-report-section { min-width:0; padding:12px; border:1px solid #d8e0e9; border-radius:9px; background:#fff; }
+.og-ods-report-section h4 { margin:0 0 9px; color:#263449; font-size:.91rem; }
+.og-ods-report-list { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+.og-ods-report-list li { display:flex; align-items:flex-start; gap:8px; min-width:0; }
+.og-ods-report-item-copy { min-width:0; }
+.og-ods-report-item-copy strong { display:block; margin-bottom:2px; color:#263449; }
+.og-ods-report-item-copy p { margin:3px 0 0; color:#475569; }
+.og-ods-report-evidence { font-size:.86rem; }
+.og-ods-report-recommendation { color:#76520c !important; font-size:.86rem; }
+.og-ods-report-section.is-strengths { border-top:3px solid #4b9b69; }
+.og-ods-report-section.is-priorities { border-top:3px solid #c18b32; }
+.og-ods-report-section.is-vigilance { border-top:3px solid #64748b; }
+.og-ods-report-section.is-methodology,.og-ods-report-section.is-sources { grid-column:1/-1; }
+.og-ods-report-details { border:1px solid #d8e0e9; border-radius:8px; background:#fff; }
+.og-ods-report-details > summary { padding:10px 12px; color:#263449; font-weight:800; cursor:pointer; }
+.og-ods-report-details-body { display:grid; gap:6px; padding:0 12px 12px; }
+.og-ods-report-details-body h5 { margin:8px 0 0; color:#334155; font-size:.87rem; }
+.og-ods-report-details-body p { margin:0; color:#475569; }
+.og-ods-report-limitation { padding:9px; border-left:3px solid #c18b32; background:#fff7df; }
+.og-ods-report-generated { color:#64748b !important; font-size:.78rem; }
+@media(max-width:680px) {
+  .og-ods-diagnostic-report { padding:11px; gap:10px; }
+  .og-ods-report-columns { grid-template-columns:minmax(0,1fr); }
+  .og-ods-report-section.is-methodology,.og-ods-report-section.is-sources { grid-column:auto; }
+}
+
+
+/* Rubriques spécifiques au diagnostic de la Question associée ODS. */
+.og-ods-report-source-warning {
+  display:grid; gap:6px; padding:13px 15px; border:1px solid #d5a34d;
+  border-left:5px solid #b7791f; border-radius:9px; background:#fff6df; color:#563b12;
+}
+.og-ods-report-source-warning strong { color:#704b0c; font-size:.94rem; }
+.og-ods-report-source-warning p { margin:0; color:#634719; }
+.og-ods-report-source-warning .og-ods-report-warning-consequence {
+  margin-top:3px; padding-top:8px; border-top:1px solid #ead4a5; font-weight:650;
+}
+.og-ods-report-debate,.og-ods-report-reasoning {
+  padding:13px 15px; border:1px solid #d8e0e9; border-radius:9px; background:#fff;
+}
+.og-ods-report-debate { border-left:4px solid #64748b; background:#eef2f7; }
+.og-ods-report-debate h4,.og-ods-report-reasoning h4 {
+  margin:0 0 7px; color:#263449; font-size:.91rem;
+}
+.og-ods-report-debate p,.og-ods-report-reasoning p { margin:0 0 9px; color:#475569; }
+.og-ods-report-debate p:last-child,.og-ods-report-reasoning p:last-child { margin-bottom:0; }
+.og-ods-report-ideas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.og-ods-report-section.is-ideas-directrices { border-top:3px solid #526b87; }
+.og-ods-report-section.is-ideas-secondary { border-top:3px solid #8a9aab; }
+@media(max-width:680px) {
+  .og-ods-report-ideas { grid-template-columns:minmax(0,1fr); }
+}
+
+
+/* Présentation spécifique du CV ODS : piliers, parcours et CV proposé. */
+.og-ods-report-pillar-area { display:grid; gap:9px; }
+.og-ods-report-pillar-area > h4 { margin:0; color:#263449; }
+.og-ods-report-pillar-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.og-ods-report-pillar-card { display:grid; align-content:start; gap:7px; min-width:0; padding:13px; border:1px solid #d8e0e9; border-radius:9px; background:#fff; }
+.og-ods-report-pillar-card h5 { margin:0; color:#263449; font-size:.94rem; }
+.og-ods-report-pillar-card p { margin:0; }
+.og-ods-report-pillar-index { color:#64748b; font-size:.68rem; font-weight:850; letter-spacing:.08em; }
+.og-ods-report-cv-text { margin:0; padding:14px; border:1px solid #d8e0e9; border-radius:8px; background:#f1f5f9; color:#172033; white-space:pre-wrap; overflow-wrap:anywhere; font: .9rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.og-ods-report-copy-cv { justify-self:start; width:fit-content; padding:8px 12px; border:1px solid #64748b; border-radius:7px; background:#334155; color:#fff; font-weight:750; cursor:pointer; }
+@media(max-width:680px) { .og-ods-report-pillar-grid { grid-template-columns:minmax(0,1fr); } }
