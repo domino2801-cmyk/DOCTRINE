@@ -920,31 +920,12 @@
                 openDocument.addEventListener('click', async function () {
                     openDocument.disabled = true;
                     try {
-                        var token = await auth().jeton();
-                        if (!token) throw new Error('Session expirée.');
-                        var response = await fetch(auth().url.replace(/\/$/, '') +
-                            '/storage/v1/object/sign/anc-submissions/' + record.file_path, {
-                            method: 'POST',
-                            headers: {
-                                apikey: auth().key,
-                                Authorization: 'Bearer ' + token,
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({ expiresIn: 600 })
-                        });
-                        var payload = await response.json().catch(function () { return {}; });
-                        if (!response.ok || !(payload.signedURL || payload.signedUrl)) {
-                            throw new Error(payload.message || 'Lien sécurisé indisponible.');
-                        }
-                        var signedUrl = payload.signedURL || payload.signedUrl;
-                        if (!window.DoctrineViewer || typeof window.DoctrineViewer.openSignedDocument !== 'function') {
+                        if (!window.DoctrineViewer || typeof window.DoctrineViewer.openOdsSubmission !== 'function') {
                             throw new Error('Visionneuse documentaire indisponible. Rechargez la page.');
                         }
-                        var documentUrl = new URL(signedUrl, auth().url.replace(/\/$/, '') + '/').href;
-                        await window.DoctrineViewer.openSignedDocument(
-                            documentUrl,
+                        await window.DoctrineViewer.openOdsSubmission(
+                            record.id,
                             record.original_filename || 'Document ODS V' + record.version_number,
-                            'application/pdf',
                             '2'
                         );
                     } catch (error) {

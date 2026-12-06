@@ -542,6 +542,53 @@
         });
     }
 
+
+    // ODS : téléchargement serveur authentifié, sans cadrer directement le domaine Storage.
+    function ouvrirDepotOds(submissionId, nom, module) {
+        construire();
+        dernierFocus = document.activeElement;
+        contexteModule = module || '';
+        dossierCourant = null;
+        if (!panneau.open) panneau.showModal();
+        panneau.setAttribute('tabindex', '-1');
+        document.body.classList.add('dv-open');
+        panneau.focus({ preventScroll: true });
+        panneau.querySelector('.dv-btn:last-child').focus();
+        var numero = ++requete;
+        libererObjet();
+        titre.textContent = nom || 'Document ODS';
+        retour.hidden = true;
+        message('Chargement sécurisé du document…');
+        return auth().jeton().then(function (jeton) {
+            if (!jeton) throw new Error('Session expirée : reconnectez-vous.');
+            return fetch(auth().url.replace(/\/$/, '') + '/functions/v1/ods-document-proxy?submission_id=' +
+                encodeURIComponent(submissionId), {
+                headers: { apikey: auth().key, Authorization: 'Bearer ' + jeton }
+            });
+        }).then(function (response) {
+            if (!response.ok) return response.json().catch(function () { return {}; }).then(function (p) {
+                throw new Error(p.error || 'Document ODS inaccessible (HTTP ' + response.status + ').');
+            });
+            if (response.headers.get('X-Doctrine-Proxy') !== 'ods-document-proxy' ||
+                (response.headers.get('Content-Type') || '').split(';')[0] !== 'application/pdf') {
+                throw new Error('Réponse documentaire non reconnue.');
+            }
+            return response.blob();
+        }).then(function (blob) {
+            if (numero !== requete) return;
+            var nomFichier = nomSur(nom || 'document-ods.pdf');
+            if (!/\.pdf$/i.test(nomFichier)) nomFichier += '.pdf';
+            urlObjet = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+            courant = { nom: nomFichier, url: 'ods-submission:' + submissionId, module: module || '' };
+            titre.textContent = nomFichier;
+            telecharger.hidden = false;
+            montrer('application/pdf', urlObjet, null);
+        }).catch(function (error) {
+            if (numero === requete) message(error.message || 'Impossible de charger le document ODS.', true);
+            throw error;
+        });
+    }
+
     function ouvrirPdfSigne(url, nom, module) {
         var urlSupabase;
         var urlDocument;
@@ -595,7 +642,7 @@
         });
     }
 
-    window.DoctrineViewer = { openSignedPdf: ouvrirPdfSigne, openSignedDocument: ouvrirDocumentSigne, openDrive: ouvrirDrive };
+    window.DoctrineViewer = { openSignedPdf: ouvrirPdfSigne, openSignedDocument: ouvrirDocumentSigne, openOdsSubmission: ouvrirDepotOds, openDrive: ouvrirDrive };
 
     function fermer() {
         if (!panneau) return;

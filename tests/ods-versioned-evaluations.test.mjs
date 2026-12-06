@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction, viewerScript, guideDashboardCss] = await Promise.all([
+const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction, viewerScript, guideDashboardCss, odsProxy] = await Promise.all([
     readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8'),
     readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
@@ -10,7 +10,8 @@ const [migration, multiContest, guideDashboard, html, serviceWorker, correctionF
     readFile(new URL('../sw.js', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/functions/correct-fiche-ai/index.ts', import.meta.url), 'utf8'),
     readFile(new URL('../viewer/viewer.js', import.meta.url), 'utf8'),
-    readFile(new URL('../app/guide-dashboard.css', import.meta.url), 'utf8')
+    readFile(new URL('../app/guide-dashboard.css', import.meta.url), 'utf8'),
+    readFile(new URL('../supabase/functions/ods-document-proxy/index.ts', import.meta.url), 'utf8')
 ]);
 
 test('le patch ODS est additif, réutilise doctrine_submissions et conserve RLS', () => {
@@ -102,10 +103,10 @@ test('le diagnostic ODS reste intégralement lisible avec un fond gris et une é
 });
 
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
-    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-6/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-6/);
-    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-6/);
-    assert.match(serviceWorker, /bm4-shell-v198/);
+    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-7/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-7/);
+    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-7/);
+    assert.match(serviceWorker, /bm4-shell-v199/);
 });
 
 test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règle ODS ne remplace le barème BM4', () => {
@@ -113,4 +114,16 @@ test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règl
     assert.match(correctionFunction, /CROISEMENT OBLIGATOIRE AVEC LES RAPPORTS ODS/);
     assert.match(guideDashboard, /proposition\.grade \* 0\.7 \+ oral\.grade \* 0\.3/);
     assert.match(guideDashboard, /fiche de proposition 70 %, fiche support oral 30 %/);
+});
+
+test('la visionneuse ODS passe par un proxy serveur avec contrôle OG et affectation', () => {
+    assert.ok(guideDashboard.includes('openOdsSubmission('));
+    assert.ok(guideDashboard.includes('record.id'));
+    assert.ok(!guideDashboard.includes('/storage/v1/object/sign/anc-submissions/'));
+    assert.ok(viewerScript.includes('/functions/v1/ods-document-proxy?submission_id='));
+    assert.ok(odsProxy.includes('auth.getUser(bearer)'));
+    assert.ok(odsProxy.includes('profile.speciality!=="OG"'));
+    assert.ok(odsProxy.includes('guide_candidates'));
+    assert.ok(odsProxy.includes('anc-submissions'));
+    assert.ok(odsProxy.includes('Content-Disposition'));
 });
