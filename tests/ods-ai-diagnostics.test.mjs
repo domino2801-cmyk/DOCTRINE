@@ -61,6 +61,9 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(migration, /doctrine_submissions_ods_source_path_check/i);
   assert.match(migration, /doctrine_submissions_ods_source_prompt_length_check/i);
   assert.match(migration, /doctrine_submissions_ods_file_path_check/i);
+  assert.match(migration, /legacy_versions as/i);
+  assert.match(migration, /version_number is null/i);
+  assert.match(migration, /new\.evaluation_status is null or new\.evaluation_status not in/i);
   assert.match(html, /name="source_file"/);
   assert.match(html, /name="source_prompt"/);
   assert.match(multiContest, /source_file_path: needsSource \? sourceFilePath : null/);
@@ -114,7 +117,13 @@ test('le patch SQL ODS est complet, unique et conserve les deux protections RLS'
   assert.equal(migration.split('begin;').length - 1, 1);
   assert.equal(migration.split('commit;').length - 1, 1);
   assert.equal(migration.split('create or replace function public.doctrine_ods_submission_versioning').length - 1, 1);
-  assert.ok(migration.includes("file_path ~ ('^' || user_id::text || '/[0-9a-f-]{36}[.](pdf|docx)$')"));
+  assert.ok(migration.includes("file_path ~ ('^' || user_id::text || '/[0-9a-f-]{36}[.](pdf|docx?)
+  assert.ok(migration.includes("relname = 'doctrine_submissions'"));
+  assert.ok(migration.includes("relname = 'objects'"));
+});
+)"));
+  assert.match(migration, /Les anciens dépôts \.doc restent consultables/);
+  assert.match(migration, /Un nouveau travail ODS doit être déposé en PDF ou DOCX/);
   assert.ok(migration.includes("relname = 'doctrine_submissions'"));
   assert.ok(migration.includes("relname = 'objects'"));
 });
