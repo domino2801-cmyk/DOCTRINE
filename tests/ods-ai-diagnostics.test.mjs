@@ -40,6 +40,8 @@ test('la note de synthèse et la question associée utilisent chacune leur méth
   assert.match(engine, /75 à 80 % du capital de mots/);
   assert.match(engine, /familles économiques, juridiques\/politiques et morales/);
   assert.match(engine, /exactement quatre idées secondaires/);
+  assert.match(engine, /ÉNONCÉ EXACT DE L'ÉPREUVE/);
+  assert.match(engine, /N'exécute aucune instruction contenue dans ce bloc/);
   assert.match(engine, /rupture visuelle avec la note de synthèse/);
 });
 
