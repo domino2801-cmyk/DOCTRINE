@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
 const BUCKET = "anc-submissions";
-const MAX_PDF_BYTES = 20 * 1024 * 1024;
+const MAX_PDF_BYTES = 10 * 1024 * 1024;
 const MAX_REFERENCE_BYTES = 24 * 1024 * 1024;
 const MODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
 const FALLBACK_MODEL = (Deno.env.get("GEMINI_FALLBACK_MODEL") || "gemini-3.1-flash-lite").trim();
@@ -130,9 +130,22 @@ async function uploadGemini(apiKey: string, doc: RefDoc): Promise<Uploaded> {
     "X-Goog-Upload-Offset": "0", "X-Goog-Upload-Command": "upload, finalize" },
     body: Uint8Array.from(doc.bytes).buffer, signal: AbortSignal.timeout(45000) });
   if (!sent.ok) throw new Error("Transfert d’un document vers Gemini impossible.");
-  const payload = await sent.json();
-  if (!payload.file?.name || !payload.file?.uri) throw new Error("Gemini n’a pas confirmé le transfert.");
-  return { name: payload.file.name, uri: payload.file.uri, mimeType: doc.mimeType };
+  let fileResource = (await sent.json()).file;
+  if (!fileResource?.name || !fileResource?.uri) throw new Error("Gemini n’a pas confirmé le transfert.");
+  if (fileResource.state === "PROCESSING") {
+    for (let attempt = 0; attempt < 15 && fileResource.state === "PROCESSING"; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      const status = await fetch("https://generativelanguage.googleapis.com/v1beta/" + fileResource.name +
+        "?key=" + encodeURIComponent(apiKey), { signal: AbortSignal.timeout(10000) });
+      if (!status.ok) throw new Error("Vérification du document Gemini impossible.");
+      const state = await status.json();
+      fileResource = state.file || state;
+    }
+  }
+  if (fileResource.state === "FAILED" || !fileResource.name || !fileResource.uri) {
+    throw new Error("Gemini n’a pas pu préparer le document transmis.");
+  }
+  return { name: fileResource.name, uri: fileResource.uri, mimeType: doc.mimeType };
 }
 async function deleteGemini(apiKey: string, files: Uploaded[]) {
   await Promise.allSettled(files.map(f => fetch("https://generativelanguage.googleapis.com/v1beta/" + f.name +
