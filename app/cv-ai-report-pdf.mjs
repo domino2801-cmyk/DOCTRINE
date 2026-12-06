@@ -73,7 +73,8 @@ export async function createCvAiReportPdf(report, options = {}) {
         });
     };
 
-    add('RAPPORT DE CONTROLE DU CV - BM4', { bold: true, size: 17, after: 6 });
+    const contestType = report.contest_type === 'ODS' ? 'ODS' : 'BM4';
+    add('RAPPORT DE CONTROLE DU CV - ' + contestType, { bold: true, size: 17, after: 6 });
     add('Candidat : ' + (report.candidateName || 'Non renseigné'), { bold: true, size: 11 });
     add('Date du contrôle : ' + new Date(report.generatedAt || Date.now()).toLocaleDateString('fr-FR'));
     add('Analyse assistée par IA - proposition indicative, à vérifier par l’Officier Guide et le candidat.', {
@@ -86,7 +87,7 @@ export async function createCvAiReportPdf(report, options = {}) {
     addChecks('1. Contrôles formels', report.formal_checks);
     addChecks('2. Impact visuel - lecture en trois secondes', report.visual_checks);
     if (Array.isArray(report.proof_levels) && report.proof_levels.length) {
-        section('3. Echelle de la preuve');
+        section(contestType === 'ODS' ? '3. Evaluation des six piliers ODS' : '3. Echelle de la preuve');
         report.proof_levels.forEach((entry) => {
             const level = Number(entry.level);
             const name = level === 1 ? 'Affirmer' : level === 2 ? 'Prouver' : 'Quantifier';
@@ -135,7 +136,7 @@ export async function createCvAiReportPdf(report, options = {}) {
         if (block.after) y -= block.after;
     });
     pdf.getPages().forEach((currentPage, index) => {
-        currentPage.drawText('DOCTRINE - Contrôle CV BM4 | Page ' + (index + 1) + ' / ' + pageNumber, {
+        currentPage.drawText('DOCTRINE - Contrôle CV ' + contestType + ' | Page ' + (index + 1) + ' / ' + pageNumber, {
             x: margin,
             y: 22,
             size: 8,
