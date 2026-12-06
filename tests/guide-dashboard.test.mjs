@@ -1195,12 +1195,14 @@ test('le suivi ODS possède sa progression et ses six piliers sans modifier le s
     assert.match(script, /Travail en équipe et coopération/);
     assert.match(script, /Expertise professionnelle/);
     assert.match(script, /candidate_admission_tracking\?select=candidate_id,ods_progress,ods_pillars/);
+    assert.match(script, /Chargement du suivi impossible[\s\S]*?éviter d’écraser des données existantes/);
+    assert.match(script, /candidate\.odsTrackingAvailable = odsTrackingAvailable/);
     assert.match(script, /ods_progress: nextProgress, ods_pillars: nextPillars/);
     assert.match(migration, /add column if not exists ods_progress jsonb/);
     assert.match(migration, /add column if not exists ods_pillars jsonb/);
     assert.match(migration, /politiques RLS existantes[\s\S]*?conservées/);
     assert.doesNotMatch(migration, /disable row level security/i);
     assert.match(css, /\.og-ods-tracking/);
-    assert.match(html, /guide-dashboard\.js\?v=20261207-ODS-GUIDE-TRACKING-1/);
-    assert.match(serviceWorker, /bm4-shell-v190/);
+    assert.match(html, /guide-dashboard\.js\?v=20261207-ODS-GUIDE-TRACKING-2/);
+    assert.match(serviceWorker, /bm4-shell-v191/);
 });
