@@ -114,8 +114,8 @@ test('les fichiers liés à une version ODS ne peuvent plus être remplacés ou 
 
 
 test('le patch SQL ODS est complet, unique et conserve les deux protections RLS', () => {
-  assert.equal(migration.split('begin;').length - 1, 1);
-  assert.equal(migration.split('commit;').length - 1, 1);
+  assert.equal((migration.match(/^begin;$/gim) || []).length, 1);
+  assert.equal((migration.match(/^commit;$/gim) || []).length, 1);
   assert.equal(migration.split('create or replace function public.doctrine_ods_submission_versioning').length - 1, 1);
   assert.ok(migration.includes("file_path ~ ('^' || user_id::text || '/[0-9a-f-]{36}[.](pdf|docx?)$')"));
   assert.match(migration, /Les anciens dépôts \.doc restent consultables/);
