@@ -953,6 +953,30 @@
                     }
                 });
                 documentActions.append(openDocument);
+                var runDiagnostic = node('button', 'og-dashboard-ai-action is-primary',
+                    record.ai_diagnostic ? 'Actualiser le diagnostic IA' : 'Lancer le diagnostic IA');
+                runDiagnostic.type = 'button';
+                runDiagnostic.disabled = record.evaluation_status === 'valide_og';
+                runDiagnostic.addEventListener('click', async function () {
+                    runDiagnostic.disabled = true;
+                    runDiagnostic.textContent = 'Diagnostic en cours…';
+                    try {
+                        var result = await functionsApi('/functions/v1/diagnose-ods-submission', {
+                            body: { submission_id: record.id }
+                        });
+                        if (!result || !result.success || !result.diagnostic) {
+                            throw new Error('Le moteur n’a pas confirmé l’enregistrement du diagnostic.');
+                        }
+                        record.ai_diagnostic = result.diagnostic;
+                        record.evaluation_status = 'diagnostic_ia_termine';
+                        await renderOdsWorkHistory(target, candidateId);
+                    } catch (error) {
+                        runDiagnostic.disabled = false;
+                        runDiagnostic.textContent = 'Réessayer le diagnostic IA';
+                        window.alert('Diagnostic qualitatif ODS impossible : ' + (error.message || error));
+                    }
+                });
+                documentActions.append(runDiagnostic);
                 item.append(documentActions);
                 if (record.ai_diagnostic) {
                     var diagnostic = node('details', 'og-ods-work-diagnostic');
