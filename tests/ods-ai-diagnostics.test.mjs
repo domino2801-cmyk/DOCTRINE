@@ -189,3 +189,16 @@ test('le choix du dossier ODS est une combo-box filtrable reliée à l’identif
   assert.match(multiContest, /var dossierRef = form\.elements\.namedItem\('dossier_ref'\)\.value\.trim\(\)/);
   assert.match(styles, /\[name="dossier_search"\]/);
 });
+
+
+test('le module 4 ODS ne propose que la note de synthèse et la question associée', () => {
+  const start = html.indexOf('<form class="ods-submission-form" data-document-submission>');
+  const end = html.indexOf('</form>', start);
+  assert.ok(start >= 0 && end > start, 'Le formulaire de production ODS doit exister');
+  const form = html.slice(start, end);
+  assert.match(form, /value="synthese"/);
+  assert.match(form, /value="question_associee"/);
+  assert.doesNotMatch(form, /value="dissertation"/);
+  assert.doesNotMatch(form, /value="oral_support"/);
+  assert.doesNotMatch(form, /Support oral|Dissertation/);
+});
