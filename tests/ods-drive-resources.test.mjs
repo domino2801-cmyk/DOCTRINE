@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import vm from 'node:vm';
 
 const [migration, titlePatch, script, module1Script, html, css, multiContestScript] = await Promise.all([
     readFile(new URL('../supabase/ods-drive-resources.sql', import.meta.url), 'utf8'),
@@ -214,7 +215,10 @@ test('les 16 dossiers BM4 sont réutilisés pour les exercices ODS et ajoutables
     const ids = ["1l6qZIdK6QVPHfVoGuCrkoJV5QGkVGcI_","1N2a49fE6JNu-59Hxa15Be99vr5BavI8E","11dhk9Y611V1i3ChYOWRvx09-9SLilVnJ","1qGUmuf4JsK-9TNmD7tAXyO2QEKDiE2ZW","12IBiJtiry-On0pON_0iuoJ59Pt_6AYS1","1tBRI8hjbNM-eVAgjVb9LjNK3hSuyQyAA","1vGE8GLEFHoX3_DjozDBR3x8ujArRV2a5","1drUZgFsAX7tRadB-FaxuDJ1EKXC9AonL","1Fn6pmTs981S3VrTwLtNCAj2j5_d7pDtH","1_w3RI1xmAN0FCZeCEeVRXcRqvFi7ek_6","1-m1qvnV4JvY6gm-dIPYno5xA-Qfc04IG","1cSmdKJJnmXXekUfSfeZZQ_OqZ-L5stbB","1iNMbYPCNSgiVVr2kS1y6tufkgogeucIw","1l0UcOA2jECtTlVzTKjsolP_CFRw_dkSA","1GVRpJ3TnpXSxBD9PLoUtaZ1A5BRsN-d_","13VVCZiKzxgW8Rldm1i2addC868scJELl"];
     for (const id of ids) assert.ok(exerciseMigration.includes(id), 'ID manquant : ' + id);
     assert.match(exerciseMigration, /public\.doctrine_is_guide\(\)/);
-    assert.match(exerciseMigration, /ods_register_exercise_drive_folder/);
+    assert.match(exerciseMigration, /private\.ods_register_exercise_drive_folder/);
+    assert.match(exerciseMigration, /new\.created_by is distinct from auth\.uid\(\)/);
+    assert.doesNotMatch(exerciseMigration, /create or replace function public\.ods_register_exercise_drive_folder/);
+    new vm.Script(exerciseScript);
     assert.match(exerciseScript, /isGuideOG/);
     assert.match(exerciseScript, /ods_exercise_folders/);
     assert.match(exerciseScript, /drive\/folders/);
