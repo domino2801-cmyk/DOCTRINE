@@ -119,6 +119,16 @@
             auth.jeton().then(function (token) {
                 if (!token) throw new Error('Session expirée. Reconnectez-vous.');
                 return getCandidateId(token).then(function (candidateId) {
+                    if (window.ANC_CONCOURS === 'ODS' && window.ANC_PROFILE && window.ANC_PROFILE.concours === 'ODS') {
+                        return uploadOdsCvVersion(token, candidateId, file).then(function (version) {
+                            return uploadLegacyCv(token, candidateId, file).then(function () {
+                                return version;
+                            }).catch(function (error) {
+                                console.warn('Le CV ODS est versionné, mais le miroir historique du module 6 n’a pas été actualisé.', error);
+                                return version;
+                            });
+                        });
+                    }
                     var path = candidateId + '/cv.pdf';
                     return fetch(auth.url.replace(/\/$/, '') + '/storage/v1/object/' + BUCKET + '/' + path, {
                         method: 'POST',
@@ -147,9 +157,11 @@
                         });
                     });
                 });
-            }).then(function () {
+            }).then(function (version) {
                 if (current !== requestId) return;
-                status.textContent = 'CV enregistré dans votre espace privé.';
+                status.textContent = version && version.version_number
+                    ? 'CV ODS — version V' + version.version_number + ' enregistrée dans votre espace privé.'
+                    : 'CV enregistré dans votre espace privé.';
                 status.classList.add('is-ok');
                 showModule6CompletionMessage('CV transmis avec succès. Module 6 validé automatiquement. Votre Officier Guide et l’administration peuvent maintenant le consulter.');
                 input.value = '';
@@ -165,6 +177,84 @@
         });
 
         loadExisting(card, input, button, status);
+    }
+
+    function uploadOdsCvVersion(token, candidateId, file) {
+        var baseUrl = auth.url.replace(/\/$/, '');
+        var versionPath = candidateId + '/' + crypto.randomUUID() + '.pdf';
+        return fetch(baseUrl + '/storage/v1/object/anc-submissions/' + versionPath, {
+            method: 'POST',
+            headers: Object.assign(apiHeaders(token, false), {
+                'Content-Type': 'application/pdf',
+                'x-upsert': 'false',
+                'cache-control': '3600'
+            }),
+            body: file
+        }).then(function (response) {
+            if (!response.ok) return apiError(response);
+            return fetch(baseUrl + '/rest/v1/doctrine_submissions', {
+                method: 'POST',
+                headers: Object.assign(apiHeaders(token, true), {
+                    Prefer: 'return=representation'
+                }),
+                body: JSON.stringify({
+                    user_id: candidateId,
+                    concours: 'ODS',
+                    voie: window.ANC_PROFILE.voie,
+                    specialite: window.ANC_PROFILE.specialite,
+                    type_document: 'cv',
+                    file_path: versionPath,
+                    original_filename: file.name.slice(0, 255)
+                })
+            }).then(function (response) {
+                if (!response.ok) return apiError(response);
+                return response.json();
+            }).then(function (rows) {
+                if (!Array.isArray(rows) || !rows.length || !rows[0].version_number) {
+                    throw new Error('Supabase n’a pas confirmé le numéro de version du CV ODS.');
+                }
+                return rows[0];
+            });
+        }).catch(function (error) {
+            fetch(baseUrl + '/storage/v1/object/anc-submissions/' + versionPath, {
+                method: 'DELETE',
+                headers: apiHeaders(token, false)
+            }).catch(function (cleanupError) {
+                console.warn('Nettoyage du CV ODS incomplet.', cleanupError);
+            });
+            throw error;
+        });
+    }
+
+    function uploadLegacyCv(token, candidateId, file) {
+        var baseUrl = auth.url.replace(/\/$/, '');
+        var path = candidateId + '/cv.pdf';
+        return fetch(baseUrl + '/storage/v1/object/' + BUCKET + '/' + path, {
+            method: 'POST',
+            headers: Object.assign(apiHeaders(token, false), {
+                'Content-Type': 'application/pdf',
+                'x-upsert': 'true',
+                'cache-control': '3600'
+            }),
+            body: file
+        }).then(function (response) {
+            if (!response.ok) return apiError(response);
+            return fetch(baseUrl + '/rest/v1/doctrine_candidate_cvs?on_conflict=candidate_id', {
+                method: 'POST',
+                headers: Object.assign(apiHeaders(token, true), {
+                    Prefer: 'resolution=merge-duplicates,return=minimal'
+                }),
+                body: JSON.stringify({
+                    storage_path: path,
+                    original_filename: file.name.slice(0, 255),
+                    file_size: file.size,
+                    mime_type: 'application/pdf'
+                })
+            });
+        }).then(function (response) {
+            if (!response.ok) return apiError(response);
+            return true;
+        });
     }
 
     function loadExisting(card, input, button, status) {
