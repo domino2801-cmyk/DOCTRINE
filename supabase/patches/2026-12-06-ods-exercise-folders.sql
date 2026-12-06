@@ -30,7 +30,7 @@ revoke all on schema private from public, anon, authenticated;
 grant usage on schema private to authenticated;
 create or replace function private.ods_register_exercise_drive_folder()
 returns trigger language plpgsql security definer set search_path = ''
-as $
+as $function$
 begin
     if auth.uid() is null
        or new.created_by is distinct from auth.uid()
@@ -43,7 +43,7 @@ begin
       set title = excluded.title, is_active = true, updated_at = now();
     return new;
 end;
-$;
+$function$;
 revoke all on function private.ods_register_exercise_drive_folder() from public, anon, authenticated;
 drop trigger if exists ods_register_exercise_drive_folder on public.ods_exercise_folders;
 create trigger ods_register_exercise_drive_folder after insert on public.ods_exercise_folders
