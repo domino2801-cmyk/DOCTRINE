@@ -134,7 +134,7 @@ function extractDocxText(bytes: Uint8Array): string {
     for (let j = 0; j < parts.length; j++) line += parts[j].textContent || "";
     if (line.trim()) output.push(line.trim());
   }
-  const text = output.join("\\n").trim();
+  const text = output.join("\n").trim();
   if (text.length < 40) throw new Error("Le DOCX ne contient pas assez de texte pour établir un diagnostic fiable.");
   if (text.length > 1_500_000) throw new Error("Le texte extrait du DOCX dépasse la limite autorisée.");
   return text;
