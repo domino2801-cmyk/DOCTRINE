@@ -352,6 +352,7 @@ Deno.serve(async (req) => {
     const type = String(submission.type_document || "");
     if (submission.concours !== "ODS" || !["cv","synthese","question_associee"].includes(type)) return json({ error: "Cette fonction est réservée aux trois travaux ODS." }, 400);
     if (type !== "cv" && !String(submission.dossier_ref || "").trim()) return json({ error: "Aucun dossier d’exercice n’est associé à cette note ou à cette question. Le candidat doit sélectionner le dossier correspondant au sujet." }, 409);
+    if (type !== "cv" && !String(submission.source_prompt || "").trim()) return json({ error: "L’intitulé exact du sujet et la consigne intégrale sont obligatoires pour le diagnostic écrit." }, 409);
     if (submission.evaluation_status === "valide_og") return json({ error: "Cette version est déjà validée par l’Officier Guide ; son diagnostic est verrouillé." }, 409);
     const { data: assignment, error: assignmentError } = await db.from("guide_candidates").select("id")
       .eq("guide_id", authData.user.id).eq("candidate_id", submission.user_id).maybeSingle();
