@@ -102,6 +102,9 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(multiContest, /loadOdsExerciseFolders/);
   assert.match(multiContest, /ods_exercise_folders\?select=folder_number,title,drive_folder_id/);
   assert.match(multiContest, /Sélectionnez le dossier d’exercice correspondant à la note de synthèse ou à la question associée/);
+  assert.match(multiContest, /promptField\.required = needsSource/);
+  assert.match(multiContest, /Renseignez l’intitulé exact du sujet et la consigne intégrale de l’épreuve/);
+  assert.match(html, /Intitulé exact du sujet et consigne intégrale de l’épreuve/);
   assert.match(html, /name="source_file"/);
   assert.match(html, /name="source_prompt"/);
   assert.match(multiContest, /source_file_path: needsSource \? sourceFilePath : null/);
