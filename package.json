@@ -6,7 +6,8 @@
     "test:bm4-pdf": "node --test tests/bm4-official-pdf.test.mjs",
     "test:drive-security": "node --test tests/drive-proxy-access.test.mjs tests/drive-resource-allowlist.test.mjs",
     "screenshots:officier-guide": "node scripts/capture-officier-guide.mjs",
-    "test:ods-versioning": "node --test tests/ods-versioned-evaluations.test.mjs",\n    "test:ods-ai": "node --test tests/ods-ai-diagnostics.test.mjs"
+    "test:ods-versioning": "node --test tests/ods-versioned-evaluations.test.mjs",
+    "test:ods-ai": "node --test tests/ods-ai-diagnostics.test.mjs"
   },
   "devDependencies": {
     "pdf-lib": "1.17.1",
