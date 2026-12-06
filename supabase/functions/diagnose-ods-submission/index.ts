@@ -360,7 +360,7 @@ Deno.serve(async (req) => {
     }
     const safeDiagnostic = { ...diagnostic, concours: "ODS", type_document: type,
       version_number: submission.version_number, generated_at: new Date().toISOString(),
-      diagnostic_mode: "qualitatif_sans_note", references: refs.map(r => r.name),
+      diagnostic_mode: "qualitatif_sans_note", references: [...(sourceFile ? [sourceFile.name] : []), ...refs.map(r => r.name)],
       document_format: extension, visual_layout_assessable: !docxTextExtracted,
       source_dossier_available: type === "cv" ? null : sourceAvailable, exact_prompt_provided: type === "cv" ? null : !!sourcePrompt.trim() };
     const { error: saveError } = await db.from("doctrine_submissions").update({
