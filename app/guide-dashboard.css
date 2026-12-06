@@ -2245,3 +2245,10 @@ body.og-guide-entry-only #guideDashboardNav > button {
 @media (max-width:360px) {
   .og-dashboard-admin-queue-items { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Cohortes multi-concours : sous-groupes BM4, ODS et EMIA. */
+.og-dashboard-cohort-contest-groups { display:grid; gap:8px; padding:0 10px 12px; }
+.og-dashboard-admin-cohort-contest { margin:0; border-color:rgba(216,184,91,.2); background:rgba(255,255,255,.018); }
+.og-dashboard-admin-cohort-contest > summary { min-height:40px; padding:10px 12px; color:#d8b85b; font-size:12px; }
+.og-dashboard-admin-cohort-contest .og-qcm-candidate-list { padding:0 8px 8px; }
+.og-candidate-profile-contest { color:#e6c96f; font-weight:800; }
