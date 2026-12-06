@@ -220,7 +220,10 @@
             });
         }
         updateProgress(profile, isOds);
-        document.querySelectorAll('[data-document-submission]').forEach(function (form) {
+        document.addEventListener('doctrine:ods-work-submitted', function () {
+        document.querySelectorAll('[data-document-submission]').forEach(refreshOdsSubmissionHistory);
+    });
+    document.querySelectorAll('[data-document-submission]').forEach(function (form) {
             if (isOds) refreshOdsSubmissionHistory(form);
         });
         document.dispatchEvent(new CustomEvent('doctrine:concours', { detail: profile }));
