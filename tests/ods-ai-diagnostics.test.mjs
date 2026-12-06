@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const [engine, dashboard, multiContest, migration] = await Promise.all([
+  readFile(new URL('../supabase/functions/diagnose-ods-submission/index.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
+  readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8')
+]);
+
+test('le moteur est strictement limité aux trois travaux ODS versionnés', () => {
+  assert.match(engine, /\["cv","synthese","question_associee"\]/);
+  assert.match(engine, /submission\.concours !== "ODS"/);
+  assert.match(engine, /diagnostic_mode: "qualitatif_sans_note"/);
+  assert.doesNotMatch(engine, /grade\s*:/i);
+  assert.doesNotMatch(engine, /note\s*:\s*\{/i);
+});
+
+test('le CV ODS exploite uniquement les rapports de jury ODS et ses six piliers', () => {
+  assert.match(engine, /type === "cv" \? 1 : 2/);
+  assert.match(engine, /06 - Rapport jury/);
+  assert.match(engine, /rapport\.\*jury/i);
+  assert.match(engine, /CV ODS[\s\S]*six_pillars/);
+  assert.match(engine, /exactly three questions|exactement trois questions/i);
+  assert.match(engine, /N'utilise aucun référentiel BM4/);
+});
+
+test('la note de synthèse et la question associée utilisent chacune leur méthodologie dédiée', () => {
+  assert.match(engine, /Méthodologie.*note de synthèse/i);
+  assert.match(engine, /Méthodologie.*question associée/i);
+  assert.match(engine, /NOTE DE SYNTHÈSE ODS[\s\S]*problématique[\s\S]*cohérence du plan/i);
+  assert.match(engine, /QUESTION ASSOCIÉE ODS[\s\S]*thèse[\s\S]*antithèse[\s\S]*deux idées directrices[\s\S]*quatre idées secondaires/i);
+  assert.match(engine, /sans utiliser les rapports de jury ODS/);
+});
+
+test('le moteur contrôle le compte OG, le rattachement candidat et l’identifiant de version', () => {
+  assert.match(engine, /\["guide", "officier_guide"\]\.includes\(role\)/);
+  assert.match(engine, /speciality !== "OG"/);
+  assert.match(engine, /from\("guide_candidates"\)/);
+  assert.match(engine, /\.eq\("id", id\)/);
+  assert.match(engine, /\.eq\("concours", "ODS"\)/);
+});
+
+test('le dossier source et la consigne exacte sont rattachés de façon immuable à chaque version', () => {
+  assert.match(migration, /add column if not exists source_file_path text/i);
+  assert.match(migration, /add column if not exists source_prompt text/i);
+  assert.match(migration, /new\.source_file_path is distinct from old\.source_file_path/i);
+  assert.match(migration, /new\.source_prompt is distinct from old\.source_prompt/i);
+  assert.match(multiContest, /name="source_file"/);
+  assert.match(multiContest, /name="source_prompt"/);
+  assert.match(multiContest, /source_file_path: needsSource \? sourceFilePath : null/);
+  assert.match(multiContest, /source_prompt: needsSource \? \(sourcePrompt \|\| null\) : null/);
+  assert.match(engine, /submission\.source_file_path/);
+  assert.match(engine, /submission\.source_prompt/);
+});
+
+test('le diagnostic est enregistré sur la bonne version sans note et sans toucher au moteur BM4', () => {
+  assert.match(engine, /ai_diagnostic: safeDiagnostic/);
+  assert.match(engine, /evaluation_status: "diagnostic_ia_termine"/);
+  assert.match(engine, /\.eq\("id", id\)\.eq\("concours", "ODS"\)\.is\("note_simulee", null\)/);
+  assert.match(dashboard, /functionsApi\('\/functions\/v1\/diagnose-ods-submission'/);
+  assert.match(dashboard, /Lancer le diagnostic IA/);
+  assert.match(dashboard, /record\.evaluation_status === 'valide_og'/);
+  assert.match(dashboard, /proposition\.grade \* 0\.7 \+ oral\.grade \* 0\.3/);
+});
