@@ -29,6 +29,14 @@ test('le moteur est strictement limité aux trois travaux ODS versionnés', () =
   assert.match(engine, /\["cv","synthese","question_associee"\]/);
   assert.match(engine, /submission\.concours !== "ODS"/);
   assert.match(engine, /diagnostic_mode: "qualitatif_sans_note"/);
+  assert.match(engine, /resolveExerciseFolder/);
+  assert.match(engine, /listExerciseFolderFiles/);
+  assert.match(engine, /ods_exercise_folders/);
+  assert.match(engine, /MAX_EXERCISE_FILES = 20/);
+  assert.match(engine, /CORRECTION_NAME/);
+  assert.match(engine, /Le dossier d’exercice sélectionné dans la bibliothèque ODS est fourni pièce par pièce/);
+  assert.match(engine, /exercise_folder: exerciseFolderTitle/);
+  assert.match(engine, /Aucun dossier d’exercice n’est associé à cette note ou à cette question/);
   assert.doesNotMatch(engine, /grade\s*:/i);
   assert.doesNotMatch(engine, /note\s*:\s*\{/i);
 });
@@ -88,6 +96,12 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(migration, /version_number is null/i);
   assert.match(migration, /new\.evaluation_status is null or new\.evaluation_status not in/i);
   assert.match(migration, /Des numéros de version ODS historiques sont déjà en doublon/);
+  assert.match(html, /data-ods-exercise-field/);
+  assert.match(html, /Dossier d’exercice correspondant au sujet/);
+  assert.match(html, /select name="dossier_ref"/);
+  assert.match(multiContest, /loadOdsExerciseFolders/);
+  assert.match(multiContest, /ods_exercise_folders\?select=folder_number,title,drive_folder_id/);
+  assert.match(multiContest, /Sélectionnez le dossier d’exercice correspondant à la note de synthèse ou à la question associée/);
   assert.match(html, /name="source_file"/);
   assert.match(html, /name="source_prompt"/);
   assert.match(multiContest, /source_file_path: needsSource \? sourceFilePath : null/);
