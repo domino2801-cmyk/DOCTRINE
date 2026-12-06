@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [html, script, css, seed, viewerScript, viewerCss, appScript, cohortDashboardScript, authScript, adminRoleSql, guideModuleSql, cvDownloadMigration, odsCoursePatch, serviceWorker] = await Promise.all([
+const [html, script, css, seed, viewerScript, viewerCss, appScript, cohortDashboardScript, authScript, adminRoleSql, guideModuleSql, cvDownloadMigration, odsCoursePatch, serviceWorker, correctionFunction, cvReportPdf] = await Promise.all([
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.css', import.meta.url), 'utf8'),
@@ -16,7 +16,9 @@ const [html, script, css, seed, viewerScript, viewerCss, appScript, cohortDashbo
     readFile(new URL('../supabase/guide_module8.sql', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/patches/2026-11-28-track-og-cv-downloads.sql', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/patches/2026-12-05-guide-course-catalog-add-ods.sql', import.meta.url), 'utf8'),
-    readFile(new URL('../sw.js', import.meta.url), 'utf8')
+    readFile(new URL('../sw.js', import.meta.url), 'utf8'),
+    readFile(new URL('../supabase/functions/correct-fiche-ai/index.ts', import.meta.url), 'utf8'),
+    readFile(new URL('../app/cv-ai-report-pdf.mjs', import.meta.url), 'utf8')
 ]);
 
 test('l’espace Officier Guide est chargé séparément des modules existants', () => {
@@ -1148,4 +1150,23 @@ test('l’ordre final des actions administrateur place Année avant Spécialité
     assert.match(finalRules, /admin-delete-btn:not\(\.admin-account-block-btn\)/);
     assert.match(finalRules, /admin-account-block-btn/);
     assert.match(finalRules, /@media \(max-width: 520px\)/);
+});
+
+
+test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () => {
+    assert.match(script, /var cvContestType = candidateContestInfo\(candidate\.candidate \|\| \{\}\)\.key === 'ODS' \? 'ODS' : 'BM4'/);
+    assert.match(script, /contest_type: cvContestType/);
+    assert.match(script, /Résultat du contrôle IA — CV ' \+ \(review\.contest_type === 'ODS' \? 'ODS' : 'BM4'\)/);
+    assert.match(correctionFunction, /const ODS_CV_REVIEW_PROMPT = \[/);
+    assert.match(correctionFunction, /absence absolue de photo de profil/);
+    assert.match(correctionFunction, /absence de données personnelles/);
+    assert.match(correctionFunction, /six piliers/);
+    assert.match(correctionFunction, /TEST DES 40 SECONDES/);
+    assert.match(correctionFunction, /isOdsCv \? ODS_CV_REVIEW_PROMPT : CV_REVIEW_PROMPT/);
+    assert.match(correctionFunction, /if \(!isOdsCv\) juryReferences = await getJuryReferenceDocuments\(\)/);
+    assert.match(correctionFunction, /contest_type: contestType/);
+    assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
+    assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
+    assert.match(html, /guide-dashboard\.js\?v=20261207-ODS-CV-REVIEW-1/);
+    assert.match(serviceWorker, /bm4-shell-v188/);
 });
