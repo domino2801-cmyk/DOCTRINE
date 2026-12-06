@@ -37,6 +37,7 @@ test('le moteur est strictement limité aux trois travaux ODS versionnés', () =
   assert.match(engine, /Le dossier d’exercice sélectionné dans la bibliothèque ODS est fourni pièce par pièce/);
   assert.match(engine, /exercise_folder: exerciseFolderTitle/);
   assert.match(engine, /Aucun dossier d’exercice n’est associé à cette note ou à cette question/);
+  assert.match(engine, /L’intitulé exact du sujet et la consigne intégrale sont obligatoires pour le diagnostic écrit/);
   assert.doesNotMatch(engine, /grade\s*:/i);
   assert.doesNotMatch(engine, /note\s*:\s*\{/i);
 });
