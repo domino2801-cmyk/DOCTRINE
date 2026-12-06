@@ -2252,3 +2252,12 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .og-dashboard-admin-cohort-contest > summary { min-height:40px; padding:10px 12px; color:#d8b85b; font-size:12px; }
 .og-dashboard-admin-cohort-contest .og-qcm-candidate-list { padding:0 8px 8px; }
 .og-candidate-profile-contest { color:#e6c96f; font-weight:800; }
+
+/* Suivi spécifique ODS — aucun sélecteur ne cible les fiches BM4. */
+.og-ods-tracking { display:grid; gap:10px; }
+.og-ods-tracking h4 { margin:8px 0 2px; color:#e6c96f; font-size:13px; }
+.og-ods-tracking-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,220px); align-items:center; gap:12px; padding:9px 10px; border:1px solid rgba(183,207,185,.2); border-radius:7px; color:#e8efe8; font-size:12px; }
+.og-ods-tracking-select,.og-ods-pillar-notes { box-sizing:border-box; width:100%; min-width:0; padding:9px; border:1px solid rgba(183,207,185,.3); border-radius:6px; background:#0b1510; color:#f2f5ee; font:inherit; }
+.og-ods-pillar-card { display:grid; gap:8px; padding:10px; border:1px solid rgba(216,184,91,.2); border-radius:7px; background:rgba(255,255,255,.025); color:#e8efe8; font-size:12px; }
+.og-ods-pillar-notes { resize:vertical; }
+@media(max-width:600px) { .og-ods-tracking-row { grid-template-columns:minmax(0,1fr); gap:7px; } }
