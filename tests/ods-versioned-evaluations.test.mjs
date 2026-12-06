@@ -2,9 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [migration, cvViewer, multiContest, guideDashboard, html, serviceWorker, correctionFunction] = await Promise.all([
+const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction] = await Promise.all([
     readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8'),
-    readFile(new URL('../viewer/module6-cv.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
@@ -38,15 +37,11 @@ test('le référentiel ODS ne reçoit aucune note IA et distingue les états qua
     assert.match(migration, /new\.og_review := null/i);
 });
 
-test('le dépôt du CV ODS crée une version tout en conservant le miroir historique du module 6', () => {
-    assert.match(cvViewer, /window\.ANC_CONCOURS === 'ODS'/);
-    assert.match(cvViewer, /uploadOdsCvVersion\(token, candidateId, file\)/);
-    assert.match(cvViewer, /storage\/v1\/object\/anc-submissions/);
-    assert.match(cvViewer, /type_document: 'cv'/);
-    assert.match(cvViewer, /version_number/);
-    assert.match(cvViewer, /uploadLegacyCv\(token, candidateId, file\)/);
-    assert.match(cvViewer, /doctrine_candidate_cvs\?on_conflict=candidate_id/);
-    assert.match(cvViewer, /if \(window\.ANC_CONCOURS === 'ODS'[\s\S]*?return uploadOdsCvVersion[\s\S]*?var path = candidateId \+ '\/cv\.pdf'/);
+test('le dépôt du CV ODS utilise le dépôt versionné commun sans changer le CV BM4', () => {
+    assert.match(html, /<option value="cv">CV<\\/option>/);
+    assert.match(multiContest, /type_document: type/);
+    assert.match(multiContest, /concours: 'ODS'/);
+    assert.match(multiContest, /version_number/);
 });
 
 test('les notes de synthèse et questions associées affichent l’historique des versions ODS', () => {
