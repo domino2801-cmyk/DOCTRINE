@@ -714,8 +714,8 @@ test("la correction IA exploite obligatoirement le dossier d’exercice et les r
     assert.match(correctionAiFunction, /getSubjectReferenceDocuments\(Number\(submission\.dossier\)\)/);
     assert.match(correctionAiFunction, /if \(isOdsCv\) odsJuryReferences = await getOdsJuryReferenceDocuments\(database\);/);
     assert.match(correctionAiFunction, /else juryReferences = await getJuryReferenceDocuments\(\)/);
-    assert.match(correctionAiFunction, /if \(isCandidateCv\) \? \(isOdsCv \? ODS_CV_REVIEW_PROMPT : CV_REVIEW_PROMPT\)/);
-    assert.match(correctionAiFunction, /referenceDocuments = subjectReferences.concat\\(juryReferences, odsJuryReferences, oralReferences, oralPresentationReferences\\)/);
+    assert.match(correctionAiFunction, /isOdsCv \? ODS_CV_REVIEW_PROMPT : CV_REVIEW_PROMPT/);
+    assert.match(correctionAiFunction, /referenceDocuments = subjectReferences\.concat\(juryReferences, odsJuryReferences, oralReferences, oralPresentationReferences\)/);
     assert.match(correctionAiFunction, /reference_sources: referenceSources/);
     assert.doesNotMatch(correctionAiFunction, /La Norme EEM est constituée collectivement/);
     assert.doesNotMatch(correctionAiFunction, /EEM_REFERENCE_FILES|EEM_APPLICATION_EXAMPLE|Exercice MRG — CDEC/);
