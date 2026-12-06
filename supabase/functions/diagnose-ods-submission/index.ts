@@ -94,17 +94,19 @@ async function loadReferences(db: ReturnType<typeof createClient>, type: string,
   // À défaut, le diagnostic doit signaler que la vérification des faits du dossier source est limitée.
   let sourceAvailable = false;
   if (type !== "cv" && dossierRef) {
-    const { data: sourceRows, error: sourceError } = await db.from("ressources_drive")
-      .select("titre,drive_id,dossier_drive,ordre_affichage")
-      .eq("concours", "ODS")
-      .or("dossier_drive.eq." + dossierRef.replace(/[,.()]/g, "") + ",titre.eq." + dossierRef.replace(/[,.()]/g, ""));
-    if (sourceError) throw new Error("Recherche du dossier source ODS impossible.");
-    const seen = new Set(unique.keys());
-    for (const row of (sourceRows || [])) {
+    const [folderLookup, titleLookup] = await Promise.all([
+      db.from("ressources_drive").select("titre,drive_id,dossier_drive,ordre_affichage").eq("concours", "ODS").eq("dossier_drive", dossierRef),
+      db.from("ressources_drive").select("titre,drive_id,dossier_drive,ordre_affichage").eq("concours", "ODS").eq("titre", dossierRef)
+    ]);
+    if (folderLookup.error || titleLookup.error) throw new Error("Recherche du dossier source ODS impossible.");
+    const sourceRows = [...(folderLookup.data || []), ...(titleLookup.data || [])];
+    const seen = new Set(refs.map(r => r.name));
+    for (const row of sourceRows) {
       const id = String(row.drive_id || "");
-      if (!id || seen.has(id) || /méthodologie/i.test(String(row.titre || ""))) continue;
-      refs.push(await loadDrivePdf(id, String(row.titre || "Dossier source ODS"), token));
-      seen.add(id);
+      const title = String(row.titre || "Dossier source ODS");
+      if (!id || seen.has(title) || /méthodologie/i.test(title)) continue;
+      refs.push(await loadDrivePdf(id, title, token));
+      seen.add(title);
       sourceAvailable = true;
     }
   }
