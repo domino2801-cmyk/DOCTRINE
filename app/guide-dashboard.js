@@ -884,6 +884,59 @@
         }
     }
 
+    // Le suivi CV ODS lit les dépôts versionnés, et non l'ancien stockage CV BM4.
+    async function renderOdsCvFollowup(target, candidateId) {
+        target.append(node('p', 'og-dashboard-muted', 'Chargement des CV ODS transmis…'));
+        try {
+            var rows = await api('doctrine_submissions?select=id,version_number,original_filename,created_at,evaluation_status,og_validated_at' +
+                '&user_id=eq.' + encodeURIComponent(candidateId) +
+                '&concours=eq.ODS&type_document=eq.cv&order=created_at.desc&limit=100');
+            target.replaceChildren();
+            if (!Array.isArray(rows) || !rows.length) {
+                target.append(node('p', 'og-qcm-empty', 'Aucun CV ODS transmis dans le suivi des CV.'));
+                return;
+            }
+            rows.forEach(function (record) {
+                var item = node('article', 'og-ods-work-version');
+                var statusLabels = {
+                    a_evaluer: 'À évaluer',
+                    diagnostic_ia_termine: 'Diagnostic IA effectué',
+                    a_revoir_og: 'À revoir par l’Officier Guide',
+                    valide_og: 'Validée par l’Officier Guide'
+                };
+                var submittedAt = record.created_at && Number.isFinite(Date.parse(record.created_at))
+                    ? new Date(record.created_at).toLocaleString('fr-FR') : 'Date de transmission non renseignée';
+                var validatedAt = record.og_validated_at && Number.isFinite(Date.parse(record.og_validated_at))
+                    ? ' · Validation horodatée le ' + new Date(record.og_validated_at).toLocaleString('fr-FR') : '';
+                item.append(node('strong', '', (record.original_filename || 'CV ODS') + ' — V' + record.version_number));
+                item.append(node('p', 'og-candidate-profile-line', 'Transmis le ' + submittedAt));
+                var status = node('p', 'og-candidate-profile-line', statusLabels[record.evaluation_status] || 'Déposé');
+                if (record.evaluation_status === 'valide_og') status.classList.add('is-success');
+                status.textContent += validatedAt;
+                item.append(status);
+                var openDocument = node('button', 'og-dashboard-ai-action', 'Consulter le CV');
+                openDocument.type = 'button';
+                openDocument.addEventListener('click', async function () {
+                    openDocument.disabled = true;
+                    try {
+                        if (!window.DoctrineViewer || typeof window.DoctrineViewer.openOdsSubmission !== 'function') {
+                            throw new Error('Visionneuse documentaire indisponible. Rechargez la page.');
+                        }
+                        await window.DoctrineViewer.openOdsSubmission(record.id, record.original_filename || 'CV ODS V' + record.version_number, '2');
+                    } catch (error) {
+                        window.alert('Ouverture du CV ODS impossible : ' + (error.message || error));
+                    } finally {
+                        openDocument.disabled = false;
+                    }
+                });
+                item.append(openDocument);
+                target.append(item);
+            });
+        } catch (error) {
+            target.replaceChildren(node('p', 'og-qcm-empty', 'Impossible de charger les CV ODS : ' + (error.message || error)));
+        }
+    }
+
     // Fiche individuelle : données issues des sources DOCTRINE, sans dupliquer les statistiques QCM.
     // Les indicateurs de la fiche sont calculés à partir des événements et dépôts réellement chargés.
     async function renderOdsWorkHistory(target, candidateId) {
