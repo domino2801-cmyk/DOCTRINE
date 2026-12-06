@@ -1,4 +1,4 @@
-import { assertEquals, assertStringIncludes, assertThrows } from "jsr:@std/assert@1";
+import { assertEquals, assertThrows } from "jsr:@std/assert@1";
 import { strToU8, zipSync } from "npm:fflate@0.8.2";
 import { extractDocxText } from "./docx-text.ts";
 
