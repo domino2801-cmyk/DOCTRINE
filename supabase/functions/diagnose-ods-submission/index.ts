@@ -82,17 +82,39 @@ async function loadReferences(db: any, type: string, dossierRef: string | null) 
     : rows.filter(r => type === "synthese"
       ? /méthodologie.*note de synthèse/i.test(String(r.titre || ""))
       : /méthodologie.*question associée/i.test(String(r.titre || "")));
-  const unique = new Map<string, Record<string, unknown>>();
+  // Plusieurs lignes peuvent partager le même titre après un nouvel import.
+  // On conserve toutes les références candidates et on essaie les plus récentes
+  // jusqu'à trouver un véritable PDF, au lieu de bloquer sur le premier ID invalide.
+  const candidates = new Map<string, Record<string, unknown>[]>();
   for (const row of selected) {
     const title = String(row.titre || "").trim().toLocaleLowerCase("fr");
-    if (row.drive_id && title && !unique.has(title)) unique.set(title, row);
+    if (!row.drive_id || !title) continue;
+    if (!candidates.has(title)) candidates.set(title, []);
+    candidates.get(title)!.push(row);
   }
-  if (!unique.size) throw new Error(type === "cv"
+  if (!candidates.size) throw new Error(type === "cv"
     ? "Aucun rapport de jury ODS n’est disponible dans « 06 - Rapport jury »."
     : "La méthodologie officielle correspondant à ce travail est introuvable dans la bibliothèque ODS.");
   const token = await getDriveToken();
   const refs: RefDoc[] = [];
-  for (const row of unique.values()) refs.push(await loadDrivePdf(String(row.drive_id), String(row.titre || "Référentiel ODS"), token));
+  for (const rowsForTitle of candidates.values()) {
+    let loaded: RefDoc | null = null;
+    const failures: string[] = [];
+    for (const row of rowsForTitle) {
+      try {
+        loaded = await loadDrivePdf(String(row.drive_id), String(row.titre || "Référentiel ODS"), token);
+        break;
+      } catch (referenceError) {
+        failures.push(referenceError instanceof Error ? referenceError.message : String(referenceError));
+      }
+    }
+    if (!loaded) {
+      const title = String(rowsForTitle[0]?.titre || "Référentiel ODS");
+      throw new Error("Aucune version PDF exploitable pour « " + title + " ». " +
+        "Les références de la bibliothèque ont été vérifiées (" + failures.length + " tentative(s)).");
+    }
+    refs.push(loaded);
+  }
 
   // Le dossier/sujet de l’épreuve écrite est ajouté uniquement lorsqu’il est référencé explicitement dans la bibliothèque.
   // À défaut, le diagnostic doit signaler que la vérification des faits du dossier source est limitée.
