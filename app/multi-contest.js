@@ -322,7 +322,7 @@
         select.disabled = true;
         auth.jeton().then(function (token) {
             if (!token) throw new Error('Session expirée.');
-            var url = auth.url.replace(/\\/$/, '') + '/rest/v1/ods_exercise_folders?select=folder_number,title,drive_folder_id&is_published=eq.true&order=folder_number.asc.nullslast,created_at.asc';
+            var url = auth.url.replace(/\/$/, '') + '/rest/v1/ods_exercise_folders?select=folder_number,title,drive_folder_id&is_published=eq.true&order=folder_number.asc.nullslast,created_at.asc';
             return fetch(url, { headers: { apikey: auth.key, Authorization: 'Bearer ' + token } }).then(function (response) {
                 if (!response.ok) throw new Error('Lecture des dossiers d’exercice impossible (HTTP ' + response.status + ').');
                 return response.json();
