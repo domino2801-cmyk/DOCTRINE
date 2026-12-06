@@ -341,6 +341,7 @@ function parseCvReview(value: unknown, contestType: string = "BM4") {
         throw new Error("Réponse Gemini incomplète : checklist, actions, CV proposé et trois questions sont obligatoires.");
     }
     return {
+        contest_type: contestType,
         readable: value.readable,
         limitations: boundedText(value.limitations, "limitations", 1200),
         formal_checks: formalChecks,
