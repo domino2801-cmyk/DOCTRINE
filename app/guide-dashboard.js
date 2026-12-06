@@ -937,15 +937,16 @@
                             throw new Error(payload.message || 'Lien sécurisé indisponible.');
                         }
                         var signedUrl = payload.signedURL || payload.signedUrl;
-                        var link = node('a');
-                        link.href = /^https?:\/\//i.test(signedUrl)
-                            ? signedUrl : auth().url.replace(/\/$/, '') + signedUrl;
-                        link.target = '_blank';
-                        link.rel = 'noopener noreferrer';
-                        link.hidden = true;
-                        document.body.append(link);
-                        link.click();
-                        link.remove();
+                        if (!window.DoctrineViewer || typeof window.DoctrineViewer.openSignedDocument !== 'function') {
+                            throw new Error('Visionneuse documentaire indisponible. Rechargez la page.');
+                        }
+                        var documentUrl = new URL(signedUrl, auth().url.replace(/\/$/, '') + '/').href;
+                        await window.DoctrineViewer.openSignedDocument(
+                            documentUrl,
+                            record.original_filename || 'Document ODS V' + record.version_number,
+                            'application/pdf',
+                            '2'
+                        );
                     } catch (error) {
                         window.alert('Ouverture du document impossible : ' + (error.message || error));
                     } finally {
