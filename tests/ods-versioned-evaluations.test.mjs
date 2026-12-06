@@ -78,7 +78,7 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-2/);
     assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-2/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-2/);
-    assert.match(serviceWorker, /bm4-shell-v193/);
+    assert.match(serviceWorker, /bm4-shell-v194/);
 });
 
 test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règle ODS ne remplace le barème BM4', () => {
