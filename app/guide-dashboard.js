@@ -2622,6 +2622,12 @@
         var save = node('button', 'og-dashboard-save-oral', 'Enregistrer le suivi ODS');
         save.type = 'button';
         var feedback = node('span', 'og-dashboard-oral-feedback');
+        var trackingAvailable = candidate.odsTrackingAvailable !== false;
+        if (!trackingAvailable) {
+            save.disabled = true;
+            feedback.textContent = 'Chargement du suivi impossible. Actualisez la fiche avant toute modification pour éviter d’écraser des données existantes.';
+            feedback.classList.add('is-error');
+        }
         save.addEventListener('click', function () {
             var nextProgress = {};
             var nextPillars = {};
@@ -4436,6 +4442,7 @@
                 });
                 if (candidateContestInfo(candidate.candidate || {}).key === 'ODS') {
                     candidate.odsTracking = odsTrackingByCandidate.get(String(candidate.candidate.id)) || {};
+                    candidate.odsTrackingAvailable = odsTrackingAvailable;
                 }
             });
             if (!odsTrackingAvailable) console.warn('Suivi ODS indisponible : vérifiez la migration ods_guide_tracking.');
