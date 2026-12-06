@@ -319,18 +319,33 @@
         var typeField = form.elements.namedItem('type_document');
         var exerciseFields = form.querySelector('[data-ods-exercise-field]');
         var exerciseSelect = form.elements.namedItem('dossier_ref');
+        var exerciseSearch = form.elements.namedItem('dossier_search');
         if (!typeField) return;
         var needsSource = typeField.value === 'synthese' || typeField.value === 'question_associee';
         if (exerciseFields) exerciseFields.hidden = !needsSource;
-        if (exerciseSelect) exerciseSelect.required = needsSource;
+        if (exerciseSelect) exerciseSelect.required = false;
+        if (exerciseSearch) exerciseSearch.required = needsSource;
     }
 
     function loadOdsExerciseFolders(form) {
         var select = form && form.elements.namedItem('dossier_ref');
-        if (!select || select.dataset.loaded === 'true') return;
+        var search = form && form.elements.namedItem('dossier_search');
+        var datalist = form && form.querySelector('#ods-exercise-options');
+        if (!select || !search || !datalist || select.dataset.loaded === 'true') return;
         var auth = window.DoctrineAuth;
-        if (!auth || !window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') return;
-        select.disabled = true;
+        if (!auth || !window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') {
+            search.placeholder = 'Connexion requise pour charger les exercices';
+            return;
+        }
+        search.disabled = true;
+        search.value = '';
+        search.addEventListener('input', function () {
+            var wanted = search.value.trim().toLocaleLowerCase('fr-FR');
+            var match = Array.from(select.options).find(function (option) {
+                return option.value && option.textContent.trim().toLocaleLowerCase('fr-FR') === wanted;
+            });
+            select.value = match ? match.value : '';
+        });
         auth.jeton().then(function (token) {
             if (!token) throw new Error('Session expirée.');
             var url = auth.url.replace(/\/$/, '') + '/rest/v1/ods_exercise_folders?select=folder_number,title,drive_folder_id&is_published=eq.true&order=folder_number.asc.nullslast,created_at.asc';
@@ -340,31 +355,39 @@
             });
         }).then(function (rows) {
             select.replaceChildren();
+            datalist.replaceChildren();
             var placeholder = document.createElement('option');
             placeholder.value = '';
-            placeholder.textContent = 'Sélectionnez le dossier correspondant au sujet…';
+            placeholder.textContent = 'Aucun dossier sélectionné';
             select.appendChild(placeholder);
             (Array.isArray(rows) ? rows : []).forEach(function (row) {
                 if (!row.drive_folder_id || !row.title) return;
+                var label = (row.folder_number ? String(row.folder_number).padStart(2, '0') + ' — ' : '') + row.title;
                 var option = document.createElement('option');
                 option.value = row.drive_folder_id;
-                option.textContent = (row.folder_number ? String(row.folder_number).padStart(2, '0') + ' — ' : '') + row.title;
+                option.textContent = label;
                 select.appendChild(option);
+                var suggestion = document.createElement('option');
+                suggestion.value = label;
+                datalist.appendChild(suggestion);
             });
             if (select.options.length === 1) {
-                placeholder.textContent = 'Aucun dossier d’exercice ODS publié';
+                search.placeholder = 'Aucun dossier d’exercice ODS publié';
                 select.dataset.loaded = 'false';
             } else {
+                search.placeholder = 'Rechercher par numéro ou intitulé…';
                 select.dataset.loaded = 'true';
             }
         }).catch(function (error) {
             var option = document.createElement('option');
             option.value = '';
-            option.textContent = 'Dossiers indisponibles — actualisez la page';
+            option.textContent = 'Aucun dossier sélectionné';
             select.replaceChildren(option);
+            datalist.replaceChildren();
+            search.placeholder = 'Dossiers indisponibles — actualisez la page';
             console.warn('Chargement des dossiers d’exercice ODS impossible.', error);
         }).finally(function () {
-            select.disabled = false;
+            search.disabled = false;
         });
     }
 

@@ -35,7 +35,7 @@
     <script src="viewer/retex-signalements.js" defer></script>
     <script src="viewer/module6-cv.js" defer></script>
     <title>Corpus de Préparation au BM4 - Édition 2027</title>
-    <link rel="stylesheet" href="app/styles.css?v=20261206-ODS-CANDIDATE-DARK-1">
+    <link rel="stylesheet" href="app/styles.css?v=20261206-ODS-CANDIDATE-DARK-2">
 
 </head>
 
@@ -563,11 +563,13 @@
                     </label>
                     <div data-ods-exercise-field hidden>
                         <label>Dossier d’exercice correspondant au sujet
-                            <select name="dossier_ref">
-                                <option value="">Chargement des dossiers ODS…</option>
-                            </select>
+                            <input name="dossier_search" type="search" list="ods-exercise-options" placeholder="Rechercher par numéro ou intitulé…" autocomplete="off" aria-describedby="ods-exercise-help">
                         </label>
-                        <small>Le dossier sélectionné sera transmis à l’IA avec toutes ses pièces documentaires exploitables. Les corrigés types sont exclus.</small>
+                        <datalist id="ods-exercise-options"></datalist>
+                        <select name="dossier_ref" hidden aria-hidden="true" tabindex="-1">
+                            <option value="">Aucun dossier sélectionné</option>
+                        </select>
+                        <small id="ods-exercise-help">Saisissez un numéro ou quelques mots pour filtrer les exercices, puis choisissez une proposition. Le dossier sélectionné sera transmis à l’IA avec ses pièces documentaires exploitables ; les corrigés types sont exclus.</small>
                     </div>
                     <label>Copie (PDF, DOC ou DOCX, 10 Mo maximum)<input name="file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
                     <button type="submit">Transmettre à mon Officier Guide</button>
@@ -1301,7 +1303,7 @@ window.addEventListener('DOMContentLoaded', function () {
     if (target && target.matches('.anc-legal-disclosure')) target.open = true;
 });
 </script>
-<script src="app/multi-contest.js?v=20261208-ODS-IA-11"></script>
+<script src="app/multi-contest.js?v=20261208-ODS-IA-13"></script>
 <script src="app/ods-resources.js?v=20261205-ODS-RESOURCES-13"></script>
 <script src="app/ods-exercise-folders.js?v=20261206-ODS-EXERCISE-FOLDERS-1"></script>
 <script src="app/ods-module1.js?v=20261204-ODS-MODULE1-1"></script>
