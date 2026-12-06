@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [engine, dashboard, multiContest, migration] = await Promise.all([
+const [engine, dashboard, multiContest, migration, html] = await Promise.all([
   readFile(new URL('../supabase/functions/diagnose-ods-submission/index.ts', import.meta.url), 'utf8'),
   readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
   readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
-  readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8')
+  readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8'),
+  readFile(new URL('../index.html', import.meta.url), 'utf8')
 ]);
 
 test('le moteur est strictement limité aux trois travaux ODS versionnés', () => {
@@ -47,12 +48,14 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(migration, /add column if not exists source_prompt text/i);
   assert.match(migration, /new\.source_file_path is distinct from old\.source_file_path/i);
   assert.match(migration, /new\.source_prompt is distinct from old\.source_prompt/i);
-  assert.match(multiContest, /name="source_file"/);
-  assert.match(multiContest, /name="source_prompt"/);
+  assert.match(html, /name="source_file"/);
+  assert.match(html, /name="source_prompt"/);
   assert.match(multiContest, /source_file_path: needsSource \? sourceFilePath : null/);
   assert.match(multiContest, /source_prompt: needsSource \? \(sourcePrompt \|\| null\) : null/);
   assert.match(engine, /submission\.source_file_path/);
   assert.match(engine, /submission\.source_prompt/);
+  assert.match(engine, /ideas_directrices\.length !== 2/);
+  assert.match(engine, /idees_secondaires\.length !== 4/);
 });
 
 test('le diagnostic est enregistré sur la bonne version sans note et sans toucher au moteur BM4', () => {
