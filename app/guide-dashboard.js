@@ -946,6 +946,41 @@
             }
             panel.append(synthesis);
         }
+        if (data.type_document === 'question_associee') {
+            var sourceWarning = node('section', 'og-ods-report-source-warning');
+            sourceWarning.append(node('strong', '', 'Vérification du dossier source impossible'));
+            addText(sourceWarning, 'p', '', data.source_dossier_available
+                ? 'Le dossier source est disponible.'
+                : 'Aucun dossier source propre au sujet n’a été identifié ou joint.');
+            addText(sourceWarning, 'p', '', data.exact_prompt_provided
+                ? 'La consigne exacte a été fournie.'
+                : 'La consigne exacte n’a pas été renseignée dans le dépôt.');
+            addText(sourceWarning, 'p', 'og-ods-report-warning-consequence',
+                'Le diagnostic porte donc sur la structure et la méthode de la copie. Les faits, exemples et réponses au sujet ne peuvent pas être vérifiés par rapport au dossier.');
+            panel.append(sourceWarning);
+            if (data.thesis_antithesis) {
+                var debate = node('section', 'og-ods-report-debate');
+                addText(debate, 'h4', '', 'Articulation thèse / antithèse');
+                addText(debate, 'p', '', data.thesis_antithesis);
+                panel.append(debate);
+            }
+            var ideas = node('div', 'og-ods-report-ideas');
+            addList(ideas, 'Idées directrices', data.ideas_directrices, 'is-ideas-directrices');
+            addList(ideas, 'Idées secondaires', data.idees_secondaires, 'is-ideas-secondary');
+            if (ideas.children.length) panel.append(ideas);
+            if (data.critical_thinking || data.examples_analysis) {
+                var reasoning = node('div', 'og-ods-report-reasoning');
+                if (data.critical_thinking) {
+                    addText(reasoning, 'h4', '', 'Esprit critique');
+                    addText(reasoning, 'p', '', data.critical_thinking);
+                }
+                if (data.examples_analysis) {
+                    addText(reasoning, 'h4', '', 'Analyse des exemples');
+                    addText(reasoning, 'p', '', data.examples_analysis);
+                }
+                panel.append(reasoning);
+            }
+        }
         var columns = node('div', 'og-ods-report-columns');
         addList(columns, 'Points forts', data.strengths, 'is-strengths');
         addList(columns, 'Actions prioritaires', data.priority_actions, 'is-priorities');
