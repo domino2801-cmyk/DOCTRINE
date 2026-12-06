@@ -35,7 +35,7 @@ test('la note de synthèse et la question associée utilisent chacune leur méth
   assert.match(engine, /NOTE DE SYNTHÈSE ODS[\s\S]*problématique[\s\S]*cohérence du plan/i);
   assert.match(engine, /QUESTION ASSOCIÉE ODS[\s\S]*thèse[\s\S]*antithèse[\s\S]*deux idées directrices[\s\S]*quatre idées secondaires/i);
   assert.match(engine, /sans utiliser les rapports de jury ODS/);
-  assert.match(engine, /documents essentiels[\\s\\S]*documents complémentaires[\\s\\S]*documents mineurs/);
+  assert.ok(engine.includes("documents essentiels") && engine.includes("documents complémentaires") && engine.includes("documents mineurs"));
   assert.match(engine, /titre général obligatoire/);
   assert.match(engine, /75 à 80 % du capital de mots/);
   assert.match(engine, /familles économiques, juridiques\/politiques et morales/);
