@@ -17,7 +17,10 @@ test('l’interface Officier Guide sépare le référentiel ODS du circuit de co
   assert.match(dashboard, /Référentiel de diagnostic qualitatif ODS/);
   assert.match(dashboard, /CV ODS/);
   assert.match(dashboard, /Note de synthèse/);
-  assert.match(dashboard, /Question associée/);\n  assert.match(dashboard, /Lancer le diagnostic IA — /);\n  assert.match(dashboard, /diagnose-ods-submission/);\n  assert.match(dashboard, /type_document=eq\\./);
+  assert.match(dashboard, /Question associée/);
+  assert.match(dashboard, /Lancer le diagnostic IA — /);
+  assert.match(dashboard, /diagnose-ods-submission/);
+  assert.match(dashboard, /type_document=eq\\./);
   assert.match(dashboard, /aucune note, aucun classement et aucune décision automatique/i);
   assert.match(dashboard, /renderAiCorrection\(candidate\)/);
 });
