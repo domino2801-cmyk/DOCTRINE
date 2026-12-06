@@ -130,7 +130,8 @@ function decodeXmlText(value: string): string {
     try { return String.fromCodePoint(code); } catch { return ""; }
   });
 }
-// Gemini ne lit pas directement les DOCX : seule leur couche textuelle est transmise, sans prétendre évaluer la mise en page.\nfunction extractDocxText(bytes: Uint8Array): string {
+// Gemini ne lit pas directement les DOCX : seule leur couche textuelle est transmise, sans prétendre évaluer la mise en page.
+function extractDocxText(bytes: Uint8Array): string {
   let entries: Record<string, Uint8Array>;
   try { entries = unzipSync(bytes); } catch { throw new Error("Le fichier DOCX est endommagé ou illisible."); }
   const documentXml = entries["word/document.xml"];
