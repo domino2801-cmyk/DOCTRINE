@@ -75,6 +75,10 @@ test('les dépôts ODS s’ouvrent dans la visionneuse intégrée et le bucket p
     assert.match(viewerScript, /urlDocument\.searchParams\.has\('token'\)/);
     assert.ok(viewerScript.includes("(?:storage\\/v1\\/)?object"));
     assert.match(viewerScript, /montrer\(resultat\.type, urlObjet, null\)/);
+    assert.match(viewerScript, /Le téléchargement par fetch peut être bloqué par CORS sur Storage/);
+    assert.match(viewerScript, /frame\.src = urlDocument\.href/);
+    assert.match(viewerScript, /lien\.target = '_blank'/);
+    assert.match(viewerScript, /return \{ fallback: true \}/);
 });
 
 test('la fiche Officier Guide affiche le diagnostic qualitatif ODS sans grille BM4', () => {
@@ -98,10 +102,10 @@ test('le diagnostic ODS reste intégralement lisible avec un fond gris et une é
 });
 
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
-    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-5/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-5/);
-    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-5/);
-    assert.match(serviceWorker, /bm4-shell-v197/);
+    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-6/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-6/);
+    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-6/);
+    assert.match(serviceWorker, /bm4-shell-v198/);
 });
 
 test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règle ODS ne remplace le barème BM4', () => {

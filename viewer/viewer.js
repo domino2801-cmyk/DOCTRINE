@@ -519,9 +519,26 @@
             titre.textContent = nomFichier;
             telecharger.hidden = false;
             montrer(resultat.type, urlObjet, null);
-        }).catch(function (error) {
-            if (numero === requete) message('Impossible d’ouvrir ce document. Vérifiez vos droits puis réessayez.', true);
-            throw error;
+        }).catch(function () {
+            // Le téléchargement par fetch peut être bloqué par CORS sur Storage.
+            // Le navigateur peut toutefois afficher directement le PDF distant dans l'iframe,
+            // sans lire son contenu depuis JavaScript.
+            if (numero !== requete) return;
+            var frame = element('iframe', 'dv-frame');
+            frame.title = nom || 'Document PDF';
+            frame.referrerPolicy = 'no-referrer';
+            frame.src = urlDocument.href;
+            var secours = element('p', 'dv-download-fallback');
+            secours.appendChild(element('span', '', 'Si le PDF ne s’affiche pas dans la fenêtre : '));
+            var lien = element('a', '', 'ouvrir ou télécharger le document');
+            lien.href = urlDocument.href;
+            lien.target = '_blank';
+            lien.rel = 'noopener noreferrer';
+            secours.appendChild(lien);
+            corps.replaceChildren(frame, secours);
+            titre.textContent = nom || 'Document PDF';
+            telecharger.hidden = true;
+            return { fallback: true };
         });
     }
 
