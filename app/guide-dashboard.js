@@ -914,6 +914,46 @@
                     node('span', 'og-dashboard-muted', date + ' · ' + (statusLabels[record.evaluation_status] || 'Déposée'))
                 );
                 item.append(heading);
+                var documentActions = node('div', 'og-dashboard-ai-actions');
+                var openDocument = node('button', 'og-dashboard-ai-action', 'Consulter le document');
+                openDocument.type = 'button';
+                openDocument.addEventListener('click', async function () {
+                    openDocument.disabled = true;
+                    try {
+                        var token = await auth().jeton();
+                        if (!token) throw new Error('Session expirée.');
+                        var response = await fetch(auth().url.replace(/\\/$/, '') +
+                            '/storage/v1/object/sign/anc-submissions/' + record.file_path, {
+                            method: 'POST',
+                            headers: {
+                                apikey: auth().key,
+                                Authorization: 'Bearer ' + token,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ expiresIn: 600 })
+                        });
+                        var payload = await response.json().catch(function () { return {}; });
+                        if (!response.ok || !(payload.signedURL || payload.signedUrl)) {
+                            throw new Error(payload.message || 'Lien sécurisé indisponible.');
+                        }
+                        var signedUrl = payload.signedURL || payload.signedUrl;
+                        var link = node('a');
+                        link.href = /^https?:\\/\\//i.test(signedUrl)
+                            ? signedUrl : auth().url.replace(/\\/$/, '') + signedUrl;
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                        link.hidden = true;
+                        document.body.append(link);
+                        link.click();
+                        link.remove();
+                    } catch (error) {
+                        window.alert('Ouverture du document impossible : ' + (error.message || error));
+                    } finally {
+                        openDocument.disabled = false;
+                    }
+                });
+                documentActions.append(openDocument);
+                item.append(documentActions);
                 if (record.ai_diagnostic) {
                     var diagnostic = node('details', 'og-ods-work-diagnostic');
                     diagnostic.append(node('summary', '', 'Consulter le diagnostic qualitatif IA'));
