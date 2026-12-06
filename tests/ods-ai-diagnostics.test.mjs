@@ -64,6 +64,7 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(migration, /legacy_versions as/i);
   assert.match(migration, /version_number is null/i);
   assert.match(migration, /new\.evaluation_status is null or new\.evaluation_status not in/i);
+  assert.match(migration, /Des numéros de version ODS historiques sont déjà en doublon/);
   assert.match(html, /name="source_file"/);
   assert.match(html, /name="source_prompt"/);
   assert.match(multiContest, /source_file_path: needsSource \? sourceFilePath : null/);
