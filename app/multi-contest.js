@@ -227,6 +227,7 @@
             if (isOds) refreshOdsSubmissionHistory(form);
         });
         document.dispatchEvent(new CustomEvent('doctrine:concours', { detail: profile }));
+        if (isOds) document.querySelectorAll('[data-document-submission]').forEach(loadOdsExerciseFolders);
     }
 
     function loadProfile() {
@@ -304,9 +305,56 @@
     function syncOdsSourceFields(form) {
         var typeField = form.elements.namedItem('type_document');
         var sourceFields = form.querySelector('[data-ods-source-fields]');
+        var exerciseFields = form.querySelector('[data-ods-exercise-field]');
+        var exerciseSelect = form.elements.namedItem('dossier_ref');
         if (!typeField || !sourceFields) return;
         var needsSource = typeField.value === 'synthese' || typeField.value === 'question_associee';
         sourceFields.hidden = !needsSource;
+        if (exerciseFields) exerciseFields.hidden = !needsSource;
+        if (exerciseSelect) exerciseSelect.required = needsSource;
+    }
+
+    function loadOdsExerciseFolders(form) {
+        var select = form && form.elements.namedItem('dossier_ref');
+        if (!select || select.dataset.loaded === 'true') return;
+        var auth = window.DoctrineAuth;
+        if (!auth || !window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') return;
+        select.disabled = true;
+        auth.jeton().then(function (token) {
+            if (!token) throw new Error('Session expirée.');
+            var url = auth.url.replace(/\\/$/, '') + '/rest/v1/ods_exercise_folders?select=folder_number,title,drive_folder_id&is_published=eq.true&order=folder_number.asc.nullslast,created_at.asc';
+            return fetch(url, { headers: { apikey: auth.key, Authorization: 'Bearer ' + token } }).then(function (response) {
+                if (!response.ok) throw new Error('Lecture des dossiers d’exercice impossible (HTTP ' + response.status + ').');
+                return response.json();
+            });
+        }).then(function (rows) {
+            select.replaceChildren();
+            var placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'Sélectionnez le dossier correspondant au sujet…';
+            select.appendChild(placeholder);
+            (Array.isArray(rows) ? rows : []).forEach(function (row) {
+                if (!row.drive_folder_id || !row.title) return;
+                var option = document.createElement('option');
+                option.value = row.drive_folder_id;
+                option.textContent = (row.folder_number ? String(row.folder_number).padStart(2, '0') + ' — ' : '') + row.title;
+                select.appendChild(option);
+            });
+            if (select.options.length === 1) {
+                placeholder.textContent = 'Aucun dossier d’exercice ODS publié';
+                select.dataset.loaded = 'false';
+            } else {
+                select.dataset.loaded = 'true';
+            }
+        }).catch(function (error) {
+            var option = document.createElement('option');
+            option.value = '';
+            option.textContent = 'Dossiers indisponibles — actualisez la page';
+            select.replaceChildren(option);
+            console.warn('Chargement des dossiers d’exercice ODS impossible.', error);
+        }).finally(function () {
+            select.disabled = false;
+        });
     }
 
     document.querySelectorAll('[data-document-submission]').forEach(function (form) {
@@ -328,6 +376,10 @@
         var sourcePromptField = form.elements.namedItem('source_prompt');
         var sourcePrompt = sourcePromptField ? sourcePromptField.value.trim() : '';
         var needsSource = type === 'synthese' || type === 'question_associee';
+        if (needsSource && !dossierRef) {
+            status.textContent = 'Sélectionnez le dossier d’exercice correspondant à la note de synthèse ou à la question associée.';
+            return;
+        }
         var sourceExtension = sourceFile && sourceFile.name.match(/\.(pdf)$/i)?.[1].toLowerCase();
         if (sourceFile && (!sourceExtension || !sourceFile.size || sourceFile.size > 10 * 1024 * 1024)) {
             status.textContent = 'Le dossier source doit être un PDF non vide de 10 Mo maximum.';
