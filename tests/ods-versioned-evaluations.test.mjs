@@ -121,9 +121,9 @@ test('le diagnostic ODS reste intégralement lisible avec un fond gris et une é
 
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
     assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-14/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-11/);
-    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-11/);
-    assert.match(serviceWorker, /bm4-shell-v211/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-12/);
+    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-12/);
+    assert.match(serviceWorker, /bm4-shell-v212/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261206-ODS-EXERCISE-FOLDERS-1/);
 });
 
@@ -144,4 +144,15 @@ test('la visionneuse ODS passe par un proxy serveur avec contrôle OG et affecta
     assert.ok(odsProxy.includes('guide_candidates'));
     assert.ok(odsProxy.includes('anc-submissions'));
     assert.ok(odsProxy.includes('Content-Disposition'));
+});
+
+
+test('les cartes des travaux ODS reprennent le thème ANC et distinguent visuellement les états', () => {
+    assert.match(guideDashboard, /item\.dataset\.status = record\.evaluation_status/);
+    assert.match(guideDashboard, /og-ods-work-version-meta/);
+    assert.match(guideDashboardCss, /\.og-candidate-profile-ods-works \.og-ods-work-version/);
+    assert.match(guideDashboardCss, /linear-gradient\(145deg,#1c2922 0%,#111b16 72%\)/);
+    assert.match(guideDashboardCss, /data-status="valide_og"/);
+    assert.match(guideDashboardCss, /#d8b85b/);
+    assert.match(guideDashboardCss, /#c76b65/);
 });

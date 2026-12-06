@@ -1129,6 +1129,7 @@
             }
             rows.forEach(function (record) {
                 var item = node('article', 'og-ods-work-version');
+                item.dataset.status = record.evaluation_status || 'deposee';
                 var heading = node('div', 'og-ods-work-version-heading');
                 var date = record.created_at && Number.isFinite(Date.parse(record.created_at))
                     ? new Date(record.created_at).toLocaleString('fr-FR') : 'Date non renseignée';
@@ -1140,7 +1141,7 @@
                 };
                 heading.append(
                     node('strong', '', (labels[record.type_document] || record.type_document) + ' — V' + record.version_number + (record.dossier_ref ? ' · ' + record.dossier_ref : '')),
-                    node('span', 'og-dashboard-muted', date + ' · ' + (statusLabels[record.evaluation_status] || 'Déposée'))
+                    node('span', 'og-ods-work-version-meta', date + ' · ' + (statusLabels[record.evaluation_status] || 'Déposée'))
                 );
                 item.append(heading);
                 var documentActions = node('div', 'og-dashboard-ai-actions');
