@@ -100,7 +100,7 @@ alter table public.doctrine_submissions
         );
 
 -- Refuser explicitement les collisions historiques avant de créer l'index unique.
-do $
+do $$
 begin
     if exists (
         select 1
@@ -113,7 +113,7 @@ begin
         raise exception 'Des numéros de version ODS historiques sont déjà en doublon. Corrigez ces collisions avant d’appliquer le patch.';
     end if;
 end;
-$;
+$$;
 
 create unique index if not exists doctrine_submissions_ods_version_unique
     on public.doctrine_submissions (
