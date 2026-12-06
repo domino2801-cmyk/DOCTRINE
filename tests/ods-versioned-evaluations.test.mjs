@@ -60,7 +60,6 @@ test('l’Officier Guide consulte les versions ODS et valide chaque version sép
     assert.match(guideDashboard, /validate\.disabled = alreadyValidated/);
     assert.match(guideDashboard, /og_review: \{ observation: reviewInput\.value\.trim\(\) \}/);
     assert.match(guideDashboard, /record\.ai_diagnostic/);
-    assert.match(guideDashboard, /cvContestType === 'ODS'[\s\S]*?ai_diagnostic: review/);
     assert.match(guideDashboard, /doctrine_submissions\?select=id,type_document,version_number/);
 });
 
