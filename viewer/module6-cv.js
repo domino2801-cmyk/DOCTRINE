@@ -112,6 +112,11 @@
                 status.classList.add('is-error');
                 return;
             }
+            if (window.ANC_CONCOURS === 'ODS' && (!window.crypto || typeof window.crypto.randomUUID !== 'function')) {
+                status.textContent = 'Le navigateur ne permet pas de créer une version sécurisée du CV ODS.';
+                status.classList.add('is-error');
+                return;
+            }
             button.disabled = true;
             status.classList.remove('is-error', 'is-ok');
             status.textContent = 'Téléversement sécurisé du CV en cours…';
@@ -123,8 +128,12 @@
                         return uploadOdsCvVersion(token, candidateId, file).then(function (version) {
                             return uploadLegacyCv(token, candidateId, file).then(function () {
                                 return version;
+                            }).then(function (result) {
+                                version.legacyMirrorSaved = true;
+                                return version;
                             }).catch(function (error) {
                                 console.warn('Le CV ODS est versionné, mais le miroir historique du module 6 n’a pas été actualisé.', error);
+                                version.legacyMirrorSaved = false;
                                 return version;
                             });
                         });
@@ -163,7 +172,14 @@
                     ? 'CV ODS — version V' + version.version_number + ' enregistrée dans votre espace privé.'
                     : 'CV enregistré dans votre espace privé.';
                 status.classList.add('is-ok');
-                showModule6CompletionMessage('CV transmis avec succès. Module 6 validé automatiquement. Votre Officier Guide et l’administration peuvent maintenant le consulter.');
+                if (version && version.version_number && version.legacyMirrorSaved === false) {
+                    showModule6CompletionMessage('CV ODS versionné et conservé. La synchronisation du suivi du module 6 doit être vérifiée avant de considérer le module comme validé.');
+                } else {
+                    showModule6CompletionMessage('CV transmis avec succès. Module 6 validé automatiquement. Votre Officier Guide et l’administration peuvent maintenant le consulter.');
+                }
+                if (version && version.version_number) {
+                    document.dispatchEvent(new CustomEvent('doctrine:ods-work-submitted', { detail: { type_document: 'cv', version_number: version.version_number } }));
+                }
                 input.value = '';
                 button.textContent = 'Remplacer mon CV';
                 button.disabled = false;
