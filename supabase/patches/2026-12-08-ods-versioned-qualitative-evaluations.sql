@@ -81,6 +81,7 @@ as $$
 declare
     next_version integer;
     lock_key bigint;
+    is_service_role boolean;
 begin
     if tg_op = 'INSERT' then
         if new.concours = 'ODS'
@@ -123,6 +124,64 @@ begin
 
     if old.concours = 'ODS'
        and old.type_document in ('cv', 'synthese', 'question_associee') then
+        -- Les champs de validation ne sont jamais modifiables directement par le client.
+        -- Le trigger les renseigne lui-même lors d'une transition autorisée vers valide_og.
+        if new.og_validated_at is distinct from old.og_validated_at
+           or new.og_validated_by is distinct from old.og_validated_by then
+            raise exception 'Les métadonnées de validation sont gérées exclusivement par le serveur.'
+                using errcode = '42501';
+        end if;
+
+        -- Seul le compte technique peut enregistrer le diagnostic IA.
+        -- Seul un OG affecté au candidat peut enregistrer ses observations ou valider.
+        is_service_role := current_user = 'service_role'
+            or current_setting('request.jwt.claim.role', true) = 'service_role';
+
+        if new.ai_diagnostic is distinct from old.ai_diagnostic
+           or new.og_review is distinct from old.og_review
+           or new.evaluation_status is distinct from old.evaluation_status then
+            if is_service_role then
+                if new.og_review is distinct from old.og_review
+                   or (new.evaluation_status is distinct from old.evaluation_status
+                       and new.evaluation_status <> 'diagnostic_ia_termine')
+                   or new.ai_diagnostic is not distinct from old.ai_diagnostic then
+                    raise exception 'Le compte technique ne peut enregistrer que le diagnostic IA ODS.'
+                        using errcode = '42501';
+                end if;
+            else
+                if auth.uid() is null
+                   or (auth.jwt() -> 'app_metadata' ->> 'role') not in ('guide', 'officier_guide')
+                   or not exists (
+                       select 1 from public.profiles p
+                       where p.id = auth.uid() and p.speciality = 'OG'
+                   )
+                   or not exists (
+                       select 1 from public.guide_candidates gc
+                       where gc.guide_id = auth.uid()
+                         and gc.candidate_id = old.user_id
+                   ) then
+                    raise exception 'Action réservée à l’Officier Guide OG affecté à ce candidat.'
+                        using errcode = '42501';
+                end if;
+                if new.ai_diagnostic is distinct from old.ai_diagnostic then
+                    raise exception 'Le diagnostic IA ne peut être modifié que par le moteur serveur.'
+                        using errcode = '42501';
+                end if;
+                if new.evaluation_status is distinct from old.evaluation_status
+                   and new.evaluation_status not in ('a_revoir_og', 'valide_og') then
+                    raise exception 'Transition de statut réservée au circuit Officier Guide.'
+                        using errcode = '42501';
+                end if;
+            end if;
+        end if;
+
+        if new.statut is distinct from old.statut
+           or new.note_simulee is distinct from old.note_simulee
+           or new.commentaire_og is distinct from old.commentaire_og then
+            raise exception 'Les champs historiques de notation ne sont pas utilisés pour les travaux ODS.'
+                using errcode = '42501';
+        end if;
+
         if old.evaluation_status = 'valide_og'
            and (
                new.ai_diagnostic is distinct from old.ai_diagnostic
