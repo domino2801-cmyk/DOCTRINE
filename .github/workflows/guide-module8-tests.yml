@@ -38,6 +38,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check ODS qualitative diagnostic Edge Function
+        run: deno check supabase/functions/diagnose-ods-submission/index.ts
       - name: Run ODS versioned qualitative evaluation tests
         run: node --test tests/ods-versioned-evaluations.test.mjs
       - name: Test ODS qualitative AI diagnostics
