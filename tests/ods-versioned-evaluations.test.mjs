@@ -47,7 +47,7 @@ test('le dépôt du CV ODS utilise le dépôt versionné commun sans changer le 
 test('les notes de synthèse et questions associées affichent l’historique des versions ODS', () => {
     assert.match(multiContest, /function refreshOdsSubmissionHistory\(form\)/);
     assert.match(multiContest, /type_document=in\.\(cv,synthese,question_associee\)/);
-    assert.match(multiContest, /Version V' \+ saved\.version_number/);
+    assert.match(multiContest, /version V' \+ saved\.version_number/);
     assert.match(multiContest, /Historique de mes travaux ODS/);
     assert.match(multiContest, /if \(isOds\) refreshOdsSubmissionHistory\(form\)/);
 });
