@@ -141,6 +141,60 @@
         var identity = candidate && candidate.candidate || {};
         return String(identity.specialty || identity.speciality || '').trim().toUpperCase() === 'OG';
     }
+    function candidateContestInfo(identity) {
+        identity = identity || {};
+        var contest = String(identity.concours || 'BM4').trim().toUpperCase();
+        var track = String(identity.voie || '').trim().toUpperCase();
+        var allowedTracks = {
+            ODS: ['COA', 'CTA'],
+            EMIA: ['EPREUVES', 'TITRES']
+        };
+        if (contest !== 'BM4' && contest !== 'ODS' && contest !== 'EMIA') {
+            return { key: 'AUTRE', label: 'Concours non renseigné' };
+        }
+        if (contest === 'BM4') return { key: 'BM4', label: 'BM4' };
+        if (allowedTracks[contest].includes(track)) {
+            return { key: contest, label: contest + ' — ' + (track === 'EPREUVES' ? 'ÉPREUVES' : track) };
+        }
+        return { key: contest, label: contest + ' — voie non renseignée' };
+    }
+    function appendCandidateContestGroups(container, candidateList, onSelect) {
+        var groups = new Map();
+        candidateList.forEach(function (candidate) {
+            var identity = candidate && candidate.candidate || {};
+            var info = candidateContestInfo(identity);
+            if (!groups.has(info.key)) groups.set(info.key, { label: info.label, candidates: [] });
+            groups.get(info.key).candidates.push(candidate);
+        });
+        var order = ['BM4', 'ODS', 'EMIA', 'AUTRE'];
+        Array.from(groups.entries()).sort(function (first, second) {
+            return order.indexOf(first[0]) - order.indexOf(second[0]);
+        }).forEach(function (entry) {
+            var group = entry[1];
+            group.candidates.sort(function (first, second) {
+                var a = first.candidate || {}; var b = second.candidate || {};
+                return String(a.pseudo || a.name || a.email || '').localeCompare(
+                    String(b.pseudo || b.name || b.email || ''), 'fr', { sensitivity: 'base' });
+            });
+            var details = node('details', 'og-dashboard-candidate-group og-dashboard-admin-cohort-contest');
+            details.append(node('summary', 'og-dashboard-candidate-group-heading',
+                group.label + ' — ' + group.candidates.length + ' candidat(s)'));
+            var list = node('nav', 'og-qcm-candidate-list');
+            list.setAttribute('aria-label', 'Candidats ' + group.label);
+            group.candidates.forEach(function (candidate, index) {
+                var identity = candidate.candidate || {};
+                var button = node('button', 'og-qcm-candidate-button');
+                button.type = 'button';
+                button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
+                appendCandidateCvBadge(button, candidate);
+                button.append(node('span', '', [identity.email, identity.grade].filter(Boolean).join(' · ') || group.label));
+                button.addEventListener('click', function () { onSelect(group.candidates, index); });
+                list.append(button);
+            });
+            details.append(list);
+            container.append(details);
+        });
+    }
     function dashboardScope() {
         return dashboardMode === 'admin' ? 'tous les candidats' : 'votre cohorte';
     }
@@ -831,6 +885,8 @@
             pseudoNode.title = 'Rappel d’inactivité envoyé et aucune reprise depuis au moins 17 jours';
         }
         identityCopy.append(pseudoNode);
+        var contestInfo = candidateContestInfo(identity);
+        identityCopy.append(node('p', 'og-candidate-profile-contest', 'Concours / parcours : ' + contestInfo.label));
         var specialtyLine = node('p', '', 'Spécialité : ' + (identity.specialty || 'Non renseignée'));
         identityCopy.append(specialtyLine);
         var yearLine = node('p', '', 'Année de session BM4 : ' + (identity.annee || 'Non renseignée'));
@@ -1143,8 +1199,17 @@
         current.append(currentName, currentStatus, currentPosition);
         var nextButton = node('button', 'og-candidate-stepper-arrow', '›');
         nextButton.type = 'button'; nextButton.setAttribute('aria-label', 'Candidat suivant');
-        navigator.append(previousButton, current, nextButton); group.append(navigator); sidebar.append(group);
+        navigator.append(previousButton, current, nextButton); group.append(navigator);
         var activeCandidates = currentYearCandidates.slice();
+        if (dashboardMode !== 'admin') {
+            var guideContestGroups = node('div', 'og-dashboard-cohort-contest-groups');
+            appendCandidateContestGroups(guideContestGroups, regularCandidates, function (contestCandidates, index) {
+                activeCandidates = contestCandidates;
+                showCandidate(index);
+            });
+            group.append(guideContestGroups);
+        }
+        sidebar.append(group);
         var selectedIndex = 0;
         function showCandidate(index) {
             if (!activeCandidates.length) {
@@ -1288,18 +1353,9 @@
                     'COHORTE — ' + cohort.pseudo + ' (' + cohort.candidates.length + ')'));
                 var cohortList = node('nav', 'og-qcm-candidate-list');
                 cohortList.setAttribute('aria-label', 'Candidats de la cohorte ' + cohort.pseudo);
-                cohort.candidates.forEach(function (candidate, index) {
-                    var identity = candidate.candidate || {};
-                    var button = node('button', 'og-qcm-candidate-button');
-                    button.type = 'button';
-                    button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
-                    appendCandidateCvBadge(button, candidate);
-                    button.append(node('span', '', identity.email || identity.grade || 'Candidat'));
-                    button.addEventListener('click', function () {
-                        activeCandidates = cohort.candidates;
-                        showCandidate(index);
-                    });
-                    cohortList.append(button);
+                appendCandidateContestGroups(cohortList, cohort.candidates, function (contestCandidates, index) {
+                    activeCandidates = contestCandidates;
+                    showCandidate(index);
                 });
                 cohortDetails.append(cohortList);
                 cohortSection.append(cohortDetails);
