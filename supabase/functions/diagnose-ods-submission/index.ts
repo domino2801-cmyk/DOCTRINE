@@ -68,7 +68,7 @@ async function loadDrivePdf(driveId: string, title: string, token: string): Prom
   }
   return { name: title, mimeType: "application/pdf", bytes };
 }
-async function loadReferences(db: ReturnType<typeof createClient>, type: string, dossierRef: string | null) {
+async function loadReferences(db: any, type: string, dossierRef: string | null) {
   const moduleNum = type === "cv" ? 1 : 2;
   const folder = type === "cv" ? "06 - Rapport jury" : "02 - Prépa épreuve écrites";
   const { data, error } = await db.from("ressources_drive")
