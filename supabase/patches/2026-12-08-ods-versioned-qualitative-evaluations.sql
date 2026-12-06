@@ -23,7 +23,9 @@ $$;
 
 alter table public.doctrine_submissions
     add column if not exists version_number integer,
-    add column if not exists original_filename text,\n    add column if not exists source_file_path text,\n    add column if not exists source_prompt text,
+    add column if not exists original_filename text,
+    add column if not exists source_file_path text,
+    add column if not exists source_prompt text,
     add column if not exists ai_diagnostic jsonb,
     add column if not exists og_review jsonb,
     add column if not exists evaluation_status text,
@@ -160,7 +162,11 @@ grant update (ai_diagnostic, og_review, evaluation_status, og_validated_at, og_v
 
 comment on column public.doctrine_submissions.version_number is
     'Numéro de version attribué côté serveur pour les travaux ODS CV, note de synthèse et question associée.';
-comment on column public.doctrine_submissions.source_file_path is\n    'Chemin privé du dossier source joint à une version de note de synthèse ou question associée ODS.';\ncomment on column public.doctrine_submissions.source_prompt is\n    'Consigne exacte de l’épreuve écrite ODS, rattachée de façon immuable à la version déposée.';\ncomment on column public.doctrine_submissions.ai_diagnostic is
+comment on column public.doctrine_submissions.source_file_path is
+    'Chemin privé du dossier source joint à une version de note de synthèse ou question associée ODS.';
+comment on column public.doctrine_submissions.source_prompt is
+    'Consigne exacte de l’épreuve écrite ODS, rattachée de façon immuable à la version déposée.';
+comment on column public.doctrine_submissions.ai_diagnostic is
     'Diagnostic qualitatif IA propre à cette version ODS ; aucune note numérique.';
 comment on column public.doctrine_submissions.og_review is
     'Observations et validation qualitative de l’Officier Guide propres à cette version.';
