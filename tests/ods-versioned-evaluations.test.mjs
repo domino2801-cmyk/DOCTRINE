@@ -47,6 +47,15 @@ test('le dépôt du CV ODS utilise le dépôt versionné commun sans changer le 
     assert.match(multiContest, /version_number/);
 });
 
+test('Suivi CV affiche les versions CV ODS, leur validation horodatée et la visionneuse intégrée', () => {
+    assert.match(guideDashboard, /async function renderOdsCvFollowup\\(target, candidateId\\)/);
+    assert.match(guideDashboard, /type_document=eq\\.cv/);
+    assert.match(guideDashboard, /record\\.og_validated_at/);
+    assert.match(guideDashboard, /Validation horodatée le/);
+    assert.match(guideDashboard, /openOdsSubmission\\(record\\.id/);
+    assert.match(guideDashboard, /if \\(isOdsCandidate\\) \\{[\\s\\S]*renderOdsCvFollowup/);
+});
+
 test('les notes de synthèse et questions associées affichent l’historique des versions ODS', () => {
     assert.match(multiContest, /function refreshOdsSubmissionHistory\(form\)/);
     assert.match(multiContest, /type_document=in\.\(cv,synthese,question_associee\)/);
@@ -103,10 +112,10 @@ test('le diagnostic ODS reste intégralement lisible avec un fond gris et une é
 });
 
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
-    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-7/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-7/);
-    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-7/);
-    assert.match(serviceWorker, /bm4-shell-v199/);
+    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-8/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-8/);
+    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-8/);
+    assert.match(serviceWorker, /bm4-shell-v200/);
 });
 
 test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règle ODS ne remplace le barème BM4', () => {
