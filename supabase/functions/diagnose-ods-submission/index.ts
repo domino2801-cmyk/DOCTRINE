@@ -82,7 +82,10 @@ async function loadReferences(db: ReturnType<typeof createClient>, type: string,
       ? /méthodologie.*note de synthèse/i.test(String(r.titre || ""))
       : /méthodologie.*question associée/i.test(String(r.titre || "")));
   const unique = new Map<string, Record<string, unknown>>();
-  for (const row of selected) if (row.drive_id) unique.set(String(row.drive_id), row);
+  for (const row of selected) {
+    const title = String(row.titre || "").trim().toLocaleLowerCase("fr");
+    if (row.drive_id && title && !unique.has(title)) unique.set(title, row);
+  }
   if (!unique.size) throw new Error(type === "cv"
     ? "Aucun rapport de jury ODS n’est disponible dans « 06 - Rapport jury »."
     : "La méthodologie officielle correspondant à ce travail est introuvable dans la bibliothèque ODS.");
