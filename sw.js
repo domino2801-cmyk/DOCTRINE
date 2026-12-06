@@ -13,7 +13,7 @@ const SHELL_ASSETS = [
   new URL('./icons/icon-maskable-512.png', self.location.href).toString(),
   new URL('./auth/closing-open.png', self.location.href).toString(),
   new URL('./auth/closing-door-layer.png', self.location.href).toString(),
-  new URL('./app/styles.css?v=20261204-ODS-MODULE2-HIDE-1', self.location.href).toString(),
+  new URL('./app/styles.css?v=20261206-ODS-EXERCISE-FOLDERS-1', self.location.href).toString(),
   new URL('./app/app.js', self.location.href).toString(),
   new URL('./app/multi-contest.js?v=20261208-ODS-IA-8', self.location.href).toString(),
   new URL('./app/ods-resources.js?v=20261204-ODS-RESOURCES-8', self.location.href).toString(),
