@@ -337,6 +337,10 @@
         var mime = extension === 'pdf' ? 'application/pdf' :
             extension === 'doc' ? 'application/msword' :
                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        if (['cv', 'synthese', 'question_associee'].includes(type) && extension === 'doc') {
+            status.textContent = 'Pour le diagnostic IA ODS, convertissez le fichier DOC en PDF ou DOCX.';
+            return;
+        }
         if (!file || !extension || !file.size || file.size > 10 * 1024 * 1024) {
             status.textContent = 'Sélectionnez un PDF, DOC ou DOCX non vide de 10 Mo maximum.';
             return;
