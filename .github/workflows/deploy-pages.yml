@@ -30,6 +30,20 @@ jobs:
           node-version: 20
       - name: Check JavaScript and local site assets
         run: node scripts/check-site.mjs
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check ODS qualitative diagnostic Edge Function
+        run: deno check --node-modules-dir=auto supabase/functions/diagnose-ods-submission/index.ts
+      - name: Test ODS versioned qualitative evaluations
+        run: node --test tests/ods-versioned-evaluations.test.mjs
+      - name: Test DOCX extraction used by ODS diagnostics
+        run: deno test --node-modules-dir=auto supabase/functions/diagnose-ods-submission/docx-text.test.ts
+      - name: Test ODS qualitative AI diagnostics
+        run: node --test tests/ods-ai-diagnostics.test.mjs
+      - name: Check ODS upload scripts
+        run: node --check app/multi-contest.js && node --check viewer/module6-cv.js
       - name: Test PDF template validation
         run: node --test scripts/test-validate-gabarit.mjs
       - name: Test correction access

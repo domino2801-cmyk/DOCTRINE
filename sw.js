@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'bm4-shell-v191';
+const CACHE_NAME = 'bm4-shell-v193';
 
 const APP_SHELL_URL = new URL('./index.html', self.location.href).toString();
 const LEGACY_APP_URL = new URL('./INDEX%20BM4V2.HTML', self.location.href).toString();
@@ -15,13 +15,13 @@ const SHELL_ASSETS = [
   new URL('./auth/closing-door-layer.png', self.location.href).toString(),
   new URL('./app/styles.css?v=20261204-ODS-MODULE2-HIDE-1', self.location.href).toString(),
   new URL('./app/app.js', self.location.href).toString(),
-  new URL('./app/multi-contest.js?v=20261204-MULTI-CONTEST-4', self.location.href).toString(),
+  new URL('./app/multi-contest.js?v=20261208-ODS-IA-1', self.location.href).toString(),
   new URL('./app/ods-resources.js?v=20261204-ODS-RESOURCES-8', self.location.href).toString(),
   new URL('./app/ods-module1.js?v=20261204-ODS-MODULE1-1', self.location.href).toString(),
   new URL('./app/push-notifications.js', self.location.href).toString(),
   new URL('./app/push-notifications.js?v=20261204-PUSH-AUTO-CONNECT-14', self.location.href).toString(),
-  new URL('./app/guide-dashboard.css?v=20261207-COHORT-CONTEST-1', self.location.href).toString(),
-  new URL('./app/guide-dashboard.js?v=20261207-ODS-GUIDE-TRACKING-2', self.location.href).toString(),
+  new URL('./app/guide-dashboard.css?v=20261208-ODS-IA-1', self.location.href).toString(),
+  new URL('./app/guide-dashboard.js?v=20261208-ODS-IA-1', self.location.href).toString(),
   new URL('./app/module2-documents.js?v=20261125-3', self.location.href).toString(),
   new URL('./app/guide-module8.html', self.location.href).toString(),
   new URL('./app/guide-module8.css', self.location.href).toString(),

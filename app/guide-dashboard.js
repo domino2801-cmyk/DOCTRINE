@@ -886,6 +886,171 @@
 
     // Fiche individuelle : données issues des sources DOCTRINE, sans dupliquer les statistiques QCM.
     // Les indicateurs de la fiche sont calculés à partir des événements et dépôts réellement chargés.
+    async function renderOdsWorkHistory(target, candidateId) {
+        target.append(node('p', 'og-dashboard-muted', 'Chargement des versions déposées…'));
+        try {
+            var rows = await api('doctrine_submissions?select=id,type_document,version_number,original_filename,file_path,dossier_ref,created_at,evaluation_status,ai_diagnostic,og_review,og_validated_at,og_validated_by' +
+                '&user_id=eq.' + encodeURIComponent(candidateId) +
+                '&concours=eq.ODS&type_document=in.(cv,synthese,question_associee)&order=created_at.desc&limit=200');
+            target.replaceChildren();
+            var labels = { cv: 'CV ODS', synthese: 'Note de synthèse', question_associee: 'Question associée' };
+            if (!Array.isArray(rows) || !rows.length) {
+                target.append(node('p', 'og-qcm-empty', 'Aucun CV, note de synthèse ou question associée versionné.'));
+                return;
+            }
+            rows.forEach(function (record) {
+                var item = node('article', 'og-ods-work-version');
+                var heading = node('div', 'og-ods-work-version-heading');
+                var date = record.created_at && Number.isFinite(Date.parse(record.created_at))
+                    ? new Date(record.created_at).toLocaleString('fr-FR') : 'Date non renseignée';
+                var statusLabels = {
+                    a_evaluer: 'À évaluer',
+                    diagnostic_ia_termine: 'Diagnostic IA effectué',
+                    a_revoir_og: 'À revoir par l’Officier Guide',
+                    valide_og: 'Validée par l’Officier Guide'
+                };
+                heading.append(
+                    node('strong', '', (labels[record.type_document] || record.type_document) + ' — V' + record.version_number + (record.dossier_ref ? ' · ' + record.dossier_ref : '')),
+                    node('span', 'og-dashboard-muted', date + ' · ' + (statusLabels[record.evaluation_status] || 'Déposée'))
+                );
+                item.append(heading);
+                var documentActions = node('div', 'og-dashboard-ai-actions');
+                var openDocument = node('button', 'og-dashboard-ai-action', 'Consulter le document');
+                openDocument.type = 'button';
+                openDocument.addEventListener('click', async function () {
+                    openDocument.disabled = true;
+                    try {
+                        var token = await auth().jeton();
+                        if (!token) throw new Error('Session expirée.');
+                        var response = await fetch(auth().url.replace(/\/$/, '') +
+                            '/storage/v1/object/sign/anc-submissions/' + record.file_path, {
+                            method: 'POST',
+                            headers: {
+                                apikey: auth().key,
+                                Authorization: 'Bearer ' + token,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ expiresIn: 600 })
+                        });
+                        var payload = await response.json().catch(function () { return {}; });
+                        if (!response.ok || !(payload.signedURL || payload.signedUrl)) {
+                            throw new Error(payload.message || 'Lien sécurisé indisponible.');
+                        }
+                        var signedUrl = payload.signedURL || payload.signedUrl;
+                        var link = node('a');
+                        link.href = /^https?:\/\//i.test(signedUrl)
+                            ? signedUrl : auth().url.replace(/\/$/, '') + signedUrl;
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                        link.hidden = true;
+                        document.body.append(link);
+                        link.click();
+                        link.remove();
+                    } catch (error) {
+                        window.alert('Ouverture du document impossible : ' + (error.message || error));
+                    } finally {
+                        openDocument.disabled = false;
+                    }
+                });
+                documentActions.append(openDocument);
+                var runDiagnostic = node('button', 'og-dashboard-ai-action is-primary',
+                    record.ai_diagnostic ? 'Actualiser le diagnostic IA' : 'Lancer le diagnostic IA');
+                runDiagnostic.type = 'button';
+                runDiagnostic.disabled = record.evaluation_status === 'valide_og';
+                runDiagnostic.addEventListener('click', async function () {
+                    runDiagnostic.disabled = true;
+                    runDiagnostic.textContent = 'Diagnostic en cours…';
+                    try {
+                        var result = await functionsApi('/functions/v1/diagnose-ods-submission', {
+                            body: { submission_id: record.id }
+                        });
+                        if (!result || !result.success || !result.diagnostic) {
+                            throw new Error('Le moteur n’a pas confirmé l’enregistrement du diagnostic.');
+                        }
+                        record.ai_diagnostic = result.diagnostic;
+                        record.evaluation_status = 'diagnostic_ia_termine';
+                        await renderOdsWorkHistory(target, candidateId);
+                    } catch (error) {
+                        runDiagnostic.disabled = false;
+                        runDiagnostic.textContent = 'Réessayer le diagnostic IA';
+                        window.alert('Diagnostic qualitatif ODS impossible : ' + (error.message || error));
+                    }
+                });
+                documentActions.append(runDiagnostic);
+                item.append(documentActions);
+                if (record.ai_diagnostic) {
+                    var diagnostic = node('details', 'og-ods-work-diagnostic');
+                    diagnostic.append(node('summary', '', 'Consulter le diagnostic qualitatif IA'));
+                    var diagnosticText = node('pre', 'og-ods-work-json', JSON.stringify(record.ai_diagnostic, null, 2));
+                    diagnostic.append(diagnosticText);
+                    item.append(diagnostic);
+                } else {
+                    item.append(node('p', 'og-dashboard-muted', 'Aucun diagnostic IA enregistré pour cette version.'));
+                }
+                var reviewInput = document.createElement('textarea');
+                reviewInput.className = 'og-ods-work-review-input';
+                reviewInput.rows = 3;
+                reviewInput.maxLength = 8000;
+                reviewInput.placeholder = 'Observations qualitatives de l’Officier Guide…';
+                reviewInput.value = record.og_review && typeof record.og_review.observation === 'string'
+                    ? record.og_review.observation : '';
+                reviewInput.setAttribute('aria-label', 'Observations de l’Officier Guide pour la version V' + record.version_number);
+                var actions = node('div', 'og-dashboard-ai-actions');
+                var alreadyValidated = record.evaluation_status === 'valide_og';
+                reviewInput.readOnly = alreadyValidated;
+                var saveReview = node('button', 'og-dashboard-ai-action', 'Enregistrer les observations');
+                saveReview.disabled = alreadyValidated;
+                saveReview.type = 'button';
+                var validate = node('button', 'og-dashboard-ai-action is-primary', 'Valider cette version');
+                validate.type = 'button';
+                validate.disabled = alreadyValidated;
+                var feedback = node('p', 'og-dashboard-cv-ai-status');
+                feedback.setAttribute('role', 'status');
+                feedback.setAttribute('aria-live', 'polite');
+                async function persistReview(validated) {
+                    saveReview.disabled = true;
+                    validate.disabled = true;
+                    feedback.textContent = 'Enregistrement en cours…';
+                    try {
+                        await api('doctrine_submissions?id=eq.' + encodeURIComponent(record.id), {
+                            method: 'PATCH',
+                            body: {
+                                og_review: { observation: reviewInput.value.trim() },
+                                evaluation_status: validated ? 'valide_og' : 'a_revoir_og'
+                            },
+                            prefer: 'return=minimal'
+                        });
+                        record.og_review = { observation: reviewInput.value.trim() };
+                        record.evaluation_status = validated ? 'valide_og' : 'a_revoir_og';
+                        feedback.textContent = validated
+                            ? 'Version validée par l’Officier Guide. La validation est horodatée.'
+                            : 'Observations enregistrées. La version reste à revoir.';
+                    } catch (error) {
+                        feedback.textContent = 'Enregistrement impossible : ' + (error.message || error);
+                        feedback.classList.add('is-error');
+                    } finally {
+                        saveReview.disabled = false;
+                        validate.disabled = false;
+                    }
+                }
+                saveReview.addEventListener('click', function () { persistReview(false); });
+                validate.addEventListener('click', function () {
+                    if (!window.confirm('Confirmer la validation qualitative de la version V' + record.version_number + ' ?')) return;
+                    persistReview(true);
+                });
+                if (record.evaluation_status === 'valide_og') {
+                    feedback.textContent = 'Version déjà validée le ' + (record.og_validated_at && Number.isFinite(Date.parse(record.og_validated_at))
+                        ? new Date(record.og_validated_at).toLocaleString('fr-FR') : 'date non renseignée') + '.';
+                }
+                actions.append(saveReview, validate);
+                item.append(reviewInput, actions, feedback);
+                target.append(item);
+            });
+        } catch (error) {
+            target.replaceChildren(node('p', 'og-qcm-empty', 'Historique ODS indisponible : ' + (error.message || error)));
+        }
+    }
+
     function renderCandidateProfileDetail(target, candidate) {
         target.replaceChildren();
         var identity = candidate.candidate || {};
@@ -1064,6 +1229,9 @@
         if (isOdsCandidate) {
             accordion('Progression du parcours ODS', 'og-candidate-profile-ods-progress', function (content) {
                 content.append(renderOdsCandidateTracking(candidate));
+            });
+            accordion('Travaux ODS et historique des versions', 'og-candidate-profile-ods-works', function (content) {
+                renderOdsWorkHistory(content, String(identity.id || ''));
             });
         } else {
             var progressSection = node('section', 'og-candidate-profile-progress-card');
