@@ -25,21 +25,29 @@ drop policy if exists ods_exercise_folders_guide_insert on public.ods_exercise_f
 create policy ods_exercise_folders_guide_insert on public.ods_exercise_folders
     for insert to authenticated with check (public.doctrine_is_guide() and created_by = auth.uid());
 
-create or replace function public.ods_register_exercise_drive_folder()
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated;
+create or replace function private.ods_register_exercise_drive_folder()
 returns trigger language plpgsql security definer set search_path = ''
-as $$
+as $
 begin
+    if auth.uid() is null
+       or new.created_by is distinct from auth.uid()
+       or not public.doctrine_is_guide() then
+        raise exception 'Ajout réservé aux Officiers Guides habilités.';
+    end if;
     insert into public.doctrine_drive_resources (drive_folder_id, title, is_active, created_by)
     values (new.drive_folder_id, new.title, true, new.created_by)
     on conflict (drive_folder_id) do update
       set title = excluded.title, is_active = true, updated_at = now();
     return new;
 end;
-$$;
-revoke all on function public.ods_register_exercise_drive_folder() from public, anon, authenticated;
+$;
+revoke all on function private.ods_register_exercise_drive_folder() from public, anon, authenticated;
 drop trigger if exists ods_register_exercise_drive_folder on public.ods_exercise_folders;
 create trigger ods_register_exercise_drive_folder after insert on public.ods_exercise_folders
-    for each row execute function public.ods_register_exercise_drive_folder();
+    for each row execute function private.ods_register_exercise_drive_folder();
 
 insert into public.ods_exercise_folders (folder_number, title, drive_folder_id, is_published)
 values
