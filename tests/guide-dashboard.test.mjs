@@ -336,6 +336,13 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /doctrine_candidate_cvs\?select=candidate_id,storage_path,original_filename,uploaded_at/);
     assert.match(script, /Documents transmis/);
     assert.match(script, /candidateCvs\[candidate\.candidate && candidate\.candidate\.id\]/);
+    assert.match(script, /Contrôler le CV avec l’IA/);
+    assert.match(script, /body: \{ document_type: 'candidate_cv', candidate_id: candidateId \}/);
+    assert.match(script, /function renderCandidateCvAiResult\(target, review\)/);
+    assert.match(script, /review\.proposed_cv_text/);
+    assert.match(script, /og-dashboard-cv-ai-proposal/);
+    assert.match(css, /\.og-dashboard-cv-ai-result/);
+    assert.match(css, /\.og-dashboard-cv-ai-proposal/);
     assert.match(script, /Télécharger le document/);
     assert.ok(script.includes("storageApi('object/sign/doctrine-candidate-cv/' + path"));
     assert.match(script, /downloadUrl\.searchParams\.set\('download', filename\)/);
@@ -457,8 +464,8 @@ test('les deux bibliothèques utilisent des cartes de largeur identique, titres 
 
 
 test('la page principale recharge la version du tableau de bord contenant les bibliothèques', () => {
-    assert.ok(html.includes('app/guide-dashboard.js?v=20261205-ODS-COURSE-CATALOG-1'));
-    assert.ok(html.includes('app/guide-dashboard.css?v=20261203-ADMIN-UX-1'));
+    assert.ok(html.includes('app/guide-dashboard.js?v=20261206-BM4-CV-AI-1'));
+    assert.ok(html.includes('app/guide-dashboard.css?v=20261206-BM4-CV-AI-1'));
     assert.ok(html.includes('pdf-lib@1.17.1/dist/pdf-lib.min.js'));
     assert.ok(html.indexOf('pdf-lib@1.17.1/dist/pdf-lib.min.js') < html.indexOf('app/guide-dashboard.js'));
     assert.ok(script.includes("await import('./bm4-official-pdf.mjs')"));
@@ -841,8 +848,8 @@ test('la bibliothèque ajoute les huit supports ODS absents avec leurs titres et
     assert.match(script, /function isDriveFolderUrl\(value\)/);
     assert.match(script, /isFolder \? 'Ouvrir le dossier' : 'Télécharger'/);
     assert.match(script, /isFolder \? safeDriveUrl\(course\.drive_url\) : driveDownload\(course\.drive_url\)/);
-    assert.match(html, /app\/guide-dashboard\.js\?v=20261205-ODS-COURSE-CATALOG-1/);
-    assert.match(serviceWorker, /guide-dashboard\.js\?v=20261205-ODS-COURSE-CATALOG-1/);
+    assert.match(html, /app\/guide-dashboard\.js\?v=20261206-BM4-CV-AI-1/);
+    assert.match(serviceWorker, /guide-dashboard\.js\?v=20261206-BM4-CV-AI-1/);
 });
 
 

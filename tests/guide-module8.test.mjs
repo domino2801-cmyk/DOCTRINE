@@ -187,6 +187,16 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     assert.match(aiFunction, /Annotation ou justification du premier critère écrit absente/);
     assert.match(aiFunction, /Annotation ou justification du premier critère oral absente/);
     assert.match(aiFunction, /const isOral = submission\.submission_type === "support_oral"/);
+    assert.match(aiFunction, /body\.document_type === "candidate_cv"/);
+    assert.match(aiFunction, /from\("doctrine_candidate_cvs"\)/);
+    assert.match(aiFunction, /doctrine-candidate-cv/);
+    assert.match(aiFunction, /CV_REVIEW_PROMPT/);
+    assert.match(aiFunction, /CV_REVIEW_SYSTEM_INSTRUCTION/);
+    assert.match(aiFunction, /getJuryReferenceDocuments\(\)/);
+    assert.match(aiFunction, /parseCvReview\(parsedOutput\)/);
+    assert.match(aiFunction, /missingDataQuestions\.length !== 3/);
+    assert.match(aiFunction, /N’invente aucun fait, chiffre, diplôme/);
+    assert.match(aiFunction, /[À] compléter : chiffre\/échelle/);
     assert.match(aiFunction, /Deno\.env\.get\("GEMINI_FALLBACK_MODEL"\)/);
     assert.match(aiFunction, /requestGeminiFallback/);
     assert.match(aiFunction, /Array\.isArray\(value\.steps\)[\s\S]*value\.output[\s\S]*value\.outputs/);

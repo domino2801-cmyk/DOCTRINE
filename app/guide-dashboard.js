@@ -690,6 +690,71 @@
         document.body.append(dialog);
         dialog.showModal();
     }
+    function renderCandidateCvAiResult(target, review) {
+        target.replaceChildren();
+        target.append(node('h4', '', 'Résultat du contrôle IA — CV BM4'));
+        target.append(node('p', 'og-dashboard-cv-ai-warning',
+            'Proposition indicative générée par Gemini. L’Officier Guide vérifie les constats et valide toute modification avec le candidat.'));
+        function appendChecks(title, checks) {
+            if (!Array.isArray(checks) || !checks.length) return;
+            target.append(node('h5', '', title));
+            checks.forEach(function (check) {
+                var labels = {
+                    valide: '✅ Validé',
+                    a_ameliorer: '⚠️ À améliorer',
+                    critique: '❌ Critique',
+                    non_verifiable: '⚠️ Non vérifiable'
+                };
+                var item = node('article', 'og-dashboard-cv-ai-item');
+                item.append(node('strong', '', (labels[check.status] || 'À vérifier') + ' — ' + check.item));
+                item.append(node('p', '', check.observation));
+                target.append(item);
+            });
+        }
+        appendChecks('Contrôles formels', review.formal_checks);
+        appendChecks('Impact visuel — lecture en 3 secondes', review.visual_checks);
+        if (Array.isArray(review.proof_levels) && review.proof_levels.length) {
+            target.append(node('h5', '', 'Échelle de la preuve'));
+            review.proof_levels.forEach(function (entry) {
+                var item = node('article', 'og-dashboard-cv-ai-item');
+                item.append(node('strong', '', 'Niveau ' + entry.level + ' — ' +
+                    (entry.level === 1 ? 'Affirmer' : entry.level === 2 ? 'Prouver' : 'Quantifier')));
+                item.append(node('p', '', entry.claim + '\nÉlément du CV : ' + entry.evidence +
+                    '\nPiste : ' + entry.suggestion));
+                target.append(item);
+            });
+        }
+        [
+            ['Expériences à transformer', review.linear_experiences],
+            ['Savoir-être et engagements', review.soft_skills],
+            ['Actions prioritaires', review.priority_actions],
+            ['Questions pour compléter les données', review.missing_data_questions]
+        ].forEach(function (section) {
+            if (!Array.isArray(section[1]) || !section[1].length) return;
+            target.append(node('h5', '', section[0]));
+            var list = node('ul', 'og-dashboard-cv-ai-list');
+            section[1].forEach(function (entry) { list.append(node('li', '', entry)); });
+            target.append(list);
+        });
+        if (review.readable && review.proposed_cv_text) {
+            target.append(node('h5', '', 'Proposition de CV à vérifier et mettre en page'));
+            target.append(node('pre', 'og-dashboard-cv-ai-proposal', review.proposed_cv_text));
+        } else {
+            target.append(node('p', '', review.limitations || 'Le CV n’est pas suffisamment lisible pour proposer une réécriture.'));
+        }
+        if (review.overall_comment) target.append(node('p', '', review.overall_comment));
+        if (review.limitations) target.append(node('p', 'og-dashboard-cv-ai-limitations', 'Limites : ' + review.limitations));
+        if (Array.isArray(review.reference_sources)) {
+            target.append(node('h5', '', 'Rapports du jury transmis à Gemini'));
+            var references = node('ul', 'og-dashboard-cv-ai-list');
+            review.reference_sources.forEach(function (reference) {
+                if (reference && reference.name) references.append(node('li', '',
+                    (reference.category ? reference.category + ' — ' : '') + reference.name));
+            });
+            target.append(references);
+        }
+    }
+
     // Fiche individuelle : données issues des sources DOCTRINE, sans dupliquer les statistiques QCM.
     // Les indicateurs de la fiche sont calculés à partir des événements et dépôts réellement chargés.
     function renderCandidateProfileDetail(target, candidate) {
@@ -907,6 +972,7 @@
 
         accordion('Suivi CV', 'og-candidate-profile-dossiers', function (content) {
             var cv = candidateCvs[candidate.candidate && candidate.candidate.id];
+            var candidateId = String(candidate.candidate && candidate.candidate.id || '');
             var documents = node('section', 'og-candidate-profile-documents');
             documents.append(node('h4', '', 'Documents transmis'));
             if (cv) {
@@ -919,6 +985,41 @@
                     downloadCandidateCv(candidate, cv, downloadCvButton);
                 });
                 documents.append(downloadCvButton);
+                var aiButton = node('button', 'og-dashboard-ai-action is-primary', 'Contrôler le CV avec l’IA');
+                aiButton.type = 'button';
+                var aiStatus = node('p', 'og-dashboard-cv-ai-status',
+                    'Le CV et les rapports BM4 seront transmis au modèle Google Gemini configuré. Résultat indicatif, non enregistré.');
+                aiStatus.setAttribute('role', 'status');
+                aiStatus.setAttribute('aria-live', 'polite');
+                var aiResult = node('section', 'og-dashboard-cv-ai-result');
+                aiResult.hidden = true;
+                aiButton.addEventListener('click', async function () {
+                    if (!window.confirm('Le PDF du CV et les rapports officiels du jury BM4 seront transmis à Google Gemini pour analyse. Le résultat sera indicatif et ne sera pas enregistré. Continuer ?')) return;
+                    aiButton.disabled = true;
+                    aiButton.textContent = 'Contrôle en cours…';
+                    aiStatus.textContent = 'Analyse du CV et chargement des rapports du jury BM4…';
+                    aiStatus.classList.remove('is-error');
+                    aiResult.hidden = false;
+                    aiResult.replaceChildren(node('p', '', 'Gemini analyse le CV. Cela peut prendre quelques instants.'));
+                    try {
+                        var review = await functionsApi('/functions/v1/correct-fiche-ai', {
+                            method: 'POST',
+                            body: { document_type: 'candidate_cv', candidate_id: candidateId }
+                        });
+                        renderCandidateCvAiResult(aiResult, review);
+                        aiStatus.textContent = review.readable
+                            ? 'Contrôle terminé. La proposition reste à vérifier par l’Officier Guide.'
+                            : 'Contrôle terminé avec des limites de lecture.';
+                    } catch (error) {
+                        aiResult.replaceChildren();
+                        aiStatus.textContent = 'Contrôle du CV impossible : ' + (error.message || error);
+                        aiStatus.classList.add('is-error');
+                    } finally {
+                        aiButton.disabled = false;
+                        aiButton.textContent = 'Relancer le contrôle IA du CV';
+                    }
+                });
+                documents.append(aiButton, aiStatus, aiResult);
             } else {
                 documents.append(node('p', 'og-qcm-empty', cvStatusAvailable
                     ? 'Aucun document transmis dans le suivi des CV.'

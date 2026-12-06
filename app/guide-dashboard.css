@@ -140,6 +140,16 @@
 .og-dashboard-cv-filename { color:#e8efe8; overflow-wrap:anywhere; }
 .og-dashboard-cv-download { border:0; cursor:pointer; font:inherit; }
 .og-dashboard-cv-download:disabled { opacity:.6; cursor:wait; }
+.og-dashboard-cv-ai-result { display:grid; gap:7px; margin-top:12px; padding:14px; border:1px solid rgba(216,184,91,.35); border-radius:8px; background:rgba(216,184,91,.07); }
+.og-dashboard-cv-ai-result h4,.og-dashboard-cv-ai-result h5 { margin:8px 0 2px; color:#e6c96f; }
+.og-dashboard-cv-ai-result h4 { margin-top:0; }
+.og-dashboard-cv-ai-warning,.og-dashboard-cv-ai-limitations { margin:0; color:#f0d98a; line-height:1.5; }
+.og-dashboard-cv-ai-status { margin:8px 0 0; color:#c6d2c8; line-height:1.5; }
+.og-dashboard-cv-ai-status.is-error { color:#ffb7a9; }
+.og-dashboard-cv-ai-item { padding:9px; border:1px solid rgba(183,207,185,.18); border-radius:6px; background:rgba(255,255,255,.025); }
+.og-dashboard-cv-ai-item p,.og-dashboard-cv-ai-list { margin:6px 0; color:#e0e8e1; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.og-dashboard-cv-ai-list { padding-left:22px; }
+.og-dashboard-cv-ai-proposal { max-height:620px; overflow:auto; margin:4px 0; padding:12px; border-radius:6px; background:#101a15; color:#f2f5ee; font:inherit; font-size:12px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
 
 /* Correction IA par dossier — réutilise la grille interactive du Module 8. */
 .og-dashboard-dossier-exports { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:0 0 12px; }
