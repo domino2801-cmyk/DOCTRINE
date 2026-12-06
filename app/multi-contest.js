@@ -416,6 +416,7 @@
                     type_document: type,
                     dossier_ref: dossierRef || null,
                     file_path: filePath,
+                    original_filename: file.name,
                     source_file_path: needsSource ? sourceFilePath : null,
                     source_prompt: needsSource ? (sourcePrompt || null) : null
                 })
