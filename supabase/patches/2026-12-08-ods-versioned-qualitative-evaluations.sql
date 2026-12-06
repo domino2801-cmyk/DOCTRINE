@@ -96,7 +96,8 @@ alter table public.doctrine_submissions
         check (
             concours <> 'ODS'
             or type_document not in ('cv', 'synthese', 'question_associee')
-            or file_path ~ ('^' || user_id::text || '/[0-9a-f-]{36}[.](pdf|docx?)
+            or file_path ~ ('^' || user_id::text || '/[0-9a-f-]{36}[.](pdf|docx?)$')
+        );
 
 create unique index if not exists doctrine_submissions_ods_version_unique
     on public.doctrine_submissions (
