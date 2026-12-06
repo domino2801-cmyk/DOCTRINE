@@ -346,7 +346,7 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.ok(script.includes('Rapport de correction enregistré le'));
     assert.ok(script.includes('CV a été remplacé depuis'));
     assert.ok(script.includes('review.generatedAt || new Date().toISOString()'));
-    assert.match(script, /body: \{ document_type: 'candidate_cv', candidate_id: candidateId \}/);
+    assert.match(script, /body: \{ document_type: 'candidate_cv', candidate_id: candidateId, contest_type: cvContestType \}/);
     assert.match(script, /function renderCandidateCvAiResult\(target, review, candidate\)/);
     assert.match(script, /review\.proposed_cv_text/);
     assert.match(script, /og-dashboard-cv-ai-proposal/);
