@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'bm4-shell-v204';
+const CACHE_NAME = 'bm4-shell-v205';
 
 const APP_SHELL_URL = new URL('./index.html', self.location.href).toString();
 const LEGACY_APP_URL = new URL('./INDEX%20BM4V2.HTML', self.location.href).toString();
@@ -13,7 +13,7 @@ const SHELL_ASSETS = [
   new URL('./icons/icon-maskable-512.png', self.location.href).toString(),
   new URL('./auth/closing-open.png', self.location.href).toString(),
   new URL('./auth/closing-door-layer.png', self.location.href).toString(),
-  new URL('./app/styles.css?v=20261206-ODS-EXERCISE-FOLDERS-1', self.location.href).toString(),
+  new URL('./app/styles.css?v=20261206-CANDIDATE-DASHBOARD-1', self.location.href).toString(),
   new URL('./app/app.js', self.location.href).toString(),
   new URL('./app/multi-contest.js?v=20261208-ODS-IA-11', self.location.href).toString(),
   new URL('./app/ods-resources.js?v=20261204-ODS-RESOURCES-8', self.location.href).toString(),
