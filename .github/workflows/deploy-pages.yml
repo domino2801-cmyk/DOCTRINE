@@ -32,7 +32,9 @@ jobs:
         run: node scripts/check-site.mjs
       - name: Test ODS versioned qualitative evaluations
         run: node --test tests/ods-versioned-evaluations.test.mjs
-      - name: Test ODS qualitative AI diagnostics\n        run: node --test tests/ods-ai-diagnostics.test.mjs\n      - name: Check ODS upload scripts
+      - name: Test ODS qualitative AI diagnostics
+        run: node --test tests/ods-ai-diagnostics.test.mjs
+      - name: Check ODS upload scripts
         run: node --check app/multi-contest.js && node --check viewer/module6-cv.js
       - name: Test PDF template validation
         run: node --test scripts/test-validate-gabarit.mjs
