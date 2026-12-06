@@ -47,7 +47,9 @@ alter table public.doctrine_submissions
     add constraint doctrine_submissions_ods_no_numeric_grade_check
         check (concours <> 'ODS' or note_simulee is null),
     add constraint doctrine_submissions_ods_source_path_check
-        check (source_file_path is null or source_file_path ~ ('^' || user_id::text || '/[0-9a-f-]{36}\\.pdf
+        check (source_file_path is null or source_file_path ~ ('^' || user_id::text || '/[0-9a-f-]{36}[.]pdf$')),
+    add constraint doctrine_submissions_ods_source_prompt_length_check
+        check (source_prompt is null or length(source_prompt) <= 6000);
 
 create unique index if not exists doctrine_submissions_ods_version_unique
     on public.doctrine_submissions (
