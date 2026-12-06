@@ -176,3 +176,16 @@ test('le module 4 candidat ODS présente un thème sombre et un historique struc
   assert.match(styles, /#modal-module4 \.ods-complete-button/);
   assert.match(styles, /background: #080e0c/);
 });
+
+
+test('le choix du dossier ODS est une combo-box filtrable reliée à l’identifiant Drive exact', () => {
+  assert.match(html, /name="dossier_search" type="search" list="ods-exercise-options"/);
+  assert.match(html, /<datalist id="ods-exercise-options"><\/datalist>/);
+  assert.match(html, /<select name="dossier_ref" hidden/);
+  assert.match(multiContest, /elements\.namedItem\('dossier_search'\)/);
+  assert.match(multiContest, /datalist\.appendChild\(suggestion\)/);
+  assert.match(multiContest, /option\.textContent\.trim\(\)\.toLocaleLowerCase/);
+  assert.match(multiContest, /select\.value = match \? match\.value : ''/);
+  assert.match(multiContest, /var dossierRef = form\.elements\.namedItem\('dossier_ref'\)\.value\.trim\(\)/);
+  assert.match(styles, /\[name="dossier_search"\]/);
+});
