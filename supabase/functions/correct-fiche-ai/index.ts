@@ -792,6 +792,14 @@ const JURY_REFERENCE_FILES = [
     { year: "2025", id: "1EYf-cJLYYcpaQtyXI39UClwfXZe6nSxy" }
 ];
 
+// Rapports officiels du jury ODS référencés dans le module 1 de la bibliothèque ODS.
+const ODS_JURY_REFERENCE_FILES = [
+    { year: "2023", id: "13WNI9JfxZTtZ0AE1k6uaqQQIsbEDRHXW" },
+    { year: "2024", id: "1_9yI8qvCOT6xFofyrCWRUKvf1sgTsLrh" },
+    { year: "2025", id: "1ZaVtyi6G042KdD_7_vD0gmEbBZNi_IVF" },
+    { year: "2026", id: "1ndU9gDQFI8JcTBsHR9gpZ1xY6dKx3Rgn" }
+];
+
 // Références spécifiques à la préparation de la fichette orale.
 
 const ORAL_REFERENCE_FILES = [
@@ -847,6 +855,33 @@ async function getJuryReferenceDocuments(): Promise<DriveReference[]> {
         references.push({
             ...reference,
             name: "Rapport officiel du jury BM4 " + report.year + " — " + reference.name
+        });
+    }
+    return references;
+}
+
+async function getOdsJuryReferenceDocuments(): Promise<DriveReference[]> {
+    const token = await getDriveAccessToken();
+    const references: DriveReference[] = [];
+    for (const report of ODS_JURY_REFERENCE_FILES) {
+        const metadataResponse = await driveRequest(
+            "/files/" + encodeURIComponent(report.id) +
+                "?fields=id,name,mimeType,size&supportsAllDrives=true",
+            token
+        );
+        if (!metadataResponse.ok) {
+            throw new Error("Rapport officiel du jury ODS " + report.year +
+                " inaccessible dans Google Drive. Vérifiez le partage du document avec le compte de service Google.");
+        }
+        const metadata = await metadataResponse.json();
+        const reference = await downloadDriveReference(metadata, token);
+        if (!reference || reference.kind !== "document" || reference.mimeType !== "application/pdf") {
+            throw new Error("Le rapport officiel du jury ODS " + report.year +
+                " n’est pas un PDF exploitable. Le contrôle est interrompu pour ne pas omettre cette référence obligatoire.");
+        }
+        references.push({
+            ...reference,
+            name: "Rapport officiel du jury ODS " + report.year + " — " + reference.name
         });
     }
     return references;
@@ -1064,11 +1099,13 @@ Deno.serve(async (request) => {
 
         let subjectReferences: DriveReference[] = [];
         let juryReferences: DriveReference[] = [];
+        let odsJuryReferences: DriveReference[] = [];
         let oralReferences: DriveReference[] = [];
         let oralPresentationReferences: DriveReference[] = [];
         try {
             if (!isCandidateCv) subjectReferences = await getSubjectReferenceDocuments(Number(submission.dossier));
-            if (!isOdsCv) juryReferences = await getJuryReferenceDocuments();
+            if (isOdsCv) odsJuryReferences = await getOdsJuryReferenceDocuments();
+            else juryReferences = await getJuryReferenceDocuments();
             if (isOral && !isCandidateCv) {
                 oralReferences = await getFixedReferenceDocuments(ORAL_REFERENCE_FILES, "Fichette orale");
                 try {
@@ -1077,7 +1114,7 @@ Deno.serve(async (request) => {
                     console.warn("La présentation complémentaire de la fichette orale n’est pas exploitable ; la Fiche Support reste obligatoire.", presentationError);
                 }
             }
-            const allReferences = subjectReferences.concat(juryReferences, oralReferences, oralPresentationReferences);
+            const allReferences = subjectReferences.concat(juryReferences, odsJuryReferences, oralReferences, oralPresentationReferences);
             const combinedBytes = allReferences.reduce((total, item) => total + item.bytes.length, 0);
             if (allReferences.length > MAX_REFERENCE_FILES || combinedBytes > MAX_REFERENCE_TOTAL_BYTES) {
                 throw new Error(isCandidateCv
@@ -1090,15 +1127,16 @@ Deno.serve(async (request) => {
                 error: error instanceof Error ? error.message : "Chargement des références documentaires obligatoires impossible."
             }, 409);
         }
-        const referenceDocuments = subjectReferences.concat(juryReferences, oralReferences, oralPresentationReferences);
+        const referenceDocuments = subjectReferences.concat(juryReferences, odsJuryReferences, oralReferences, oralPresentationReferences);
         const referenceSources = [
             ...subjectReferences.map((item) => ({ category: "Dossier d’exercice " + String(Number(submission.dossier)).padStart(2, "0"), name: item.name })),
             ...oralReferences.map((item) => ({ category: "Méthode de la fichette orale — référence principale", name: item.name })),
             ...oralPresentationReferences.map((item) => ({ category: "Méthode de la fichette orale — présentation complémentaire", name: item.name })),
-            ...juryReferences.map((item) => ({ category: "Rapport officiel du jury BM4", name: item.name }))
+            ...juryReferences.map((item) => ({ category: "Rapport officiel du jury BM4", name: item.name })),
+            ...odsJuryReferences.map((item) => ({ category: "Rapport officiel du jury ODS", name: item.name }))
         ];
         const referenceList = isOdsCv
-            ? "AUCUNE RÉFÉRENCE BM4 : le contrôle ODS repose exclusivement sur le référentiel ODS fourni dans le prompt."
+            ? ["RAPPORTS OFFICIELS DU JURY ODS — références obligatoires :", ...odsJuryReferences.map((item) => "- " + item.name)].join("\\n")
             : isCandidateCv
                 ? ["RAPPORTS OFFICIELS DU JURY BM4 :", ...juryReferences.map((item) => "- " + item.name)].join("\n")
                 : [
