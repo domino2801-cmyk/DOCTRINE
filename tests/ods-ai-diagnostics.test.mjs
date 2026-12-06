@@ -11,6 +11,17 @@ const [engine, dashboard, multiContest, migration, html, docxHelper] = await Pro
   readFile(new URL('../supabase/functions/diagnose-ods-submission/docx-text.ts', import.meta.url), 'utf8')
 ]);
 
+test('l’interface Officier Guide sépare le référentiel ODS du circuit de correction BM4', () => {
+  assert.match(dashboard, /if \(isOdsCandidate\) \{[\s\S]*renderOdsEvaluationOverview\(\)[\s\S]*\} else \{[\s\S]*renderAiCorrection\(candidate\)/);
+  assert.match(dashboard, /PARCOURS DE PRÉPARATION · ODS/);
+  assert.match(dashboard, /Référentiel de diagnostic qualitatif ODS/);
+  assert.match(dashboard, /CV ODS/);
+  assert.match(dashboard, /Note de synthèse/);
+  assert.match(dashboard, /Question associée/);
+  assert.match(dashboard, /aucune note, aucun classement et aucune décision automatique/i);
+  assert.match(dashboard, /renderAiCorrection\(candidate\)/);
+});
+
 test('le moteur est strictement limité aux trois travaux ODS versionnés', () => {
   assert.match(engine, /\["cv","synthese","question_associee"\]/);
   assert.match(engine, /submission\.concours !== "ODS"/);
