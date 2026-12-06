@@ -35,7 +35,9 @@ alter table public.doctrine_submissions
 alter table public.doctrine_submissions
     drop constraint if exists doctrine_submissions_version_number_check,
     drop constraint if exists doctrine_submissions_evaluation_status_check,
-    drop constraint if exists doctrine_submissions_ods_no_numeric_grade_check;
+    drop constraint if exists doctrine_submissions_ods_no_numeric_grade_check,
+    drop constraint if exists doctrine_submissions_ods_source_path_check,
+    drop constraint if exists doctrine_submissions_ods_source_prompt_length_check;
 
 alter table public.doctrine_submissions
     add constraint doctrine_submissions_version_number_check
