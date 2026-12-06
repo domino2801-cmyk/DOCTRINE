@@ -145,3 +145,14 @@ test('la visionneuse ODS passe par un proxy serveur avec contrôle OG et affecta
     assert.ok(odsProxy.includes('anc-submissions'));
     assert.ok(odsProxy.includes('Content-Disposition'));
 });
+
+
+test('les cartes des travaux ODS reprennent le thème ANC et distinguent visuellement les états', () => {
+    assert.match(guideDashboard, /item\.dataset\.status = record\.evaluation_status/);
+    assert.match(guideDashboard, /og-ods-work-version-meta/);
+    assert.match(guideDashboardCss, /\.og-candidate-profile-ods-works \.og-ods-work-version/);
+    assert.match(guideDashboardCss, /linear-gradient\(145deg,#1c2922 0%,#111b16 72%\)/);
+    assert.match(guideDashboardCss, /data-status="valide_og"/);
+    assert.match(guideDashboardCss, /#d8b85b/);
+    assert.match(guideDashboardCss, /#c76b65/);
+});
