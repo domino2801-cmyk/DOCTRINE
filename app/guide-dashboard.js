@@ -972,10 +972,14 @@
                     ? record.og_review.observation : '';
                 reviewInput.setAttribute('aria-label', 'Observations de l’Officier Guide pour la version V' + record.version_number);
                 var actions = node('div', 'og-dashboard-ai-actions');
+                var alreadyValidated = record.evaluation_status === 'valide_og';
+                reviewInput.readOnly = alreadyValidated;
                 var saveReview = node('button', 'og-dashboard-ai-action', 'Enregistrer les observations');
+                saveReview.disabled = alreadyValidated;
                 saveReview.type = 'button';
                 var validate = node('button', 'og-dashboard-ai-action is-primary', 'Valider cette version');
                 validate.type = 'button';
+                validate.disabled = alreadyValidated;
                 var feedback = node('p', 'og-dashboard-cv-ai-status');
                 feedback.setAttribute('role', 'status');
                 feedback.setAttribute('aria-live', 'polite');
