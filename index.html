@@ -570,13 +570,13 @@
                         <small>Le dossier sélectionné sera transmis à l’IA avec toutes ses pièces documentaires exploitables. Les corrigés types sont exclus.</small>
                     </div>
                     <div class="ods-source-reference-fields" data-ods-source-fields>
-                        <label>Dossier documentaire / sujet de référence (PDF, 10 Mo maximum)
+                        <label>Pièce documentaire complémentaire (PDF facultatif, 10 Mo maximum)
                             <input name="source_file" type="file" accept=".pdf,application/pdf">
                         </label>
-                        <label>Consigne exacte de l’épreuve
-                            <textarea name="source_prompt" rows="3" maxlength="6000" placeholder="Copiez la consigne ou la question exacte remise au candidat."></textarea>
+                        <label>Intitulé exact du sujet et consigne intégrale de l’épreuve
+                            <textarea name="source_prompt" rows="3" maxlength="6000" placeholder="Copiez intégralement le sujet et la consigne remis au candidat."></textarea>
                         </label>
-                        <small>Ces éléments permettent de confronter la copie au dossier et à la consigne. Sans eux, le diagnostic signalera les limites de vérification.</small>
+                        <small>Le dossier d’exercice sélectionné est la base documentaire obligatoire. Ajoutez ici une pièce complémentaire si nécessaire ; la consigne exacte est obligatoire pour lancer le diagnostic.</small>
                     </div>
                     <label>Copie (PDF, DOC ou DOCX, 10 Mo maximum)<input name="file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
                     <button type="submit">Transmettre à mon Officier Guide</button>
