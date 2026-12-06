@@ -420,7 +420,7 @@ test('les exercices et corrections publiés s’ouvrent dans la visionneuse DOCT
     assert.match(script, /openDriveInViewer\(correction\.drive_url, correction\.title\)/);
     assert.match(script, /EXERCISE_LEVELS/);
     assert.match(script, /'★'.repeat\(correctionLevel\)/);
-    assert.doesNotMatch(script, /Fondamentaux|Application|Maîtrise|Expertise/);
+    assert.doesNotMatch(script, /Fondamentaux|Application|Maîtrise/);
     assert.doesNotMatch(script, /open\.target = '_blank'/);
     assert.match(viewerScript, /openDrive: ouvrirDrive/);
 });
@@ -1173,6 +1173,36 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(correctionFunction, /contest_type: contestType/);
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
-    assert.match(html, /guide-dashboard\.js\?v=20261207-ODS-CV-REVIEW-1/);
-    assert.match(serviceWorker, /bm4-shell-v188/);
+    assert.match(html, /guide-dashboard\.js\?v=20261207-ODS-GUIDE-TRACKING-2/);
+    assert.match(serviceWorker, /bm4-shell-v191/);
+});
+
+
+test('le suivi ODS possède sa progression et ses six piliers sans modifier le suivi BM4', async () => {
+    const migration = await readFile(new URL('../supabase/patches/2026-12-07-ods-guide-tracking.sql', import.meta.url), 'utf8');
+    const profileStart = script.indexOf('function renderCandidateProfileDetail(target, candidate)');
+    const profileEnd = script.indexOf('function openGuideCandidates()', profileStart);
+    const profile = script.slice(profileStart, profileEnd);
+    assert.match(profile, /var isOdsCandidate = contestInfo\.key === 'ODS'/);
+    assert.match(profile, /if \(isOdsCandidate\)[\s\S]*?Progression du parcours ODS/);
+    assert.match(profile, /else \{[\s\S]*?Progression des modules 1 à 7[\s\S]*?Suivi d’admission/);
+    assert.match(script, /ODS_TRACKING_STAGES/);
+    assert.match(script, /ODS_PILLARS/);
+    assert.match(script, /Réalisations et résultats obtenus/);
+    assert.match(script, /Résolution de problèmes/);
+    assert.match(script, /Analyse et capacité de synthèse/);
+    assert.match(script, /Commandement et leadership/);
+    assert.match(script, /Travail en équipe et coopération/);
+    assert.match(script, /Expertise professionnelle/);
+    assert.match(script, /candidate_admission_tracking\?select=candidate_id,ods_progress,ods_pillars/);
+    assert.match(script, /Chargement du suivi impossible[\s\S]*?éviter d’écraser des données existantes/);
+    assert.match(script, /candidate\.odsTrackingAvailable = odsTrackingAvailable/);
+    assert.match(script, /ods_progress: nextProgress, ods_pillars: nextPillars/);
+    assert.match(migration, /add column if not exists ods_progress jsonb/);
+    assert.match(migration, /add column if not exists ods_pillars jsonb/);
+    assert.match(migration, /politiques RLS existantes[\s\S]*?conservées/);
+    assert.doesNotMatch(migration, /disable row level security/i);
+    assert.match(css, /\.og-ods-tracking/);
+    assert.match(html, /guide-dashboard\.js\?v=20261207-ODS-GUIDE-TRACKING-2/);
+    assert.match(serviceWorker, /bm4-shell-v191/);
 });
