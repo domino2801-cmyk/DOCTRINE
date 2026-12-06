@@ -9,7 +9,7 @@ create table if not exists public.ods_exercise_folders (
     description text not null default '',
     drive_folder_id text not null unique check (drive_folder_id ~ '^[A-Za-z0-9_-]{10,80}$'),
     is_published boolean not null default true,
-    created_by uuid not null default auth.uid() references auth.users(id) on delete set null,
+    created_by uuid default auth.uid() references auth.users(id) on delete set null,
     created_at timestamptz not null default now(),
     constraint ods_exercise_folder_number_check check (folder_number is null or folder_number between 1 and 999)
 );
