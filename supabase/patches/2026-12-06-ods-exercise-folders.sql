@@ -1,5 +1,5 @@
 -- Dossiers d'exercices ODS : réutilisation des 16 dossiers BM4.
--- Ajout par un compte Officier Guide : rôle guide/officier_guide ET profiles.speciality = OG.
+-- Ajout réservé aux administrateurs applicatifs vérifiés par doctrine_is_admin().
 -- Le déclencheur inscrit automatiquement chaque nouveau dossier dans la liste blanche Drive.
 begin;
 create table if not exists public.ods_exercise_folders (
@@ -35,8 +35,8 @@ as $
 begin
     if auth.uid() is null
        or new.created_by is distinct from auth.uid()
-       or not public.doctrine_is_guide() then
-        raise exception 'Ajout réservé aux Officiers Guides habilités.';
+       or not public.doctrine_is_admin() then
+        raise exception 'Ajout réservé aux administrateurs.';
     end if;
     insert into public.doctrine_drive_resources (drive_folder_id, title, is_active, created_by)
     values (new.drive_folder_id, new.title, true, new.created_by)
