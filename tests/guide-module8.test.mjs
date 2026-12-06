@@ -712,7 +712,9 @@ test("la correction IA exploite obligatoirement le dossier d’exercice et les r
     assert.match(correctionAiFunction, /year: "2025", id: "1EYf-cJLYYcpaQtyXI39UClwfXZe6nSxy"/);
     assert.match(correctionAiFunction, /async function getJuryReferenceDocuments/);
     assert.match(correctionAiFunction, /getSubjectReferenceDocuments\(Number\(submission\.dossier\)\)/);
-    assert.match(correctionAiFunction, /juryReferences = await getJuryReferenceDocuments\(\)/);
+    assert.match(correctionAiFunction, /if \(isOdsCv\) odsJuryReferences = await getOdsJuryReferenceDocuments\(database\);/);
+    assert.match(correctionAiFunction, /else juryReferences = await getJuryReferenceDocuments\(\)/);
+    assert.match(correctionAiFunction, /if \(isCandidateCv\) \? \(isOdsCv \? ODS_CV_REVIEW_PROMPT : CV_REVIEW_PROMPT\)/);
     assert.match(correctionAiFunction, /referenceDocuments = subjectReferences.concat\\(juryReferences, odsJuryReferences, oralReferences, oralPresentationReferences\\)/);
     assert.match(correctionAiFunction, /reference_sources: referenceSources/);
     assert.doesNotMatch(correctionAiFunction, /La Norme EEM est constituée collectivement/);
