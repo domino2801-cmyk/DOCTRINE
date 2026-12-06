@@ -432,6 +432,7 @@
         }).then(function (rows) {
             var saved = Array.isArray(rows) && rows.length ? rows[0] : null;
             form.reset();
+            syncOdsSourceFields(form);
             status.textContent = saved && saved.version_number
                 ? 'Document transmis à votre Officier Guide — version V' + saved.version_number + '.'
                 : 'Document transmis en toute sécurité à votre Officier Guide.';
