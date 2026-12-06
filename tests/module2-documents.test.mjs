@@ -138,7 +138,7 @@ test('le téléchargement propose un lien manuel visible si le clic automatique 
 test('la rubrique Suivi CV affiche uniquement les CV', () => {
     const guide = read('app/guide-dashboard.js');
     const start = guide.indexOf("accordion('Suivi CV'");
-    const end = guide.indexOf('// La correction IA apparaît immédiatement', start);
+    const end = guide.indexOf('// Séparation stricte des parcours', start);
     const section = guide.slice(start, end);
     assert.ok(start >= 0);
     assert.match(section, /var cv = candidateCvs\[/);

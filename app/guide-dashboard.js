@@ -1354,9 +1354,13 @@
             content.append(documents);
         }, candidate);
 
-        // La correction IA apparaît immédiatement sous « Dossier et documents demandés ».
-        // L’officier conserve la validation finale de l’évaluation. La correction reste présentée dans la fiche de suivi.
-        target.append(renderAiCorrection(candidate));
+        // Séparation stricte des parcours : aucun référentiel ni barème BM4 dans une fiche ODS.
+        if (isOdsCandidate) {
+            target.append(renderOdsEvaluationOverview());
+        } else {
+            // Le circuit de correction et de validation BM4 reste inchangé.
+            target.append(renderAiCorrection(candidate));
+        }
     }
 
     function openGuideCandidates() {
@@ -3699,6 +3703,35 @@
             button.textContent = originalLabel;
         }
     }
+    function renderOdsEvaluationOverview() {
+        var section = node('details', 'og-candidate-profile-accordion og-candidate-profile-ai og-dashboard-ai-correction og-dashboard-ods-guidance');
+        var summary = node('summary');
+        summary.append(node('span', 'og-dashboard-ai-summary-label', 'Accompagnement et diagnostics qualitatifs ODS'));
+        section.append(summary);
+
+        var content = node('div', 'og-candidate-profile-accordion-content');
+        var card = node('article', 'og-dashboard-ai-grid-card');
+        var copy = node('div', 'og-dashboard-ai-grid-content');
+        copy.append(node('p', 'og-dashboard-ai-grid-kicker', 'PARCOURS DE PRÉPARATION · ODS'));
+        copy.append(node('h4', '', 'Référentiel de diagnostic qualitatif ODS'));
+        copy.append(node('p', '', 'L’accompagnement ODS porte sur trois travaux indépendants. Chaque dépôt possède son propre historique de versions et son diagnostic qualitatif.'));
+        [
+            ['CV ODS', 'Analyse du parcours, des compétences, des responsabilités, des résultats et de l’adéquation avec la spécialité visée.'],
+            ['Note de synthèse', 'Analyse de la compréhension du dossier, de la hiérarchisation des informations, de la problématique, du plan et de la qualité de la synthèse.'],
+            ['Question associée', 'Analyse de la compréhension du sujet, de la construction de la réflexion, des idées directrices et secondaires, des exemples et de l’argumentation.']
+        ].forEach(function (entry) {
+            var item = node('div', 'og-dashboard-ods-guidance-item');
+            item.append(node('strong', '', entry[0]), node('p', '', entry[1]));
+            copy.append(item);
+        });
+        copy.append(node('p', '', 'Le diagnostic IA est exclusivement qualitatif : aucune note, aucun classement et aucune décision automatique. L’Officier Guide examine les observations, formule son appréciation et conserve la validation finale de chaque version.'));
+        copy.append(node('p', 'og-dashboard-muted', 'Les dépôts, diagnostics, observations de l’Officier Guide et validations sont consultables dans « Travaux ODS et historique des versions ».'));
+        card.append(copy);
+        content.append(card);
+        section.append(content);
+        return section;
+    }
+
     function renderAiCorrection(candidate) {
         var section = node('details', 'og-candidate-profile-accordion og-candidate-profile-ai og-dashboard-ai-correction');
         var summary = node('summary');
