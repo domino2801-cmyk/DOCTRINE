@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [engine, dashboard, multiContest, migration, html] = await Promise.all([
+const [engine, dashboard, multiContest, migration, html, docxHelper] = await Promise.all([
   readFile(new URL('../supabase/functions/diagnose-ods-submission/index.ts', import.meta.url), 'utf8'),
   readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
   readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8'),
-  readFile(new URL('../index.html', import.meta.url), 'utf8')
+  readFile(new URL('../index.html', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/functions/diagnose-ods-submission/docx-text.ts', import.meta.url), 'utf8')
 ]);
 
 test('le moteur est strictement limité aux trois travaux ODS versionnés', () => {
