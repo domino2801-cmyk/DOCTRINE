@@ -232,10 +232,12 @@ Deno.serve(async (req) => {
     const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
     const { data: authData, error: authError } = await db.auth.getUser(bearer);
     if (authError || !authData.user) return json({ error: "Session invalide." }, 401);
-    const { data: profile, error: profileError } = await db.from("profiles").select("role,speciality").eq("id", authData.user.id).maybeSingle();
+    const { data: profile, error: profileError } = await db.from("profiles").select("speciality").eq("id", authData.user.id).maybeSingle();
     if (profileError || !profile) return json({ error: "Profil Officier Guide introuvable." }, 403);
-    const role = String(profile.role || "").trim().toLowerCase();
-    const speciality = String(profile.speciality || "").trim().toUpperCase();
+    // Aligner l'autorisation sur le modèle de sécurité DOCTRINE : rôle issu des app_metadata,
+    // spécialité portée par profiles et strictement égale à OG.
+    const role = String(authData.user.app_metadata?.role || "").trim().toLowerCase();
+    const speciality = String(profile.speciality || "");
     if (!["guide", "officier_guide"].includes(role) || speciality !== "OG") return json({ error: "Accès réservé aux comptes Officier Guide de spécialité OG." }, 403);
     const body = await req.json().catch(() => null);
     const id = isRecord(body) ? String(body.submission_id || "") : "";
