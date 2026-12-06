@@ -1174,7 +1174,7 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
     assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-11/);
-    assert.match(serviceWorker, /bm4-shell-v208/);
+    assert.match(serviceWorker, /bm4-shell-v209/);
 });
 
 
@@ -1204,5 +1204,5 @@ test('le suivi ODS possède sa progression et ses six piliers sans modifier le s
     assert.doesNotMatch(migration, /disable row level security/i);
     assert.match(css, /\.og-ods-tracking/);
     assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-11/);
-    assert.match(serviceWorker, /bm4-shell-v208/);
+    assert.match(serviceWorker, /bm4-shell-v209/);
 });
