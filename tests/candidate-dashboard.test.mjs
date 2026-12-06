@@ -15,6 +15,7 @@ test('le dashboard candidat propose un accueil et trois accès rapides fonctionn
     assert.match(html, /Mes entraînements[\s\S]*?openModal\('module3'\)/);
     assert.match(html, /Mes travaux[\s\S]*?openModal\('module4'\)/);
     assert.match(html, /study-dashboard[^>]*data-candidate-dashboard/);
+    assert.match(css, /\.study-dashboard\s*\{\s*display:\s*none\s*!important;/);
 });
 
 test('le tableau de bord candidat est responsive et masqué dans l’espace Officier Guide', () => {
@@ -26,7 +27,7 @@ test('le tableau de bord candidat est responsive et masqué dans l’espace Offi
 });
 
 test('le cache PWA est renouvelé pour charger le nouveau dashboard candidat', () => {
-    assert.match(html, /app\/styles\.css\?v=20261206-CANDIDATE-DASHBOARD-1/);
-    assert.match(sw, /bm4-shell-v205/);
+    assert.match(html, /app\/styles\.css\?v=20261206-CANDIDATE-DASHBOARD-2/);
+    assert.match(sw, /bm4-shell-v206/);
     assert.match(sw, /app\/styles\.css\?v=20261206-CANDIDATE-DASHBOARD-1/);
 });

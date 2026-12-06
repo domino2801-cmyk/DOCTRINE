@@ -265,6 +265,7 @@
         font-style: italic;
     }
     .study-dashboard {
+        display: none !important;
         width: 100%;
         max-width: 900px;
         padding: 10px 16px;
