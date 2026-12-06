@@ -72,9 +72,9 @@ async function loadReferences(db: any, type: string, dossierRef: string | null) 
   const moduleNum = type === "cv" ? 1 : 2;
   const folder = type === "cv" ? "06 - Rapport jury" : "02 - Prépa épreuve écrites";
   const { data, error } = await db.from("ressources_drive")
-    .select("titre,drive_id,dossier_drive,ordre_affichage")
+    .select("titre,drive_id,dossier_drive,ordre_affichage,created_at")
     .eq("concours", "ODS").eq("module_num", moduleNum).eq("dossier_drive", folder)
-    .order("ordre_affichage", { ascending: true });
+    .order("created_at", { ascending: false }).order("ordre_affichage", { ascending: true });
   if (error) throw new Error("Lecture des référentiels ODS impossible.");
   const rows = Array.isArray(data) ? data : [];
   const selected = type === "cv"
@@ -99,11 +99,12 @@ async function loadReferences(db: any, type: string, dossierRef: string | null) 
   let sourceAvailable = false;
   if (type !== "cv" && dossierRef) {
     const [folderLookup, titleLookup] = await Promise.all([
-      db.from("ressources_drive").select("titre,drive_id,dossier_drive,ordre_affichage").eq("concours", "ODS").eq("dossier_drive", dossierRef),
-      db.from("ressources_drive").select("titre,drive_id,dossier_drive,ordre_affichage").eq("concours", "ODS").eq("titre", dossierRef)
+      db.from("ressources_drive").select("titre,drive_id,dossier_drive,ordre_affichage,created_at").eq("concours", "ODS").eq("dossier_drive", dossierRef),
+      db.from("ressources_drive").select("titre,drive_id,dossier_drive,ordre_affichage,created_at").eq("concours", "ODS").eq("titre", dossierRef)
     ]);
     if (folderLookup.error || titleLookup.error) throw new Error("Recherche du dossier source ODS impossible.");
-    const sourceRows = [...(folderLookup.data || []), ...(titleLookup.data || [])];
+    const sourceRows = [...(folderLookup.data || []), ...(titleLookup.data || [])]
+      .sort((a, b) => Date.parse(String(b.created_at || "")) - Date.parse(String(a.created_at || "")));
     const seen = new Set(refs.map(r => r.name));
     for (const row of sourceRows) {
       const id = String(row.drive_id || "");
