@@ -1226,11 +1226,14 @@
         }
 
         var isOdsCandidate = contestInfo.key === 'ODS';
+        var odsWorkHistorySection = null;
+        var odsWorkHistoryContent = null;
         if (isOdsCandidate) {
             accordion('Progression du parcours ODS', 'og-candidate-profile-ods-progress', function (content) {
                 content.append(renderOdsCandidateTracking(candidate));
             });
-            accordion('Travaux ODS et historique des versions', 'og-candidate-profile-ods-works', function (content) {
+            odsWorkHistorySection = accordion('Travaux ODS et historique des versions', 'og-candidate-profile-ods-works', function (content) {
+                odsWorkHistoryContent = content;
                 renderOdsWorkHistory(content, String(identity.id || ''));
             });
         } else {
@@ -1356,7 +1359,7 @@
 
         // Séparation stricte des parcours : aucun référentiel ni barème BM4 dans une fiche ODS.
         if (isOdsCandidate) {
-            target.append(renderOdsEvaluationOverview());
+            target.append(renderOdsEvaluationOverview(String(identity.id || ''), odsWorkHistorySection, odsWorkHistoryContent));
         } else {
             // Le circuit de correction et de validation BM4 reste inchangé.
             target.append(renderAiCorrection(candidate));
@@ -3703,7 +3706,7 @@
             button.textContent = originalLabel;
         }
     }
-    function renderOdsEvaluationOverview() {
+    function renderOdsEvaluationOverview(candidateId, historySection, historyTarget) {
         var section = node('details', 'og-candidate-profile-accordion og-candidate-profile-ai og-dashboard-ai-correction og-dashboard-ods-guidance');
         var summary = node('summary');
         summary.append(node('span', 'og-dashboard-ai-summary-label', 'Accompagnement et diagnostics qualitatifs ODS'));
@@ -3715,15 +3718,54 @@
         copy.append(node('p', 'og-dashboard-ai-grid-kicker', 'PARCOURS DE PRÉPARATION · ODS'));
         copy.append(node('h4', '', 'Référentiel de diagnostic qualitatif ODS'));
         copy.append(node('p', '', 'L’accompagnement ODS porte sur trois travaux indépendants. Chaque dépôt possède son propre historique de versions et son diagnostic qualitatif.'));
+        var status = node('p', 'og-dashboard-cv-ai-status');
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
         [
-            ['CV ODS', 'Analyse du parcours, des compétences, des responsabilités, des résultats et de l’adéquation avec la spécialité visée.'],
-            ['Note de synthèse', 'Analyse de la compréhension du dossier, de la hiérarchisation des informations, de la problématique, du plan et de la qualité de la synthèse.'],
-            ['Question associée', 'Analyse de la compréhension du sujet, de la construction de la réflexion, des idées directrices et secondaires, des exemples et de l’argumentation.']
+            ['cv', 'CV ODS', 'Analyse du parcours, des compétences, des responsabilités, des résultats et de l’adéquation avec la spécialité visée.'],
+            ['synthese', 'Note de synthèse', 'Analyse de la compréhension du dossier, de la hiérarchisation des informations, de la problématique, du plan et de la qualité de la synthèse.'],
+            ['question_associee', 'Question associée', 'Analyse de la compréhension du sujet, de la construction de la réflexion, des idées directrices et secondaires, des exemples et de l’argumentation.']
         ].forEach(function (entry) {
             var item = node('div', 'og-dashboard-ods-guidance-item');
-            item.append(node('strong', '', entry[0]), node('p', '', entry[1]));
+            item.append(node('strong', '', entry[1]), node('p', '', entry[2]));
+            var launch = node('button', 'og-dashboard-ai-action is-primary', 'Lancer le diagnostic IA — ' + entry[1]);
+            launch.type = 'button';
+            launch.addEventListener('click', async function () {
+                launch.disabled = true;
+                launch.textContent = 'Recherche du dernier dépôt…';
+                status.textContent = '';
+                try {
+                    var rows = await api('doctrine_submissions?select=id,evaluation_status,version_number' +
+                        '&user_id=eq.' + encodeURIComponent(candidateId) +
+                        '&concours=eq.ODS&type_document=eq.' + encodeURIComponent(entry[0]) +
+                        '&order=created_at.desc&limit=1');
+                    var record = Array.isArray(rows) ? rows[0] : null;
+                    if (!record) throw new Error('Aucun dépôt de ce type n’est disponible pour ce candidat.');
+                    if (record.evaluation_status === 'valide_og') {
+                        throw new Error('La dernière version est déjà validée par l’Officier Guide. Déposez une nouvelle version pour relancer un diagnostic.');
+                    }
+                    launch.textContent = 'Diagnostic IA en cours…';
+                    var result = await functionsApi('/functions/v1/diagnose-ods-submission', {
+                        body: { submission_id: record.id }
+                    });
+                    if (!result || !result.success || !result.diagnostic) {
+                        throw new Error('Le moteur n’a pas confirmé l’enregistrement du diagnostic.');
+                    }
+                    status.textContent = 'Diagnostic qualitatif enregistré pour ' + entry[1] + ' — version V' + record.version_number + '.';
+                    if (historySection) historySection.open = true;
+                    if (historyTarget) await renderOdsWorkHistory(historyTarget, candidateId);
+                    launch.textContent = 'Diagnostic IA effectué — ' + entry[1];
+                } catch (error) {
+                    status.textContent = error.message || String(error);
+                    status.classList.add('is-error');
+                    launch.textContent = 'Réessayer — ' + entry[1];
+                    launch.disabled = false;
+                }
+            });
+            item.append(launch);
             copy.append(item);
         });
+        copy.append(status);
         copy.append(node('p', '', 'Le diagnostic IA est exclusivement qualitatif : aucune note, aucun classement et aucune décision automatique. L’Officier Guide examine les observations, formule son appréciation et conserve la validation finale de chaque version.'));
         copy.append(node('p', 'og-dashboard-muted', 'Les dépôts, diagnostics, observations de l’Officier Guide et validations sont consultables dans « Travaux ODS et historique des versions ».'));
         card.append(copy);
