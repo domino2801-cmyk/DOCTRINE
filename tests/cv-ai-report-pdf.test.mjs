@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PDFDocument } from 'pdf-lib';
+import * as PDFLib from 'pdf-lib';
+import { createCvAiReportPdf } from '../app/cv-ai-report-pdf.mjs';
+
+test('génère un rapport CV BM4 PDF paginé avec les constats et la proposition', async () => {
+    const report = {
+        candidateName: 'Candidat BM4',
+        generatedAt: '2026-12-06T08:00:00.000Z',
+        readable: true,
+        overall_comment: 'Rapport indicatif à vérifier avec le candidat.',
+        limitations: 'Le nombre exact de polices n’est pas vérifiable.',
+        formal_checks: [{
+            item: 'Orthographe et syntaxe',
+            status: 'a_ameliorer',
+            observation: 'Présence de quelques fautes : accord à corriger.'
+        }],
+        visual_checks: [{
+            item: 'Guidage du regard par mots-clés en gras sans titres en gras',
+            status: 'a_ameliorer',
+            observation: 'Les titres soulignés sont à harmoniser.'
+        }],
+        proof_levels: [{
+            claim: 'Encadrement d’une équipe',
+            level: 2,
+            evidence: 'Responsabilité décrite sans effectif.',
+            suggestion: 'Ajouter l’effectif réel.'
+        }],
+        linear_experiences: ['Transformer la liste des postes en compétences ciblées.'],
+        soft_skills: ['Préciser le niveau d’engagement associatif.'],
+        priority_actions: ['Ajouter les chiffres vérifiés.'],
+        proposed_cv_text: Array.from({ length: 180 }, (_, index) =>
+            'Expérience professionnelle ' + (index + 1) + ' — conduite et coordination de missions BM4.').join('\n'),
+        missing_data_questions: ['Quel effectif ?', 'Quel volume ?', 'Quel budget ?'],
+        reference_sources: [{ category: 'Rapport officiel du jury BM4', name: 'Rapport 2025.pdf' }]
+    };
+
+    const blob = await createCvAiReportPdf(report, { PDFLib });
+    assert.equal(blob.type, 'application/pdf');
+    const pdf = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+    assert.ok(pdf.getPageCount() > 1, 'les rapports longs doivent être répartis sur plusieurs pages');
+});
+
+test('le rapport reste exportable si le CV est illisible', async () => {
+    const blob = await createCvAiReportPdf({
+        candidateName: 'Candidat BM4',
+        readable: false,
+        limitations: 'Le PDF fourni est illisible.',
+        formal_checks: [],
+        visual_checks: [],
+        proof_levels: [],
+        linear_experiences: [],
+        soft_skills: [],
+        priority_actions: [],
+        proposed_cv_text: '',
+        missing_data_questions: [],
+        reference_sources: [],
+        overall_comment: 'Aucune réécriture n’a été générée.'
+    }, { PDFLib });
+
+    assert.equal(blob.type, 'application/pdf');
+    assert.ok(blob.size > 0);
+});

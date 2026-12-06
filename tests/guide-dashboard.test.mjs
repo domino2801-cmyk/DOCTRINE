@@ -338,9 +338,12 @@ test('le tableau de bord utilise les données filtrées par le RPC guide', () =>
     assert.match(script, /candidateCvs\[candidate\.candidate && candidate\.candidate\.id\]/);
     assert.match(script, /Contrôler le CV avec l’IA/);
     assert.match(script, /body: \{ document_type: 'candidate_cv', candidate_id: candidateId \}/);
-    assert.match(script, /function renderCandidateCvAiResult\(target, review\)/);
+    assert.match(script, /function renderCandidateCvAiResult\(target, review, candidate\)/);
     assert.match(script, /review\.proposed_cv_text/);
     assert.match(script, /og-dashboard-cv-ai-proposal/);
+    assert.match(script, /Télécharger le rapport complet pour le candidat \(PDF\)/);
+    assert.match(script, /downloadCandidateCvAiReport\(candidate, review, downloadReport, reportStatus\)/);
+    assert.match(script, /import\('\.\/cv-ai-report-pdf\.mjs'\)/);
     assert.match(css, /\.og-dashboard-cv-ai-result/);
     assert.match(css, /\.og-dashboard-cv-ai-proposal/);
     assert.match(script, /Télécharger le document/);
@@ -464,7 +467,7 @@ test('les deux bibliothèques utilisent des cartes de largeur identique, titres 
 
 
 test('la page principale recharge la version du tableau de bord contenant les bibliothèques', () => {
-    assert.ok(html.includes('app/guide-dashboard.js?v=20261206-BM4-CV-AI-1'));
+    assert.ok(html.includes('app/guide-dashboard.js?v=20261206-BM4-CV-AI-REPORT-1'));
     assert.ok(html.includes('app/guide-dashboard.css?v=20261206-BM4-CV-AI-1'));
     assert.ok(html.includes('pdf-lib@1.17.1/dist/pdf-lib.min.js'));
     assert.ok(html.indexOf('pdf-lib@1.17.1/dist/pdf-lib.min.js') < html.indexOf('app/guide-dashboard.js'));
@@ -848,8 +851,9 @@ test('la bibliothèque ajoute les huit supports ODS absents avec leurs titres et
     assert.match(script, /function isDriveFolderUrl\(value\)/);
     assert.match(script, /isFolder \? 'Ouvrir le dossier' : 'Télécharger'/);
     assert.match(script, /isFolder \? safeDriveUrl\(course\.drive_url\) : driveDownload\(course\.drive_url\)/);
-    assert.match(html, /app\/guide-dashboard\.js\?v=20261206-BM4-CV-AI-1/);
-    assert.match(serviceWorker, /guide-dashboard\.js\?v=20261206-BM4-CV-AI-1/);
+    assert.match(html, /app\/guide-dashboard\.js\?v=20261206-BM4-CV-AI-REPORT-1/);
+    assert.match(serviceWorker, /guide-dashboard\.js\?v=20261206-BM4-CV-AI-REPORT-1/);
+    assert.match(serviceWorker, /cv-ai-report-pdf\.mjs/);
 });
 
 

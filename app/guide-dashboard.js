@@ -690,11 +690,53 @@
         document.body.append(dialog);
         dialog.showModal();
     }
-    function renderCandidateCvAiResult(target, review) {
+    async function downloadCandidateCvAiReport(candidate, review, button, status) {
+        var originalLabel = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Génération du rapport…';
+        status.textContent = 'Création du rapport PDF complet pour transmission au candidat…';
+        status.classList.remove('is-error');
+        try {
+            var pdfModule = await import('./cv-ai-report-pdf.mjs');
+            var pdf = await pdfModule.createCvAiReportPdf(Object.assign({}, review, {
+                candidateName: candidateName(candidate),
+                generatedAt: new Date().toISOString()
+            }), { PDFLib: window.PDFLib });
+            var url = URL.createObjectURL(pdf);
+            var link = node('a');
+            link.href = url;
+            link.download = 'Rapport_controle_CV_BM4.pdf';
+            link.hidden = true;
+            document.body.append(link);
+            link.click();
+            link.remove();
+            window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            status.textContent = 'Rapport PDF téléchargé. Vous pouvez le transmettre au candidat.';
+        } catch (error) {
+            status.textContent = 'Génération du rapport PDF impossible : ' + (error.message || error);
+            status.classList.add('is-error');
+        } finally {
+            button.disabled = false;
+            button.textContent = originalLabel;
+        }
+    }
+
+    function renderCandidateCvAiResult(target, review, candidate) {
         target.replaceChildren();
         target.append(node('h4', '', 'Résultat du contrôle IA — CV BM4'));
         target.append(node('p', 'og-dashboard-cv-ai-warning',
             'Proposition indicative générée par Gemini. L’Officier Guide vérifie les constats et valide toute modification avec le candidat.'));
+        var reportActions = node('div', 'og-dashboard-ai-actions');
+        var downloadReport = node('button', 'og-dashboard-ai-action is-primary', 'Télécharger le rapport complet pour le candidat (PDF)');
+        downloadReport.type = 'button';
+        var reportStatus = node('p', 'og-dashboard-cv-ai-status');
+        reportStatus.setAttribute('role', 'status');
+        reportStatus.setAttribute('aria-live', 'polite');
+        downloadReport.addEventListener('click', function () {
+            downloadCandidateCvAiReport(candidate, review, downloadReport, reportStatus);
+        });
+        reportActions.append(downloadReport);
+        target.append(reportActions, reportStatus);
         function appendChecks(title, checks) {
             if (!Array.isArray(checks) || !checks.length) return;
             target.append(node('h5', '', title));
@@ -1006,7 +1048,7 @@
                             method: 'POST',
                             body: { document_type: 'candidate_cv', candidate_id: candidateId }
                         });
-                        renderCandidateCvAiResult(aiResult, review);
+                        renderCandidateCvAiResult(aiResult, review, candidate);
                         aiStatus.textContent = review.readable
                             ? 'Contrôle terminé. La proposition reste à vérifier par l’Officier Guide.'
                             : 'Contrôle terminé avec des limites de lecture.';
