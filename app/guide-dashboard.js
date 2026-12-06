@@ -889,7 +889,7 @@
         identityCopy.append(node('p', 'og-candidate-profile-contest', 'Concours / parcours : ' + contestInfo.label));
         var specialtyLine = node('p', '', 'Spécialité : ' + (identity.specialty || 'Non renseignée'));
         identityCopy.append(specialtyLine);
-        var yearLine = node('p', '', 'Année de session BM4 : ' + (identity.annee || 'Non renseignée'));
+        var yearLine = node('p', '', 'Année de session : ' + (identity.annee || 'Non renseignée'));
         identityCopy.append(yearLine);
         if (identity.email) identityCopy.append(node('p', '', 'E-mail : ' + identity.email));
         identityCard.append(identityCopy);
@@ -937,7 +937,7 @@
             yearButton.disabled = !identity.id;
             yearButton.addEventListener('click', function () {
                 var candidateName = identity.pseudo || identity.name || identity.email || 'ce candidat';
-                var newYearText = window.prompt('Année de session BM4 pour ' + candidateName + ' (ex. 2026 ou 2027) :',
+                var newYearText = window.prompt('Année de session pour ' + candidateName + ' (ex. 2026 ou 2027) :',
                     String(identity.annee || '2027'));
                 if (newYearText === null) return;
                 var newYear = Number(String(newYearText).trim());
@@ -953,7 +953,7 @@
                 }).then(function (result) {
                     if (!result) throw new Error('La modification n’a pas été confirmée.');
                     identity.annee = newYear;
-                    yearLine.textContent = 'Année de session BM4 : ' + newYear;
+                    yearLine.textContent = 'Année de session : ' + newYear;
                 }).catch(function (error) {
                     window.alert('Modification de l’année impossible : ' + (error.message || 'Erreur inconnue'));
                 }).finally(function () {
