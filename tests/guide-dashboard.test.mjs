@@ -1163,7 +1163,13 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(correctionFunction, /six piliers/);
     assert.match(correctionFunction, /TEST DES 40 SECONDES/);
     assert.match(correctionFunction, /isOdsCv \? ODS_CV_REVIEW_PROMPT : CV_REVIEW_PROMPT/);
-    assert.match(correctionFunction, /if \(!isOdsCv\) juryReferences = await getJuryReferenceDocuments\(\)/);
+    assert.match(correctionFunction, /if \(isOdsCv\) odsJuryReferences = await getOdsJuryReferenceDocuments\(database\)/);
+    assert.match(correctionFunction, /\.from\("ressources_drive"\)/);
+    assert.match(correctionFunction, /\.eq\("concours", "ODS"\)/);
+    assert.match(correctionFunction, /\.eq\("module_num", 1\)/);
+    assert.match(correctionFunction, /\.eq\("dossier_drive", "06 - Rapport jury"\)/);
+    assert.match(correctionFunction, /Tous les rapports officiels des jurys ODS présents dans le dossier/);
+    assert.match(correctionFunction, /CROISEMENT OBLIGATOIRE AVEC LES RAPPORTS ODS/);
     assert.match(correctionFunction, /contest_type: contestType/);
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
