@@ -53,7 +53,8 @@ test('Suivi CV affiche les versions CV ODS, leur validation horodatée et la vis
     assert.match(guideDashboard, /record\.og_validated_at/);
     assert.match(guideDashboard, /Validation horodatée le/);
     assert.match(guideDashboard, /openOdsSubmission\(record\.id/);
-    assert.match(guideDashboard, /if \(isOdsCandidate\) \{[\s\S]*renderOdsCvFollowup/);
+    assert.match(guideDashboard, /renderOdsCvFollowup\(odsDocuments/);
+    assert.match(guideDashboard, /accordion\('Suivi CV'/);
 });
 
 test('les notes de synthèse et questions associées affichent l’historique des versions ODS', () => {
