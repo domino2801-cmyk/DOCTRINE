@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction] = await Promise.all([
+const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction, viewerScript] = await Promise.all([
     readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8'),
     readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../sw.js', import.meta.url), 'utf8'),
-    readFile(new URL('../supabase/functions/correct-fiche-ai/index.ts', import.meta.url), 'utf8')
+    readFile(new URL('../supabase/functions/correct-fiche-ai/index.ts', import.meta.url), 'utf8'),
+    readFile(new URL('../viewer/viewer.js', import.meta.url), 'utf8')
 ]);
 
 test('le patch ODS est additif, réutilise doctrine_submissions et conserve RLS', () => {
@@ -63,6 +64,17 @@ test('l’Officier Guide consulte les versions ODS et valide chaque version sép
     assert.match(guideDashboard, /doctrine_submissions\?select=id,type_document,version_number/);
 });
 
+test('les dépôts ODS s’ouvrent dans la visionneuse intégrée et le bucket privé est autorisé', () => {
+    assert.match(guideDashboard, /window\.DoctrineViewer\.openSignedDocument\(/);
+    assert.match(guideDashboard, /application\/pdf/);
+    const odsOpenHandler = guideDashboard.match(/var openDocument = [\s\S]*?documentActions\.append\(openDocument\);/)?.[0] || '';
+    assert.ok(odsOpenHandler);
+    assert.doesNotMatch(odsOpenHandler, /target = '_blank'/);
+    assert.match(viewerScript, /guide-document-proposals\|anc-submissions/);
+    assert.match(viewerScript, /urlDocument\.searchParams\.has\('token'\)/);
+    assert.match(viewerScript, /montrer\(resultat\.type, urlObjet, null\)/);
+});
+
 test('la fiche Officier Guide affiche le diagnostic qualitatif ODS sans grille BM4', () => {
     assert.match(guideDashboard, /if \(isOdsCandidate\) \{[\s\S]*renderOdsEvaluationOverview\(String\(identity\.id \|\| ''\), odsWorkHistorySection, odsWorkHistoryContent\)[\s\S]*\} else \{[\s\S]*renderAiCorrection\(candidate\)/);
     assert.match(guideDashboard, /PARCOURS DE PRÉPARATION · ODS/);
@@ -77,10 +89,10 @@ test('la fiche Officier Guide affiche le diagnostic qualitatif ODS sans grille B
     assert.match(guideDashboard, /fiche de proposition 70 %, fiche support oral 30 %/);
 });
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
-    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-3/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-3/);
-    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-3/);
-    assert.match(serviceWorker, /bm4-shell-v195/);
+    assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-4/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-4/);
+    assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-4/);
+    assert.match(serviceWorker, /bm4-shell-v196/);
 });
 
 test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règle ODS ne remplace le barème BM4', () => {

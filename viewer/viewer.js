@@ -480,9 +480,9 @@
         } catch (e) {
             return Promise.reject(new Error('URL documentaire invalide.'));
         }
+        var allowedSignedPath = /^\/storage\/v1\/object\/sign\/(?:guide-document-proposals|anc-submissions)\//.test(urlDocument.pathname);
         if (urlDocument.protocol !== 'https:' || urlDocument.origin !== urlSupabase.origin ||
-            !urlDocument.pathname.startsWith('/storage/v1/object/sign/guide-document-proposals/') ||
-            !urlDocument.searchParams.has('token')) {
+            !allowedSignedPath || !urlDocument.searchParams.has('token')) {
             return Promise.reject(new Error('URL documentaire signée non autorisée.'));
         }
 
@@ -511,7 +511,7 @@
             urlObjet = URL.createObjectURL(new Blob([resultat.blob], { type: resultat.type }));
             courant = {
                 nom: nomFichier,
-                url: urlSupabase.origin + '/storage/v1/object/sign/guide-document-proposals/',
+                url: urlSupabase.origin + urlDocument.pathname.slice(0, urlDocument.pathname.lastIndexOf('/') + 1),
                 module: module || ''
             };
             titre.textContent = nomFichier;
