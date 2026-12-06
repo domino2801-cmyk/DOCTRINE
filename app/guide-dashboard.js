@@ -980,6 +980,93 @@
                 }
                 panel.append(reasoning);
             }
+        } else if (data.type_document === 'cv') {
+            if (Array.isArray(data.six_pillars) && data.six_pillars.length) {
+                var pillars = node('section', 'og-ods-report-pillar-area');
+                addText(pillars, 'h4', '', 'Analyse des six piliers du parcours');
+                var pillarGrid = node('div', 'og-ods-report-pillar-grid');
+                data.six_pillars.forEach(function (pillar, index) {
+                    var card = node('article', 'og-ods-report-pillar-card');
+                    var level = String(pillar.proof_level || 'non précisé').replace(/_/g, ' ');
+                    addText(card, 'span', 'og-ods-report-pillar-index', 'PILIER ' + (index + 1));
+                    addText(card, 'h5', '', pillar.pillar || 'Pilier');
+                    addText(card, 'span', 'og-ods-report-status ' +
+                        (level === 'fort' ? 'is-ok' : level === 'partiel' ? 'is-watch' : ''), 'Niveau de preuve : ' + level);
+                    addText(card, 'p', 'og-ods-report-evidence', pillar.evidence ? 'Éléments relevés : ' + pillar.evidence : '');
+                    addText(card, 'p', 'og-ods-report-recommendation', pillar.recommendation ? 'Recommandation : ' + pillar.recommendation : '');
+                    pillarGrid.append(card);
+                });
+                pillars.append(pillarGrid);
+                panel.append(pillars);
+            }
+            if (data.career_coherence) {
+                var career = node('section', 'og-ods-report-reasoning');
+                addText(career, 'h4', '', 'Cohérence et progression du parcours');
+                addText(career, 'p', '', data.career_coherence);
+                panel.append(career);
+            }
+            if (Array.isArray(data.anonymity_alerts) && data.anonymity_alerts.length) {
+                addList(panel, 'Anonymat — éléments à vérifier', data.anonymity_alerts.map(function (alert) {
+                    return {
+                        dimension: alert.nature || 'Alerte anonymat',
+                        status: alert.severity || 'a_verifier',
+                        observation: alert.emplacement ? 'Emplacement : ' + alert.emplacement : ''
+                    };
+                }), 'is-vigilance');
+            }
+            if (Array.isArray(data.questions_to_candidate) && data.questions_to_candidate.length) {
+                addList(panel, 'Questions à poser au candidat', data.questions_to_candidate);
+            }
+            if (data.proposed_cv_text) {
+                var cvDetails = node('details', 'og-ods-report-details og-ods-report-proposed-cv');
+                cvDetails.append(node('summary', '', 'Proposition de CV restructuré'));
+                var cvBody = node('div', 'og-ods-report-details-body');
+                addText(cvBody, 'p', 'og-ods-report-cv-text', data.proposed_cv_text);
+                var copyCv = node('button', 'og-ods-report-copy-cv', 'Copier la proposition de CV');
+                copyCv.type = 'button';
+                copyCv.addEventListener('click', function () {
+                    var text = data.proposed_cv_text;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(function () {
+                            copyCv.textContent = 'CV copié';
+                        }).catch(function () { copyCv.textContent = 'Copie indisponible'; });
+                    } else {
+                        var field = document.createElement('textarea');
+                        field.value = text;
+                        field.setAttribute('readonly', 'readonly');
+                        field.style.position = 'absolute';
+                        field.style.left = '-9999px';
+                        document.body.append(field);
+                        field.select();
+                        try { document.execCommand('copy'); copyCv.textContent = 'CV copié'; }
+                        catch (_) { copyCv.textContent = 'Copie indisponible'; }
+                        field.remove();
+                    }
+                });
+                cvBody.append(copyCv);
+                cvDetails.append(cvBody);
+                panel.append(cvDetails);
+            }
+        } else if (data.type_document === 'synthese') {
+            if (data.source_dossier_available === false || data.exact_prompt_provided === false) {
+                var synthWarning = node('section', 'og-ods-report-source-warning');
+                addText(synthWarning, 'strong', '', 'Vérification du sujet et des sources à compléter');
+                if (data.source_dossier_available === false) addText(synthWarning, 'p', '', 'Le dossier documentaire propre au sujet est absent : les faits et références ne peuvent pas être contrôlés.');
+                if (data.exact_prompt_provided === false) addText(synthWarning, 'p', '', 'La consigne exacte du sujet n’a pas été fournie.');
+                panel.append(synthWarning);
+            }
+            if (data.document_hierarchy) {
+                var hierarchy = node('section', 'og-ods-report-reasoning');
+                addText(hierarchy, 'h4', '', 'Hiérarchie et exploitation des pièces');
+                addText(hierarchy, 'p', '', data.document_hierarchy);
+                panel.append(hierarchy);
+            }
+            if (data.plan_analysis) {
+                var plan = node('section', 'og-ods-report-reasoning');
+                addText(plan, 'h4', '', 'Analyse du plan');
+                addText(plan, 'p', '', data.plan_analysis);
+                panel.append(plan);
+            }
         }
         var columns = node('div', 'og-ods-report-columns');
         addList(columns, 'Points forts', data.strengths, 'is-strengths');
