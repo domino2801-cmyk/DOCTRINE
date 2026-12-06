@@ -889,7 +889,7 @@
     async function renderOdsWorkHistory(target, candidateId) {
         target.append(node('p', 'og-dashboard-muted', 'Chargement des versions déposées…'));
         try {
-            var rows = await api('doctrine_submissions?select=id,type_document,version_number,original_filename,file_path,created_at,evaluation_status,ai_diagnostic,og_review,og_validated_at,og_validated_by' +
+            var rows = await api('doctrine_submissions?select=id,type_document,version_number,original_filename,file_path,dossier_ref,created_at,evaluation_status,ai_diagnostic,og_review,og_validated_at,og_validated_by' +
                 '&user_id=eq.' + encodeURIComponent(candidateId) +
                 '&concours=eq.ODS&type_document=in.(cv,synthese,question_associee)&order=created_at.desc&limit=200');
             target.replaceChildren();
@@ -910,7 +910,7 @@
                     valide_og: 'Validée par l’Officier Guide'
                 };
                 heading.append(
-                    node('strong', '', (labels[record.type_document] || record.type_document) + ' — V' + record.version_number),
+                    node('strong', '', (labels[record.type_document] || record.type_document) + ' — V' + record.version_number + (record.dossier_ref ? ' · ' + record.dossier_ref : '')),
                     node('span', 'og-dashboard-muted', date + ' · ' + (statusLabels[record.evaluation_status] || 'Déposée'))
                 );
                 item.append(heading);
