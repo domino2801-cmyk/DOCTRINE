@@ -117,11 +117,7 @@ test('le patch SQL ODS est complet, unique et conserve les deux protections RLS'
   assert.equal(migration.split('begin;').length - 1, 1);
   assert.equal(migration.split('commit;').length - 1, 1);
   assert.equal(migration.split('create or replace function public.doctrine_ods_submission_versioning').length - 1, 1);
-  assert.ok(migration.includes("file_path ~ ('^' || user_id::text || '/[0-9a-f-]{36}[.](pdf|docx?)
-  assert.ok(migration.includes("relname = 'doctrine_submissions'"));
-  assert.ok(migration.includes("relname = 'objects'"));
-});
-)"));
+  assert.ok(migration.includes("file_path ~ ('^' || user_id::text || '/[0-9a-f-]{36}[.](pdf|docx?)$')"));
   assert.match(migration, /Les anciens dépôts \.doc restent consultables/);
   assert.match(migration, /Un nouveau travail ODS doit être déposé en PDF ou DOCX/);
   assert.ok(migration.includes("relname = 'doctrine_submissions'"));
