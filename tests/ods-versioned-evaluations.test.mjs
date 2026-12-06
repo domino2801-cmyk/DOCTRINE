@@ -38,7 +38,7 @@ test('le référentiel ODS ne reçoit aucune note IA et distingue les états qua
 });
 
 test('le dépôt du CV ODS utilise le dépôt versionné commun sans changer le CV BM4', () => {
-    assert.match(html, /<option value="cv">CV<\\/option>/);
+    assert.ok(html.includes('<option value="cv">CV</option>'));
     assert.match(multiContest, /type_document: type/);
     assert.match(multiContest, /concours: 'ODS'/);
     assert.match(multiContest, /version_number/);
