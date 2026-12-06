@@ -480,7 +480,9 @@
         } catch (e) {
             return Promise.reject(new Error('URL documentaire invalide.'));
         }
-        var allowedSignedPath = /^\/storage\/v1\/object\/sign\/(?:guide-document-proposals|anc-submissions)\//.test(urlDocument.pathname);
+        // Supabase peut fournir le chemin complet ou le chemin relatif au service Storage.
+        // L'origine du projet, le bucket autorisé et le jeton restent obligatoires.
+        var allowedSignedPath = /^\/(?:storage\/v1\/)?object\/sign\/(?:guide-document-proposals|anc-submissions)\//.test(urlDocument.pathname);
         if (urlDocument.protocol !== 'https:' || urlDocument.origin !== urlSupabase.origin ||
             !allowedSignedPath || !urlDocument.searchParams.has('token')) {
             return Promise.reject(new Error('URL documentaire signée non autorisée.'));
