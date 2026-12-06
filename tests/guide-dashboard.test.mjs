@@ -471,7 +471,10 @@ test('la page principale charge le tableau de bord et synchronise sa version ave
     assert.ok(dashboardAssetMatch, 'le script du tableau de bord Officier Guide doit être chargé');
     assert.ok(serviceWorker.includes("new URL('./" + dashboardAssetMatch[1] + "', self.location.href)"),
         'le service worker doit précharger exactement la même version du tableau de bord');
-    assert.ok(html.includes('app/guide-dashboard.css?v=20261206-BM4-CV-AI-1'));
+    const dashboardCssAssetMatch = html.match(/<link rel="stylesheet" href="(app\\/guide-dashboard\\.css\\?v=[^"]+)">/);
+    assert.ok(dashboardCssAssetMatch, 'la feuille de style Officier Guide doit être chargée');
+    assert.ok(serviceWorker.includes("new URL('./" + dashboardCssAssetMatch[1] + "', self.location.href)"),
+        'le service worker doit précharger la même version CSS que index.html');
     assert.ok(html.includes('pdf-lib@1.17.1/dist/pdf-lib.min.js'));
     assert.ok(html.indexOf('pdf-lib@1.17.1/dist/pdf-lib.min.js') < html.indexOf('app/guide-dashboard.js'));
     assert.ok(script.includes("await import('./bm4-official-pdf.mjs')"));
