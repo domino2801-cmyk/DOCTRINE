@@ -49,6 +49,8 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(migration, /add column if not exists source_prompt text/i);
   assert.match(migration, /new\.source_file_path is distinct from old\.source_file_path/i);
   assert.match(migration, /new\.source_prompt is distinct from old\.source_prompt/i);
+  assert.match(migration, /doctrine_submissions_ods_source_path_check/i);
+  assert.match(migration, /doctrine_submissions_ods_source_prompt_length_check/i);
   assert.match(html, /name="source_file"/);
   assert.match(html, /name="source_prompt"/);
   assert.match(multiContest, /source_file_path: needsSource \? sourceFilePath : null/);
@@ -56,6 +58,9 @@ test('le dossier source et la consigne exacte sont rattachés de façon immuable
   assert.match(multiContest, /source_prompt: needsSource \? \(sourcePrompt \|\| null\) : null/);
   assert.match(engine, /submission\.source_file_path/);
   assert.match(engine, /submission\.source_prompt/);
+  assert.match(engine, /unzipSync/);
+  assert.match(engine, /candidateMime = "text\\/plain"/);
+  assert.match(engine, /visual_layout_assessable: !docxTextExtracted/);
   assert.match(engine, /ideas_directrices\.length !== 2/);
   assert.match(engine, /idees_secondaires\.length !== 4/);
 });
