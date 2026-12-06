@@ -1287,17 +1287,6 @@
                             body: { document_type: 'candidate_cv', candidate_id: candidateId, contest_type: cvContestType }
                         });
                         var savedRecord = await saveCandidateCvAiReview(candidateId, cv.uploaded_at, review);
-                        if (cvContestType === 'ODS') {
-                            var odsCvVersions = await api('doctrine_submissions?select=id&user_id=eq.' +
-                                encodeURIComponent(candidateId) + '&concours=eq.ODS&type_document=eq.cv&order=created_at.desc&limit=1');
-                            if (Array.isArray(odsCvVersions) && odsCvVersions.length) {
-                                await api('doctrine_submissions?id=eq.' + encodeURIComponent(odsCvVersions[0].id), {
-                                    method: 'PATCH',
-                                    body: { ai_diagnostic: review, evaluation_status: 'diagnostic_ia_termine' },
-                                    prefer: 'return=minimal'
-                                });
-                            }
-                        }
                         review = Object.assign({}, review, { generatedAt: savedRecord.generated_at });
                         renderCandidateCvAiResult(aiResult, review, candidate);
                         aiStatus.textContent = review.readable
