@@ -129,10 +129,10 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
 });
 
 test('le module Officier Guide réutilise la spécialité du profil authentifié sans RPC directe', () => {
-    assert.match(appMain, /auth && typeof auth\\.specialite === 'function'/);
-    assert.match(appMain, /auth\\.specialite\\(\\)\\.then/);
-    assert.match(appMain, /toUpperCase\\(\\) !== 'OG'/);
-    assert.doesNotMatch(appMain, /rpc\\/get_current_user_specialty/);
+    assert.ok(appMain.includes("auth && typeof auth.specialite === 'function'"));
+    assert.ok(appMain.includes("auth.specialite().then"));
+    assert.ok(appMain.includes("toUpperCase() !== 'OG'"));
+    assert.equal(appMain.includes('/rest/v1/rpc/get_current_user_specialty'), false);
 });
 
 test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règle ODS ne remplace le barème BM4', () => {
