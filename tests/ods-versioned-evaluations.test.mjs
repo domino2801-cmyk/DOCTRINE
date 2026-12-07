@@ -132,9 +132,9 @@ test('la RPC de spécialité Officier Guide transmet la clé API Supabase et le 
     const start = appMain.indexOf("'/rest/v1/rpc/get_current_user_specialty'");
     assert.notEqual(start, -1, 'la RPC de spécialité doit être présente');
     const request = appMain.slice(Math.max(0, start - 300), start + 500);
-    assert.match(request, /apikey:\\s*auth\\.key/);
-    assert.match(request, /Authorization:\\s*'Bearer '\\s*\\+\\s*token/);
-    assert.match(request, /body:\\s*'\\{\\}'/);
+    assert.match(request, /apikey:\s*auth\.key/);
+    assert.match(request, /Authorization:\s*'Bearer '\s*\+\s*token/);
+    assert.match(request, /body:\s*'\{\}'/);
 });
 
 test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règle ODS ne remplace le barème BM4', () => {
