@@ -800,3 +800,17 @@ test("une évaluation IA enregistrée grise le bouton et la grille complète att
     assert.match(page, /id="guideDownloadAiCombinedGrid"[^>]*hidden/);
     assert.match(page, /guideExportFinalCandidate/);
 });
+
+test("les 16 dossiers d’exercice ont des labels explicitement associés", () => {
+    const blocks = [...index.matchAll(/<li class="dossier-item">[\\s\\S]*?<\\/li>/g)]
+        .map(match => match[0])
+        .filter(block => /data-dossier=/.test(block));
+    assert.equal(blocks.length, 16);
+    for (const block of blocks) {
+        const input = block.match(/<input id="([^"]+)" type="checkbox" data-dossier="(\\d+)"/);
+        const label = block.match(/<label for="([^"]+)">/);
+        assert.ok(input, "case à cocher présente");
+        assert.ok(label, "label avec for présent");
+        assert.equal(label[1], input[1], "le label cible la bonne case");
+    }
+});
