@@ -809,3 +809,10 @@ test("les 16 dossiers d’exercice ont des labels explicitement associés", () =
         assert.ok(index.includes(association), `association explicite manquante pour le dossier ${number}`);
     }
 });
+
+
+test('les sélecteurs d’état des dossiers ont un label explicitement associé', () => {
+    assert.ok(appScript.includes("statusSelect.id = 'study-status-' + group.kind + '-' + id"));
+    assert.ok(appScript.includes('if (control.id) label.htmlFor = control.id'));
+    assert.ok(appScript.includes("control.setAttribute('aria-label', labelText + ' — ' + resourceName)"));
+});
