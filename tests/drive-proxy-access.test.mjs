@@ -19,3 +19,18 @@ test('le proxy refuse les ressources Drive non enregistrées', () => {
   assert.ok(proxy.includes('if (!supportHistorique && accesBibliotheque !== true && requis === null)'));
   assert.ok(proxy.includes("return erreur(403, 'Ressource Drive non autorisée')"));
 });
+
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+test('les 16 intitulés de corrigés sont associés à leur case à cocher', () => {
+  const blocks = [...html.matchAll(/<li class="dossier-item">[\\s\\S]*?<\\/li>/g)]
+    .map(match => match[0])
+    .filter(block => /data-corrige=/.test(block));
+  assert.equal(blocks.length, 16, '16 corrigés doivent être présents');
+  for (const block of blocks) {
+    const input = block.match(/<input id="([^"]+)" type="checkbox" data-corrige="(\\d+)"/);
+    const label = block.match(/<label for="([^"]+)">/);
+    assert.ok(input, 'case à cocher identifiée pour chaque corrigé');
+    assert.ok(label, 'label explicite pour chaque corrigé');
+    assert.equal(label[1], input[1], 'le label doit cibler l’identifiant exact de la case');
+  }
+});
