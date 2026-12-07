@@ -124,17 +124,15 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-14/);
     assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-12/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-IA-12/);
-    assert.match(serviceWorker, /bm4-shell-v214/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261206-ODS-EXERCISE-FOLDERS-1/);
+    assert.match(serviceWorker, /bm4-shell-v215/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261206-ODS-EXERCISE-FOLDERS-2/);
 });
 
-test('la RPC de spécialité Officier Guide transmet la clé API Supabase et le JWT', () => {
-    const start = appMain.indexOf("'/rest/v1/rpc/get_current_user_specialty'");
-    assert.notEqual(start, -1, 'la RPC de spécialité doit être présente');
-    const request = appMain.slice(Math.max(0, start - 300), start + 500);
-    assert.match(request, /apikey:\s*auth\.key/);
-    assert.match(request, /Authorization:\s*'Bearer '\s*\+\s*token/);
-    assert.match(request, /body:\s*'\{\}'/);
+test('le module Officier Guide réutilise la spécialité du profil authentifié sans RPC directe', () => {
+    assert.match(appMain, /auth && typeof auth\\.specialite === 'function'/);
+    assert.match(appMain, /auth\\.specialite\\(\\)\\.then/);
+    assert.match(appMain, /toUpperCase\\(\\) !== 'OG'/);
+    assert.doesNotMatch(appMain, /rpc\\/get_current_user_specialty/);
 });
 
 test('le contrôle ODS CV conserve son référentiel jury dédié ; aucune règle ODS ne remplace le barème BM4', () => {
