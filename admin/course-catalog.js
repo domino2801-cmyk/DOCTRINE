@@ -86,6 +86,8 @@
         var toolbar = el('div', 'adm-course-toolbar');
         search = document.createElement('input');
         search.type = 'search';
+        search.id = 'adm-course-search';
+        search.name = 'course_search';
         search.placeholder = 'Rechercher un cours ou une catégorie…';
         search.setAttribute('aria-label', 'Rechercher un cours');
         search.addEventListener('input', render);
