@@ -802,15 +802,10 @@ test("une évaluation IA enregistrée grise le bouton et la grille complète att
 });
 
 test("les 16 dossiers d’exercice ont des labels explicitement associés", () => {
-    const blocks = [...index.matchAll(/<li class="dossier-item">[\\s\\S]*?<\\/li>/g)]
-        .map(match => match[0])
-        .filter(block => /data-dossier=/.test(block));
-    assert.equal(blocks.length, 16);
-    for (const block of blocks) {
-        const input = block.match(/<input id="([^"]+)" type="checkbox" data-dossier="(\\d+)"/);
-        const label = block.match(/<label for="([^"]+)">/);
-        assert.ok(input, "case à cocher présente");
-        assert.ok(label, "label avec for présent");
-        assert.equal(label[1], input[1], "le label cible la bonne case");
+    const dossierCount = index.split('data-dossier="').length - 1;
+    assert.equal(dossierCount, 16);
+    for (let number = 1; number <= 16; number += 1) {
+        const association = `<label for="dossier-checkbox-${number}"><input id="dossier-checkbox-${number}" type="checkbox" data-dossier="${number}">`;
+        assert.ok(index.includes(association), `association explicite manquante pour le dossier ${number}`);
     }
 });
