@@ -1763,9 +1763,11 @@ function contestStorageKey(key) {
                 return fetch(auth.url + '/rest/v1/rpc/get_current_user_specialty', {
                     method: 'POST',
                     headers: {
+                        apikey: auth.key,
                         'Authorization': 'Bearer ' + token,
                         'Content-Type': 'application/json'
-                    }
+                    },
+                    body: '{}'
                 }).then(function(res) {
                     if (!res.ok) throw new Error('Failed to fetch specialty');
                     return res.json();
