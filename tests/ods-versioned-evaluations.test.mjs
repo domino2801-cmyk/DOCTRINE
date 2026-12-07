@@ -48,6 +48,11 @@ test('le dépôt du CV ODS utilise le dépôt versionné commun sans changer le 
     assert.match(multiContest, /version_number/);
 });
 
+test('le module 5 ODS ne présente pas l’historique des travaux au candidat', () => {
+    assert.match(multiContest, /var module5OdsForm = form\.closest\('\[data-ods-module="5"\]'\)/);
+    assert.match(multiContest, /if \(module5OdsForm\) \{[\s\S]*obsoleteHistory\.remove\(\)[\s\S]*return;/);
+});
+
 test('les notes de synthèse et questions associées affichent l’historique des versions ODS', () => {
     assert.match(multiContest, /function refreshOdsSubmissionHistory\(form\)/);
     assert.match(multiContest, /type_document=in\.\(cv,synthese,question_associee\)/);
