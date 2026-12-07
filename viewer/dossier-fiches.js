@@ -529,12 +529,16 @@ Le candidat doit structurer sa réponse selon quatre axes complémentaires :
         panel.appendChild(heading);
         var selectLabel = creer('label', 'Fiche à modifier');
         var select = creer('select');
+        select.id = 'fiche-dossier-admin-select';
+        select.name = 'fiche_dossier_id';
         select.className = 'fiche-dossier-admin-select';
         selectLabel.appendChild(select);
         panel.appendChild(selectLabel);
 
         var titleLabel = creer('label', 'Titre de la fiche');
         var titleInput = creer('input');
+        titleInput.id = 'fiche-dossier-title';
+        titleInput.name = 'fiche_title';
         titleInput.type = 'text';
         titleInput.maxLength = 160;
         titleLabel.appendChild(titleInput);
@@ -542,6 +546,8 @@ Le candidat doit structurer sa réponse selon quatre axes complémentaires :
 
         var textLabel = creer('label', 'Contenu de la fiche');
         var textInput = creer('textarea');
+        textInput.id = 'fiche-dossier-content';
+        textInput.name = 'fiche_content';
         textInput.rows = 12;
         textLabel.appendChild(textInput);
         panel.appendChild(textLabel);
