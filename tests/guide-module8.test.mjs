@@ -812,7 +812,7 @@ test("les 16 dossiers d’exercice ont des labels explicitement associés", () =
 
 
 test('les sélecteurs d’état des dossiers ont un label explicitement associé', () => {
-    assert.ok(appMain.includes("statusSelect.id = 'study-status-' + group.kind + '-' + id"));
-    assert.ok(appMain.includes('if (control.id) label.htmlFor = control.id'));
-    assert.ok(appMain.includes("control.setAttribute('aria-label', labelText + ' — ' + resourceName)"));
+    assert.ok(appScript.includes("statusSelect.id = 'study-status-' + group.kind + '-' + id"));
+    assert.ok(appScript.includes('if (control.id) label.htmlFor = control.id'));
+    assert.ok(appScript.includes("control.setAttribute('aria-label', labelText + ' — ' + resourceName)"));
 });
