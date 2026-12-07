@@ -529,6 +529,8 @@ Le candidat doit structurer sa réponse selon quatre axes complémentaires :
         panel.appendChild(heading);
         var selectLabel = creer('label', 'Fiche à modifier');
         var select = creer('select');
+        select.id = 'fiche-dossier-admin-select';
+        select.name = 'fiche_dossier_id';
         select.className = 'fiche-dossier-admin-select';
         selectLabel.appendChild(select);
         panel.appendChild(selectLabel);
