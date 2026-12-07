@@ -228,7 +228,7 @@ test("la correction Gemini est disponible pour les deux types de fiches avec val
     const mappingBlock = aiFunction.match(/const SUBJECT_DRIVE_FOLDER_IDS: Record<number, string> = \{([\s\S]*?)\n\};/);
     assert.ok(mappingBlock, "table des dossiers Drive déclarée explicitement");
     const functionMappings = Object.fromEntries([...mappingBlock[1].matchAll(/^\s*(\d+):\s*"([^"]+)",?$/gm)].map(match => [match[1], match[2]]));
-    const applicationMappings = Object.fromEntries([...index.matchAll(/<input type="checkbox" data-dossier="(\d+)"[^>]*>\s*<span>Dossier \d+\s*:\s*([^<]+)<\/span>[\s\S]*?href="https:\/\/drive\.google\.com\/drive\/folders\/([^?"]+)/g)].map(match => [match[1], match[3]]));
+    const applicationMappings = Object.fromEntries([...index.matchAll(/<input(?: id="[^"]+")? type="checkbox" data-dossier="(\d+)"[^>]*>\s*<span>Dossier \d+\s*:\s*([^<]+)<\/span>[\s\S]*?href="https:\/\/drive\.google\.com\/drive\/folders\/([^?"]+)/g)].map(match => [match[1], match[3]]));
     assert.equal(Object.keys(applicationMappings).length, 16, "l’application doit exposer les 16 dossiers");
     assert.deepEqual(Object.keys(functionMappings).sort((a, b) => Number(a) - Number(b)), Array.from({ length: 16 }, (_, index) => String(index + 1)), "la fonction doit associer exactement les dossiers 1 à 16");
     assert.deepEqual(functionMappings, applicationMappings, "les numéros et identifiants Drive de correct-fiche-ai doivent correspondre exactement à ceux de l’application");
