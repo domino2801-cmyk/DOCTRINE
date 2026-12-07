@@ -244,7 +244,14 @@
     }
 
     function refreshOdsSubmissionHistory(form) {
-        if (!form || !window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') return;
+        if (!form) return;
+        var module5OdsForm = form.closest('[data-ods-module="5"]');
+        if (module5OdsForm) {
+            var obsoleteHistory = form.querySelector('.ods-version-history');
+            if (obsoleteHistory) obsoleteHistory.remove();
+            return;
+        }
+        if (!window.ANC_PROFILE || window.ANC_PROFILE.concours !== 'ODS') return;
         var panel = form.querySelector('.ods-version-history');
         if (!panel) {
             panel = document.createElement('details');
