@@ -1753,31 +1753,14 @@ function contestStorageKey(key) {
         const ogButton = document.getElementById('btn-mod-og');
         if (!ogButton) return;
 
-        if (window.DoctrineAuth) {
-            window.DoctrineAuth.jeton().then(function(token) {
-                if (!token) {
-                    ogButton.hidden = true;
-                    return;
-                }
-                const auth = window.DoctrineAuth;
-                return fetch(auth.url + '/rest/v1/rpc/get_current_user_specialty', {
-                    method: 'POST',
-                    headers: {
-                        apikey: auth.key,
-                        'Authorization': 'Bearer ' + token,
-                        'Content-Type': 'application/json'
-                    },
-                    body: '{}'
-                }).then(function(res) {
-                    if (!res.ok) throw new Error('Failed to fetch specialty');
-                    return res.json();
-                }).then(function(data) {
-                    const specialty = data?.specialty || data;
-                    ogButton.hidden = specialty !== 'OG';
-                }).catch(function() {
-                    ogButton.hidden = true;
-                });
-            }).catch(function() {
+        const auth = window.DoctrineAuth;
+        if (auth && typeof auth.specialite === 'function') {
+            // Réutilise la lecture du profil déjà gérée par DoctrineAuth.
+            // Cela évite l'appel RPC PostgREST qui renvoyait HTTP 401 à l'initialisation.
+            auth.specialite().then(function(specialty) {
+                ogButton.hidden = String(specialty || '').trim().toUpperCase() !== 'OG';
+            }).catch(function(error) {
+                console.error('Lecture de la spécialité Officier Guide impossible.', error);
                 ogButton.hidden = true;
             });
         } else {
