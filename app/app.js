@@ -1600,6 +1600,7 @@ function contestStorageKey(key) {
             const label = document.createElement('label');
             const caption = document.createElement('span');
             label.className = 'dossier-tracking-field';
+            if (control.id) label.htmlFor = control.id;
             caption.textContent = labelText;
             control.setAttribute('aria-label', labelText + ' — ' + resourceName);
             label.append(caption, control);
@@ -1633,6 +1634,7 @@ function contestStorageKey(key) {
                 controls.className = 'dossier-tracking-controls adm-ui';
 
                 const statusSelect = document.createElement('select');
+                statusSelect.id = 'study-status-' + group.kind + '-' + id;
                 statusSelect.dataset.studyStatus = '';
                 group.statuses.forEach(function(option) {
                     const element = document.createElement('option');
