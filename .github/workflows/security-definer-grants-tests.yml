@@ -8,7 +8,7 @@ on:
       - "supabase/migrations/20261208110000_og_specialty_rpc_hardening.sql"
       - "tests/security-definer-grants.test.mjs"
       - "tests/og-specialty-rpc-hardening.test.mjs"
-      - "supabase/migrations/20261208113000_og_profile_rpc_contest_scope.sql"
+      - "supabase/migrations/20261208094700_og_profile_rpc_contest_scope.sql"
       - "tests/og-profile-rpc-contest-scope.test.mjs"
       - "app/guide-module8.html"
       - "app/guide-module8.js"
