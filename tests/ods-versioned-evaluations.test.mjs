@@ -169,3 +169,16 @@ test('les cartes des travaux ODS reprennent le thème ANC et distinguent visuell
     assert.match(guideDashboardCss, /#d8b85b/);
     assert.match(guideDashboardCss, /#c76b65/);
 });
+
+
+test('les dossiers documentaires communs ODS 1 à 16 sont dans un accordéon replié par défaut', async () => {
+    const folders = await readFile(new URL('../app/ods-exercise-folders.js', import.meta.url), 'utf8');
+    assert.match(folders, /createElement\('details'\)/);
+    assert.match(folders, /accordion\.className = 'ods-exercise-folders-accordion'/);
+    assert.match(folders, /accordion\.open = false/);
+    assert.match(folders, /createElement\('summary'\)/);
+    assert.match(folders, /Dossiers documentaires — référentiel commun 1 à 16/);
+    assert.match(folders, /accordion\.appendChild\(list\)/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-3/);
+    assert.match(serviceWorker, /bm4-shell-v217/);
+});
