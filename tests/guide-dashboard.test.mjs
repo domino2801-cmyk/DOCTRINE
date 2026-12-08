@@ -440,17 +440,18 @@ test('les exercices Officier Guide sont regroupés en quatre accordéons par dif
 });
 
 
-test('le niveau est à gauche et le nombre cliquable à droite ouvre ou ferme son accordéon', () => {
-    assert.match(script, /og-dashboard-library-level-title/);
-    assert.match(script, /og-dashboard-library-level-count/);
-    assert.match(script, /levelRows\.length \+ \(levelRows\.length > 1 \? ' exercices' : ' exercice'\)/);
-    assert.match(script, /levelCount\.addEventListener\('click'/);
-    assert.match(script, /group\.open = !group\.open/);
-    assert.match(script, /summary\.addEventListener\('click'/);
+test('les niveaux de la bibliothèque OG utilisent le summary natif sans contrôle interactif imbriqué', () => {
+    const start = script.indexOf("var group = node('details', 'og-dashboard-library-level-group')");
+    const end = script.indexOf("if (!levelRows.length)", start);
+    const levelGroup = script.slice(start, end);
+    assert.match(levelGroup, /var summary = node\('summary', 'og-dashboard-library-level-heading'\)/);
+    assert.match(levelGroup, /var levelCount = node\('span', 'og-dashboard-library-level-count'/);
+    assert.match(levelGroup, /summary\.append\(levelTitle, levelCount\)/);
+    assert.doesNotMatch(levelGroup, /node\('button'[^\n]*og-dashboard-library-level-count/);
+    assert.doesNotMatch(levelGroup, /summary\.addEventListener\('click'/);
+    assert.match(levelGroup, /group\.append\(summary\)/);
     assert.match(css, /\.og-dashboard-library-level-group\[open\]/);
     assert.match(css, /\.og-dashboard-library-level-count \{[^}]*margin-left:auto/s);
-    assert.match(css, /@media\(max-width:600px\)/);
-    assert.doesNotMatch(css, /\.og-dashboard-library-level-heading::after/);
 });
 
 
@@ -1205,4 +1206,16 @@ test('le suivi ODS possède sa progression et ses six piliers sans modifier le s
     assert.match(css, /\.og-ods-tracking/);
     assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-12/);
     assert.match(serviceWorker, /bm4-shell-v215/);
+});
+
+test('les niveaux de la bibliothèque OG utilisent un summary natif sans contrôle interactif imbriqué', () => {
+    const start = script.indexOf("var group = node('details', 'og-dashboard-library-level-group')");
+    const end = script.indexOf("if (!levelRows.length)", start);
+    const levelGroup = script.slice(start, end);
+    assert.match(levelGroup, /var summary = node\('summary', 'og-dashboard-library-level-heading'\)/);
+    assert.match(levelGroup, /var levelCount = node\('span', 'og-dashboard-library-level-count'/);
+    assert.match(levelGroup, /summary\.append\(levelTitle, levelCount\)/);
+    assert.doesNotMatch(levelGroup, /node\('button'[^\n]*og-dashboard-library-level-count/);
+    assert.doesNotMatch(levelGroup, /summary\.addEventListener\('click'/);
+    assert.match(levelGroup, /group\.append\(summary\)/);
 });
