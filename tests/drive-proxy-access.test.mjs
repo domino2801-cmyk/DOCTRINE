@@ -22,12 +22,12 @@ test('le proxy refuse les ressources Drive non enregistrées', () => {
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 test('les 16 intitulés de corrigés sont associés à leur case à cocher', () => {
-  const blocks = [...html.matchAll(/<li class="dossier-item">[\\s\\S]*?<\\/li>/g)]
+  const blocks = [...html.matchAll(/<li class="dossier-item">[\s\S]*?<\/li>/g)]
     .map(match => match[0])
     .filter(block => /data-corrige=/.test(block));
   assert.equal(blocks.length, 16, '16 corrigés doivent être présents');
   for (const block of blocks) {
-    const input = block.match(/<input id="([^"]+)" type="checkbox" data-corrige="(\\d+)"/);
+    const input = block.match(/<input id="([^"]+)" type="checkbox" data-corrige="(\d+)"/);
     const label = block.match(/<label for="([^"]+)">/);
     assert.ok(input, 'case à cocher identifiée pour chaque corrigé');
     assert.ok(label, 'label explicite pour chaque corrigé');
