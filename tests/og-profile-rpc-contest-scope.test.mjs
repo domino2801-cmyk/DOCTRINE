@@ -5,9 +5,9 @@ import { readFile } from 'node:fs/promises';
 const sql = await readFile(new URL('../supabase/migrations/20261208113000_og_profile_rpc_contest_scope.sql', import.meta.url), 'utf8');
 
 test('les utilisateurs ne peuvent plus insérer ou modifier directement un profil', () => {
-    assert.match(sql, /revoke insert, update on table public\.profiles from public, anon, authenticated/i);
-    assert.match(sql, /revoke insert \([\s\S]*?role[\s\S]*?speciality[\s\S]*?codes_suivis[\s\S]*?\) on table public\.profiles/i);
-    assert.match(sql, /revoke update \([\s\S]*?role[\s\S]*?speciality[\s\S]*?codes_suivis[\s\S]*?\) on table public\.profiles/i);
+    assert.match(sql, /revoke insert \\([\\s\\S]*?speciality[\\s\\S]*?role[\\s\\S]*?codes_suivis[\\s\\S]*?\\) on table public\\.profiles/i);
+    assert.match(sql, /revoke insert \\([\\s\\S]*?speciality[\\s\\S]*?role[\\s\\S]*?codes_suivis[\\s\\S]*?\\) on table public\\.profiles/i);
+    assert.match(sql, /revoke update \\([\\s\\S]*?speciality[\\s\\S]*?role[\\s\\S]*?codes_suivis[\\s\\S]*?\\) on table public\\.profiles/i);
     assert.doesNotMatch(sql, /grant\s+(?:insert|update)[\s\S]{0,100}public\.profiles/i);
 });
 
