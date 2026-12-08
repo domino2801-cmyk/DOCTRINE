@@ -217,9 +217,15 @@
     <dialog id="guideAssignDialog" class="guide-dialog" aria-labelledby="guideAssignTitle">
         <form id="guideAssignForm">
             <div class="guide-dialog-heading">
-                <div><p class="guide-kicker">COHORTE BM4</p><h2 id="guideAssignTitle">Rattacher un candidat</h2></div>
+                <div><p class="guide-kicker">AFFECTATION PAR CONCOURS</p><h2 id="guideAssignTitle">Rattacher un candidat</h2></div>
                 <button class="guide-icon-button" type="button" data-guide-close="guideAssignDialog" aria-label="Fermer">×</button>
             </div>
+            <label for="guideAssignContest">Concours du candidat</label>
+            <select id="guideAssignContest" required>
+                <option value="BM4">BM4</option>
+                <option value="ODS">ODS</option>
+                <option value="EMIA">EMIA</option>
+            </select>
             <label for="guideCandidateSearch">Code candidat de 8 caractères (communiqué par le candidat)</label>
             <div class="guide-search-row">
                 <input id="guideCandidateSearch" type="text" minlength="8" maxlength="8" pattern="[A-HJ-NP-Za-hj-np-z2-9]{8}" placeholder="ABCD2345" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
