@@ -225,9 +225,7 @@
     // qu'aucune session candidate n'est active.
     function verifier() {
         return attenteInitialisationSession.then(function () {
-            return initialisationSession.then(function (s) {
-                return s || verifierSessionDisponible();
-            });
+            return verifierSessionDisponible();
         });
     }
 
