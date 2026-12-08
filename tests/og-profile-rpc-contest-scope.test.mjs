@@ -2,12 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [sql, assignHtml, moduleScript, dashboardScript] = await Promise.all([\n    readFile(new URL('../supabase/migrations/20261208113000_og_profile_rpc_contest_scope.sql', import.meta.url), 'utf8'),\n    readFile(new URL('../app/guide-module8.html', import.meta.url), 'utf8'),\n    readFile(new URL('../app/guide-module8.js', import.meta.url), 'utf8'),\n    readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8')\n]);
+const [sql, assignHtml, moduleScript, dashboardScript] = await Promise.all([
+    readFile(new URL('../supabase/migrations/20261208113000_og_profile_rpc_contest_scope.sql', import.meta.url), 'utf8'),
+    readFile(new URL('../app/guide-module8.html', import.meta.url), 'utf8'),
+    readFile(new URL('../app/guide-module8.js', import.meta.url), 'utf8'),
+    readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8')
+]);
 
 test('les utilisateurs ne peuvent plus insérer ou modifier directement un profil', () => {
     assert.ok(sql.includes('revoke insert, update on table public.profiles from public, anon, authenticated'));
-    assert.ok(sql.includes('revoke insert ('));
-    assert.ok(sql.includes('revoke update ('));
     assert.match(sql, /revoke insert \([\s\S]*?speciality[\s\S]*?role[\s\S]*?codes_suivis[\s\S]*?\) on table public\.profiles/i);
     assert.match(sql, /revoke update \([\s\S]*?speciality[\s\S]*?role[\s\S]*?codes_suivis[\s\S]*?\) on table public\.profiles/i);
 });
@@ -43,9 +46,10 @@ test('la migration ne désactive pas RLS et ne supprime aucune politique existan
     assert.ok(sql.includes("notify pgrst, 'reload schema'"));
 });
 
-
 test('les interfaces OG transmettent le concours sélectionné au RPC de rattachement', () => {
-    for (const contest of ['BM4', 'ODS', 'EMIA']) assert.ok(assignHtml.includes('<option value="' + contest + '">' + contest + '</option>'));
+    for (const contest of ['BM4', 'ODS', 'EMIA']) {
+        assert.ok(assignHtml.includes('<option value="' + contest + '">' + contest + '</option>'));
+    }
     assert.ok(assignHtml.includes('id="guideAssignContest"'));
     assert.match(moduleScript, /body: \{ p_code: candidateCode, p_concours: contest \}/);
     assert.match(dashboardScript, /body: \{ p_code: code, p_concours: contestSelect\.value \}/);
