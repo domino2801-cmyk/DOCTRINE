@@ -19,8 +19,7 @@
         { value: '1', label: '★ — Initiation', name: 'Initiation' },
         { value: '2', label: '★★ — Bases', name: 'Bases' },
         { value: '3', label: '★★★ — Approfondissement', name: 'Approfondissement' },
-        { value: '4', label: '★★★★ — Défi', name: 'Défi' },
-        { value: 'ODS', label: 'PARCOURS ODS — Exercices thématiques', name: 'ODS' }
+        { value: '4', label: '★★★★ — Défi', name: 'Défi' }
     ];
     var candidates = [];
     var courses = [];
@@ -4541,7 +4540,7 @@
             exerciseLibraryForm = null;
         }
         var list = node('div', 'og-dashboard-library-levels');
-        EXERCISE_LEVELS.forEach(function (level) {
+        EXERCISE_LEVELS.concat([{ value: 'ODS', label: 'PARCOURS ODS — Exercices thématiques', name: 'ODS' }]).forEach(function (level) {
             var levelRows = exerciseLibraryItems.filter(function (exercise) {
                 var isOds = String(exercise.category || '').trim().toUpperCase() === 'ODS';
                 if (level.value === 'ODS') return isOds;
