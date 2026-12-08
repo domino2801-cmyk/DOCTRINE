@@ -1774,7 +1774,7 @@
             navigator.setAttribute('aria-label', 'Navigation ' + groupLabel);
             var previous = node('button', 'og-candidate-stepper-arrow', '‹');
             previous.type = 'button';
-            previous.setAttribute('aria-label', 'Élément précédent');
+            previous.setAttribute('aria-label', itemLabel + ' précédent');
             var current = node('div', 'og-candidate-stepper-current');
             var name = node('strong', 'og-candidate-stepper-name', 'Aucun compte');
             var status = node('span', 'og-candidate-stepper-status', 'Aucun compte à afficher');
@@ -1782,7 +1782,7 @@
             current.append(name, status, position);
             var next = node('button', 'og-candidate-stepper-arrow', '›');
             next.type = 'button';
-            next.setAttribute('aria-label', 'Élément suivant');
+            next.setAttribute('aria-label', itemLabel + ' suivant');
             navigator.append(previous, current, next);
             var index = 0;
             function display(nextIndex) {
