@@ -247,7 +247,10 @@ Deno.serve(async (req) => {
     const chemin = await chaineParentsDrive(id, fichier.parents || [], jeton);
     const supportHistorique = await supportsHistoriquesAutorises(chemin);
     const accesBibliotheque = await accesBibliothequePubliee(chemin, candidat.admin, candidat.officierGuide);
-    if (accesBibliotheque === false) {
+    // Les dossiers historiques explicitement publiés dans la liste blanche restent accessibles
+    // aux candidats, même si le même Drive ID apparaît aussi dans la bibliothèque OG/BM4.
+    // La restriction OG/admin ne s'applique qu'aux ressources propres à cette bibliothèque.
+    if (accesBibliotheque === false && !supportHistorique) {
       return erreur(403, 'Ce dossier ou document n’est pas publié pour les Officiers Guides');
     }
 
