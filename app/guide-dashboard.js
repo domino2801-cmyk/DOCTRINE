@@ -1803,6 +1803,8 @@
                 status.textContent = itemLabel === 'Officier Guide'
                     ? (identity.email || identity.specialty || 'Profil à compléter')
                     : (identity.email || identity.grade || 'Candidat');
+                current.querySelectorAll('[data-cv-badge-candidate-id]').forEach(function (badge) { badge.remove(); });
+                if (itemLabel === 'Candidat') appendCandidateCvBadge(current, selected);
                 position.textContent = itemLabel + ' ' + (index + 1) + ' / ' + items.length;
                 previous.disabled = index === 0;
                 next.disabled = index === items.length - 1;
