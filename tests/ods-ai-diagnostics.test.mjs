@@ -202,3 +202,14 @@ test('le module 4 ODS ne propose que la note de synthèse et la question associ�
   assert.doesNotMatch(form, /value="oral_support"/);
   assert.doesNotMatch(form, /Support oral|Dissertation/);
 });
+
+test('les dix exercices ODS individuels précèdent les seize dossiers BM4 et sont transmis à Gemini comme fichiers', () => {
+  assert.match(multiContest, /source_kind&is_published=eq\.true&order=folder_number\.asc\.nullslast/);
+  assert.match(multiContest, /Exercice ODS .*row\.title/);
+  assert.match(multiContest, /Dossier BM4 .*row\.title/);
+  assert.match(engine, /async function loadExerciseSource/);
+  assert.match(engine, /sourceKind === "file"/);
+  assert.match(engine, /CORRECTION_NAME\.test\(title\)/);
+  assert.match(engine, /mime !== "application\/pdf" && !GOOGLE_EXPORTABLE\.has\(mime\)/);
+  assert.match(engine, /loadExerciseSource\([\s\S]*exerciseFolder\.source_kind/);
+});
