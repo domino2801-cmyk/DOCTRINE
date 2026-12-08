@@ -2117,6 +2117,7 @@
         const form = event.currentTarget;
         if (!form.reportValidity()) return;
         const query = document.getElementById('guideCandidateSearch').value.trim().toUpperCase();
+        const contest = document.getElementById('guideAssignContest').value;
         const status = document.getElementById('guideSearchStatus');
         const results = document.getElementById('guideSearchResults');
         results.replaceChildren();
@@ -2126,20 +2127,20 @@
         description.appendChild(element('small', '', query));
         const attach = element('button', 'guide-button guide-button-primary', 'Rattacher ce code');
         attach.type = 'button';
-        attach.addEventListener('click', function () { assignCandidate(query, attach); });
+        attach.addEventListener('click', function () { assignCandidate(query, contest, attach); });
         item.append(description, attach);
         results.appendChild(item);
         setStatus(status, 'Vérifiez que ce code vous a bien été communiqué par le candidat.');
     }
 
-    async function assignCandidate(candidateCode, button) {
+    async function assignCandidate(candidateCode, contest, button) {
         button.disabled = true;
         const status = document.getElementById('guideSearchStatus');
         setStatus(status, 'Rattachement du candidat…');
         try {
             const candidateId = await api('/rest/v1/rpc/assign_guide_candidate_by_code', {
                 method: 'POST',
-                body: { p_code: candidateCode }
+                body: { p_code: candidateCode, p_concours: contest }
             });
             if (typeof candidateId !== 'string' ||
                 !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidateId)) {
@@ -2328,6 +2329,7 @@
         document.getElementById('guideAssignOpen')?.addEventListener('click', function () {
             const dialog = document.getElementById('guideAssignDialog');
             document.getElementById('guideCandidateSearch').value = '';
+            document.getElementById('guideAssignContest').value = 'BM4';
             document.getElementById('guideSearchResults').replaceChildren();
             setStatus(document.getElementById('guideSearchStatus'), '');
             dialog.showModal();

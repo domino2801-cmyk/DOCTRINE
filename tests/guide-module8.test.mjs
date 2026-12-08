@@ -359,9 +359,11 @@ test("l’entrée Module 8 est conditionnelle et la page propose les parcours de
     assert.match(script, /specialty === 'OG'/);
     assert.match(script, /admin \|\| \(GUIDE_ROLES\.has\(role\) && specialty === 'OG'\)/);
     assert.match(page, /Code candidat de 8 caractères \(communiqué par le candidat\)/);
+    assert.match(page, /id="guideAssignContest"[\s\S]*value="ODS"[\s\S]*value="EMIA"/);
+    assert.match(script, /p_concours: contest/);
     assert.match(page, /pattern="\[A-HJ-NP-Za-hj-np-z2-9\]\{8\}"/);
     assert.match(script, /assign_guide_candidate_by_code/);
-    assert.match(script, /assignCandidate\(query, attach\)/);
+    assert.match(script, /assignCandidate\(query, contest, attach\)/);
     assert.match(page, /Tous mes candidats/);
     assert.match(page, /7 derniers jours/);
     assert.match(page, /30 derniers jours/);

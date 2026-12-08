@@ -8,6 +8,11 @@ on:
       - "supabase/migrations/20261208110000_og_specialty_rpc_hardening.sql"
       - "tests/security-definer-grants.test.mjs"
       - "tests/og-specialty-rpc-hardening.test.mjs"
+      - "supabase/migrations/20261208094700_og_profile_rpc_contest_scope.sql"
+      - "tests/og-profile-rpc-contest-scope.test.mjs"
+      - "app/guide-module8.html"
+      - "app/guide-module8.js"
+      - "app/guide-dashboard.js"
       - ".github/workflows/security-definer-grants-tests.yml"
 
 permissions:
@@ -22,4 +27,4 @@ jobs:
         with:
           node-version: 22
       - name: Test targeted function grants and RLS preservation
-        run: node --test tests/security-definer-grants.test.mjs tests/og-specialty-rpc-hardening.test.mjs
+        run: node --test tests/security-definer-grants.test.mjs tests/og-specialty-rpc-hardening.test.mjs tests/og-profile-rpc-contest-scope.test.mjs

@@ -2925,11 +2925,19 @@
         var form = node('form', 'og-dashboard-assign-form');
         form.method = 'dialog';
         var heading = node('div', 'og-dashboard-assign-heading');
-        heading.append(node('p', 'og-dashboard-kicker', 'COHORTE BM4'));
+        heading.append(node('p', 'og-dashboard-kicker', 'AFFECTATION PAR CONCOURS'));
         heading.append(node('h3', '', 'Rattacher un candidat'));
         var closeButton = node('button', 'og-dashboard-close', 'Fermer');
         closeButton.type = 'button';
         closeButton.addEventListener('click', function () { dialog.close(); });
+        var contestLabel = node('label', '', 'Concours du candidat');
+        var contestSelect = node('select', 'og-dashboard-assign-input');
+        ['BM4', 'ODS', 'EMIA'].forEach(function (contest) {
+            var option = node('option', '', contest);
+            option.value = contest;
+            contestSelect.append(option);
+        });
+        contestLabel.append(contestSelect);
         var label = node('label', '', 'Code candidat de 8 caractères (communiqué par le candidat)');
         var input = node('input', 'og-dashboard-assign-input');
         input.type = 'text';
@@ -2950,7 +2958,7 @@
         var verify = node('button', 'og-dashboard-close og-dashboard-assign-primary', 'Vérifier le code');
         verify.type = 'submit';
         actions.append(verify);
-        form.append(heading, closeButton, label, hint, feedback, actions);
+        form.append(heading, closeButton, contestLabel, label, hint, feedback, actions);
         dialog.append(form);
         root.append(dialog);
         form.addEventListener('submit', function (event) {
@@ -2966,7 +2974,7 @@
             feedback.textContent = 'Vérification du code et rattachement…';
             api('rpc/assign_guide_candidate_by_code', {
                 method: 'POST',
-                body: { p_code: code }
+                body: { p_code: code, p_concours: contestSelect.value }
             }).then(function (candidateId) {
                 if (typeof candidateId !== 'string' ||
                     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidateId)) {
