@@ -1,0 +1,24 @@
+name: DOCTRINE targeted SECURITY DEFINER hardening tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/20261208093000_targeted_security_definer_grants.sql"
+      - "tests/security-definer-grants.test.mjs"
+      - "tests/og-specialty-rpc.test.mjs"
+      - ".github/workflows/security-definer-grants-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  security-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test targeted function grants and RLS preservation
+        run: node --test tests/security-definer-grants.test.mjs
