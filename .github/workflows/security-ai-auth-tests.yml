@@ -1,0 +1,28 @@
+name: DOCTRINE AI guide authorization security tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/functions/correct-fiche-ai/index.ts"
+      - "tests/correct-fiche-ai-auth.test.mjs"
+      - ".github/workflows/security-ai-auth-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  security-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Test strict Officier Guide authorization
+        run: node --test tests/correct-fiche-ai-auth.test.mjs
+      - name: Type-check correction Edge Function
+        run: deno check --node-modules-dir=auto supabase/functions/correct-fiche-ai/index.ts
