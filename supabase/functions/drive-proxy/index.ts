@@ -80,7 +80,7 @@ async function candidatValide(jeton: string): Promise<Candidat | null> {
         );
         if (profil.ok) {
           const profils: { speciality?: string | null }[] = await profil.json();
-          officierGuide = profils.some((p) => String(p.speciality || '').trim().toUpperCase() === 'OG');
+          officierGuide = profils.some((p) => p.speciality === 'OG');
         }
       } catch (e) {
         console.error('Vérification de la spécialité Officier Guide impossible', e);
@@ -139,7 +139,7 @@ async function chaineParentsDrive(id: string, parents: string[], jeton: string):
 
 // Les dossiers de la nouvelle bibliothèque suivent la publication Supabase,
 // y compris lorsque l'utilisateur demande directement un sous-dossier ou un fichier.
-async function accesBibliothequePubliee(ids: string[], admin: boolean): Promise<boolean | null> {
+async function accesBibliothequePubliee(ids: string[], admin: boolean, officierGuide: boolean): Promise<boolean | null> {
   // Même les administrateurs ne contournent pas la liste blanche Drive.
   const url = Deno.env.get('SUPABASE_URL');
   const cle = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -150,12 +150,14 @@ async function accesBibliothequePubliee(ids: string[], admin: boolean): Promise<
     const ex = await fetch(`${url}/rest/v1/guide_exercise_library?drive_url=like.${driveIdFilter}&select=id,is_published`, { headers });
     if (!ex.ok) throw new Error('Vérification de publication des exercices impossible');
     const exercices: { id: string; is_published: boolean }[] = await ex.json();
-    if (exercices.length) return admin || exercices.some((e) => e.is_published);
+    if (exercices.length) return admin || (officierGuide && exercices.some((e) => e.is_published));
 
     const co = await fetch(`${url}/rest/v1/guide_correction_library?drive_url=like.${driveIdFilter}&select=id,exercise_id,is_published`, { headers });
     if (!co.ok) throw new Error('Vérification de publication des corrections impossible');
     const corrections: { id: string; exercise_id: string; is_published: boolean }[] = await co.json();
     if (corrections.length) {
+      // La bibliothèque pédagogique du poste de commandement est réservée aux OG et admins.
+      if (!admin && !officierGuide) return false;
       if (!admin && !corrections.some((c) => c.is_published)) return false;
       const exerciseIds = [...new Set(corrections.map((c) => c.exercise_id))];
       for (const exerciseId of (admin ? [] : exerciseIds)) {
@@ -244,7 +246,7 @@ Deno.serve(async (req) => {
 
     const chemin = await chaineParentsDrive(id, fichier.parents || [], jeton);
     const supportHistorique = await supportsHistoriquesAutorises(chemin);
-    const accesBibliotheque = await accesBibliothequePubliee(chemin, candidat.admin);
+    const accesBibliotheque = await accesBibliothequePubliee(chemin, candidat.admin, candidat.officierGuide);
     if (accesBibliotheque === false) {
       return erreur(403, 'Ce dossier ou document n’est pas publié pour les Officiers Guides');
     }
