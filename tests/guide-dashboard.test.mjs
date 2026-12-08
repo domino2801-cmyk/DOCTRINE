@@ -850,6 +850,8 @@ test('la bibliothèque exercices et corrections est commune, avec gestion admin 
     assert.match(script, /BIBLIOTHÈQUE DES SUPPORTS OFFICIER GUIDE/);
     assert.match(script, /BIBLIOTHÈQUE DES DOSSIERS D’EXERCICES ET CORRECTIONS/);
     assert.match(script, /4 niveaux BM4 · Parcours ODS distinct · Exercices et corrections publiés, consultables et téléchargeables\./);
+    assert.match(script, /function updateOdsExerciseLibraryVisibility\(\)[\s\S]*?candidateContestInfo\(identity\)\.key !== 'ODS'[\s\S]*?exerciseLibraryEntryNode\.hidden = !hasOdsCandidates/);
+    assert.match(script, /exerciseLibraryEntryNode = exerciseSection;[\s\S]*?exerciseSection\.hidden = true;/);
     assert.match(script, /function setExerciseLibraryPublished\(type, item, published\)/);
     assert.match(script, /body: \{ is_published: !!published, updated_at: new Date\(\)\.toISOString\(\) \}/);
     assert.match(script, /exercise\.is_published \? 'Désactiver' : 'Réactiver'/);
