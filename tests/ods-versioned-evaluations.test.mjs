@@ -127,7 +127,7 @@ test('le diagnostic ODS reste intégralement lisible avec un fond gris et une é
 
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
     assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-15/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-LIBRARY-INTEGRATION-2/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-LIBRARY-INTEGRATION-3/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
     assert.match(serviceWorker, /bm4-shell-v220/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-4/);
