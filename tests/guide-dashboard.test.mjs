@@ -57,7 +57,7 @@ test('l’espace Officier Guide est chargé séparément des modules existants',
     assert.match(script, /setGuideModulesHidden\(false\)/);
     assert.match(html, /id="corpusPreface"/);
     assert.match(script, /function renderGuideCorpus\(\)/);
-    assert.match(script, /Encadrer un candidat au Brevet Militaire de 4e niveau/);
+    assert.match(script, /Encadrer un candidat à un concours/);
     assert.match(script, /Structurer la durée/);
     assert.match(script, /Affûter la méthode/);
     assert.match(script, /Forger la posture/);
