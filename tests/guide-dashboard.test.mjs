@@ -1236,6 +1236,8 @@ test('les niveaux de la bibliothèque OG utilisent un summary natif sans contrô
 test('les indicateurs et la file d’actions ODS sont calculés à partir des dernières versions sans toucher au BM4', async () => {
     assert.match(script, /function latestOdsSubmissionRows\(odsCandidateIds\)/);
     assert.match(script, /function renderOdsIndicators\(\)/);
+    assert.match(script, /dashboardMode !== 'admin' \|\| adminCohortAssignments\.some/);
+    assert.match(script, /return isOds && isInCohort/);
     assert.match(script, /CANDIDATS ODS/);
     assert.match(script, /ACTIVITÉ ENGAGÉE/);
     assert.match(script, /TRAVAUX DÉPOSÉS/);
