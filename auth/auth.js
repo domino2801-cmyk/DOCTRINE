@@ -453,10 +453,24 @@
         } catch (e) { return false; }
     }
 
+    function estGuide(jeton) {
+        try {
+            var p = jeton.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+            var claims = JSON.parse(decodeURIComponent(escape(atob(p))));
+            var meta = claims.app_metadata || {};
+            var role = String(meta.role || claims.role || '').toLowerCase();
+            return role === 'guide' || role === 'officier_guide';
+        } catch (e) { return false; }
+    }
+
     window.DoctrineAuth = {
         url: SUPABASE_URL,
         key: SUPABASE_KEY,
         jeton: function () { return verifier().then(function (s) { return s ? s.access_token : null; }); },
+        estGuide: function () {
+            var s = relaisActif && sessionRelais ? sessionRelais : lire();
+            return !!(s && s.access_token && estGuide(s.access_token));
+        },
         estAdmin: function () {
             // En provenance de QCM-MAJOR, le jeton est conservé en mémoire
             // dans le relais sécurisé et non dans le stockage local.
