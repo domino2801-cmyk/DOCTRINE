@@ -130,7 +130,7 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
     assert.match(serviceWorker, /bm4-shell-v217/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261206-ODS-EXERCISE-FOLDERS-2/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-3/);
 });
 
 test('le module Officier Guide réutilise la spécialité du profil authentifié sans RPC directe', () => {
