@@ -3024,6 +3024,8 @@
             var row = node('label', 'og-ods-tracking-row');
             row.append(node('span', '', label));
             var select = node('select', 'og-ods-tracking-select');
+            select.id = 'og-ods-tracking-stage-' + (index + 1);
+            select.name = 'ods_tracking_stage_' + (index + 1);
             [['not_started','À engager'],['in_progress','En cours'],['done','Réalisé'],['blocked','À accompagner']].forEach(function (option) {
                 var item = node('option', '', option[1]); item.value = option[0]; select.append(item);
             });
@@ -3041,6 +3043,10 @@
             var card = node('article', 'og-ods-pillar-card');
             card.append(node('strong', '', label));
             var level = node('select', 'og-ods-tracking-select');
+            level.id = 'og-ods-tracking-pillar-' + (index + 1);
+            level.name = 'ods_tracking_pillar_' + (index + 1);
+            var levelLabel = node('label', 'og-dashboard-muted', 'Niveau');
+            levelLabel.htmlFor = level.id;
             [['','Niveau à renseigner'],['1','À développer'],['2','En progression'],['3','Maîtrisé'],['4','Point d’appui']].forEach(function (option) {
                 var item = node('option', '', option[1]); item.value = option[0]; level.append(item);
             });
@@ -3049,7 +3055,7 @@
             notes.rows = 2; notes.maxLength = 1200;
             notes.placeholder = 'Faits observés, exemples concrets et axe de travail…';
             notes.value = saved.notes || '';
-            card.append(level, notes); section.append(card);
+            card.append(levelLabel, level, notes); section.append(card);
             pillarRows.push({ key: key, level: level, notes: notes });
         });
         var save = node('button', 'og-dashboard-save-oral', 'Enregistrer le suivi ODS');
