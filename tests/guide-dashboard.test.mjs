@@ -1206,3 +1206,15 @@ test('le suivi ODS possède sa progression et ses six piliers sans modifier le s
     assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-12/);
     assert.match(serviceWorker, /bm4-shell-v215/);
 });
+
+test('les niveaux de la bibliothèque OG utilisent un summary natif sans contrôle interactif imbriqué', () => {
+    const start = script.indexOf("var group = node('details', 'og-dashboard-library-level-group')");
+    const end = script.indexOf("if (!levelRows.length)", start);
+    const levelGroup = script.slice(start, end);
+    assert.match(levelGroup, /var summary = node\('summary', 'og-dashboard-library-level-heading'\)/);
+    assert.match(levelGroup, /var levelCount = node\('span', 'og-dashboard-library-level-count'/);
+    assert.match(levelGroup, /summary\.append\(levelTitle, levelCount\)/);
+    assert.doesNotMatch(levelGroup, /node\('button'[^\n]*og-dashboard-library-level-count/);
+    assert.doesNotMatch(levelGroup, /summary\.addEventListener\('click'/);
+    assert.match(levelGroup, /group\.append\(summary\)/);
+});
