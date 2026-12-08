@@ -122,7 +122,7 @@ test('les exercices et corrections réutilisent la visionneuse intégrée et le 
 });
 
 test('les dix exercices ODS sont présentés dans un parcours distinct des quatre niveaux BM4', () => {
-    assert.match(guide, /value: 'ODS', label: 'PARCOURS ODS — Exercices thématiques'/);
+    assert.match(guide, /EXERCISE_LEVELS\.concat\(\[\{ value: 'ODS', label: 'PARCOURS ODS — Exercices thématiques'/);
     assert.match(guide, /String\(exercise\.category \|\| ''\)\.trim\(\)\.toUpperCase\(\) === 'ODS'/);
     assert.match(guide, /if \(level\.value === 'ODS'\) return isOds/);
     assert.match(guide, /ODS · Correction associée/);
