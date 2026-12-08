@@ -4348,22 +4348,10 @@
             var group = node('details', 'og-dashboard-library-level-group');
             var summary = node('summary', 'og-dashboard-library-level-heading');
             var levelTitle = node('span', 'og-dashboard-library-level-title', level.label);
-            var levelCount = node('button', 'og-dashboard-library-level-count',
+            var levelCount = node('span', 'og-dashboard-library-level-count',
                 levelRows.length + (levelRows.length > 1 ? ' exercices' : ' exercice'));
-            levelCount.type = 'button';
-            levelCount.setAttribute('aria-expanded', 'false');
-            levelCount.addEventListener('click', function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-                group.open = !group.open;
-                levelCount.setAttribute('aria-expanded', String(group.open));
-            });
-            summary.addEventListener('click', function (event) {
-                event.preventDefault();
-            });
-            group.addEventListener('toggle', function () {
-                levelCount.setAttribute('aria-expanded', String(group.open));
-            });
+            // Le summary est l’unique commande native du details : aucun bouton
+            // ni autre contrôle interactif ne doit être imbriqué dans cet élément.
             summary.append(levelTitle, levelCount);
             group.append(summary);
             if (!levelRows.length) {
