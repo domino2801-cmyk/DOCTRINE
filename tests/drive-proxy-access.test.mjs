@@ -10,7 +10,11 @@ test('Officier Guide conserve l’accès aux corrigés sans soumission', () => {
   assert.ok(proxy.includes('Les corrigés conservent leur contrôle dédié'));
 });
 test('les chemins parents et publications sont contrôlés pour tous les profils', () => {
-  for (const fragment of ['const chemin = await chaineParentsDrive','const accesBibliotheque = await accesBibliothequePubliee(chemin, candidat.admin, candidat.officierGuide)','if (accesBibliotheque === false)','const supportHistorique = await supportsHistoriquesAutorises(chemin)']) assert.ok(proxy.includes(fragment), fragment);
+  for (const fragment of ['const chemin = await chaineParentsDrive','const accesBibliotheque = await accesBibliothequePubliee(chemin, candidat.admin, candidat.officierGuide)','if (accesBibliotheque === false && !supportHistorique)','const supportHistorique = await supportsHistoriquesAutorises(chemin)']) assert.ok(proxy.includes(fragment), fragment);
+});
+test('un dossier historique en liste blanche reste accessible aux candidats même s’il est aussi référencé dans la bibliothèque OG', () => {
+  assert.ok(proxy.includes('if (accesBibliotheque === false && !supportHistorique)'));
+  assert.ok(proxy.includes('Les dossiers historiques explicitement publiés dans la liste blanche restent accessibles'));
 });
 test('les candidats conservent le contrôle de transmission préalable', () => {
   for (const fragment of ['const requis = await dossierRequis(id, fichier.parents || [], jeton)','fichesTransmises(candidat.id)','Transmettez votre fiche du dossier']) assert.ok(proxy.includes(fragment), fragment);
