@@ -355,7 +355,7 @@
         });
         auth.jeton().then(function (token) {
             if (!token) throw new Error('Session expirée.');
-            var url = auth.url.replace(/\/$/, '') + '/rest/v1/ods_exercise_folders?select=folder_number,title,drive_folder_id&is_published=eq.true&order=folder_number.asc.nullslast,created_at.asc';
+            var url = auth.url.replace(/\/$/, '') + '/rest/v1/ods_exercise_folders?select=folder_number,title,drive_folder_id,source_kind&is_published=eq.true&order=folder_number.asc.nullslast,created_at.asc';
             return fetch(url, { headers: { apikey: auth.key, Authorization: 'Bearer ' + token } }).then(function (response) {
                 if (!response.ok) throw new Error('Lecture des dossiers d’exercice impossible (HTTP ' + response.status + ').');
                 return response.json();
@@ -369,7 +369,10 @@
             select.appendChild(placeholder);
             (Array.isArray(rows) ? rows : []).forEach(function (row) {
                 if (!row.drive_folder_id || !row.title) return;
-                var label = (row.folder_number ? String(row.folder_number).padStart(2, '0') + ' — ' : '') + row.title;
+                var number = row.folder_number ? String(row.folder_number).padStart(2, '0') : '';
+                var label = row.source_kind === 'file'
+                    ? 'Exercice ODS ' + number + ' — ' + row.title
+                    : 'Dossier BM4 ' + number + ' — ' + row.title;
                 var option = document.createElement('option');
                 option.value = row.drive_folder_id;
                 option.textContent = label;
