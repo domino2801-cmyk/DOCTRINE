@@ -210,7 +210,7 @@
             if (!ids.length) return [];
             return Promise.all([
                 api('doctrine_candidate_cvs?select=candidate_id,storage_path,uploaded_at,downloaded_at,downloaded_by&candidate_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&order=uploaded_at.desc'),
-                api('qcm_inactivity_emails?select=user_id,activity_at,status,sent_at&user_id=in.(' + ids.map(encodeURIComponent).join(',') + ')&order=activity_at.desc')
+                api('rpc/get_admin_current_inactivity_reminder_dates', { method: 'POST', body: {} }).then(function (reminders) { return (Array.isArray(reminders) ? reminders : []).map(function (reminder) { return Object.assign({ status: 'sent' }, reminder); }); })
             ]).then(function (datasets) {
                 candidateCvs = Object.create(null);
                 (Array.isArray(datasets[0]) ? datasets[0] : []).forEach(function (cv) {
