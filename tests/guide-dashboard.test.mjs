@@ -1243,7 +1243,8 @@ test('les indicateurs et la file d’actions ODS sont calculés à partir des de
     assert.match(script, /type_document=in\.\(cv,synthese,question_associee\)/);
     assert.match(script, /odsSubmissionsRequest/);
     assert.match(script, /latestOdsSubmissionRows\(odsCandidateIds\)/);
-    assert.match(script, /openGuideCandidates\(String\(row\.user_id\)\)/);
+    assert.match(script, /odsCandidateToOpen = String\(row\.user_id\)/);
+    assert.match(script, /odsCandidateToOpen = null/);
     assert.match(script, /diagnostic_ia_termine/);
     assert.match(script, /a_revoir_og/);
     assert.match(css, /\.og-ods-dashboard-indicators/);
