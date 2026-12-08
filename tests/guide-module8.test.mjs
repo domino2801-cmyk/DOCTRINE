@@ -6,7 +6,7 @@ import vm from "node:vm";
 const root = new URL("../", import.meta.url);
 const read = path => readFile(new URL(path, root), "utf8");
 
-const [sql, edgeFunction, index, page, styles, script, appScript, adminScript, viewerScript, ogAccessPatch, shortCodePatch, appStyles, dashboardScript] = await Promise.all([
+const [sql, edgeFunction, index, page, styles, script, appScript, authScript, adminScript, viewerScript, ogAccessPatch, shortCodePatch, appStyles, dashboardScript] = await Promise.all([
     read("supabase/guide_module8.sql"),
     read("supabase/functions/doctrine-submit-fiche/index.ts"),
     read("index.html"),
@@ -14,6 +14,7 @@ const [sql, edgeFunction, index, page, styles, script, appScript, adminScript, v
     read("app/guide-module8.css"),
     read("app/guide-module8.js"),
     read("app/app.js"),
+    read("auth/auth.js"),
     read("admin/admin.js"),
     read("viewer/viewer.js"),
     read("supabase/guide_module8-og-access.sql"),
