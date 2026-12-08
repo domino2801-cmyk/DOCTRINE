@@ -78,6 +78,15 @@ function contestStorageKey(key) {
         const status = document.getElementById('candidateGuideCodeStatus');
         if (!output || !copyButton) return;
 
+        const auth = window.DoctrineAuth;
+        if (isAdminUser() || (auth && typeof auth.estGuide === 'function' && auth.estGuide())) {
+            output.textContent = 'Réservé aux candidats.';
+            copyButton.disabled = true;
+            delete copyButton.dataset.code;
+            if (status) status.textContent = 'Le code personnel est réservé aux comptes candidats.';
+            return;
+        }
+
         const requestId = ++candidateGuideCodeRequestId;
         copyButton.disabled = true;
         delete copyButton.dataset.code;
