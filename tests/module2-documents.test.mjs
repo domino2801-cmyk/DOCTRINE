@@ -148,3 +148,13 @@ test('la rubrique Suivi CV affiche uniquement les CV', () => {
     assert.doesNotMatch(section, /suggestion\.(?:grade|observations|improvement_axes)/);
     assert.match(guide, /Une évaluation IA ne peut jamais conserver ni attribuer le statut de validation humaine/);
 });
+
+
+test('les champs de proposition documentaire du module 2 ont des identifiants, noms et labels associés', () => {
+    assert.match(source, /titleLabel\.htmlFor = 'module2-proposal-title'/);
+    assert.match(source, /title\.id = 'module2-proposal-title'; title\.name = 'proposal_title'/);
+    assert.match(source, /categoryLabel\.htmlFor = 'module2-proposal-category'/);
+    assert.match(source, /category\.id = 'module2-proposal-category'; category\.name = 'proposal_category'/);
+    assert.match(source, /descriptionLabel\.htmlFor = 'module2-proposal-description'/);
+    assert.match(source, /description\.id = 'module2-proposal-description'; description\.name = 'proposal_description'/);
+});
