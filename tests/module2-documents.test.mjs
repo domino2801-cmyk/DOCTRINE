@@ -151,6 +151,7 @@ test('la rubrique Suivi CV affiche uniquement les CV', () => {
 
 
 test('les champs de proposition documentaire du module 2 ont des identifiants, noms et labels associés', () => {
+    const source = read('app/module2-documents.js');
     assert.match(source, /titleLabel\.htmlFor = 'module2-proposal-title'/);
     assert.match(source, /title\.id = 'module2-proposal-title'; title\.name = 'proposal_title'/);
     assert.match(source, /categoryLabel\.htmlFor = 'module2-proposal-category'/);
