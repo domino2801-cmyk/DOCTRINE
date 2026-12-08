@@ -23,6 +23,8 @@
     ];
     var candidates = [];
     var courses = [];
+    var odsSubmissions = [];
+    var odsSubmissionsAvailable = true;
     var loading = false;
     var moduleEventsAvailable = true;
     var candidateCvs = Object.create(null);
@@ -185,6 +187,7 @@
                 var identity = candidate.candidate || {};
                 var button = node('button', 'og-qcm-candidate-button');
                 button.type = 'button';
+                button.dataset.candidateId = String(identity.id || '');
                 button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
                 appendCandidateCvBadge(button, candidate);
                 button.append(node('span', '', [identity.email, identity.grade].filter(Boolean).join(' · ') || group.label));
@@ -1181,6 +1184,9 @@
                         }
                         record.ai_diagnostic = result.diagnostic;
                         record.evaluation_status = 'diagnostic_ia_termine';
+                        var dashboardRow = odsSubmissions.find(function (row) { return String(row.id) === String(record.id); });
+                        if (dashboardRow) dashboardRow.evaluation_status = record.evaluation_status;
+                        renderMetrics();
                         await renderOdsWorkHistory(target, candidateId);
                     } catch (error) {
                         runDiagnostic.disabled = false;
@@ -1234,6 +1240,9 @@
                         });
                         record.og_review = { observation: reviewInput.value.trim() };
                         record.evaluation_status = validated ? 'valide_og' : 'a_revoir_og';
+                        var dashboardRow = odsSubmissions.find(function (row) { return String(row.id) === String(record.id); });
+                        if (dashboardRow) dashboardRow.evaluation_status = record.evaluation_status;
+                        renderMetrics();
                         feedback.textContent = validated
                             ? 'Version validée par l’Officier Guide. La validation est horodatée.'
                             : 'Observations enregistrées. La version reste à revoir.';
@@ -1624,7 +1633,7 @@
         }
     }
 
-    function openGuideCandidates() {
+    function openGuideCandidates(targetCandidateId) {
         var dialog = node('dialog', 'og-qcm-tracking-dialog og-candidate-list-dialog');
         var panel = node('section', 'og-qcm-tracking-panel');
         var header = node('header', 'og-qcm-tracking-header');
@@ -1744,6 +1753,7 @@
                     var identity = candidate.candidate || {};
                     var result = node('button', 'og-admin-candidate-search-result');
                     result.type = 'button';
+                    result.dataset.candidateId = String(identity.id || '');
                     result.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
                     result.append(node('span', '', [identity.email, identity.grade].filter(Boolean).join(' · ') || 'Compte candidat'));
                     result.addEventListener('click', function () {
@@ -1932,8 +1942,16 @@
         dialog.addEventListener('click', function (event) { if (event.target === dialog) { dialog.close(); dialog.remove(); } });
         document.body.append(dialog); dialog.showModal();
         if (candidateSearchInput) {
+            if (targetCandidateId) candidateSearchInput.value = String(targetCandidateId);
             candidateSearchInput.focus();
             candidateSearchInput.dispatchEvent(new Event('input'));
+            if (targetCandidateId) {
+                var targetResult = candidateSearchResults.querySelector('[data-candidate-id="' + String(targetCandidateId).replace(/"/g, '') + '"]');
+                if (targetResult) targetResult.click();
+            }
+        } else if (targetCandidateId) {
+            var targetButton = dialog.querySelector('[data-candidate-id="' + String(targetCandidateId).replace(/"/g, '') + '"]');
+            if (targetButton) targetButton.click();
         }
     }
 
@@ -2027,6 +2045,128 @@
             setAdminQueueCount('retex', null);
         });
     }
+    function latestOdsSubmissionRows(odsCandidateIds) {
+        if (!odsSubmissionsAvailable) return [];
+        var sorted = odsSubmissions.filter(function (row) {
+            return odsCandidateIds.has(String(row.user_id || '')) &&
+                ['cv', 'synthese', 'question_associee'].includes(String(row.type_document || '').toLowerCase());
+        }).slice().sort(function (first, second) {
+            var dateDifference = Date.parse(second.created_at || '') - Date.parse(first.created_at || '');
+            if (Number.isFinite(dateDifference) && dateDifference !== 0) return dateDifference;
+            return Number(second.version_number || 0) - Number(first.version_number || 0);
+        });
+        var latest = new Map();
+        sorted.forEach(function (row) {
+            var key = String(row.user_id) + ':' + String(row.type_document).toLowerCase();
+            if (!latest.has(key)) latest.set(key, row);
+        });
+        return Array.from(latest.values());
+    }
+
+    function renderOdsIndicators() {
+        var odsCandidates = candidates.filter(function (candidate) {
+            return candidateContestInfo(candidate.candidate || {}).key === 'ODS';
+        });
+        if (!odsCandidates.length) return;
+
+        var odsCandidateIds = new Set(odsCandidates.map(function (candidate) {
+            return String(candidate.candidate && candidate.candidate.id || '');
+        }).filter(Boolean));
+        var latestRows = latestOdsSubmissionRows(odsCandidateIds);
+        var activeIds = new Set(latestRows.map(function (row) { return String(row.user_id); }));
+        odsCandidates.forEach(function (candidate) {
+            var identity = candidate.candidate || {};
+            var userId = String(identity.id || '');
+            var events = candidate.doctrine && Array.isArray(candidate.doctrine.progress_events)
+                ? candidate.doctrine.progress_events : [];
+            if (events.some(function (event) {
+                return String(event.concours || '').trim().toUpperCase() === 'ODS' ||
+                    String(event.module_id || '').toLowerCase().includes('ods');
+            })) activeIds.add(userId);
+        });
+
+        var pendingStatuses = ['a_evaluer', 'diagnostic_ia_termine', 'a_revoir_og', 'deposee'];
+        var queueRows = latestRows.filter(function (row) {
+            var status = String(row.evaluation_status || '').trim().toLowerCase();
+            return !status || pendingStatuses.includes(status);
+        }).sort(function (first, second) {
+            return Date.parse(first.created_at || '') - Date.parse(second.created_at || '');
+        });
+        var candidateById = new Map(odsCandidates.map(function (candidate) {
+            return [String(candidate.candidate && candidate.candidate.id || ''), candidate];
+        }));
+
+        var section = node('section', 'og-ods-dashboard-indicators');
+        section.setAttribute('aria-label', 'Indicateurs automatiques du parcours ODS');
+        section.append(node('h3', 'og-dashboard-metrics-heading', 'PILOTAGE DU PARCOURS ODS'));
+        section.append(node('p', 'og-dashboard-muted', 'Indicateurs calculés à partir des activités et des dernières versions enregistrées. Ils ne constituent ni une note ni une décision de concours.'));
+        var cards = node('div', 'og-ods-indicator-grid');
+
+        function addMetric(label, value, detail, action) {
+            var card = node(action ? 'button' : 'article', 'og-ods-indicator-card' + (action ? ' is-action' : ''));
+            if (action) {
+                card.type = 'button';
+                card.addEventListener('click', action);
+            }
+            card.append(node('span', 'og-ods-indicator-label', label));
+            card.append(node('strong', 'og-ods-indicator-value', String(value)));
+            card.append(node('small', 'og-ods-indicator-detail', detail));
+            cards.append(card);
+        }
+
+        addMetric('CANDIDATS ODS', odsCandidates.length, 'candidats de la cohorte affichée');
+        addMetric('ACTIVITÉ ENGAGÉE', activeIds.size, 'candidats ayant commencé une activité ODS');
+        addMetric('TRAVAUX DÉPOSÉS', odsSubmissionsAvailable ? latestRows.length : '—',
+            odsSubmissionsAvailable ? 'dernières versions des trois travaux' : 'données des travaux indisponibles');
+        addMetric('ACTIONS À EXAMINER', odsSubmissionsAvailable ? queueRows.length : '—',
+            odsSubmissionsAvailable ? 'dernières versions en attente' : 'file indisponible',
+            function () {
+                var queue = section.querySelector('.og-ods-action-queue');
+                if (queue) queue.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+        section.append(cards);
+
+        var queue = node('section', 'og-ods-action-queue');
+        queue.append(node('div', 'og-ods-action-queue-heading', 'Actions à examiner'));
+        if (!odsSubmissionsAvailable) {
+            queue.append(node('p', 'og-dashboard-muted', 'Les dépôts ODS n’ont pas pu être chargés. Aucun compteur de travaux ou d’actions n’est présenté comme fiable.'));
+        } else if (!queueRows.length) {
+            queue.append(node('p', 'og-dashboard-muted', 'Aucune action ODS en attente. Toutes les dernières versions sont traitées ou validées.'));
+        } else {
+            var list = node('div', 'og-ods-action-queue-list');
+            queueRows.slice(0, 12).forEach(function (row) {
+                var candidate = candidateById.get(String(row.user_id));
+                var identity = candidate && candidate.candidate || {};
+                var typeLabels = { cv: 'CV ODS', synthese: 'Note de synthèse', question_associee: 'Question associée' };
+                var statusLabels = {
+                    a_evaluer: 'Diagnostic IA à effectuer',
+                    diagnostic_ia_termine: 'Diagnostic IA disponible · examen OG',
+                    a_revoir_og: 'Observations OG à traiter',
+                    deposee: 'Dépôt à examiner'
+                };
+                var item = node('button', 'og-ods-action-queue-item');
+                item.type = 'button';
+                item.append(node('strong', 'og-ods-action-candidate',
+                    identity.pseudo || identity.name || identity.email || 'Candidat ODS'));
+                item.append(node('span', 'og-ods-action-description',
+                    (typeLabels[String(row.type_document || '').toLowerCase()] || 'Travail ODS') +
+                    ' · V' + String(row.version_number || '1')));
+                item.append(node('small', 'og-ods-action-status',
+                    statusLabels[String(row.evaluation_status || '').toLowerCase()] || 'À examiner'));
+                item.addEventListener('click', function () {
+                    openGuideCandidates(String(row.user_id));
+                });
+                list.append(item);
+            });
+            queue.append(list);
+            if (queueRows.length > 12) {
+                queue.append(node('p', 'og-dashboard-muted', (queueRows.length - 12) + ' autre(s) action(s) à afficher dans les fiches candidats.'));
+            }
+        }
+        section.append(queue);
+        metricsNode.append(section);
+    }
+
     function renderMetrics() {
         metricsNode.replaceChildren();
         var ready = candidates.filter(function (candidate) { return !attention(candidate); }).length;
@@ -2117,6 +2257,8 @@
             : 'Suivi individuel par candidat de ma cohorte'));
         qcmTrackingCard.addEventListener('click', openGuideQcmTracking);
         metricsNode.append(qcmTrackingCard);
+        renderOdsIndicators();
+
         if (dashboardMode === 'admin') {
             metricsNode.append(node('h3', 'og-dashboard-metrics-heading', 'ACTIONS RAPIDES'));
         }
@@ -4808,6 +4950,14 @@
         var progressRequest = candidateRequest.then(function (payload) {
             return extractModuleProgressEvents(payload);
         });
+        var odsSubmissionsRequest = candidateRequest.then(function (payload) {
+            var odsIds = (payload.candidates || []).filter(function (candidate) {
+                return candidateContestInfo(candidate.candidate || {}).key === 'ODS';
+            }).map(function (candidate) { return candidate.candidate && candidate.candidate.id; }).filter(Boolean);
+            if (!odsIds.length) return [];
+            return api('doctrine_submissions?select=id,user_id,type_document,version_number,original_filename,dossier_ref,created_at,evaluation_status&concours=eq.ODS&type_document=in.(cv,synthese,question_associee)&user_id=in.(' +
+                odsIds.map(encodeURIComponent).join(',') + ')&order=created_at.desc&limit=1000');
+        });
         var odsTrackingRequest = candidateRequest.then(function (payload) {
             var odsIds = (payload.candidates || []).filter(function (candidate) {
                 return candidateContestInfo(candidate.candidate || {}).key === 'ODS';
@@ -4836,7 +4986,7 @@
         var cohortAssignmentsRequest = dashboardMode === 'admin'
             ? api('rpc/get_admin_candidate_cohorts', { method: 'POST', body: {} })
             : Promise.resolve([]);
-        Promise.allSettled([candidateRequest, courseRequest, progressRequest, cvRequest, reviewRequest, blockedAccountsRequest, inactivityEmailsRequest, cohortAssignmentsRequest, profileYearsRequest, odsTrackingRequest]).then(function (results) {
+        Promise.allSettled([candidateRequest, courseRequest, progressRequest, cvRequest, reviewRequest, blockedAccountsRequest, inactivityEmailsRequest, cohortAssignmentsRequest, profileYearsRequest, odsTrackingRequest, odsSubmissionsRequest]).then(function (results) {
             if (results[0].status === 'fulfilled') {
                 candidates = Array.isArray(results[0].value.candidates) ? results[0].value.candidates : [];
             } else {
@@ -4962,6 +5112,8 @@
                     candidateCvs[cv.candidate_id] = cv;
                 });
             }
+            odsSubmissionsAvailable = results[10] && results[10].status === 'fulfilled';
+            odsSubmissions = odsSubmissionsAvailable && Array.isArray(results[10].value) ? results[10].value : [];
             var odsTrackingAvailable = results[9] && results[9].status === 'fulfilled';
             var odsTrackingByCandidate = new Map();
             if (odsTrackingAvailable && Array.isArray(results[9].value)) {
