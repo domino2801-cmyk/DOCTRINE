@@ -1028,6 +1028,7 @@ test('le pseudo candidat passe en rouge vif uniquement après rappel QCM envoyé
     assert.match(profile, /dashboardMode === 'admin' && inactiveFor17Days/);
     assert.match(profile, /pseudoNode\.classList\.add\('is-inactive-17-days'\)/);
     assert.match(script, /rpc\/get_admin_current_inactivity_reminder_dates/);
+    assert.match(script, /Object\.assign\(\{ status: 'sent' \}, reminder\)/);
     assert.doesNotMatch(script, /qcm_inactivity_emails\?/);
     assert.doesNotMatch(script, /status=eq\.sent&sent_at=not\.is\.null/);
     assert.match(css, /\.og-candidate-profile-pseudo\.is-inactive-17-days/);
