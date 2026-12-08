@@ -961,10 +961,22 @@ Deno.serve(async (request) => {
 
         const metadata = isRecord(userData.user.app_metadata) ? userData.user.app_metadata : {};
         const role = String(metadata.role || "").trim().toLowerCase();
-        const specialty = String(metadata.specialty || "").trim().toUpperCase();
         const isAdmin = role === "admin" || metadata.bm4_admin === true || metadata.bm4_admin === 1 ||
             metadata.bm4_admin === "true" || metadata.bm4_admin === "1";
-        const isGuide = role === "guide" || role === "officier_guide" || specialty === "OG";
+        let isGuide = false;
+        if (role === "guide" || role === "officier_guide") {
+            const { data: profile, error: profileError } = await database
+                .from("profiles")
+                .select("speciality")
+                .eq("id", userData.user.id)
+                .maybeSingle();
+            if (profileError) {
+                console.error("Guide speciality lookup failed.", profileError);
+                return jsonResponse({ error: "Vérification de la spécialité Officier Guide impossible." }, 500);
+            }
+            // La règle d'accès exige le rôle guide ET profiles.speciality exactement égal à OG.
+            isGuide = profile?.speciality === "OG";
+        }
         if (!isAdmin && !isGuide) return jsonResponse({ error: "Accès réservé aux Officiers Guides." }, 403);
 
         const body: unknown = await request.json().catch(() => null);
