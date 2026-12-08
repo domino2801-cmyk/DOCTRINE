@@ -13,6 +13,7 @@
     var adminQueueNode = null;
     var adminQueueValues = Object.create(null);
     var exerciseLibraryNode = null;
+    var exerciseLibraryEntryNode = null;
     var exerciseLibraryItems = [];
     var correctionLibraryItems = [];
     var EXERCISE_LEVELS = [
@@ -2176,8 +2177,29 @@
         metricsNode.append(section);
     }
 
+    function updateOdsExerciseLibraryVisibility() {
+        if (!exerciseLibraryEntryNode) return;
+        var hasOdsCandidates = candidates.some(function (candidate) {
+            var identity = candidate.candidate || {};
+            var candidateId = String(identity.id || '');
+            if (candidateContestInfo(identity).key !== 'ODS') return false;
+            if (dashboardMode !== 'admin') return true;
+            return adminCohortAssignments.some(function (assignment) {
+                return String(assignment.candidate_id || '') === candidateId && !!assignment.guide_id;
+            });
+        });
+        exerciseLibraryEntryNode.hidden = !hasOdsCandidates;
+        if (!hasOdsCandidates) {
+            var toggle = exerciseLibraryEntryNode.querySelector('.og-dashboard-library-entry-toggle');
+            var content = exerciseLibraryEntryNode.querySelector('.og-dashboard-library-entry-content');
+            if (toggle) toggle.setAttribute('aria-expanded', 'false');
+            if (content) content.hidden = true;
+        }
+    }
+
     function renderMetrics() {
         metricsNode.replaceChildren();
+        updateOdsExerciseLibraryVisibility();
         var ready = candidates.filter(function (candidate) { return !attention(candidate); }).length;
         var pendingAiCount = candidates.reduce(function (total, candidate) {
             return total + pendingAiCorrectionCount(candidate);
@@ -5291,6 +5313,8 @@
         courseSection.append(courseContent);
         var exerciseSection = node('section', 'og-dashboard-library-entry og-dashboard-exercise-library-entry');
         exerciseSection.id = 'ogExerciseLibraryEntry';
+        exerciseLibraryEntryNode = exerciseSection;
+        exerciseSection.hidden = true;
         var exerciseToggle = node('button', 'og-dashboard-library-entry-toggle', 'BIBLIOTHÈQUE DES DOSSIERS D’EXERCICES ET CORRECTIONS');
         exerciseToggle.type = 'button';
         exerciseToggle.setAttribute('aria-expanded', 'false');
