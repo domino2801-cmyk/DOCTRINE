@@ -33,8 +33,12 @@
     function render(container, rows, canAdd) {
         container.replaceChildren();
         var section = document.createElement('section'); section.className = 'ods-resource-group ods-exercise-folder-group';
-        var heading = document.createElement('h4'); heading.textContent = 'Dossiers documentaires — référentiel commun 1 à 16';
-        section.appendChild(heading);
+        var accordion = document.createElement('details');
+        accordion.className = 'ods-exercise-folders-accordion';
+        accordion.open = false;
+        var heading = document.createElement('summary');
+        heading.textContent = 'Dossiers documentaires — référentiel commun 1 à 16';
+        accordion.appendChild(heading);
         var list = document.createElement('ul');
         rows.forEach(function (row) {
             var item = document.createElement('li'), button = document.createElement('button');
@@ -50,7 +54,7 @@
             item.appendChild(button); list.appendChild(item);
         });
         if (!rows.length) { var empty = document.createElement('li'); empty.textContent = 'Aucun dossier publié.'; list.appendChild(empty); }
-        section.appendChild(list); container.appendChild(section);
+        accordion.appendChild(list); section.appendChild(accordion); container.appendChild(section);
         if (!canAdd) return;
         var form = document.createElement('form'); form.className = 'ods-exercise-folder-add';
         function field(labelText, type, placeholder, max) {

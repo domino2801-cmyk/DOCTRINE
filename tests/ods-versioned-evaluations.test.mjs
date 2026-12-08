@@ -129,8 +129,8 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-14/);
     assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
-    assert.match(serviceWorker, /bm4-shell-v216/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261206-ODS-EXERCISE-FOLDERS-2/);
+    assert.match(serviceWorker, /bm4-shell-v217/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-3/);
 });
 
 test('le module Officier Guide réutilise la spécialité du profil authentifié sans RPC directe', () => {
@@ -168,4 +168,17 @@ test('les cartes des travaux ODS reprennent le thème ANC et distinguent visuell
     assert.match(guideDashboardCss, /data-status="valide_og"/);
     assert.match(guideDashboardCss, /#d8b85b/);
     assert.match(guideDashboardCss, /#c76b65/);
+});
+
+
+test('les dossiers documentaires communs ODS 1 à 16 sont dans un accordéon replié par défaut', async () => {
+    const folders = await readFile(new URL('../app/ods-exercise-folders.js', import.meta.url), 'utf8');
+    assert.match(folders, /createElement\('details'\)/);
+    assert.match(folders, /accordion\.className = 'ods-exercise-folders-accordion'/);
+    assert.match(folders, /accordion\.open = false/);
+    assert.match(folders, /createElement\('summary'\)/);
+    assert.match(folders, /Dossiers documentaires — référentiel commun 1 à 16/);
+    assert.match(folders, /accordion\.appendChild\(list\)/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-3/);
+    assert.match(serviceWorker, /bm4-shell-v217/);
 });
