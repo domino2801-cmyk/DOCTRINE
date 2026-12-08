@@ -120,3 +120,12 @@ test('les exercices et corrections réutilisent la visionneuse intégrée et le 
     assert.match(admin, /openDriveInViewer\(item\.drive_url, item\.title\)/);
     assert.doesNotMatch(admin, /open\.target = '_blank'/);
 });
+
+test('les dix exercices ODS sont présentés dans un parcours distinct des quatre niveaux BM4', () => {
+    assert.match(guide, /value: 'ODS', label: 'PARCOURS ODS — Exercices thématiques'/);
+    assert.match(guide, /String\(exercise\.category \|\| ''\)\.trim\(\)\.toUpperCase\(\) === 'ODS'/);
+    assert.match(guide, /if \(level\.value === 'ODS'\) return isOds/);
+    assert.match(guide, /ODS · Correction associée/);
+    assert.match(guide, /4 niveaux BM4 · Parcours ODS distinct/);
+    assert.match(guide, /guide_correction_library\?select=/);
+});
