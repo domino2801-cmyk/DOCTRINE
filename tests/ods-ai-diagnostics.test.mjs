@@ -210,6 +210,8 @@ test('les dix exercices ODS individuels précèdent les seize dossiers BM4 et so
   assert.match(engine, /async function loadExerciseSource/);
   assert.match(engine, /sourceKind === "file"/);
   assert.match(engine, /CORRECTION_NAME\.test\(title\)/);
+  assert.match(engine, /CORRECTION_NAME\.test\(actualName\)/);
+  assert.match(engine, /const actualName = String\(file\.name \|\| title\)/);
   assert.match(engine, /mime !== "application\/pdf" && !GOOGLE_EXPORTABLE\.has\(mime\)/);
   assert.match(engine, /loadExerciseSource\([\s\S]*exerciseFolder\.source_kind/);
 });

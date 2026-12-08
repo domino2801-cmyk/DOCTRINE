@@ -121,11 +121,15 @@ async function loadExerciseSource(sourceId: string, title: string, sourceKind: s
       "?fields=id,name,mimeType&supportsAllDrives=true", { headers: { Authorization: "Bearer " + token } });
     if (!response.ok) throw new Error("Fichier d’exercice inaccessible : " + title);
     const file = await response.json();
+    const actualName = String(file.name || title).trim();
+    if (CORRECTION_NAME.test(actualName)) {
+      throw new Error("Le fichier « " + actualName + " » est identifié comme un corrigé type et ne peut pas être utilisé comme sujet.");
+    }
     const mime = String(file.mimeType || "");
     if (mime !== "application/pdf" && !GOOGLE_EXPORTABLE.has(mime)) {
-      throw new Error("Le fichier « " + title + " » n’est pas un PDF ou un document Google exportable.");
+      throw new Error("Le fichier « " + actualName + " » n’est pas un PDF ou un document Google exportable.");
     }
-    return [await loadDrivePdf(sourceId, title, token)];
+    return [await loadDrivePdf(sourceId, actualName, token)];
   }
   const files = await listExerciseFolderFiles(sourceId, token);
   const documents: RefDoc[] = [];
