@@ -1177,8 +1177,8 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(correctionFunction, /contest_type: contestType/);
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-12/);
-    assert.match(serviceWorker, /bm4-shell-v215/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
+    assert.match(serviceWorker, /bm4-shell-v216/);
 });
 
 
@@ -1216,8 +1216,8 @@ test('le suivi ODS possède sa progression et ses six piliers sans modifier le s
     assert.match(migration, /politiques RLS existantes[\s\S]*?conservées/);
     assert.doesNotMatch(migration, /disable row level security/i);
     assert.match(css, /\.og-ods-tracking/);
-    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-IA-12/);
-    assert.match(serviceWorker, /bm4-shell-v215/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
+    assert.match(serviceWorker, /bm4-shell-v216/);
 });
 
 test('les niveaux de la bibliothèque OG utilisent un summary natif sans contrôle interactif imbriqué', () => {
@@ -1230,4 +1230,25 @@ test('les niveaux de la bibliothèque OG utilisent un summary natif sans contrô
     assert.doesNotMatch(levelGroup, /node\('button'[^\n]*og-dashboard-library-level-count/);
     assert.doesNotMatch(levelGroup, /summary\.addEventListener\('click'/);
     assert.match(levelGroup, /group\.append\(summary\)/);
+});
+
+
+test('les indicateurs et la file d’actions ODS sont calculés à partir des dernières versions sans toucher au BM4', async () => {
+    assert.match(script, /function latestOdsSubmissionRows\(odsCandidateIds\)/);
+    assert.match(script, /function renderOdsIndicators\(\)/);
+    assert.match(script, /CANDIDATS ODS/);
+    assert.match(script, /ACTIVITÉ ENGAGÉE/);
+    assert.match(script, /TRAVAUX DÉPOSÉS/);
+    assert.match(script, /ACTIONS À EXAMINER/);
+    assert.match(script, /type_document=in\.\(cv,synthese,question_associee\)/);
+    assert.match(script, /odsSubmissionsRequest/);
+    assert.match(script, /latestOdsSubmissionRows\(odsCandidateIds\)/);
+    assert.match(script, /openGuideCandidates\(String\(row\.user_id\)\)/);
+    assert.match(script, /diagnostic_ia_termine/);
+    assert.match(script, /a_revoir_og/);
+    assert.match(css, /\.og-ods-dashboard-indicators/);
+    assert.match(css, /\.og-ods-indicator-grid/);
+    assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
+    assert.match(serviceWorker, /bm4-shell-v216/);
+    assert.doesNotMatch(script, /disable row level security/i);
 });
