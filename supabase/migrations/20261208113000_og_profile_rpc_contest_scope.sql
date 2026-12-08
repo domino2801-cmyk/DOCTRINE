@@ -264,14 +264,14 @@ begin
             coalesce(candidate.value -> 'admission', '{}'::jsonb) - 'id' - 'candidate_id',
             true
         )
-        order by candidate.value #>> '{candidate,pseudo}'
+        order by pseudo.candidate_pseudo
     ), '[]'::jsonb)
     into safe_candidates
     from jsonb_array_elements(coalesce(full_payload -> 'candidates', '[]'::jsonb)) candidate(value)
     left join public.profiles profile
       on profile.id = nullif(candidate.value #>> '{candidate,id}', '')::uuid
     left join auth.users account
-      on account.id = profile.id
+      on account.id = nullif(candidate.value #>> '{candidate,id}', '')::uuid
     cross join lateral (
         select coalesce(
             nullif(profile.pseudo, ''),
