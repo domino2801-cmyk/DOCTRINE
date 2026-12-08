@@ -19,7 +19,8 @@
         { value: '1', label: '★ — Initiation', name: 'Initiation' },
         { value: '2', label: '★★ — Bases', name: 'Bases' },
         { value: '3', label: '★★★ — Approfondissement', name: 'Approfondissement' },
-        { value: '4', label: '★★★★ — Défi', name: 'Défi' }
+        { value: '4', label: '★★★★ — Défi', name: 'Défi' },
+        { value: 'ODS', label: 'PARCOURS ODS — Exercices thématiques', name: 'ODS' }
     ];
     var candidates = [];
     var courses = [];
@@ -4542,7 +4543,9 @@
         var list = node('div', 'og-dashboard-library-levels');
         EXERCISE_LEVELS.forEach(function (level) {
             var levelRows = exerciseLibraryItems.filter(function (exercise) {
-                return String(Math.max(1, Math.min(4, Number(exercise.difficulty_level) || 1))) === level.value;
+                var isOds = String(exercise.category || '').trim().toUpperCase() === 'ODS';
+                if (level.value === 'ODS') return isOds;
+                return !isOds && String(Math.max(1, Math.min(4, Number(exercise.difficulty_level) || 1))) === level.value;
             });
             var group = node('details', 'og-dashboard-library-level-group');
             var summary = node('summary', 'og-dashboard-library-level-heading');
@@ -4562,10 +4565,14 @@
                     var card = node('article', 'og-dashboard-library-card');
                     var difficulty = Number(exercise.difficulty_level) || 1;
                     var starsBadge = node('span', 'og-dashboard-library-stars');
-                    starsBadge.append(
-                        node('span', 'og-dashboard-library-stars-icons', '★'.repeat(difficulty)),
-                        node('span', 'og-dashboard-library-stars-label', EXERCISE_LEVELS[difficulty - 1].name)
-                    );
+                    if (level.value === 'ODS') {
+                        starsBadge.append(node('span', 'og-dashboard-library-stars-label og-dashboard-library-ods-badge', 'ODS'));
+                    } else {
+                        starsBadge.append(
+                            node('span', 'og-dashboard-library-stars-icons', '★'.repeat(difficulty)),
+                            node('span', 'og-dashboard-library-stars-label', EXERCISE_LEVELS[difficulty - 1].name)
+                        );
+                    }
                     card.append(starsBadge);
                     card.append(node('h4', '', exercise.title));
                     if (dashboardMode === 'admin' && !exercise.is_published) {
@@ -4611,7 +4618,8 @@
                             var line = node('div', 'og-dashboard-library-correction');
                             var correctionLevel = Math.max(1, Math.min(4, Number(correction.difficulty_level) || difficulty));
                             line.append(node('span', 'og-dashboard-library-correction-stars',
-                                '★'.repeat(correctionLevel) + ' · ' + EXERCISE_LEVELS[correctionLevel - 1].name));
+                                level.value === 'ODS' ? 'ODS · Correction associée' :
+                                    '★'.repeat(correctionLevel) + ' · ' + EXERCISE_LEVELS[correctionLevel - 1].name));
                             var title = node('strong', '', correction.title);
                             if (dashboardMode === 'admin' && !correction.is_published) {
                                 title.append(node('span', 'og-dashboard-library-status is-disabled', ' · Désactivée'));
@@ -5295,7 +5303,7 @@
             exerciseContent.hidden = !expanded;
         });
         exerciseSection.append(exerciseToggle,
-            node('p', 'og-dashboard-muted', '4 niveaux · Exercices et corrections publiés, consultables et téléchargeables.'));
+            node('p', 'og-dashboard-muted', '4 niveaux BM4 · Parcours ODS distinct · Exercices et corrections publiés, consultables et téléchargeables.'));
         exerciseLibraryNode = node('div', 'og-dashboard-library');
         exerciseContent.append(exerciseLibraryNode);
         exerciseSection.append(exerciseContent);
