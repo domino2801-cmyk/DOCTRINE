@@ -20,6 +20,13 @@ test('la RPC de spécialité devient SECURITY INVOKER et reste réservée aux se
   assert.equal(app.includes('/rest/v1/rpc/get_current_user_specialty'), false);
 });
 
+test('la RPC has_role ne permet pas de lire les rôles d’un autre compte sans être administrateur', () => {
+  assert.ok(migration.includes('create or replace function public.has_role(_user_id uuid, _role public.app_role)'));
+  assert.ok(migration.includes('(_user_id = auth.uid() or public.doctrine_is_admin())'));
+  assert.ok(migration.includes('revoke all on function public.has_role(uuid, public.app_role) from public, anon'));
+  assert.ok(migration.includes('grant execute on function public.has_role(uuid, public.app_role) to authenticated'));
+});
+
 test('les trois fonctions de trigger ne sont plus exposées comme RPC', () => {
   for (const fn of [
     'doctrine_candidate_cv_complete_module6()',
