@@ -114,8 +114,26 @@ async function listExerciseFolderFiles(folderId: string, token: string) {
   await visit(folderId, [], 0);
   return found;
 }
+async function loadExerciseSource(sourceId: string, title: string, sourceKind: string, token: string): Promise<RefDoc[]> {
+  if (sourceKind === "file") {
+    if (CORRECTION_NAME.test(title)) throw new Error("Un corrigé type ne peut pas être utilisé comme sujet d’exercice.");
+    const response = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(sourceId) +
+      "?fields=id,name,mimeType&supportsAllDrives=true", { headers: { Authorization: "Bearer " + token } });
+    if (!response.ok) throw new Error("Fichier d’exercice inaccessible : " + title);
+    const file = await response.json();
+    const mime = String(file.mimeType || "");
+    if (mime !== "application/pdf" && !GOOGLE_EXPORTABLE.has(mime)) {
+      throw new Error("Le fichier « " + title + " » n’est pas un PDF ou un document Google exportable.");
+    }
+    return [await loadDrivePdf(sourceId, title, token)];
+  }
+  const files = await listExerciseFolderFiles(sourceId, token);
+  const documents: RefDoc[] = [];
+  for (const file of files) documents.push(await loadDrivePdf(file.id, file.name, token));
+  return documents;
+}
 async function resolveExerciseFolder(db: any, dossierRef: string) {
-  const select = "id,folder_number,title,drive_folder_id,is_published";
+  const select = "id,folder_number,title,drive_folder_id,source_kind,is_published";
   let result = await db.from("ods_exercise_folders").select(select)
     .eq("drive_folder_id", dossierRef).eq("is_published", true).maybeSingle();
   if (!result.data && /^[0-9a-f-]{36}$/i.test(dossierRef)) {
@@ -190,14 +208,17 @@ async function loadReferences(db: any, type: string, dossierRef: string | null) 
     const exerciseFolder = await resolveExerciseFolder(db, dossierRef);
     if (exerciseFolder) {
       exerciseFolderTitle = String(exerciseFolder.title || "Dossier d’exercice ODS");
-      const files = await listExerciseFolderFiles(String(exerciseFolder.drive_folder_id), token);
-      if (!files.length) {
-        throw new Error("Le dossier « " + exerciseFolderTitle + " » ne contient aucune pièce PDF ou Google Docs exploitable (hors corrigés).");
+      const exerciseDocuments = await loadExerciseSource(
+        String(exerciseFolder.drive_folder_id),
+        exerciseFolderTitle,
+        String(exerciseFolder.source_kind || "folder"),
+        token
+      );
+      if (!exerciseDocuments.length) {
+        throw new Error("La source « " + exerciseFolderTitle + " » ne contient aucune pièce PDF ou Google Docs exploitable (hors corrigés).");
       }
-      for (const file of files) {
-        refs.push(await loadDrivePdf(file.id, file.name, token));
-        sourceAvailable = true;
-      }
+      refs.push(...exerciseDocuments);
+      sourceAvailable = true;
     } else {
       // Compatibilité des anciennes versions déposées avec une référence libre.
       const [folderLookup, titleLookup] = await Promise.all([
