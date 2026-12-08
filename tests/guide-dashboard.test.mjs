@@ -117,7 +117,7 @@ test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parc
     assert.ok(script.includes('CANDIDATS QCM-MAJOR — '));
     assert.ok(script.includes('CANDIDATS 2026 — '));
     assert.ok(script.includes("currentYearCandidates.length + ' candidat(s) 2027"));
-    assert.ok(script.includes('activeCandidates = archiveCandidates'));
+    assert.match(script, /createAccountProfileNavigator\(\s*'Candidat', 'Promotion 2026', archiveCandidates, detail\s*\)/);
     assert.ok(script.includes('ANNÉE DE SESSION À RENSEIGNER — '));
     assert.ok(script.includes('activeCandidates = unassignedYearCandidates'));
     assert.ok(script.includes('OFFICIERS GUIDES — '));

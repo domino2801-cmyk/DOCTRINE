@@ -1769,27 +1769,61 @@
                 }
             });
         }
+        function createAccountProfileNavigator(itemLabel, groupLabel, items, targetDetail) {
+            var navigator = node('div', 'og-candidate-stepper');
+            navigator.setAttribute('aria-label', 'Navigation ' + groupLabel);
+            var previous = node('button', 'og-candidate-stepper-arrow', '‹');
+            previous.type = 'button';
+            previous.setAttribute('aria-label', itemLabel + ' précédent');
+            var current = node('div', 'og-candidate-stepper-current');
+            var name = node('strong', 'og-candidate-stepper-name', 'Aucun compte');
+            var status = node('span', 'og-candidate-stepper-status', 'Aucun compte à afficher');
+            var position = node('span', 'og-candidate-stepper-position', itemLabel + ' 0 / 0');
+            current.append(name, status, position);
+            var next = node('button', 'og-candidate-stepper-arrow', '›');
+            next.type = 'button';
+            next.setAttribute('aria-label', itemLabel + ' suivant');
+            navigator.append(previous, current, next);
+            var index = 0;
+            function display(nextIndex) {
+                if (!items.length) {
+                    name.textContent = 'Aucun compte';
+                    status.textContent = 'Aucun compte à afficher';
+                    position.textContent = itemLabel + ' 0 / 0';
+                    previous.disabled = true;
+                    next.disabled = true;
+                    targetDetail.replaceChildren(node('p', 'og-qcm-empty',
+                        itemLabel === 'Officier Guide' ? 'Aucun Officier Guide.' : 'Aucun candidat de la promotion 2026.'));
+                    return;
+                }
+                index = Math.max(0, Math.min(nextIndex, items.length - 1));
+                var selected = items[index];
+                var identity = selected.candidate || {};
+                name.textContent = identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné';
+                status.textContent = itemLabel === 'Officier Guide'
+                    ? (identity.email || identity.specialty || 'Profil à compléter')
+                    : (identity.email || identity.grade || 'Candidat');
+                current.querySelectorAll('[data-cv-badge-candidate-id]').forEach(function (badge) { badge.remove(); });
+                if (itemLabel === 'Candidat') appendCandidateCvBadge(current, selected);
+                position.textContent = itemLabel + ' ' + (index + 1) + ' / ' + items.length;
+                previous.disabled = index === 0;
+                next.disabled = index === items.length - 1;
+                targetDetail.replaceChildren();
+                renderCandidateProfileDetail(targetDetail, selected);
+            }
+            previous.addEventListener('click', function () { display(index - 1); });
+            next.addEventListener('click', function () { display(index + 1); });
+            display(0);
+            return navigator;
+        }
+
         if (dashboardMode === 'admin') {
             var archiveSection = node('details', 'og-dashboard-candidate-group og-dashboard-admin-archive');
             archiveSection.append(node('summary', 'og-dashboard-candidate-group-heading',
                 'CANDIDATS 2026 — ' + archiveCandidates.length + ' candidat(s)'));
-            var archiveList = node('nav', 'og-qcm-candidate-list');
-            archiveList.setAttribute('aria-label', 'Tous les candidats de la promotion 2026');
-            if (!archiveCandidates.length) archiveList.append(node('p', 'og-qcm-empty', 'Aucun candidat de la promotion 2026.'));
-            archiveCandidates.forEach(function (candidate, index) {
-                var identity = candidate.candidate || {};
-                var button = node('button', 'og-qcm-candidate-button');
-                button.type = 'button';
-                button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
-                appendCandidateCvBadge(button, candidate);
-                button.append(node('span', '', identity.email || identity.grade || 'Candidat'));
-                button.addEventListener('click', function () {
-                    activeCandidates = archiveCandidates;
-                    showCandidate(index);
-                });
-                archiveList.append(button);
-            });
-            archiveSection.append(archiveList);
+            archiveSection.append(createAccountProfileNavigator(
+                'Candidat', 'Promotion 2026', archiveCandidates, detail
+            ));
             sidebar.append(archiveSection);
 
             if (unassignedYearCandidates.length) {
@@ -1888,15 +1922,10 @@
             var ogGroup = node('details', 'og-dashboard-candidate-group og-dashboard-admin-og-group');
             ogGroup.append(node('summary', 'og-dashboard-candidate-group-heading', 'OFFICIERS GUIDES — ' + ogCandidates.length + ' compte(s)'));
             var ogGroupItems = node('div', 'og-dashboard-candidate-group-items');
-            var ogCandidateList = node('nav', 'og-qcm-candidate-list'); ogCandidateList.setAttribute('aria-label', 'Officiers Guides');
-            ogCandidates.forEach(function (candidate) {
-                var identity = candidate.candidate || {}; var button = node('button', 'og-qcm-candidate-button'); button.type = 'button';
-                button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
-                button.append(node('span', '', identity.email || identity.specialty || 'Profil à compléter'));
-                button.addEventListener('click', function () { renderCandidateProfileDetail(detail, candidate); }); ogCandidateList.append(button);
-            });
-            if (!ogCandidates.length) ogCandidateList.append(node('p', 'og-qcm-empty', 'Aucun Officier Guide.'));
-            ogGroupItems.append(ogCandidateList); ogGroup.append(ogGroupItems); sidebar.append(ogGroup);
+            ogGroupItems.append(createAccountProfileNavigator(
+                'Officier Guide', 'Comptes', ogCandidates, detail
+            ));
+            ogGroup.append(ogGroupItems); sidebar.append(ogGroup);
         }
         workspace.append(sidebar, detail); panel.append(workspace); showCandidate(0);
         dialog.append(panel);
