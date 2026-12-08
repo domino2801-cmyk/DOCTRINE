@@ -7,18 +7,16 @@ const app = await readFile(new URL('../app/app.js', import.meta.url), 'utf8');
 
 test('les helpers RLS conservent EXECUTE pour authenticated et perdent l’exposition anon', () => {
   for (const fn of ['is_admin()', 'is_og_for_code(text)']) {
-    assert.match(migration, new RegExp('alter function public\\.' + fn.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&') + ' set search_path ='));
+    assert.ok(migration.includes('alter function public.' + fn + ' set search_path ='), fn);
+    assert.ok(migration.includes('revoke all on function public.' + fn + ' from public, anon'), fn);
+    assert.ok(migration.includes('grant execute on function public.' + fn + ' to authenticated'), fn);
   }
-  assert.match(migration, /revoke all on function public\.is_admin\(\) from public, anon/);
-  assert.match(migration, /grant execute on function public\.is_admin\(\) to authenticated/);
-  assert.match(migration, /revoke all on function public\.is_og_for_code\(text\) from public, anon/);
-  assert.match(migration, /grant execute on function public\.is_og_for_code\(text\) to authenticated/);
 });
 
 test('la RPC de spécialité devient SECURITY INVOKER et reste réservée aux sessions authentifiées', () => {
-  assert.match(migration, /alter function public\.get_current_user_specialty\(\) security invoker/);
-  assert.match(migration, /revoke all on function public\.get_current_user_specialty\(\) from public, anon/);
-  assert.match(migration, /grant execute on function public\.get_current_user_specialty\(\) to authenticated/);
+  assert.ok(migration.includes('alter function public.get_current_user_specialty() security invoker'));
+  assert.ok(migration.includes('revoke all on function public.get_current_user_specialty() from public, anon'));
+  assert.ok(migration.includes('grant execute on function public.get_current_user_specialty() to authenticated'));
   assert.doesNotMatch(app, /\/rest\/v1\/rpc\/get_current_user_specialty/);
 });
 
@@ -28,8 +26,7 @@ test('les trois fonctions de trigger ne sont plus exposées comme RPC', () => {
     'doctrine_candidate_cv_set_identity()',
     'doctrine_retex_complete_module7()'
   ]) {
-    const escaped = fn.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&');
-    assert.match(migration, new RegExp('revoke all on function public\\.' + escaped + ' from public, anon, authenticated'));
+    assert.ok(migration.includes('revoke all on function public.' + fn + ' from public, anon, authenticated'), fn);
   }
 });
 
@@ -41,5 +38,6 @@ test('les cinq search_path signalés sont fixés sans modifier ni supprimer de p
     assert.ok(migration.includes('alter function public.' + fn + ' set search_path ='), fn);
   }
   assert.doesNotMatch(migration, /drop policy|create policy|alter table .*row level security/i);
-  assert.doesNotMatch(migration, /get_public_global_campaign_top3.*revoke/i);
+  assert.ok(migration.includes('get_public_global_campaign_top3()'));
+  assert.doesNotMatch(migration, /revoke[^;]*get_public_global_campaign_top3/i);
 });
