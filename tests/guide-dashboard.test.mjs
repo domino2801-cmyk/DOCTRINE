@@ -1180,6 +1180,12 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
 
 
 test('le suivi ODS possède sa progression et ses six piliers sans modifier le suivi BM4', async () => {
+    const dashboard = await readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8');
+    assert.match(dashboard, /select\.id = 'og-ods-tracking-stage-' \+ \(index \+ 1\)/);
+    assert.match(dashboard, /select\.name = 'ods_tracking_stage_' \+ \(index \+ 1\)/);
+    assert.match(dashboard, /level\.id = 'og-ods-tracking-pillar-' \+ \(index \+ 1\)/);
+    assert.match(dashboard, /level\.name = 'ods_tracking_pillar_' \+ \(index \+ 1\)/);
+    assert.match(dashboard, /levelLabel\.htmlFor = level\.id/);
     const migration = await readFile(new URL('../supabase/patches/2026-12-07-ods-guide-tracking.sql', import.meta.url), 'utf8');
     const profileStart = script.indexOf('function renderCandidateProfileDetail(target, candidate)');
     const profileEnd = script.indexOf('function openGuideCandidates()', profileStart);
