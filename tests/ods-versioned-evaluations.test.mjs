@@ -129,8 +129,8 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /multi-contest\.js\?v=20261208-ODS-IA-14/);
     assert.match(html, /guide-dashboard\.js\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
-    assert.match(serviceWorker, /bm4-shell-v217/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-3/);
+    assert.match(serviceWorker, /bm4-shell-v218/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-4/);
 });
 
 test('le module Officier Guide réutilise la spécialité du profil authentifié sans RPC directe', () => {
@@ -179,6 +179,6 @@ test('les dossiers documentaires communs ODS 1 à 16 sont dans un accordéon rep
     assert.match(folders, /createElement\('summary'\)/);
     assert.match(folders, /Dossiers documentaires — référentiel commun 1 à 16/);
     assert.match(folders, /accordion\.appendChild\(list\)/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-3/);
-    assert.match(serviceWorker, /bm4-shell-v217/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-4/);
+    assert.match(serviceWorker, /bm4-shell-v218/);
 });

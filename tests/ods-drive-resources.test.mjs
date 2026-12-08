@@ -134,7 +134,13 @@ test('les annales et l’entraînement ODS du module 3 sont regroupés dans une 
     const odsModule3End = html.indexOf('</section>', odsModule3Start);
     const odsModule3 = html.slice(odsModule3Start, odsModule3End);
     assert.ok(odsModule3Start >= 0 && odsModule3End > odsModule3Start);
-    assert.match(odsModule3, /<article class="dossier-item ods-module3-card">[\s\S]*Annales et entraînement écrit ODS[\s\S]*campagnes 2023 à 2026[\s\S]*Ressources à configurer[\s\S]*for="odsWritingDraft"[\s\S]*id="odsWritingDraft"[\s\S]*id="odsWordCount"/);
+    assert.match(odsModule3, /<article class="dossier-item ods-module3-card">[\s\S]*Annales et entraînement écrit ODS[\s\S]*campagnes 2023 à 2026[\s\S]*for="odsWritingDraft"[\s\S]*id="odsWritingDraft"[\s\S]*id="odsWordCount"/);
+    const exerciseIds = ["1x7lTzTprROxBdRRpOVpWHlDFirKCuR9Q","16rKjOssco9EB3Z3f56eoI3Weg0vKWF0z","1TjpVZoEecb0hMON_EjysNNIYdTpGckKO","1zTWMcwcrrQUxq9yrIf7hk7QwXjKoeqSH","1X9HprxhvyXnBtn-EIw1AshJ9YyuPpVJh","1UEb-mJzzPxN9FTSQiujpW2-yjyxPdOfa","1BCpHCBUGmqRlcrzoYYsTbApiJ3jDqIVB","1rYB1834cMCsznd6ytvsv3Fg7abW4zjHv","1QfiA5SNYJt4IL63OrCsv59zbMY7Zoq-5","15YdYtL3CU_IkdTv9TBPQAIjZdNCYPxp7"];
+    assert.equal((odsModule3.match(/class="btn-link" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir l’exercice ODS/g) || []).length, 10);
+    for (const [index, id] of exerciseIds.entries()) {
+        assert.match(odsModule3, new RegExp('href="https://drive\\.google\\.com/file/d/' + id + '/view\\?usp=drive_link"[^>]*>📄 Exercice ' + (index + 1)));
+    }
+    assert.doesNotMatch(odsModule3, /Les dossiers officiels seront ajoutés aux quatre répertoires/);
     assert.match(css, /\.modal-content \.ods-content \.ods-module3-card,/);
     assert.match(css, /\.modal-content \.ods-module3-card > label\s*\{/);
 });
