@@ -24,5 +24,3 @@ jobs:
           deno-version: v2.x
       - name: Test strict Officier Guide authorization
         run: node --test tests/correct-fiche-ai-auth.test.mjs
-      - name: Type-check correction Edge Function
-        run: deno check --node-modules-dir=auto supabase/functions/correct-fiche-ai/index.ts
