@@ -17,7 +17,7 @@ test('la RPC de spécialité devient SECURITY INVOKER et reste réservée aux se
   assert.ok(migration.includes('alter function public.get_current_user_specialty() security invoker'));
   assert.ok(migration.includes('revoke all on function public.get_current_user_specialty() from public, anon'));
   assert.ok(migration.includes('grant execute on function public.get_current_user_specialty() to authenticated'));
-  assert.doesNotMatch(app, /\/rest\/v1\/rpc\/get_current_user_specialty/);
+  assert.equal(app.includes('/rest/v1/rpc/get_current_user_specialty'), false);
 });
 
 test('les trois fonctions de trigger ne sont plus exposées comme RPC', () => {
