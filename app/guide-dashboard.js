@@ -2068,7 +2068,12 @@
 
     function renderOdsIndicators() {
         var odsCandidates = candidates.filter(function (candidate) {
-            return candidateContestInfo(candidate.candidate || {}).key === 'ODS';
+            var candidateId = String(candidate.candidate && candidate.candidate.id || '');
+            var isOds = candidateContestInfo(candidate.candidate || {}).key === 'ODS';
+            var isInCohort = dashboardMode !== 'admin' || adminCohortAssignments.some(function (assignment) {
+                return String(assignment.candidate_id || '') === candidateId && !!assignment.guide_id;
+            });
+            return isOds && isInCohort;
         });
         if (!odsCandidates.length) return;
 
