@@ -2253,6 +2253,27 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .og-dashboard-admin-cohort-contest .og-qcm-candidate-list { padding:0 8px 8px; }
 .og-candidate-profile-contest { color:#e6c96f; font-weight:800; }
 
+/* Indicateurs automatiques du parcours ODS — thème ANC, isolés du BM4. */
+.og-ods-dashboard-indicators { display:grid; gap:12px; grid-column:1 / -1; margin:10px 0 16px; padding:16px; border:1px solid rgba(216,184,91,.28); border-radius:14px; background:linear-gradient(145deg,rgba(17,34,25,.96),rgba(7,15,11,.98)); color:#edf2e8; }
+.og-ods-dashboard-indicators > .og-dashboard-metrics-heading { margin:0; color:#e6c96f; letter-spacing:.08em; }
+.og-ods-indicator-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.og-ods-indicator-card { display:grid; align-content:start; gap:7px; min-width:0; min-height:104px; padding:13px; border:1px solid rgba(183,207,185,.2); border-radius:10px; background:rgba(255,255,255,.035); color:#edf2e8; text-align:left; }
+.og-ods-indicator-card.is-action { cursor:pointer; font:inherit; }
+.og-ods-indicator-card.is-action:hover { border-color:rgba(230,201,111,.65); background:rgba(230,201,111,.08); }
+.og-ods-indicator-label { color:#b9c9b9; font-size:10px; font-weight:850; letter-spacing:.08em; }
+.og-ods-indicator-value { color:#f0d77f; font-size:27px; line-height:1.1; font-weight:850; font-variant-numeric:tabular-nums; }
+.og-ods-indicator-detail { color:#c2d0c3; font-size:11px; line-height:1.4; }
+.og-ods-action-queue { display:grid; gap:9px; padding-top:12px; border-top:1px solid rgba(183,207,185,.18); }
+.og-ods-action-queue-heading { color:#e6c96f; font-size:13px; font-weight:850; letter-spacing:.04em; }
+.og-ods-action-queue-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.og-ods-action-queue-item { display:grid; gap:4px; min-width:0; padding:10px 12px; border:1px solid rgba(183,207,185,.2); border-radius:9px; background:rgba(255,255,255,.035); color:#edf2e8; text-align:left; cursor:pointer; }
+.og-ods-action-queue-item:hover { border-color:rgba(230,201,111,.65); background:rgba(230,201,111,.08); }
+.og-ods-action-candidate { color:#f0d77f; font-size:12px; }
+.og-ods-action-description { color:#edf2e8; font-size:12px; }
+.og-ods-action-status { color:#bdcbbd; font-size:11px; }
+@media(max-width:800px) { .og-ods-indicator-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:560px) { .og-ods-action-queue-list { grid-template-columns:minmax(0,1fr); } .og-ods-indicator-card { min-height:92px; } }
+
 /* Suivi spécifique ODS — aucun sélecteur ne cible les fiches BM4. */
 .og-ods-tracking { display:grid; gap:10px; }
 .og-ods-tracking h4 { margin:8px 0 2px; color:#e6c96f; font-size:13px; }
