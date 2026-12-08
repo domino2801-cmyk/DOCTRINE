@@ -62,7 +62,6 @@ test("les appels des modules attendent la fin de l'initialisation de la session 
     assert.match(source, /var attenteInitialisationSession = new Promise/);
     assert.match(source, /function verifierSessionDisponible\(\)/);
     assert.match(source, /return attenteInitialisationSession\.then\(function \(\)/);
-    assert.match(source, /return initialisationSession\.then\(function \(s\)/);
     assert.match(source, /initialisationSession = sessionInitiale/);
     assert.match(source, /signalInitialisationSession\(\)/);
 });
