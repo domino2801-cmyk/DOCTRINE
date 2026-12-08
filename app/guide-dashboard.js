@@ -25,6 +25,7 @@
     var courses = [];
     var odsSubmissions = [];
     var odsSubmissionsAvailable = true;
+    var odsCandidateToOpen = null;
     var loading = false;
     var moduleEventsAvailable = true;
     var candidateCvs = Object.create(null);
@@ -1633,7 +1634,7 @@
         }
     }
 
-    function openGuideCandidates(targetCandidateId) {
+    function openGuideCandidates() {
         var dialog = node('dialog', 'og-qcm-tracking-dialog og-candidate-list-dialog');
         var panel = node('section', 'og-qcm-tracking-panel');
         var header = node('header', 'og-qcm-tracking-header');
@@ -1941,6 +1942,8 @@
         dialog.append(panel);
         dialog.addEventListener('click', function (event) { if (event.target === dialog) { dialog.close(); dialog.remove(); } });
         document.body.append(dialog); dialog.showModal();
+        var targetCandidateId = odsCandidateToOpen;
+        odsCandidateToOpen = null;
         if (candidateSearchInput) {
             if (targetCandidateId) candidateSearchInput.value = String(targetCandidateId);
             candidateSearchInput.focus();
@@ -2154,7 +2157,8 @@
                 item.append(node('small', 'og-ods-action-status',
                     statusLabels[String(row.evaluation_status || '').toLowerCase()] || 'À examiner'));
                 item.addEventListener('click', function () {
-                    openGuideCandidates(String(row.user_id));
+                    odsCandidateToOpen = String(row.user_id);
+                    openGuideCandidates();
                 });
                 list.append(item);
             });
