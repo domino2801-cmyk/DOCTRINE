@@ -57,6 +57,15 @@ test("le Module 8 intégré réutilise la session DOCTRINE de la page parente", 
 });
 
 
+test("les appels des modules attendent la fin de l'initialisation de la session QCM-MAJOR", () => {
+    assert.match(source, /var initialisationSession = null/);
+    assert.match(source, /var attenteInitialisationSession = new Promise/);
+    assert.match(source, /function verifierSessionDisponible\(\)/);
+    assert.match(source, /return attenteInitialisationSession\.then\(function \(\)/);
+    assert.match(source, /initialisationSession = sessionInitiale/);
+    assert.match(source, /signalInitialisationSession\(\)/);
+});
+
 test("le relais autonome retire le code de l’URL et vérifie l’identité avant stockage", () => {
     assert.match(source, /function recupererSessionHandoff\(\)/);
     assert.match(source, /history\.replaceState\(\{\}, document\.title, window\.location\.pathname \+ window\.location\.search\)/);

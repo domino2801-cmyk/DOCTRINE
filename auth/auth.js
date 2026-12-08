@@ -19,6 +19,11 @@
     var generationRelais = 0;
     var demandeRelais = null;
     var numeroDemande = 0;
+    var initialisationSession = null;
+    var signalInitialisationSession;
+    var attenteInitialisationSession = new Promise(function (resolve) {
+        signalInitialisationSession = resolve;
+    });
 
     var root = document.documentElement;
     root.classList.add('auth-locked');
@@ -206,13 +211,22 @@
     }
 
     // Retourne une session valide, ou null. Hors ligne, une session mémorisée reste acceptée.
-    function verifier() {
+    function verifierSessionDisponible() {
         if (accesIntegre && window.parent !== window) {
             return sessionDepuisParent().then(function (s) {
                 return s || verifierSessionLocale();
             });
         }
         return verifierSessionLocale();
+    }
+
+    // Les modules peuvent démarrer avant la fin du relais QCM-MAJOR.
+    // Ils attendent la résolution de l'initialisation au lieu de conclure à tort
+    // qu'aucune session candidate n'est active.
+    function verifier() {
+        return attenteInitialisationSession.then(function () {
+            return verifierSessionDisponible();
+        });
     }
 
     function verifierSessionLocale() {
@@ -586,7 +600,9 @@
         }).catch(function (err) {
             console.warn('Connexion via le relais QCM-MAJOR impossible.', err);
             return null;
-        }) : verifier();
+        }) : verifierSessionDisponible();
+        initialisationSession = sessionInitiale;
+        signalInitialisationSession();
         sessionInitiale.then(function (s) {
             if (s) deverrouiller();
             else if (accesQcm) afficherEchecRelaisQcm();
