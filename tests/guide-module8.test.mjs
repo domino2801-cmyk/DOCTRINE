@@ -386,6 +386,8 @@ test("le Module 1 affiche un code candidat court au style des cartes existantes"
     assert.match(appScript, /get_doctrine_candidate_guide_code/);
     assert.match(appScript, /\^\[A-HJ-NP-Z2-9\]\{8\}\$/);
     assert.match(appScript, /doctrine:login[\s\S]*refreshCandidateGuideCode/);
+    assert.match(authScript, /function estGuide\(jeton\)[\s\S]*role === 'guide' \|\| role === 'officier_guide'/);
+    assert.match(appScript, /auth\.estGuide\(\)[\s\S]*Réservé aux candidats/);
     assert.match(appScript, /navigator\.clipboard\.writeText\(code\)/);
 });
 
