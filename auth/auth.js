@@ -20,6 +20,10 @@
     var demandeRelais = null;
     var numeroDemande = 0;
     var initialisationSession = null;
+    var signalInitialisationSession;
+    var attenteInitialisationSession = new Promise(function (resolve) {
+        signalInitialisationSession = resolve;
+    });
 
     var root = document.documentElement;
     root.classList.add('auth-locked');
@@ -220,9 +224,10 @@
     // Ils attendent la résolution de l'initialisation au lieu de conclure à tort
     // qu'aucune session candidate n'est active.
     function verifier() {
-        if (!initialisationSession) return verifierSessionDisponible();
-        return initialisationSession.then(function (s) {
-            return s || verifierSessionDisponible();
+        return attenteInitialisationSession.then(function () {
+            return initialisationSession.then(function (s) {
+                return s || verifierSessionDisponible();
+            });
         });
     }
 
@@ -599,6 +604,7 @@
             return null;
         }) : verifierSessionDisponible();
         initialisationSession = sessionInitiale;
+        signalInitialisationSession();
         sessionInitiale.then(function (s) {
             if (s) deverrouiller();
             else if (accesQcm) afficherEchecRelaisQcm();
