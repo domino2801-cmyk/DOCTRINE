@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const [sql, assignHtml, moduleScript, dashboardScript] = await Promise.all([
-    readFile(new URL('../supabase/migrations/20261208113000_og_profile_rpc_contest_scope.sql', import.meta.url), 'utf8'),
+    readFile(new URL('../supabase/migrations/20261208094700_og_profile_rpc_contest_scope.sql', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-module8.html', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-module8.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8')
