@@ -1347,6 +1347,13 @@
         var yearLine = node('p', '', 'Année de session : ' + (identity.annee || 'Non renseignée'));
         identityCopy.append(yearLine);
         if (identity.email) identityCopy.append(node('p', '', 'E-mail : ' + identity.email));
+        if (dashboardMode === 'admin') {
+            var candidateCodeLine = node('p', 'og-candidate-admin-code');
+            candidateCodeLine.append(node('strong', '', 'Code de rattachement : '),
+                node('span', '', identity.guideCode || 'Indisponible'));
+            candidateCodeLine.setAttribute('aria-label', 'Code de rattachement réservé à l’administrateur');
+            identityCopy.append(candidateCodeLine);
+        }
         identityCard.append(identityCopy);
         if (dashboardMode === 'admin') {
             var actionsHeading = node('p', 'og-candidate-admin-actions-heading', 'GESTION DU COMPTE');
@@ -5091,6 +5098,11 @@
             method: 'POST', body: { p_candidate_id: null }
         });
         var courseRequest = api('guide_course_catalog?select=id,title,category,description,drive_url&order=category.asc,title.asc');
+        var candidateCodesRequest = dashboardMode === 'admin' ? candidateRequest.then(function (payload) {
+            var ids = (payload.candidates || []).map(function (item) { return item.candidate && item.candidate.id; }).filter(Boolean);
+            if (!ids.length) return [];
+            return api('rpc/get_admin_candidate_guide_codes', { method: 'POST', body: { p_candidate_ids: ids } });
+        }) : Promise.resolve([]);
         var idsRequest = candidateRequest.then(function (payload) {
             return (payload.candidates || []).map(function (candidate) {
                 return candidate.candidate && candidate.candidate.id;
@@ -5145,7 +5157,7 @@
         var cohortAssignmentsRequest = dashboardMode === 'admin'
             ? api('rpc/get_admin_candidate_cohorts', { method: 'POST', body: {} })
             : Promise.resolve([]);
-        Promise.allSettled([candidateRequest, courseRequest, progressRequest, cvRequest, reviewRequest, blockedAccountsRequest, inactivityEmailsRequest, cohortAssignmentsRequest, profileYearsRequest, odsTrackingRequest, odsSubmissionsRequest]).then(function (results) {
+        Promise.allSettled([candidateRequest, courseRequest, progressRequest, cvRequest, reviewRequest, blockedAccountsRequest, inactivityEmailsRequest, cohortAssignmentsRequest, profileYearsRequest, odsTrackingRequest, odsSubmissionsRequest, candidateCodesRequest]).then(function (results) {
             if (results[0].status === 'fulfilled') {
                 candidates = Array.isArray(results[0].value.candidates) ? results[0].value.candidates : [];
             } else {
@@ -5153,6 +5165,18 @@
                 setStatus('Suivi candidats indisponible : ' + results[0].reason.message, true);
             }
             if (dashboardMode === 'admin') {
+                if (results[11] && results[11].status === 'fulfilled' && Array.isArray(results[11].value)) {
+                    var candidateCodesById = new Map(results[11].value.map(function (row) {
+                        return [String(row.candidate_id), String(row.code || '')];
+                    }));
+                    candidates.forEach(function (candidate) {
+                        var identity = candidate.candidate || {};
+                        identity.guideCode = candidateCodesById.get(String(identity.id || '')) || null;
+                    });
+                } else {
+                    candidates.forEach(function (candidate) { if (candidate.candidate) candidate.candidate.guideCode = null; });
+                    console.warn('Codes de rattachement non disponibles :', results[11] && results[11].reason);
+                }
                 if (results[8] && results[8].status === 'fulfilled' && Array.isArray(results[8].value)) {
                     var yearsByCandidate = new Map(results[8].value.map(function (profile) {
                         return [String(profile.id), Number(profile.annee) || null];
