@@ -1749,7 +1749,7 @@
         var group = node('section', 'og-dashboard-candidate-group og-dashboard-admin-candidate-group');
         group.append(node('div', 'og-dashboard-candidate-group-heading',
             dashboardMode === 'admin'
-                ? 'CANDIDATS QCM-MAJOR — ' + currentYearCandidates.length + ' candidat(s) 2027'
+                ? 'CANDIDATS 2027 — ' + currentYearCandidates.length + ' candidats'
                 : 'CANDIDATS DE LA COHORTE — ' + regularCandidates.length + ' candidat(s)'));
         var detail = node('section', 'og-qcm-candidate-detail og-candidate-profile-detail');
         detail.setAttribute('aria-live', 'polite');
