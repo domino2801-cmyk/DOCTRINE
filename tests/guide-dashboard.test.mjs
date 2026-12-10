@@ -713,7 +713,8 @@ test('la fiche candidat est alimentée par les sources réelles et expose les é
     assert.match(profile, /moduleState\(candidate, String\(moduleNumber\)\)/);
     assert.match(profile, /Fiches soumises/);
     assert.match(profile, /Fiches validées/);
-    assert.match(profile, /doctrine\.last_activity/);
+    assert.match(profile, /candidateLastActivity\(candidate\)/);
+    assert.match(script, /dates\.push\(doctrine\.last_activity\)/);
     assert.match(profile, /renderOralTracking\(candidate\)/);
     assert.match(profile, /renderCcpmTracking\(candidate\)/);
     assert.match(profile, /candidateCvs\[candidate\.candidate && candidate\.candidate\.id\]/);
