@@ -41,3 +41,15 @@ test('le RPC administratif rattache au guide choisi et valide le concours du can
     assert.match(migration, /grant execute on function public\.admin_assign_candidate_by_code\(text, uuid\) to authenticated/);
     assert.doesNotMatch(migration, /disable row level security/i);
 });
+
+
+test('le code de rattachement est récupéré par RPC réservée aux administrateurs et affiché dans leur fiche', () => {
+    const codeMigration = readFile;
+    assert.match(dashboard, /dashboardMode === 'admin' \? candidateRequest\.then/);
+    assert.match(dashboard, /rpc\/get_admin_candidate_guide_codes/);
+    assert.match(dashboard, /identity\.guideCode = candidateCodesById\.get/);
+    assert.match(dashboard, /Code de rattachement :/);
+    assert.match(dashboard, /if \(dashboardMode === 'admin'\) \{[\s\S]*?candidateCodeLine/);
+    assert.match(dashboard, /Promise\.allSettled\(\[[\s\S]*candidateCodesRequest\]/);
+    assert.match(dashboard, /identity\.guideCode \|\| 'Indisponible'/);
+});
