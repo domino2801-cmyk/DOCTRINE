@@ -1786,7 +1786,7 @@
             placeholder.selected = true;
             guideSelect.append(placeholder);
             guideLabel.append(guideSelect);
-            form.append(heading, closeButton, guideLabel);
+            form.append(guideLabel);
         }
         var label = node('label', '', 'Code candidat de 8 caractères (communiqué par le candidat)');
         var input = node('input', 'og-dashboard-assign-input');
