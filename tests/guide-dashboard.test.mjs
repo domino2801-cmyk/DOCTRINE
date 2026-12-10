@@ -42,7 +42,7 @@ test('l’espace Officier Guide est chargé séparément des modules existants',
     assert.match(script, /item\.hidden = !isOG/);
     assert.match(script, /if \(isOG && \(!root \|\| root\.hidden\)\)/);
     assert.match(script, /launchButton\.click\(\)/);
-    assert.match(html, /guide-dashboard\.js\?v=20261210-OG-AUTO-DASHBOARD-1/);
+    assert.match(html, /guide-dashboard\.js\?v=20261210-ADMIN-REMOVE-COHORT-1/);
     assert.ok(script.includes('item.hidden = true;'));
     assert.ok(script.includes('if (root && !root.hidden) close()'));
     assert.match(script, /var hidden = !!isGuide \|\| \(!isGuide && match\[1\] === '8'\)/);
@@ -1078,6 +1078,26 @@ test('le suivi global administrateur affiche les cohortes par pseudo Officier Gu
 });
 
 
+test('l’administrateur peut retirer un candidat de sa cohorte sans supprimer ses données', async () => {
+    assert.match(script, /function appendCandidateContestGroups\(container, candidateList, onSelect, onRemove\)/);
+    assert.match(script, /og-admin-cohort-remove-button/);
+    assert.match(script, /rpc\/remove_admin_candidate_from_cohort/);
+    assert.match(script, /p_candidate_id: candidateId, p_guide_id: cohort\.guideId/);
+    assert.match(script, /Le compte, les données et la progression du candidat seront conservés/);
+    assert.match(script, /adminCohortAssignments = \(Array\.isArray\(adminCohortAssignments\)/);
+    const migration = await readFile(new URL('../supabase/migrations/20261210170000_admin_remove_candidate_from_cohort.sql', import.meta.url), 'utf8');
+    assert.match(migration, /create or replace function public\.remove_admin_candidate_from_cohort/);
+    assert.match(migration, /not public\.doctrine_is_admin\(\)/);
+    assert.match(migration, /delete from public\.guide_candidates/);
+    assert.match(migration, /assignment\.candidate_id = p_candidate_id[\s\S]*assignment\.guide_id = p_guide_id/);
+    assert.match(migration, /revoke all on function public\.remove_admin_candidate_from_cohort/);
+    assert.match(migration, /grant execute on function public\.remove_admin_candidate_from_cohort\(uuid, uuid\) to authenticated/);
+    assert.doesNotMatch(migration, /delete from auth\.users|delete from public\.profiles|disable row level security/i);
+    assert.match(css, /\.og-admin-cohort-candidate-row/);
+    assert.match(css, /@media \(max-width:520px\)[\s\S]*?\.og-admin-cohort-remove-button/);
+});
+
+
 test('le compte rendu de correction IA affiche les documents réellement transmis comme références', () => {
     assert.match(script, /Références documentaires effectivement transmises à l’IA/);
     assert.match(script, /Contrôles préalables et alertes à vérifier/);
@@ -1182,8 +1202,8 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(correctionFunction, /contest_type: contestType/);
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
-    assert.match(html, /guide-dashboard\.js\?v=20261210-OG-AUTO-DASHBOARD-1/);
-    assert.match(serviceWorker, /bm4-shell-v220/);
+    assert.match(html, /guide-dashboard\.js\?v=20261210-ADMIN-REMOVE-COHORT-1/);
+    assert.match(serviceWorker, /bm4-shell-v221/);
 });
 
 
@@ -1221,8 +1241,8 @@ test('le suivi ODS possède sa progression et ses six piliers sans modifier le s
     assert.match(migration, /politiques RLS existantes[\s\S]*?conservées/);
     assert.doesNotMatch(migration, /disable row level security/i);
     assert.match(css, /\.og-ods-tracking/);
-    assert.match(html, /guide-dashboard\.js\?v=20261210-OG-AUTO-DASHBOARD-1/);
-    assert.match(serviceWorker, /bm4-shell-v220/);
+    assert.match(html, /guide-dashboard\.js\?v=20261210-ADMIN-REMOVE-COHORT-1/);
+    assert.match(serviceWorker, /bm4-shell-v221/);
 });
 
 test('les niveaux de la bibliothèque OG utilisent un summary natif sans contrôle interactif imbriqué', () => {
@@ -1256,7 +1276,7 @@ test('les indicateurs et la file d’actions ODS sont calculés à partir des de
     assert.match(script, /a_revoir_og/);
     assert.match(css, /\.og-ods-dashboard-indicators/);
     assert.match(css, /\.og-ods-indicator-grid/);
-    assert.match(html, /guide-dashboard\.js\?v=20261210-OG-AUTO-DASHBOARD-1/);
-    assert.match(serviceWorker, /bm4-shell-v220/);
+    assert.match(html, /guide-dashboard\.js\?v=20261210-ADMIN-REMOVE-COHORT-1/);
+    assert.match(serviceWorker, /bm4-shell-v221/);
     assert.doesNotMatch(script, /disable row level security/i);
 });
