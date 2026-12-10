@@ -3258,12 +3258,16 @@
             feedback.textContent = isAdmin
                 ? 'Vérification du code et rattachement à la cohorte sélectionnée…'
                 : 'Vérification du code et rattachement…';
-            api(isAdmin ? 'rpc/admin_assign_candidate_by_code' : 'rpc/assign_guide_candidate_by_code', {
-                method: 'POST',
-                body: isAdmin
-                    ? { p_code: code, p_guide_id: selectedGuideId }
-                    : { p_code: code, p_concours: contestSelect.value }
-            }).then(function (candidateId) {
+            var assignmentRequest = isAdmin
+                ? api('rpc/admin_assign_candidate_by_code', {
+                    method: 'POST',
+                    body: { p_code: code, p_guide_id: selectedGuideId }
+                })
+                : api('rpc/assign_guide_candidate_by_code', {
+                    method: 'POST',
+                    body: { p_code: code, p_concours: contestSelect.value }
+                });
+            assignmentRequest.then(function (candidateId) {
                 if (typeof candidateId !== 'string' ||
                     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidateId)) {
                     throw new Error('Le service de rattachement a retourné un identifiant candidat invalide.');
