@@ -1760,23 +1760,10 @@ function contestStorageKey(key) {
     });
 
     function initializeOGModule() {
-        // Check user specialty and show/hide OG button
+        // Le menu « OG : Cours & Corrections » est volontairement masqué.
+        // Les Officiers Guides accèdent à leurs ressources depuis leur espace dédié.
         const ogButton = document.getElementById('btn-mod-og');
-        if (!ogButton) return;
-
-        const auth = window.DoctrineAuth;
-        if (auth && typeof auth.specialite === 'function') {
-            // Réutilise la lecture du profil déjà gérée par DoctrineAuth.
-            // Cela évite l'appel RPC PostgREST qui renvoyait HTTP 401 à l'initialisation.
-            auth.specialite().then(function(specialty) {
-                ogButton.hidden = String(specialty || '').trim().toUpperCase() !== 'OG';
-            }).catch(function(error) {
-                console.error('Lecture de la spécialité Officier Guide impossible.', error);
-                ogButton.hidden = true;
-            });
-        } else {
-            ogButton.hidden = true;
-        }
+        if (ogButton) ogButton.hidden = true;
 
         // Setup tab switching
         const tabButtons = document.querySelectorAll('.og-tab-button');
