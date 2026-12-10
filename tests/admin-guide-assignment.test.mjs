@@ -60,16 +60,18 @@ test('le code de rattachement est récupéré par RPC réservée aux administrat
     assert.match(dashboard, /identity\.guideCode \|\| 'Indisponible'/);
 });
 
+
 test('le suivi administrateur génère les codes manquants côté serveur sans exposer la génération aux autres rôles', async () => {
     const generationMigration = await readFile(new URL('../supabase/migrations/20261210223000_admin_generate_missing_candidate_codes.sql', import.meta.url), 'utf8');
-    assert.match(generationMigration, /create or replace function public\\.get_admin_candidate_guide_codes\\(p_candidate_ids uuid\\[\\]\\)/);
-    assert.match(generationMigration, /volatile[\\s\\S]*security definer/);
-    assert.match(generationMigration, /auth\\.uid\\(\\) is null or not public\\.doctrine_is_admin\\(\\)/);
-    assert.match(generationMigration, /insert into public\\.doctrine_candidate_guide_codes \\(candidate_id, code\\)/);
-    assert.match(generationMigration, /on conflict do nothing/);
-    assert.match(generationMigration, /'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'/);
-    assert.match(generationMigration, /where code_row\\.candidate_id = any\\(p_candidate_ids\\)/);
-    assert.match(generationMigration, /revoke all on function public\\.get_admin_candidate_guide_codes\\(uuid\\[\\]\\) from public, anon, authenticated/);
-    assert.match(generationMigration, /grant execute on function public\\.get_admin_candidate_guide_codes\\(uuid\\[\\]\\) to authenticated/);
+    assert.ok(generationMigration.includes('create or replace function public.get_admin_candidate_guide_codes(p_candidate_ids uuid[])'));
+    assert.ok(generationMigration.includes('volatile'));
+    assert.ok(generationMigration.includes('security definer'));
+    assert.ok(generationMigration.includes('auth.uid() is null or not public.doctrine_is_admin()'));
+    assert.ok(generationMigration.includes('insert into public.doctrine_candidate_guide_codes (candidate_id, code)'));
+    assert.ok(generationMigration.includes('on conflict do nothing'));
+    assert.ok(generationMigration.includes('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'));
+    assert.ok(generationMigration.includes('where code_row.candidate_id = any(p_candidate_ids)'));
+    assert.ok(generationMigration.includes('revoke all on function public.get_admin_candidate_guide_codes(uuid[]) from public, anon, authenticated'));
+    assert.ok(generationMigration.includes('grant execute on function public.get_admin_candidate_guide_codes(uuid[]) to authenticated'));
     assert.doesNotMatch(generationMigration, /disable row level security/i);
 });
