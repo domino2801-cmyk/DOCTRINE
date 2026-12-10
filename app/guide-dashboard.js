@@ -5634,6 +5634,14 @@
         guideAccess().then(function (allowed) {
             var isOG = allowed === true;
             item.hidden = !isOG;
+            // À l'arrivée dans l'Armoire, ouvrir directement l'espace OG après
+            // validation du rôle sécurisé ET de profiles.speciality = OG.
+            // Le même flux fonctionne sur mobile et ordinateur, sans dépendre
+            // d'une taille d'écran ni d'une action supplémentaire.
+            if (isOG && (!root || root.hidden)) {
+                var launchButton = item.querySelector('.og-guide-entry-button');
+                if (launchButton && !launchButton.disabled) launchButton.click();
+            }
             // Un compte administrateur n'est pas nécessairement Officier Guide :
             // ne jamais fermer son tableau de bord lors du contrôle OG indépendant.
             if (!isOG && dashboardMode !== 'admin' && root && !root.hidden) close();
