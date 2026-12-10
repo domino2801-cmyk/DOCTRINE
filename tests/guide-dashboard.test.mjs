@@ -117,9 +117,10 @@ test('le suivi QCM-MAJOR administrateur sépare les candidats par année de sess
 test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parcourir la liste avec les flèches', () => {
     assert.ok(script.includes('function openGuideCandidates()'));
     assert.ok(script.includes('CANDIDATS QCM-MAJOR — '));
-    assert.match(script, /archiveYears[\\s\\S]*?year >= 2000 && year < 2027/);\n    assert.match(script, /archiveGroups\\.forEach[\\s\\S]*?'CANDIDATS ' \+ archiveGroup\\.year/);
+    assert.match(script, /archiveYears[\\s\\S]*?year >= 2000 && year < 2027/);
+    assert.match(script, /archiveGroups\\.forEach[\\s\\S]*?'CANDIDATS ' \+ archiveGroup\\.year/);
     assert.ok(script.includes("currentYearCandidates.length + ' candidat(s) 2027"));
-    assert.match(script, /createAccountProfileNavigator\(\s*'Candidat', 'Promotion 2026', archiveCandidates, detail\s*\)/);
+    assert.match(script, /createAccountProfileNavigator\(\s*'Candidat', 'Promotion ' \+ archiveGroup\.year, archiveGroup\.candidates, detail\s*\)/);
     assert.ok(script.includes('ANNÉE DE SESSION À RENSEIGNER — '));
     assert.ok(script.includes('activeCandidates = unassignedYearCandidates'));
     assert.ok(script.includes('OFFICIERS GUIDES — '));
@@ -613,7 +614,8 @@ test('la correction IA est placée sous Suivi CV dans la fiche candidat', () => 
     assert.ok(profile.indexOf("accordion('Suivi CV'") < profile.indexOf('target.append(renderAiCorrection(candidate))'));
     assert.ok(!profile.includes('og-candidate-profile-ai-column'));
     const aiStart = script.indexOf('function renderAiCorrection(candidate)');
-    const aiEnd = script.indexOf('\n    function ', aiStart + 20);
+    const aiEnd = script.indexOf('
+    function ', aiStart + 20);
     const ai = script.slice(aiStart, aiEnd);
     assert.ok(ai.includes('og-candidate-profile-accordion og-candidate-profile-ai'));
     assert.ok(ai.includes('og-candidate-profile-accordion-content'));
@@ -817,10 +819,10 @@ test('le suivi QCM-MAJOR global exclut les 8 profils Officier Guide du total des
     assert.match(tracking, /var qcmCandidates = dashboardMode === 'admin' \? candidates\.filter\(function \(candidate\) \{ return !isOgCandidate\(candidate\); \}\) : candidates/);
     assert.match(tracking, /qcmCandidates\.length \+ ' candidat\(s\) dans '/);
     assert.match(tracking, /adminOgCandidates = dashboardMode === 'admin'[\s\S]*?annee\) === 2027/);
-    assert.match(tracking, /adminArchiveQcmCandidates = dashboardMode === 'admin'[\s\S]*?annee\) === 2026/);
+    assert.match(tracking, /adminArchiveQcmYears = dashboardMode === 'admin'[\s\S]*?year >= 2000 && year < 2027/);
     assert.match(tracking, /adminUnassignedYearQcmCandidates = dashboardMode === 'admin'[\s\S]*?!Number\.isInteger\(year\)/);
     assert.match(tracking, /CANDIDATS QCM-MAJOR — '[\s\S]*?2027/);
-    assert.match(tracking, /appendAdminQcmYearGroup\('CANDIDATS 2026'/);
+    assert.match(tracking, /adminArchiveQcmGroups\.forEach[\s\S]*?appendAdminQcmYearGroup\('CANDIDATS ' \+ group\.year/);
     assert.match(tracking, /appendAdminQcmYearGroup\('ANNÉE DE SESSION À RENSEIGNER'/);
     assert.match(tracking, /activateAdminQcmGroup\(items, index\)/);
 });
