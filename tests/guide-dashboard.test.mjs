@@ -714,7 +714,7 @@ test('la fiche candidat est alimentée par les sources réelles et expose les é
     assert.match(profile, /Fiches soumises/);
     assert.match(profile, /Fiches validées/);
     assert.match(profile, /candidateLastActivity\(candidate\)/);
-    assert.match(script, /var dates = \[doctrine\.last_activity\]/);
+    assert.match(script, /var dates = \[doctrine\.last_activity, doctrine\.last_sign_in_at\]/);
     assert.match(script, /var dates = \[doctrine\.last_activity, doctrine\.last_sign_in_at\]/);
     assert.match(profile, /renderOralTracking\(candidate\)/);
     assert.match(profile, /renderCcpmTracking\(candidate\)/);
