@@ -1765,15 +1765,29 @@
         guideFeedbackDialog(kind);
     }
     function openAssignCandidateDialog() {
+        var isAdmin = dashboardMode === 'admin';
         var dialog = node('dialog', 'og-dashboard-assign-dialog');
         var form = node('form', 'og-dashboard-assign-form');
         form.method = 'dialog';
         var heading = node('div', 'og-dashboard-assign-heading');
-        heading.append(node('p', 'og-dashboard-kicker', 'COHORTE BM4'));
+        heading.append(node('p', 'og-dashboard-kicker', isAdmin ? 'AFFECTATION ADMINISTRATEUR' : 'COHORTE OFFICIER GUIDE'));
         heading.append(node('h3', '', 'Rattacher un candidat'));
         var closeButton = node('button', 'og-dashboard-close', 'Fermer');
         closeButton.type = 'button';
         closeButton.addEventListener('click', function () { dialog.close(); });
+        var guideSelect = null;
+        if (isAdmin) {
+            var guideLabel = node('label', '', 'Officier Guide destinataire');
+            guideSelect = node('select', 'og-dashboard-assign-input');
+            guideSelect.required = true;
+            var placeholder = node('option', '', 'Chargement des Officiers Guides…');
+            placeholder.value = '';
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            guideSelect.append(placeholder);
+            guideLabel.append(guideSelect);
+            form.append(heading, closeButton, guideLabel);
+        }
         var label = node('label', '', 'Code candidat de 8 caractères (communiqué par le candidat)');
         var input = node('input', 'og-dashboard-assign-input');
         input.type = 'text';
@@ -1786,13 +1800,16 @@
         input.spellcheck = false;
         input.required = true;
         label.append(input);
-        var hint = node('p', 'og-dashboard-muted', 'Saisissez le code transmis par le candidat, puis confirmez le rattachement.');
+        var hint = node('p', 'og-dashboard-muted', isAdmin
+            ? 'Choisissez la cohorte destinataire, puis saisissez le code transmis par le candidat.'
+            : 'Saisissez le code transmis par le candidat, puis confirmez le rattachement.');
         var feedback = node('p', 'og-dashboard-assign-feedback');
         feedback.setAttribute('role', 'status');
         feedback.setAttribute('aria-live', 'polite');
         var actions = node('div', 'og-dashboard-assign-actions');
-        var verify = node('button', 'og-dashboard-close og-dashboard-assign-primary', 'Vérifier le code');
+        var verify = node('button', 'og-dashboard-close og-dashboard-assign-primary', 'Vérifier et rattacher');
         verify.type = 'submit';
+        if (isAdmin) verify.disabled = true;
         actions.append(verify);
         form.append(heading, closeButton, label, hint, feedback, actions);
         dialog.append(form);
@@ -1805,18 +1822,26 @@
                 feedback.classList.add('is-error');
                 return;
             }
+            var selectedGuideId = isAdmin && guideSelect ? guideSelect.value : '';
+            if (isAdmin && !selectedGuideId) {
+                feedback.textContent = 'Sélectionnez un Officier Guide destinataire.';
+                feedback.classList.add('is-error');
+                return;
+            }
             verify.disabled = true;
             feedback.classList.remove('is-error');
-            feedback.textContent = 'Vérification du code et rattachement…';
-            api('rpc/assign_guide_candidate_by_code', {
+            feedback.textContent = 'Vérification du code et rattachement à la cohorte sélectionnée…';
+            api(isAdmin ? 'rpc/admin_assign_candidate_by_code' : 'rpc/assign_guide_candidate_by_code', {
                 method: 'POST',
-                body: { p_code: code }
+                body: isAdmin ? { p_code: code, p_guide_id: selectedGuideId } : { p_code: code }
             }).then(function (candidateId) {
                 if (typeof candidateId !== 'string' ||
                     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidateId)) {
                     throw new Error('Le service de rattachement a retourné un identifiant candidat invalide.');
                 }
-                feedback.textContent = 'Candidat rattaché à votre cohorte.';
+                feedback.textContent = isAdmin
+                    ? 'Candidat rattaché à la cohorte de l’Officier Guide sélectionné.'
+                    : 'Candidat rattaché à votre cohorte.';
                 dialog.close();
                 load();
             }).catch(function (error) {
@@ -1827,7 +1852,36 @@
         });
         dialog.addEventListener('close', function () { dialog.remove(); });
         dialog.showModal();
-        input.focus();
+        if (isAdmin) {
+            api('rpc/get_admin_assignable_guide_accounts', { method: 'POST', body: {} }).then(function (guides) {
+                if (!Array.isArray(guides) || !guides.length) {
+                    throw new Error('Aucun Officier Guide éligible n’est disponible.');
+                }
+                guideSelect.replaceChildren();
+                var prompt = node('option', '', 'Sélectionner un Officier Guide…');
+                prompt.value = '';
+                prompt.disabled = true;
+                prompt.selected = true;
+                guideSelect.append(prompt);
+                guides.forEach(function (guide) {
+                    if (!guide || typeof guide.id !== 'string' || !guide.id) return;
+                    var labelText = String(guide.display_name || guide.email || 'Officier Guide') +
+                        (guide.email && guide.display_name ? ' — ' + guide.email : '');
+                    var option = node('option', '', labelText);
+                    option.value = guide.id;
+                    guideSelect.append(option);
+                });
+                if (guideSelect.options.length <= 1) throw new Error('Aucun Officier Guide éligible n’est disponible.');
+                verify.disabled = false;
+                feedback.textContent = 'Sélectionnez l’Officier Guide qui recevra ce candidat.';
+            }).catch(function (error) {
+                feedback.textContent = error.message || 'Impossible de charger les Officiers Guides.';
+                feedback.classList.add('is-error');
+                verify.disabled = true;
+            });
+        } else {
+            input.focus();
+        }
     }
     function extractModuleProgressEvents(payload) {
         return (payload && Array.isArray(payload.candidates) ? payload.candidates : []).reduce(function (all, candidate) {
