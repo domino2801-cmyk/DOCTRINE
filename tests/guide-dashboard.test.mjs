@@ -1067,8 +1067,8 @@ test('le suivi global administrateur affiche les cohortes par pseudo Officier Gu
     assert.match(script, /appendCandidateContestGroups\(cohortList, cohort\.candidates/);
     assert.match(script, /activeCandidates = contestCandidates/);
     assert.match(script, /var unassigned = regularCandidates\.filter\(function \(candidate\)/);
-    assert.match(script, /activeCandidates = unassigned/);
-    assert.match(script, /CANDIDATS SANS COHORTE/);
+    assert.doesNotMatch(script, /CANDIDATS SANS COHORTE/);
+    assert.doesNotMatch(script, /og-dashboard-admin-unassigned/);
     assert.match(script, /showCandidate\(index\)/);
     assert.match(css, /\.og-dashboard-admin-cohort/);
     const migration = await readFile(new URL('../supabase/20261128100000_admin_candidate_cohorts.sql', import.meta.url), 'utf8');
