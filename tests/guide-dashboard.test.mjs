@@ -671,7 +671,7 @@ test('la cohorte Officier Guide sépare les candidats BM4, ODS et EMIA et préci
     assert.match(script, /identity\.concours \|\| 'BM4'/);
     assert.match(script, /ODS: \['COA', 'CTA'\]/);
     assert.match(script, /EMIA: \['EPREUVES', 'TITRES'\]/);
-    assert.match(script, /function appendCandidateContestGroups\(container, candidateList, onSelect\)/);
+    assert.match(script, /function appendCandidateContestGroups\\(container, candidateList, onSelect(?:, onRemove)?\\)/);
     assert.match(script, /appendCandidateContestGroups\(guideContestGroups, regularCandidates/);
     assert.match(script, /appendCandidateContestGroups\(cohortList, cohort\.candidates/);
     const profileStart = script.indexOf('function renderCandidateProfileDetail(target, candidate)');
