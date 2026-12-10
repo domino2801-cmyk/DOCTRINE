@@ -30,6 +30,8 @@ jobs:
           node-version: 20
       - name: Check JavaScript and local site assets
         run: node scripts/check-site.mjs
+      - name: Test OG correction access and empty links
+        run: node --test scripts/test-correction-access.mjs tests/site-links.test.mjs
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:

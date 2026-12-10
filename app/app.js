@@ -410,14 +410,20 @@ function contestStorageKey(key) {
         ogCorrectionAccess = false;
         updateCorrectionAccess();
         const auth = window.DoctrineAuth;
-        if (!auth || typeof auth.specialite !== 'function') {
+        if (!auth || typeof auth.specialite !== 'function' || typeof auth.estGuide !== 'function') {
             return Promise.resolve();
         }
-        return auth.specialite().then(function(specialty) {
+        return Promise.all([
+            auth.specialite(),
+            Promise.resolve().then(function() { return auth.estGuide(); })
+        ]).then(function(result) {
             if (requestId !== ogCorrectionAccessRequestId) return;
-            ogCorrectionAccess = String(specialty || '').trim().toUpperCase() === 'OG';
+            const specialty = result[0];
+            const guideRoleAllowed = result[1] === true;
+            // Règle stricte : rôle guide/officier_guide ET spécialité exactement « OG ».
+            ogCorrectionAccess = guideRoleAllowed && specialty === 'OG';
             updateCorrectionAccess();
-        }, function() {
+        }).catch(function() {
             if (requestId !== ogCorrectionAccessRequestId) return;
             ogCorrectionAccess = false;
             updateCorrectionAccess();

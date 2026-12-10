@@ -23,6 +23,7 @@ function createFixture() {
         key: 'public',
         jeton: async () => 'token',
         estAdmin: () => false,
+        estGuide: () => false,
         specialite: async () => ''
     };
     let submissions = [];
@@ -90,9 +91,10 @@ test('administrators retain access to all corrections', () => {
     assert.deepEqual(fixture.rows.map(row => row.hidden), [false, false]);
 });
 
-test('OG candidates see corrections without completing or transmitting dossiers', async () => {
+test('OG guides see corrections only with an authorized guide role and exact OG specialty', async () => {
     const fixture = createFixture();
-    fixture.auth.specialite = async () => ' og ';
+    fixture.auth.estGuide = () => true;
+    fixture.auth.specialite = async () => 'OG';
     await fixture.access.loadOgCorrectionAccess();
     assert.equal(fixture.list.hidden, false);
     assert.deepEqual(fixture.rows.map(row => row.hidden), [false, false]);
@@ -102,12 +104,31 @@ test('OG candidates see corrections without completing or transmitting dossiers'
     assert.deepEqual(fixture.rows.map(row => row.hidden), [true, true]);
 });
 
-test('non-OG candidates do not receive direct correction access', async () => {
+test('a guide without exact OG specialty does not receive direct correction access', async () => {
     const fixture = createFixture();
     fixture.auth.specialite = async () => 'INF';
     await fixture.access.loadOgCorrectionAccess();
     assert.equal(fixture.list.hidden, true);
     assert.deepEqual(fixture.rows.map(row => row.hidden), [true, true]);
+});
+
+test('a profile with OG specialty but without guide role is denied', async () => {
+    const fixture = createFixture();
+    fixture.auth.specialite = async () => 'OG';
+    fixture.auth.estGuide = () => false;
+    await fixture.access.loadOgCorrectionAccess();
+    assert.equal(fixture.list.hidden, true);
+    assert.deepEqual(fixture.rows.map(row => row.hidden), [true, true]);
+});
+
+test('OG specialty comparison is exact and does not normalize case or whitespace', async () => {
+    for (const specialty of ['og', ' og ', 'OG ']) {
+        const fixture = createFixture();
+        fixture.auth.specialite = async () => specialty;
+        fixture.auth.estGuide = () => true;
+        await fixture.access.loadOgCorrectionAccess();
+        assert.equal(fixture.list.hidden, true, 'specialty ' + JSON.stringify(specialty) + ' must be denied');
+    }
 });
 
 test('a late specialty response after logout cannot restore OG access', async () => {

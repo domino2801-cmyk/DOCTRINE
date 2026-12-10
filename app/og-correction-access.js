@@ -1,4 +1,4 @@
-/* Accès direct aux corrigés pour les comptes dont la spécialité est OG. */
+/* Accès direct aux corrigés : rôle guide/officier_guide ET spécialité exactement OG. */
 (function () {
     'use strict';
 
@@ -20,9 +20,12 @@
 
     function verifierSpecialite() {
         var auth = window.DoctrineAuth;
-        if (!auth || typeof auth.specialite !== 'function') return;
-        auth.specialite().then(function (specialite) {
-            accesOG = String(specialite || '').trim().toLocaleUpperCase('fr') === 'OG';
+        if (!auth || typeof auth.specialite !== 'function' || typeof auth.estGuide !== 'function') return;
+        Promise.all([
+            auth.specialite(),
+            Promise.resolve().then(function () { return auth.estGuide(); })
+        ]).then(function (result) {
+            accesOG = result[1] === true && result[0] === 'OG';
             if (!accesOG) return;
             afficherCorriges();
             if (!window.__doctrineOGCorrectionObserver && document.body) {

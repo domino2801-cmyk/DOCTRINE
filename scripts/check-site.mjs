@@ -20,7 +20,12 @@ async function walk(directory) {
 }
 
 function checkLocalReference(reference, sourcePath) {
-    if (!reference || reference.startsWith('#') || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(reference)) {
+    if (typeof reference !== 'string' || reference.trim() === '') {
+        errors.push(`${path.relative(root, sourcePath)}: empty resource reference`);
+        return;
+    }
+    reference = reference.trim();
+    if (reference.startsWith('#') || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(reference)) {
         return;
     }
 
