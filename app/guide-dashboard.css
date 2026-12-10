@@ -2546,3 +2546,193 @@ body.og-guide-entry-only #guideDashboardNav > button {
     .og-admin-cohort-candidate-row { gap:5px; }
     .og-admin-cohort-remove-button { min-width:68px; padding:7px 8px; }
 }
+
+
+/* Mise en forme du suivi global : cohortes, sous-parcours et fiche candidat. */
+.og-dashboard-admin-cohorts {
+  gap:12px;
+}
+.og-dashboard-admin-cohort,
+.og-dashboard-admin-unassigned {
+  border-color:rgba(216,184,91,.3);
+  border-radius:12px;
+  background:linear-gradient(145deg,rgba(24,43,32,.92),rgba(10,20,14,.96));
+  box-shadow:0 5px 16px rgba(0,0,0,.14);
+}
+.og-dashboard-admin-cohort > summary,
+.og-dashboard-admin-unassigned > summary {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:48px;
+  padding:13px 15px;
+  border-left:3px solid #d8b85b;
+  background:rgba(216,184,91,.075);
+  font-size:13px;
+  letter-spacing:.035em;
+}
+.og-dashboard-admin-cohort[open] > summary,
+.og-dashboard-admin-unassigned[open] > summary {
+  background:rgba(216,184,91,.11);
+}
+.og-dashboard-admin-cohort .og-dashboard-admin-cohort-contest {
+  margin:9px 10px 11px;
+  border:1px solid rgba(183,207,185,.2);
+  border-radius:9px;
+  background:rgba(255,255,255,.025);
+  overflow:hidden;
+}
+.og-dashboard-admin-cohort .og-dashboard-admin-cohort-contest > summary {
+  display:flex;
+  align-items:center;
+  min-height:40px;
+  padding:10px 13px;
+  border-bottom:1px solid rgba(183,207,185,.12);
+  background:rgba(83,111,86,.16);
+  color:#e6c96f;
+  font-size:12px;
+  letter-spacing:.025em;
+}
+.og-dashboard-admin-cohort .og-dashboard-admin-cohort-contest > summary:hover {
+  background:rgba(83,111,86,.28);
+}
+.og-dashboard-admin-cohort .og-dashboard-admin-cohort-contest .og-qcm-candidate-list,
+.og-dashboard-admin-unassigned .og-qcm-candidate-list {
+  display:grid;
+  gap:7px;
+  padding:9px;
+}
+.og-dashboard-admin-cohort .og-admin-cohort-candidate-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:stretch;
+  gap:8px;
+  padding:7px;
+  border:1px solid rgba(183,207,185,.13);
+  border-radius:8px;
+  background:rgba(0,0,0,.13);
+}
+.og-dashboard-admin-cohort .og-qcm-candidate-button,
+.og-dashboard-admin-unassigned .og-qcm-candidate-button {
+  min-width:0;
+  min-height:54px;
+  padding:9px 11px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  text-align:left;
+}
+.og-dashboard-admin-cohort .og-qcm-candidate-button:hover,
+.og-dashboard-admin-unassigned .og-qcm-candidate-button:hover {
+  background:rgba(216,184,91,.07);
+}
+.og-dashboard-admin-cohort .og-admin-cohort-remove-button {
+  align-self:center;
+  min-width:78px;
+  min-height:36px;
+  padding:7px 10px;
+  border-radius:6px;
+}
+.og-dashboard-admin-unassigned {
+  margin-top:12px;
+}
+.og-dashboard-admin-og-group {
+  margin-top:12px;
+}
+.og-candidate-list-dialog .og-candidate-profile-hero {
+  grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);
+  gap:12px;
+}
+.og-candidate-list-dialog .og-candidate-profile-summary-item {
+  min-height:82px;
+  padding:13px;
+  border-color:rgba(216,184,91,.2);
+  background:linear-gradient(145deg,rgba(27,45,34,.9),rgba(10,20,14,.95));
+}
+.og-candidate-list-dialog .og-candidate-profile-summary-item span {
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:.035em;
+}
+.og-candidate-list-dialog .og-candidate-profile-summary-item strong {
+  font-size:19px;
+}
+.og-candidate-list-dialog .og-candidate-profile-identity {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  gap:12px;
+  padding:17px;
+}
+.og-candidate-list-dialog .og-candidate-profile-identity-copy {
+  display:grid;
+  gap:5px;
+}
+.og-candidate-list-dialog .og-candidate-profile-identity-copy > p {
+  margin:0;
+  line-height:1.5;
+}
+.og-candidate-list-dialog .og-candidate-profile-pseudo {
+  margin:0 0 3px;
+  font-size:25px;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+.og-candidate-list-dialog .og-candidate-admin-code {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:5px 8px;
+  margin-top:7px !important;
+  padding:9px 11px;
+  border:1px dashed rgba(216,184,91,.45);
+  border-radius:7px;
+  background:rgba(216,184,91,.07);
+  color:#f5e7b5 !important;
+}
+.og-candidate-list-dialog .og-candidate-admin-actions-heading {
+  margin:2px 0 -4px;
+  padding-top:11px;
+  border-top:1px solid rgba(183,207,185,.18);
+  color:#e6c96f;
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:.1em;
+}
+.og-candidate-list-dialog .og-candidate-profile-accordion {
+  margin-top:10px;
+  border-color:rgba(183,207,185,.25);
+}
+.og-candidate-list-dialog .og-candidate-profile-accordion > summary {
+  min-height:48px;
+  padding:13px 15px;
+  font-size:13px;
+}
+@media(max-width:850px) {
+  .og-candidate-list-dialog .og-candidate-profile-hero {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(max-width:520px) {
+  .og-dashboard-admin-cohort .og-admin-cohort-candidate-row {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .og-dashboard-admin-cohort .og-admin-cohort-remove-button {
+    width:100%;
+  }
+  .og-candidate-list-dialog .og-candidate-profile-summary-card {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .og-candidate-list-dialog .og-candidate-profile-summary-item {
+    min-height:72px;
+    padding:9px;
+  }
+  .og-candidate-list-dialog .og-candidate-profile-summary-item strong {
+    font-size:16px;
+  }
+}
+@media(max-width:390px) {
+  .og-candidate-list-dialog .og-candidate-profile-summary-card {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
