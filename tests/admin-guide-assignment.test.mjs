@@ -17,7 +17,7 @@ test('le formulaire administrateur impose le choix explicite de l’Officier Gui
     assert.match(dialog, /p_guide_id: selectedGuideId/);
     assert.match(dialog, /Sélectionnez un Officier Guide destinataire/);
     assert.match(dialog, /rpc\/assign_guide_candidate_by_code/);
-    assert.match(dialog, /body: isAdmin \? \{ p_code: code, p_guide_id: selectedGuideId \} : \{ p_code: code \}/);
+    assert.match(dialog, /body: \{ p_code: code, p_guide_id: selectedGuideId \}/);\n    assert.match(dialog, /body: \{ p_code: code, p_concours: contestSelect\\.value \}/);\n    assert.match(dialog, /var assignmentRequest = isAdmin/);
 });
 
 test('la liste des destinataires est strictement limitée aux rôles guide et à la spécialité OG exacte', () => {
