@@ -162,7 +162,7 @@
         }
         return { key: contest, label: contest + ' — voie non renseignée' };
     }
-    function appendCandidateContestGroups(container, candidateList, onSelect) {
+    function appendCandidateContestGroups(container, candidateList, onSelect, onRemove) {
         var groups = new Map();
         candidateList.forEach(function (candidate) {
             var identity = candidate && candidate.candidate || {};
@@ -194,7 +194,22 @@
                 appendCandidateCvBadge(button, candidate);
                 button.append(node('span', '', [identity.email, identity.grade].filter(Boolean).join(' · ') || group.label));
                 button.addEventListener('click', function () { onSelect(group.candidates, index); });
-                list.append(button);
+                if (typeof onRemove === 'function') {
+                    var row = node('div', 'og-admin-cohort-candidate-row');
+                    row.append(button);
+                    var removeButton = node('button', 'og-admin-cohort-remove-button', 'Retirer');
+                    removeButton.type = 'button';
+                    removeButton.setAttribute('aria-label', 'Retirer ' + (identity.pseudo || identity.name || identity.email || 'ce candidat') + ' de cette cohorte');
+                    removeButton.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        onRemove(candidate, removeButton);
+                    });
+                    row.append(removeButton);
+                    list.append(row);
+                } else {
+                    list.append(button);
+                }
             });
             details.append(list);
             container.append(details);
@@ -1895,6 +1910,29 @@
                 appendCandidateContestGroups(cohortList, cohort.candidates, function (contestCandidates, index) {
                     activeCandidates = contestCandidates;
                     showCandidate(index);
+                }, function (candidate, removeButton) {
+                    var candidateId = String(candidate.candidate && candidate.candidate.id || '');
+                    var candidateLabel = candidate.candidate && (candidate.candidate.pseudo || candidate.candidate.name || candidate.candidate.email) || 'ce candidat';
+                    if (!candidateId || !window.confirm('Retirer ' + candidateLabel + ' de la cohorte de ' + cohort.pseudo + ' ?\n\nSeul le rattachement à cet Officier Guide sera supprimé. Le compte, les données et la progression du candidat seront conservés.')) return;
+                    removeButton.disabled = true;
+                    removeButton.textContent = 'Retrait…';
+                    api('rpc/remove_admin_candidate_from_cohort', {
+                        method: 'POST',
+                        body: { p_candidate_id: candidateId, p_guide_id: cohort.guideId }
+                    }).then(function (removed) {
+                        if (removed !== true) throw new Error('Le rattachement n’a pas été supprimé.');
+                        adminCohortAssignments = (Array.isArray(adminCohortAssignments) ? adminCohortAssignments : []).filter(function (assignment) {
+                            return !(String(assignment.candidate_id || '') === candidateId && String(assignment.guide_id || '') === cohort.guideId);
+                        });
+                        dialog.close();
+                        dialog.remove();
+                        openGuideCandidates();
+                        setStatus(candidateLabel + ' a été retiré de la cohorte de ' + cohort.pseudo + '. Les données du candidat sont conservées.');
+                    }).catch(function (error) {
+                        removeButton.disabled = false;
+                        removeButton.textContent = 'Retirer';
+                        window.alert('Impossible de retirer ce candidat : ' + error.message);
+                    });
                 });
                 cohortDetails.append(cohortList);
                 cohortSection.append(cohortDetails);
