@@ -42,7 +42,7 @@ test('l’espace Officier Guide est chargé séparément des modules existants',
     assert.match(script, /item\.hidden = !isOG/);
     assert.match(script, /if \(isOG && \(!root \|\| root\.hidden\)\)/);
     assert.match(script, /launchButton\.click\(\)/);
-    assert.match(html, /guide-dashboard\.js\?v=20261210-OG-EMPTY-COHORT-1/);
+    assert.match(html, /guide-dashboard\.js\?v=20261210-LAST-ACTIVITY-QCM-1/);
     assert.ok(script.includes('item.hidden = true;'));
     assert.ok(script.includes('if (root && !root.hidden) close()'));
     assert.match(script, /var hidden = !!isGuide \|\| \(!isGuide && match\[1\] === '8'\)/);
@@ -1202,8 +1202,8 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(correctionFunction, /contest_type: contestType/);
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
-    assert.match(html, /guide-dashboard\.js\?v=20261210-OG-EMPTY-COHORT-1/);
-    assert.match(serviceWorker, /bm4-shell-v222/);
+    assert.match(html, /guide-dashboard\.js\?v=20261210-LAST-ACTIVITY-QCM-1/);
+    assert.match(serviceWorker, /bm4-shell-v223/);
 });
 
 
@@ -1241,8 +1241,8 @@ test('le suivi ODS possède sa progression et ses six piliers sans modifier le s
     assert.match(migration, /politiques RLS existantes[\s\S]*?conservées/);
     assert.doesNotMatch(migration, /disable row level security/i);
     assert.match(css, /\.og-ods-tracking/);
-    assert.match(html, /guide-dashboard\.js\?v=20261210-OG-EMPTY-COHORT-1/);
-    assert.match(serviceWorker, /bm4-shell-v222/);
+    assert.match(html, /guide-dashboard\.js\?v=20261210-LAST-ACTIVITY-QCM-1/);
+    assert.match(serviceWorker, /bm4-shell-v223/);
 });
 
 test('les niveaux de la bibliothèque OG utilisent un summary natif sans contrôle interactif imbriqué', () => {
@@ -1276,8 +1276,8 @@ test('les indicateurs et la file d’actions ODS sont calculés à partir des de
     assert.match(script, /a_revoir_og/);
     assert.match(css, /\.og-ods-dashboard-indicators/);
     assert.match(css, /\.og-ods-indicator-grid/);
-    assert.match(html, /guide-dashboard\.js\?v=20261210-OG-EMPTY-COHORT-1/);
-    assert.match(serviceWorker, /bm4-shell-v222/);
+    assert.match(html, /guide-dashboard\.js\?v=20261210-LAST-ACTIVITY-QCM-1/);
+    assert.match(serviceWorker, /bm4-shell-v223/);
     assert.doesNotMatch(script, /disable row level security/i);
 });
 
@@ -1296,4 +1296,13 @@ test('les actions de pilotage Officier Guide restent visibles immédiatement ave
     assert.match(script, /String\(candidates\.length\)/);
     assert.match(script, /function openAssignCandidateDialog\(\)/);
     assert.match(script, /function openGuideFeedback\(kind\)/);
+});
+
+
+test('la dernière activité d’un candidat tient compte des résultats QCM datés', () => {
+    assert.match(script, /function candidateLastActivity\(candidate\)/);
+    assert.match(script, /qcmResults\(candidate \|\| \{\}\)\.forEach\(function \(result\) \{ dates\.push\(result\.created_at\); \}\)/);
+    assert.match(script, /var activity = Date\.parse\(candidateLastActivity\(candidate\) \|\| ''\)/);
+    assert.match(script, /var lastActivity = candidateLastActivity\(candidate\)/);
+    assert.match(script, /Math\.max\.apply\(null, timestamps\)/);
 });
