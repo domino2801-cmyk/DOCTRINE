@@ -40,6 +40,9 @@ test('l’espace Officier Guide est chargé séparément des modules existants',
     assert.match(script, /item\.hidden = true/);
     assert.match(script, /var isOG = allowed === true/);
     assert.match(script, /item\.hidden = !isOG/);
+    assert.match(script, /if \(isOG && \(!root \|\| root\.hidden\)\)/);
+    assert.match(script, /launchButton\.click\(\)/);
+    assert.match(html, /guide-dashboard\.js\?v=20261210-OG-AUTO-DASHBOARD-1/);
     assert.ok(script.includes('item.hidden = true;'));
     assert.ok(script.includes('if (root && !root.hidden) close()'));
     assert.match(script, /var hidden = !!isGuide \|\| \(!isGuide && match\[1\] === '8'\)/);
