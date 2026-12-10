@@ -1987,33 +1987,6 @@
             if (!cohortGroups.length) cohortSection.append(node('p', 'og-qcm-empty',
                 'Aucun candidat n’est actuellement rattaché à un Officier Guide.'));
             sidebar.append(cohortSection);
-            var unassigned = regularCandidates.filter(function (candidate) {
-                return !(Array.isArray(adminCohortAssignments) ? adminCohortAssignments : []).some(function (assignment) {
-                    return String(assignment.candidate_id || '') === String(candidate.candidate && candidate.candidate.id || '');
-                });
-            });
-            var unassignedGroup = node('details', 'og-dashboard-candidate-group og-dashboard-admin-unassigned');
-            unassignedGroup.append(node('summary', 'og-dashboard-candidate-group-heading',
-                'CANDIDATS SANS COHORTE — ' + unassigned.length));
-            var unassignedList = node('nav', 'og-qcm-candidate-list');
-            unassignedList.setAttribute('aria-label', 'Candidats sans cohorte');
-            unassigned.forEach(function (candidate, index) {
-                var identity = candidate.candidate || {};
-                var button = node('button', 'og-qcm-candidate-button');
-                button.type = 'button';
-                button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non rattaché'));
-                appendCandidateCvBadge(button, candidate);
-                button.append(node('span', '', identity.email || 'Candidat non rattaché'));
-                button.addEventListener('click', function () {
-                    activeCandidates = unassigned;
-                    showCandidate(index);
-                });
-                unassignedList.append(button);
-            });
-            if (!unassigned.length) unassignedList.append(node('p', 'og-qcm-empty',
-                'Tous les candidats sont rattachés à une cohorte.'));
-            unassignedGroup.append(unassignedList);
-            sidebar.append(unassignedGroup);
         }
         if (dashboardMode === 'admin') {
             var ogGroup = node('details', 'og-dashboard-candidate-group og-dashboard-admin-og-group');
