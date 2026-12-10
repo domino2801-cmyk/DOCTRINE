@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const dashboard = await readFile(new URL('../app/guide-dashboard-v145.js', import.meta.url), 'utf8');
+const dashboard = await readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../supabase/migrations/20261210203000_admin_select_guide_for_candidate_assignment.sql', import.meta.url), 'utf8');
 
 test('le formulaire administrateur impose le choix explicite de l’Officier Guide destinataire', () => {
