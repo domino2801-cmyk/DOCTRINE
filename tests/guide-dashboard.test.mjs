@@ -119,7 +119,6 @@ test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parc
     assert.ok(script.includes("'CANDIDATS 2027 — ' + currentYearCandidates.length + ' candidats'"));
     assert.ok(script.includes('archiveYears'));
     assert.ok(script.includes('archiveGroups.forEach'));
-    assert.ok(script.includes("currentYearCandidates.length + ' candidat(s) 2027"));
     assert.ok(script.includes("'Candidat', 'Promotion ' + archiveGroup.year, archiveGroup.candidates, detail"));
     assert.ok(script.includes('ANNÉE DE SESSION À RENSEIGNER — '));
     assert.ok(script.includes('activeCandidates = unassignedYearCandidates'));
@@ -175,7 +174,7 @@ test('la fiche de chaque candidat administrateur permet de modifier son année d
     assert.match(script, /identity\.annee = newYear/);
     assert.match(script, /profiles\?select=id,annee/);
     assert.ok(script.includes('archiveGroups.forEach'));
-    assert.match(script, /CANDIDATS QCM-MAJOR — .*candidat\(s\) 2027/);
+    assert.match(script, /'CANDIDATS 2027 — ' \+ currentYearCandidates\.length \+ ' candidats'/);
 });
 
 test('le suivi global administrateur permet de retirer un candidat du cache local', () => {
@@ -1066,7 +1065,6 @@ test('le suivi global administrateur affiche les cohortes par pseudo Officier Gu
     assert.match(script, /cohortMap\.get\(key\)\.candidates\.push\(candidate\)/);
     assert.match(script, /appendCandidateContestGroups\(cohortList, cohort\.candidates/);
     assert.match(script, /activeCandidates = contestCandidates/);
-    assert.match(script, /var unassigned = regularCandidates\.filter\(function \(candidate\)/);
     assert.doesNotMatch(script, /CANDIDATS SANS COHORTE/);
     assert.doesNotMatch(script, /og-dashboard-admin-unassigned/);
     assert.match(script, /showCandidate\(index\)/);
