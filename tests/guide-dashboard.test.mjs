@@ -1308,3 +1308,13 @@ test('la dernière activité d’un candidat tient compte des résultats QCM dat
     assert.match(script, /var lastActivity = candidateLastActivity\(candidate\)/);
     assert.match(script, /Math\.max\.apply\(null, timestamps\)/);
 });
+
+
+test('le suivi global distingue visuellement les cohortes, leurs parcours et la fiche candidat', () => {
+    assert.match(css, /Mise en forme du suivi global : cohortes, sous-parcours et fiche candidat/);
+    assert.match(css, /\.og-dashboard-admin-cohort-contest > summary/);
+    assert.match(css, /\.og-admin-cohort-candidate-row/);
+    assert.match(css, /\.og-candidate-list-dialog \.og-candidate-profile-summary-card/);
+    assert.match(css, /\.og-candidate-list-dialog \.og-candidate-admin-code/);
+    assert.match(css, /@media\(max-width:520px\)[\s\S]*?\.og-dashboard-admin-cohort \.og-admin-cohort-candidate-row/);
+});
