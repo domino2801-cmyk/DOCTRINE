@@ -429,6 +429,25 @@
     function qcmResults(candidate) {
         return candidate.qcm && Array.isArray(candidate.qcm.results) ? candidate.qcm.results : [];
     }
+    // La date d'activité doit aussi tenir compte des résultats QCM : le RPC
+    // historique ne les intègre pas toujours dans doctrine.last_activity.
+    function candidateLastActivity(candidate) {
+        var doctrine = candidate && candidate.doctrine || {};
+        var dates = [doctrine.last_activity];
+        qcmResults(candidate || {}).forEach(function (result) { dates.push(result.created_at); });
+        (Array.isArray(doctrine.progress_events) ? doctrine.progress_events : []).forEach(function (event) {
+            dates.push(event.created_at);
+        });
+        (Array.isArray(doctrine.documents) ? doctrine.documents : []).forEach(function (documentView) {
+            dates.push(documentView.opened_at);
+        });
+        (Array.isArray(doctrine.submissions) ? doctrine.submissions : []).forEach(function (submission) {
+            dates.push(submission.created_at);
+        });
+        var timestamps = dates.map(function (value) { return value ? Date.parse(value) : NaN; })
+            .filter(function (value) { return Number.isFinite(value); });
+        return timestamps.length ? new Date(Math.max.apply(null, timestamps)).toISOString() : null;
+    }
     function qcmAverage(candidate) {
         var scores = qcmResults(candidate).map(function (result) { return Number(result.score); })
             .filter(function (score) { return Number.isFinite(score); });
@@ -458,7 +477,7 @@
     }
     function candidateFollowUpStatus(candidate) {
         var score = qcmAverage(candidate);
-        var activity = Date.parse(candidate.doctrine && candidate.doctrine.last_activity || '');
+        var activity = Date.parse(candidateLastActivity(candidate) || '');
         if (score !== null && score < 10) return { label: 'EN DIFFICULTÉ', className: 'is-danger', ready: false };
         if (score === null || !Number.isFinite(activity) || Date.now() - activity > 14 * 86400000) {
             return { label: 'À SURVEILLER', className: 'is-warning', ready: false };
@@ -1300,7 +1319,7 @@
                 return review.status === 'valide';
             });
         }).length;
-        var lastActivity = doctrine.last_activity;
+        var lastActivity = candidateLastActivity(candidate);
         var profileHero = node('section', 'og-candidate-profile-hero');
         var identityCard = node('div', 'og-candidate-profile-identity');
         var identityCopy = node('div', 'og-candidate-profile-identity-copy');
