@@ -2528,7 +2528,10 @@ body.og-guide-entry-only #guideDashboardNav > button {
     border-radius:7px;
     background:rgba(125,45,38,.18);
     color:#f0b5a9;
-    font:700 12px/1.2 inherit;
+    font-family:inherit;
+    font-size:12px;
+    font-weight:700;
+    line-height:1.2;
     cursor:pointer;
 }
 .og-admin-cohort-remove-button:hover:not(:disabled) {
