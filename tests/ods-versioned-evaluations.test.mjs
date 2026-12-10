@@ -133,10 +133,8 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-4/);
 });
 
-test('le module Officier Guide réutilise la spécialité du profil authentifié sans RPC directe', () => {
-    assert.ok(appMain.includes("auth && typeof auth.specialite === 'function'"));
-    assert.ok(appMain.includes("auth.specialite().then"));
-    assert.ok(appMain.includes("toUpperCase() !== 'OG'"));
+test('le menu OG Cours et Corrections reste masqué dans la navigation principale', () => {
+    assert.match(appMain, /function initializeOGModule\(\)[\s\S]*?const ogButton = document\.getElementById\('btn-mod-og'\);[\s\S]*?if \(ogButton\) ogButton\.hidden = true;/);
     assert.equal(appMain.includes('/rest/v1/rpc/get_current_user_specialty'), false);
 });
 
