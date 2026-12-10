@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const dashboard = await readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../supabase/migrations/20261210203000_admin_select_guide_for_candidate_assignment.sql', import.meta.url), 'utf8');
+const codeMigration = await readFile(new URL('../supabase/migrations/20261210214500_admin_candidate_guide_codes.sql', import.meta.url), 'utf8');
 
 test('le formulaire administrateur impose le choix explicite de l’Officier Guide destinataire', () => {
     const start = dashboard.indexOf('function openAssignCandidateDialog()');
@@ -44,7 +45,12 @@ test('le RPC administratif rattache au guide choisi et valide le concours du can
 
 
 test('le code de rattachement est récupéré par RPC réservée aux administrateurs et affiché dans leur fiche', () => {
-    const codeMigration = readFile;
+    assert.match(codeMigration, /create or replace function public\.get_admin_candidate_guide_codes\(p_candidate_ids uuid\[\]\)/);
+    assert.match(codeMigration, /not public\.doctrine_is_admin\(\)/);
+    assert.match(codeMigration, /from public\.doctrine_candidate_guide_codes code_row/);
+    assert.match(codeMigration, /revoke all on function public\.get_admin_candidate_guide_codes\(uuid\[\]\) from public, anon, authenticated/);
+    assert.match(codeMigration, /grant execute on function public\.get_admin_candidate_guide_codes\(uuid\[\]\) to authenticated/);
+    assert.doesNotMatch(codeMigration, /disable row level security/i);
     assert.match(dashboard, /dashboardMode === 'admin' \? candidateRequest\.then/);
     assert.match(dashboard, /rpc\/get_admin_candidate_guide_codes/);
     assert.match(dashboard, /identity\.guideCode = candidateCodesById\.get/);
