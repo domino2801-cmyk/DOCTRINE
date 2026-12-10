@@ -2507,3 +2507,39 @@ body.og-guide-entry-only #guideDashboardNav > button {
   .og-candidate-profile-ods-works .og-ods-work-version-heading { align-items:flex-start; flex-direction:column; }
   .og-candidate-profile-ods-works .og-ods-work-version .og-dashboard-ai-action { width:100%; }
 }
+
+
+.og-admin-cohort-candidate-row {
+    display:flex;
+    align-items:stretch;
+    gap:7px;
+    min-width:0;
+    margin:4px 0;
+}
+.og-admin-cohort-candidate-row > .og-qcm-candidate-button {
+    flex:1 1 auto;
+    min-width:0;
+}
+.og-admin-cohort-remove-button {
+    flex:0 0 auto;
+    min-width:76px;
+    padding:7px 10px;
+    border:1px solid rgba(220,125,110,.48);
+    border-radius:7px;
+    background:rgba(125,45,38,.18);
+    color:#f0b5a9;
+    font:700 12px/1.2 inherit;
+    cursor:pointer;
+}
+.og-admin-cohort-remove-button:hover:not(:disabled) {
+    background:rgba(145,55,45,.32);
+    border-color:rgba(235,145,128,.72);
+}
+.og-admin-cohort-remove-button:disabled {
+    opacity:.55;
+    cursor:wait;
+}
+@media (max-width:520px) {
+    .og-admin-cohort-candidate-row { gap:5px; }
+    .og-admin-cohort-remove-button { min-width:68px; padding:7px 8px; }
+}
