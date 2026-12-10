@@ -642,9 +642,17 @@
         var adminOgCandidates = dashboardMode === 'admin'
             ? qcmCandidates.filter(function (candidate) { return Number(candidate.candidate && candidate.candidate.annee) === 2027; })
             : [];
-        var adminArchiveQcmCandidates = dashboardMode === 'admin'
-            ? qcmCandidates.filter(function (candidate) { return Number(candidate.candidate && candidate.candidate.annee) === 2026; })
+        var adminArchiveQcmYears = dashboardMode === 'admin'
+            ? Array.from(new Set(qcmCandidates.map(function (candidate) {
+                var year = Number(candidate.candidate && candidate.candidate.annee);
+                return Number.isInteger(year) && year >= 2000 && year < 2027 ? year : null;
+            }).filter(function (year) { return year !== null; }))).sort(function (a, b) { return b - a; })
             : [];
+        var adminArchiveQcmGroups = adminArchiveQcmYears.map(function (year) {
+            return { year: year, candidates: qcmCandidates.filter(function (candidate) {
+                return Number(candidate.candidate && candidate.candidate.annee) === year;
+            }) };
+        });
         var adminUnassignedYearQcmCandidates = dashboardMode === 'admin'
             ? qcmCandidates.filter(function (candidate) {
                 var year = Number(candidate.candidate && candidate.candidate.annee);
@@ -758,7 +766,10 @@
             ogList.append(adminOgNavigator);
             renderAdminOgNavigator();
             if (adminOgCandidates.length) selectQcmCandidate(adminOgCandidates[0]);
-            appendAdminQcmYearGroup('CANDIDATS 2026', adminArchiveQcmCandidates, 'Candidats QCM-MAJOR de 2026');
+            adminArchiveQcmGroups.forEach(function (group) {
+                appendAdminQcmYearGroup('CANDIDATS ' + group.year, group.candidates,
+                    'Candidats QCM-MAJOR de ' + group.year);
+            });
             if (adminUnassignedYearQcmCandidates.length) {
                 appendAdminQcmYearGroup('ANNÉE DE SESSION À RENSEIGNER', adminUnassignedYearQcmCandidates,
                     'Candidats QCM-MAJOR dont l’année de session est à renseigner');
@@ -768,8 +779,8 @@
             if (firstVisibleQcmButton) firstVisibleQcmButton.click();
         }
         if (!qcmCandidates.length) list.append(node('p', 'og-qcm-empty', 'Aucun candidat QCM-MAJOR disponible.'));
-        if (dashboardMode === 'admin' && !adminOgCandidates.length && (adminArchiveQcmCandidates.length || adminUnassignedYearQcmCandidates.length)) {
-            detail.replaceChildren(node('p', 'og-qcm-empty', 'Sélectionnez un candidat de 2026 ou renseignez son année de session pour afficher ses résultats.'));
+        if (dashboardMode === 'admin' && !adminOgCandidates.length && (adminArchiveQcmGroups.length || adminUnassignedYearQcmCandidates.length)) {
+            detail.replaceChildren(node('p', 'og-qcm-empty', 'Sélectionnez un candidat d’une promotion archivée ou renseignez son année de session pour afficher ses résultats.'));
         }
         if (dashboardMode === 'admin' && !firstVisibleQcmButton && adminOgCandidates.length) {
             selectQcmCandidate(adminOgCandidates[0]);
@@ -1718,9 +1729,17 @@
         var currentYearCandidates = dashboardMode === 'admin'
             ? regularCandidates.filter(function (candidate) { return Number(candidate.candidate && candidate.candidate.annee) === 2027; })
             : regularCandidates.slice();
-        var archiveCandidates = dashboardMode === 'admin'
-            ? regularCandidates.filter(function (candidate) { return Number(candidate.candidate && candidate.candidate.annee) === 2026; })
+        var archiveYears = dashboardMode === 'admin'
+            ? Array.from(new Set(regularCandidates.map(function (candidate) {
+                var year = Number(candidate.candidate && candidate.candidate.annee);
+                return Number.isInteger(year) && year >= 2000 && year < 2027 ? year : null;
+            }).filter(function (year) { return year !== null; }))).sort(function (a, b) { return b - a; })
             : [];
+        var archiveGroups = archiveYears.map(function (year) {
+            return { year: year, candidates: regularCandidates.filter(function (candidate) {
+                return Number(candidate.candidate && candidate.candidate.annee) === year;
+            }) };
+        });
         var unassignedYearCandidates = dashboardMode === 'admin'
             ? regularCandidates.filter(function (candidate) {
                 var year = Number(candidate.candidate && candidate.candidate.annee);
@@ -1871,13 +1890,15 @@
         }
 
         if (dashboardMode === 'admin') {
-            var archiveSection = node('details', 'og-dashboard-candidate-group og-dashboard-admin-archive');
-            archiveSection.append(node('summary', 'og-dashboard-candidate-group-heading',
-                'CANDIDATS 2026 — ' + archiveCandidates.length + ' candidat(s)'));
-            archiveSection.append(createAccountProfileNavigator(
-                'Candidat', 'Promotion 2026', archiveCandidates, detail
-            ));
-            sidebar.append(archiveSection);
+            archiveGroups.forEach(function (archiveGroup) {
+                var archiveSection = node('details', 'og-dashboard-candidate-group og-dashboard-admin-archive');
+                archiveSection.append(node('summary', 'og-dashboard-candidate-group-heading',
+                    'CANDIDATS ' + archiveGroup.year + ' — ' + archiveGroup.candidates.length + ' candidat(s)'));
+                archiveSection.append(createAccountProfileNavigator(
+                    'Candidat', 'Promotion ' + archiveGroup.year, archiveGroup.candidates, detail
+                ));
+                sidebar.append(archiveSection);
+            });
 
             if (unassignedYearCandidates.length) {
                 var unassignedYearSection = node('details', 'og-dashboard-candidate-group og-dashboard-admin-archive og-dashboard-admin-unassigned-year');
