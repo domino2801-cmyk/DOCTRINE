@@ -173,7 +173,7 @@ test('la fiche de chaque candidat administrateur permet de modifier son année d
     assert.match(script, /body: \{ p_user_id: identity\.id, p_new_year: newYear \}/);
     assert.match(script, /identity\.annee = newYear/);
     assert.match(script, /profiles\?select=id,annee/);
-    assert.match(script, /CANDIDATS 2026 — /);
+    assert.match(script, /archiveGroups\\.forEach[\\s\\S]*?'CANDIDATS ' \\+ archiveGroup\\.year/);
     assert.match(script, /CANDIDATS QCM-MAJOR — .*candidat\(s\) 2027/);
 });
 
