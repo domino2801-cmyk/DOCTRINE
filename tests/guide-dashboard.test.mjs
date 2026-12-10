@@ -614,7 +614,7 @@ test('la correction IA est placée sous Suivi CV dans la fiche candidat', () => 
     assert.ok(profile.indexOf("accordion('Suivi CV'") < profile.indexOf('target.append(renderAiCorrection(candidate))'));
     assert.ok(!profile.includes('og-candidate-profile-ai-column'));
     const aiStart = script.indexOf('function renderAiCorrection(candidate)');
-    const aiEnd = script.indexOf('\\n    function ', aiStart + 20);
+    const aiEnd = script.indexOf('\n    function ', aiStart + 20);
     const ai = script.slice(aiStart, aiEnd);
     assert.ok(ai.includes('og-candidate-profile-accordion og-candidate-profile-ai'));
     assert.ok(ai.includes('og-candidate-profile-accordion-content'));
