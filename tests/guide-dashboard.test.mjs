@@ -118,7 +118,7 @@ test('le suivi QCM-MAJOR administrateur sépare les candidats par année de sess
 test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parcourir la liste avec les flèches', () => {
     assert.ok(script.includes('function openGuideCandidates()'));
     assert.ok(script.includes('CANDIDATS QCM-MAJOR — '));
-    assert.ok(script.includes('CANDIDATS 2026 — '));
+    assert.match(script, /archiveYears[\\s\\S]*?year >= 2000 && year < 2027/);\n    assert.match(script, /archiveGroups\\.forEach[\\s\\S]*?'CANDIDATS ' \+ archiveGroup\\.year/);
     assert.ok(script.includes("currentYearCandidates.length + ' candidat(s) 2027"));
     assert.match(script, /createAccountProfileNavigator\(\s*'Candidat', 'Promotion 2026', archiveCandidates, detail\s*\)/);
     assert.ok(script.includes('ANNÉE DE SESSION À RENSEIGNER — '));
