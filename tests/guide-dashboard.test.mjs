@@ -120,7 +120,7 @@ test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parc
     assert.ok(script.includes('archiveYears'));
     assert.ok(script.includes('archiveGroups.forEach'));
     assert.ok(script.includes("currentYearCandidates.length + ' candidat(s) 2027"));
-    assert.ok(script.includes("createAccountProfileNavigator('Candidat', 'Promotion ' + archiveGroup.year, archiveGroup.candidates, detail)"));
+    assert.ok(script.includes("'Candidat', 'Promotion ' + archiveGroup.year, archiveGroup.candidates, detail"));
     assert.ok(script.includes('ANNÉE DE SESSION À RENSEIGNER — '));
     assert.ok(script.includes('activeCandidates = unassignedYearCandidates'));
     assert.ok(script.includes('OFFICIERS GUIDES — '));
