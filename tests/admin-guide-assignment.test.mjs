@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const dashboard = await readFile(new URL('../app/guide-dashboard-v145.js', import.meta.url), 'utf8');
+const dashboard = await readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../supabase/migrations/20261210203000_admin_select_guide_for_candidate_assignment.sql', import.meta.url), 'utf8');
 
 test('le formulaire administrateur impose le choix explicite de l’Officier Guide destinataire', () => {
@@ -17,7 +17,9 @@ test('le formulaire administrateur impose le choix explicite de l’Officier Gui
     assert.match(dialog, /p_guide_id: selectedGuideId/);
     assert.match(dialog, /Sélectionnez un Officier Guide destinataire/);
     assert.match(dialog, /rpc\/assign_guide_candidate_by_code/);
-    assert.match(dialog, /body: isAdmin \? \{ p_code: code, p_guide_id: selectedGuideId \} : \{ p_code: code \}/);
+    assert.match(dialog, /body: \{ p_code: code, p_guide_id: selectedGuideId \}/);
+    assert.match(dialog, /body: \{ p_code: code, p_concours: contestSelect\.value \}/);
+    assert.match(dialog, /var assignmentRequest = isAdmin/);
 });
 
 test('la liste des destinataires est strictement limitée aux rôles guide et à la spécialité OG exacte', () => {
