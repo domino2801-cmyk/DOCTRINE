@@ -5584,6 +5584,10 @@
         statusNode.setAttribute('role', 'status');
         statusNode.setAttribute('aria-live', 'polite');
         panel.append(statusNode);
+        // Afficher immédiatement les fonctions de pilotage, même si la cohorte est vide
+        // ou si les requêtes de données sont encore en cours. Les compteurs seront
+        // recalculés après le chargement, sans conditionner l'accès aux actions.
+        renderMetrics();
         root.append(panel);
         root.addEventListener('click', function (event) { if (event.target === root) close(); });
         document.addEventListener('keydown', function (event) {
