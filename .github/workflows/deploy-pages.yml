@@ -62,6 +62,8 @@ jobs:
         run: node --test tests/guide-module8.test.mjs
       - name: Test independent Guide dashboard
         run: node --test tests/guide-dashboard.test.mjs
+      - name: Test administrator candidate assignment target
+        run: node --test tests/admin-guide-assignment.test.mjs
       - name: Test Guide exercise and correction libraries
         run: node --test tests/guide-library.test.mjs
       - name: Test Module 2 document proposals and publication
