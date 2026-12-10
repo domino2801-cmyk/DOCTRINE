@@ -433,7 +433,7 @@
     // historique ne les intègre pas toujours dans doctrine.last_activity.
     function candidateLastActivity(candidate) {
         var doctrine = candidate && candidate.doctrine || {};
-        var dates = [doctrine.last_activity];
+        var dates = [doctrine.last_activity, doctrine.last_sign_in_at];
         qcmResults(candidate || {}).forEach(function (result) { dates.push(result.created_at); });
         (Array.isArray(doctrine.progress_events) ? doctrine.progress_events : []).forEach(function (event) {
             dates.push(event.created_at);

@@ -42,7 +42,7 @@ test('l’espace Officier Guide est chargé séparément des modules existants',
     assert.match(script, /item\.hidden = !isOG/);
     assert.match(script, /if \(isOG && \(!root \|\| root\.hidden\)\)/);
     assert.match(script, /launchButton\.click\(\)/);
-    assert.match(html, /guide-dashboard\.js\?v=20261210-LAST-ACTIVITY-QCM-1/);
+    assert.match(html, /guide-dashboard\.js\?v=20261210-LAST-ACTIVITY-AUTH-1/);
     assert.ok(script.includes('item.hidden = true;'));
     assert.ok(script.includes('if (root && !root.hidden) close()'));
     assert.match(script, /var hidden = !!isGuide \|\| \(!isGuide && match\[1\] === '8'\)/);
@@ -715,6 +715,7 @@ test('la fiche candidat est alimentée par les sources réelles et expose les é
     assert.match(profile, /Fiches validées/);
     assert.match(profile, /candidateLastActivity\(candidate\)/);
     assert.match(script, /var dates = \[doctrine\.last_activity\]/);
+    assert.match(script, /var dates = \[doctrine\.last_activity, doctrine\.last_sign_in_at\]/);
     assert.match(profile, /renderOralTracking\(candidate\)/);
     assert.match(profile, /renderCcpmTracking\(candidate\)/);
     assert.match(profile, /candidateCvs\[candidate\.candidate && candidate\.candidate\.id\]/);
@@ -1204,7 +1205,7 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
     assert.match(html, /guide-dashboard\.js\?v=20261210-LAST-ACTIVITY-QCM-1/);
-    assert.match(serviceWorker, /bm4-shell-v223/);
+    assert.match(serviceWorker, /bm4-shell-v224/);
 });
 
 
