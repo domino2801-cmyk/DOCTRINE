@@ -106,15 +106,14 @@ test('l’espace Officier Guide est chargé séparément des modules existants',
 });
 
 test('le suivi QCM-MAJOR administrateur sépare les candidats par année de session', () => {
-    assert.match(script, /CANDIDATS QCM-MAJOR — '[\s\S]*?2027/);
-    assert.match(script, /adminOgCandidates = dashboardMode === 'admin'[\s\S]*?annee\) === 2027/);
-    assert.match(script, /adminArchiveQcmCandidates[\s\S]*?annee\) === 2026/);
-    assert.match(script, /adminUnassignedYearQcmCandidates[\s\S]*?!Number\.isInteger\(year\)/);
-    assert.match(script, /appendAdminQcmYearGroup\('CANDIDATS 2026'/);
-    assert.match(script, /appendAdminQcmYearGroup\('ANNÉE DE SESSION À RENSEIGNER'/);
-    assert.match(script, /activateAdminQcmGroup\(items, index\)/);
+    assert.match(script, /CANDIDATS QCM-MAJOR — '[\\s\\S]*?2027/);
+    assert.match(script, /adminOgCandidates = dashboardMode === 'admin'[\\s\\S]*?annee\\) === 2027/);
+    assert.match(script, /adminArchiveQcmYears[\\s\\S]*?year >= 2000 && year < 2027/);
+    assert.match(script, /adminArchiveQcmGroups\\.forEach[\\s\\S]*?appendAdminQcmYearGroup\\('CANDIDATS ' \\+ group\\.year/);
+    assert.match(script, /adminUnassignedYearQcmCandidates[\\s\\S]*?!Number\\.isInteger\\(year\\)/);
+    assert.match(script, /appendAdminQcmYearGroup\\('ANNÉE DE SESSION À RENSEIGNER'/);
+    assert.match(script, /activateAdminQcmGroup\\(items, index\\)/);
 });
-
 test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parcourir la liste avec les flèches', () => {
     assert.ok(script.includes('function openGuideCandidates()'));
     assert.ok(script.includes('CANDIDATS QCM-MAJOR — '));
