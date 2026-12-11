@@ -151,6 +151,9 @@ test('le contenu et le dépôt des copies ODS du module 4 sont regroupés dans u
     const odsModule4End = html.indexOf('</section>', odsModule4Start);
     const odsModule4 = html.slice(odsModule4Start, odsModule4End);
     assert.ok(odsModule4Start >= 0 && odsModule4End > odsModule4Start);
+    assert.match(odsModule4, /<details class="ods-corrections-accordion">[\\s\\S]*<summary>Afficher les 10 corrections ODS<\\/summary>[\\s\\S]*class="og-course-links ods-writing-corrections"/);
+    assert.match(css, /\.ods-corrections-accordion\[open\] > summary::after/);
+    assert.match(html, /styles\.css\?v=20261211-ODS-CORRECTIONS-ACCORDION-3/);
     assert.match(odsModule4, /<article class="dossier-item ods-module4-card">[\s\S]*Grilles, corrigés et dépôt des copies ODS[\s\S]*70 % pour le fond et 30 % pour la forme[\s\S]*<form class="ods-submission-form" data-document-submission>/);
     assert.match(odsModule4, /name="type_document" required[\s\S]*Note de synthèse[\s\S]*Question associée[\s\S]*Dissertation \/ production écrite[\s\S]*Support oral/);
     assert.match(odsModule4, /Dossier d’exercice correspondant au sujet[\s\S]*select name="dossier_ref"[\s\S]*Copie \(PDF, DOC ou DOCX, 20 Mo maximum\)[\s\S]*name="file"[\s\S]*Transmettre à mon Officier Guide/);
