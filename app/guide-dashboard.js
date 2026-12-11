@@ -711,15 +711,29 @@
         detail.setAttribute('aria-live', 'polite');
         detail.addEventListener('og-admin-remove-candidate-cache', function (event) {
             if (dashboardMode !== 'admin' || !event.detail || !event.detail.id) return;
+            var removedId = String(event.detail.id);
+            function removeMatching(items) {
+                if (!Array.isArray(items)) return;
+                for (var index = items.length - 1; index >= 0; index--) {
+                    if (String((items[index].candidate || {}).id || '') === removedId) items.splice(index, 1);
+                }
+            }
             var removedIndex = adminOgCandidates.findIndex(function (item) {
-                return String((item.candidate || {}).id || '') === String(event.detail.id);
+                return String((item.candidate || {}).id || '') === removedId;
             });
-            if (removedIndex < 0) return;
-            adminOgCandidates.splice(removedIndex, 1);
+            removeMatching(adminOgCandidates);
+            removeMatching(adminAllQcmCandidates);
+            removeMatching(qcmCandidates);
+            adminArchiveQcmGroups.forEach(function (group) { removeMatching(group.candidates); });
+            removeMatching(adminUnassignedYearQcmCandidates);
+            list.querySelectorAll('[data-admin-candidate-id]').forEach(function (button) {
+                if (button.getAttribute('data-admin-candidate-id') === removedId) button.remove();
+            });
             if (adminOgIndex >= adminOgCandidates.length) adminOgIndex = Math.max(0, adminOgCandidates.length - 1);
             renderAdminOgNavigator();
             if (adminOgCandidates.length) selectQcmCandidate(adminOgCandidates[adminOgIndex]);
-            else detail.replaceChildren(node('p', 'og-qcm-empty', 'Aucun candidat QCM-MAJOR disponible.'));
+            else if (removedIndex >= 0) detail.replaceChildren(node('p', 'og-qcm-empty', 'Aucun candidat QCM-MAJOR disponible.'));
+            if (typeof load === 'function') load();
         });
         detail.append(node('p', 'og-qcm-empty', 'Sélectionnez le nom d’un candidat pour afficher ses notes par thème et son historique.'));
         var ogDetails = null;
@@ -832,6 +846,7 @@
                 var identity = candidate.candidate || {};
                 var button = node('button', 'og-qcm-candidate-button');
                 button.type = 'button';
+                button.setAttribute('data-admin-candidate-id', String(identity.id || ''));
                 button.append(node('strong', '', candidateName(candidate)));
                 button.append(node('span', '', identity.email || identity.grade || 'Candidat'));
                 button.addEventListener('click', function () {
@@ -1561,13 +1576,34 @@
             blockButton.classList.toggle('is-blocked', Boolean(identity.blocked));
             var removeCacheButton = node('button', 'admin-delete-btn admin-cache-remove-btn', 'Retirer du cache');
             removeCacheButton.type = 'button';
+            removeCacheButton.setAttribute('aria-label', 'Supprimer définitivement le compte ' + (identity.pseudo || identity.name || identity.email || 'candidat'));
             removeCacheButton.addEventListener('click', function () {
                 var accountName = identity.pseudo || identity.name || identity.email || 'ce candidat';
-                if (!window.confirm('Retirer ' + accountName + ' du cache local ? Le compte Supabase ne sera pas supprimé.')) return;
+                var accountEmail = identity.email ? ' (' + identity.email + ')' : '';
+                var warning = 'ATTENTION — SUPPRESSION DÉFINITIVE\n\n' +
+                    'Vous allez supprimer totalement le compte de ' + accountName + accountEmail + '.\n\n' +
+                    'Le compte Supabase Auth et les données liées seront supprimés selon les relations configurées. ' +
+                    'Cette opération est irréversible. Les fichiers Storage appartenant au compte peuvent empêcher la suppression.\n\n' +
+                    'Confirmez-vous la suppression définitive ?';
+                if (!identity.id || !window.confirm(warning)) return;
                 removeCacheButton.disabled = true;
-                target.dispatchEvent(new CustomEvent('og-admin-remove-candidate-cache', {
-                    detail: { id: identity.id }
-                }));
+                functionsApi('/functions/v1/admin-delete-account', {
+                    method: 'POST',
+                    body: { user_id: String(identity.id) }
+                }).then(function (result) {
+                    if (!result || result.deleted !== true || String(result.user_id) !== String(identity.id)) {
+                        throw new Error('La suppression du compte n’a pas été confirmée par Supabase.');
+                    }
+                    target.dispatchEvent(new CustomEvent('og-admin-remove-candidate-cache', {
+                        detail: { id: identity.id }
+                    }));
+                    window.alert('Le compte ' + accountName + ' a été supprimé définitivement.');
+                }).catch(function (error) {
+                    window.alert('Suppression impossible : ' + (error.message || 'Erreur inconnue') +
+                        '\n\nAucun retrait du candidat de la liste n’a été effectué.');
+                }).finally(function () {
+                    removeCacheButton.disabled = false;
+                });
             });
             identitySecondaryActions.append(removeCacheButton, blockButton);
         }
