@@ -129,7 +129,7 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /multi-contest\.js\?v=20261211-CONTEST-ACCESS-1/);
     assert.match(html, /guide-dashboard\.js\?v=20261211-ADMIN-ACCOUNT-DELETE-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
-    assert.match(serviceWorker, /bm4-shell-v229/);
+    assert.match(serviceWorker, /bm4-shell-v230/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-4/);
 });
 
@@ -169,13 +169,15 @@ test('les cartes des travaux ODS reprennent le thème ANC et distinguent visuell
 });
 
 
-test('les dossiers documentaires communs ODS 1 à 16 sont dans un accordéon replié par défaut', async () => {
+test('les dix dossiers PDF ODS sont dans un accordéon replié par défaut et séparés des dossiers BM4', async () => {
     const folders = await readFile(new URL('../app/ods-exercise-folders.js', import.meta.url), 'utf8');
     assert.match(folders, /createElement\('details'\)/);
     assert.match(folders, /accordion\.className = 'ods-exercise-folders-accordion'/);
     assert.match(folders, /accordion\.open = false/);
     assert.match(folders, /createElement\('summary'\)/);
-    assert.match(folders, /Dossiers documentaires — référentiel commun 1 à 16/);
+    assert.match(folders, /Dossiers ODS — référentiel des 10 thèmes/);
+    assert.match(folders, /source_kind=eq.file/);
+    assert.match(folders, /row.source_kind === 'file'/);
     assert.match(folders, /accordion\.appendChild\(list\)/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-4/);
     assert.match(serviceWorker, /bm4-shell-v229/);
