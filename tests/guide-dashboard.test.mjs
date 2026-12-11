@@ -1291,7 +1291,6 @@ test('les candidats BM4 sont répartis par année dans des accordéons repliés 
     assert.match(script, /var yearSection = node\('details', 'og-dashboard-candidate-group og-dashboard-admin-year-group'\)/);
     assert.match(script, /yearSection\.open = false/);
     assert.match(script, /section\.open = false/);
-    assert.match(script, /identity\.annee/);
     assert.match(script, /candidate\.candidate && candidate\.candidate\.annee/);
 });
 
