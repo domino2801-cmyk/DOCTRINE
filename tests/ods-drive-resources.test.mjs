@@ -162,8 +162,11 @@ test('le contenu et le dépôt des copies ODS du module 4 sont regroupés dans u
     const odsModule4 = html.slice(odsModule4Start, odsModule4End);
     assert.ok(odsModule4Start >= 0 && odsModule4End > odsModule4Start);
     assert.match(odsModule4, /<details class="ods-corrections-accordion">[\\s\\S]*<summary>Correction fiche de synthèse<\\/summary>[\\s\\S]*class="og-course-links ods-writing-corrections"/);
+    assert.match(odsModule4, /<details class="ods-question-open-corrections-accordion">[\\s\\S]*<summary>Correction questions ouvertes<\\/summary>[\\s\\S]*ods-question-open-corrections/);
+    const questionCorrectionIds = ["1TnzNiPePyJl1IMO7EKjx9ycvy0u9BkZq","1jMMe-JZ1pSnC37bSmZKitz0OhJ48jsMO","1pzCfi7ZlnTmtSL74HSQ2Y1u5MbNW2iX3","1rL2FXzlv1As5YIq1W8QN0AutF7QZaKdf","1KjdOQvYukmoPALpUvg_f10SjKpEK6ysE","17ysMasDRWyoEvYroPnt6wVKUT-VvuMS7","1Ut6ATF9Mxr_JwZhPhK_aWF0ComcJpWZh","19t67PoJsL225pYU1VgH-d_cOHYQr90zJ","1vpacks6eheOCTEH2R5QyyKQTX8XQxj-d","1BXyNUJIaCUDgraQ5c22ehV20Q95Q3xgl"];
+    for (const id of questionCorrectionIds) assert.ok(odsModule4.includes(id), 'Corrigé questions ouvertes manquant : ' + id);
     assert.match(css, /\.ods-corrections-accordion\[open\] > summary::after/);
-    assert.match(html, /styles\.css\?v=20261211-ODS-QO-ACCORDION-2/);
+    assert.match(html, /styles\.css\?v=20261211-ODS-QO-CORRECTIONS-1/);
     assert.match(odsModule4, /<article class="dossier-item ods-module4-card">[\s\S]*Grilles, corrigés et dépôt des copies ODS[\s\S]*70 % pour le fond et 30 % pour la forme[\s\S]*<form class="ods-submission-form" data-document-submission>/);
     assert.match(odsModule4, /name="type_document" required[\s\S]*Note de synthèse[\s\S]*Question associée[\s\S]*Dissertation \/ production écrite[\s\S]*Support oral/);
     assert.match(odsModule4, /Dossier d’exercice correspondant au sujet[\s\S]*select name="dossier_ref"[\s\S]*Copie \(PDF, DOC ou DOCX, 20 Mo maximum\)[\s\S]*name="file"[\s\S]*Transmettre à mon Officier Guide/);
