@@ -3797,3 +3797,57 @@ body[data-concours="ODS"] #modal-module4 .ods-writing-corrections .btn-link:focu
     border-color: #d8b85b;
     background: rgba(57, 93, 67, 0.92);
 }
+
+
+/* Module 3 ODS — dossiers d'entraînement aux questions ouvertes. */
+body[data-concours="ODS"] #modal-module3 .ods-question-open-folders-accordion {
+    margin: 14px 0 16px;
+    border: 1px solid rgba(216, 184, 91, 0.34);
+    border-radius: 9px;
+    background: rgba(5, 12, 9, 0.62);
+    overflow: hidden;
+}
+body[data-concours="ODS"] #modal-module3 .ods-question-open-folders-accordion > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    color: #f0d98f;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+body[data-concours="ODS"] #modal-module3 .ods-question-open-folders-accordion > summary::-webkit-details-marker { display: none; }
+body[data-concours="ODS"] #modal-module3 .ods-question-open-folders-accordion > summary::after {
+    content: "+";
+    color: #e7c56e;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+body[data-concours="ODS"] #modal-module3 .ods-question-open-folders-accordion[open] > summary::after { content: "−"; }
+body[data-concours="ODS"] #modal-module3 .ods-question-open-folders-accordion > ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0 14px 14px;
+    list-style: none;
+}
+body[data-concours="ODS"] #modal-module3 .ods-question-open-folders-accordion .ods-resource-button {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid rgba(180, 207, 184, 0.24);
+    border-radius: 7px;
+    background: rgba(44, 78, 57, 0.72);
+    color: #f0f3ed;
+    text-align: left;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+body[data-concours="ODS"] #modal-module3 .ods-question-open-folders-accordion .ods-resource-button:hover,
+body[data-concours="ODS"] #modal-module3 .ods-question-open-folders-accordion .ods-resource-button:focus-visible {
+    border-color: #d8b85b;
+    background: rgba(57, 93, 67, 0.92);
+}
