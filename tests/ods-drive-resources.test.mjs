@@ -146,14 +146,24 @@ test('les dix dossiers et exercices ODS sont présentés dans l’ordre demandé
     }
 });
 
+test('les dix dossiers Questions ouvertes ODS sont présentés dans un second accordéon après la synthèse', async () => {
+    const exerciseScript = await readFile(new URL('../app/ods-exercise-folders.js', import.meta.url), 'utf8');
+    assert.match(exerciseScript, /heading\.textContent = 'Dossier pour exercice de synthèse'/);
+    assert.match(exerciseScript, /questionHeading\.textContent = 'Dossier pour exercice Questions ouvertes'/);
+    assert.match(exerciseScript, /accordion\.open = false[\s\S]*questionAccordion\.open = false/);
+    const ids = ['1pSltMHPx2X8dtVqiEhEq-Hc0ESp7Gtks','1LFDdpKE9ei3TYrto-iBavRy67NdLMoCx','17S1RBFZRGPcDHIhq4HNjqYHNb4rzHxIC','1CIrp2NbTfnlaFOeCsBPBayMwjI7G6Rsl','1V42ZCQu3fkR2ta4T6mF1f1vGpJbazEHR','1hEvIKFoCUKd_zMEuc4_5cHimon8MhNL8','1rTpja6AESgFBt65HgB0OGvLeK5ShtWUp','1kTAigAzUtp95uUlVlPsxJwx27f7DkkxC','1DlpgQcoaYpmjVLpeUlx1wjLkh9jJwMl_','1cmclIWyLEDmVfByGClqjZO4wiXLetFQs'];
+    assert.equal((exerciseScript.match(/label":"Questions ouvertes — Dossier/g) || []).length, 10);
+    for (const id of ids) assert.ok(exerciseScript.includes(id), 'PDF Questions ouvertes manquant : ' + id);
+});
+
 test('le contenu et le dépôt des copies ODS du module 4 sont regroupés dans une carte', () => {
     const odsModule4Start = html.indexOf('<section class="ods-content" data-ods-module="4"');
     const odsModule4End = html.indexOf('</section>', odsModule4Start);
     const odsModule4 = html.slice(odsModule4Start, odsModule4End);
     assert.ok(odsModule4Start >= 0 && odsModule4End > odsModule4Start);
-    assert.match(odsModule4, /<details class="ods-corrections-accordion">[\\s\\S]*<summary>Afficher les 10 corrections ODS<\\/summary>[\\s\\S]*class="og-course-links ods-writing-corrections"/);
+    assert.match(odsModule4, /<details class="ods-corrections-accordion">[\\s\\S]*<summary>Correction fiche de synthèse<\\/summary>[\\s\\S]*class="og-course-links ods-writing-corrections"/);
     assert.match(css, /\.ods-corrections-accordion\[open\] > summary::after/);
-    assert.match(html, /styles\.css\?v=20261211-ODS-CORRECTIONS-ACCORDION-3/);
+    assert.match(html, /styles\.css\?v=20261211-ODS-QO-ACCORDION-2/);
     assert.match(odsModule4, /<article class="dossier-item ods-module4-card">[\s\S]*Grilles, corrigés et dépôt des copies ODS[\s\S]*70 % pour le fond et 30 % pour la forme[\s\S]*<form class="ods-submission-form" data-document-submission>/);
     assert.match(odsModule4, /name="type_document" required[\s\S]*Note de synthèse[\s\S]*Question associée[\s\S]*Dissertation \/ production écrite[\s\S]*Support oral/);
     assert.match(odsModule4, /Dossier d’exercice correspondant au sujet[\s\S]*select name="dossier_ref"[\s\S]*Copie \(PDF, DOC ou DOCX, 20 Mo maximum\)[\s\S]*name="file"[\s\S]*Transmettre à mon Officier Guide/);
