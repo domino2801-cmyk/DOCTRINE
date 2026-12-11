@@ -37,16 +37,16 @@
         accordion.className = 'ods-exercise-folders-accordion';
         accordion.open = false;
         var heading = document.createElement('summary');
-        heading.textContent = 'Dossiers documentaires — référentiel commun 1 à 16';
+        heading.textContent = 'Dossiers ODS — référentiel des 10 thèmes';
         accordion.appendChild(heading);
         var list = document.createElement('ul');
         rows.forEach(function (row) {
             var item = document.createElement('li'), button = document.createElement('button');
             button.type = 'button'; button.className = 'ods-resource-button';
-            button.textContent = (row.folder_number ? 'Dossier ' + row.folder_number + ' : ' : 'Dossier complémentaire : ') + row.title;
+            button.textContent = row.title;
             button.addEventListener('click', function () {
                 var viewer = window.DoctrineViewer;
-                var url = 'https://drive.google.com/drive/folders/' + row.drive_folder_id;
+                var url = row.source_kind === 'file' ? 'https://drive.google.com/file/d/' + row.drive_folder_id + '/view' : 'https://drive.google.com/drive/folders/' + row.drive_folder_id;
                 if (!viewer || typeof viewer.openDrive !== 'function' || !viewer.openDrive(url, row.title, '3')) {
                     message(container, 'Visionneuse sécurisée indisponible. Actualisez la page.', true);
                 }
@@ -63,21 +63,21 @@
             input.placeholder = placeholder; if (max) input.maxLength = max; label.appendChild(input); form.appendChild(label); return input;
         }
         var title = field('Nom du nouveau dossier', 'text', 'Intitulé du dossier', 180);
-        var link = field('Lien du dossier Google Drive', 'url', 'https://drive.google.com/drive/folders/…', 1000);
+        var link = field('Lien du dossier Google Drive', 'url', 'https://drive.google.com/file/d/…/view', 1000);
         var description = field('Description facultative', 'text', 'Description', 1000); description.required = false;
         var submit = document.createElement('button'); submit.type = 'submit'; submit.textContent = 'Ajouter ce dossier';
         var status = document.createElement('p'); status.className = 'ods-resource-status'; status.setAttribute('role', 'status');
         form.append(submit, status);
         form.addEventListener('submit', function (event) {
             event.preventDefault();
-            var match = link.value.trim().match(/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]{10,80})(?:[/?#]|$)/i);
-            if (!match) { status.textContent = 'Lien invalide : utilisez un lien Google Drive de type /drive/folders/…'; return; }
+            var match = link.value.trim().match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]{10,80})(?:[/?#]|$)/i);
+            if (!match) { status.textContent = 'Lien invalide : utilisez un lien Google Drive de type /file/d/…/view.'; return; }
             submit.disabled = true; status.textContent = 'Ajout en cours…';
             api('ods_exercise_folders', { method: 'POST', body: {
                 title: title.value.trim(), description: description.value.trim(),
-                drive_folder_id: match[1], is_published: true
+                drive_folder_id: match[1], source_kind: 'file', is_published: true
             }}).then(function () {
-                return api('ods_exercise_folders?select=id,folder_number,title,description,drive_folder_id,is_published,created_at&is_published=eq.true&order=folder_number.asc.nullslast,created_at.asc');
+                return api('ods_exercise_folders?select=id,folder_number,title,description,drive_folder_id,is_published,created_at&is_published=eq.true&source_kind=eq.file&order=folder_number.asc.nullslast,created_at.asc');
             }).then(function (updated) { render(container, updated, true); })
               .catch(function (error) { status.textContent = error.message || 'Ajout impossible.'; })
               .finally(function () { submit.disabled = false; });
