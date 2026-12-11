@@ -3,14 +3,15 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const [migration, titlePatch, script, module1Script, html, css, multiContestScript] = await Promise.all([
+const [migration, titlePatch, script, module1Script, html, css, multiContestScript, orderPatch] = await Promise.all([
     readFile(new URL('../supabase/ods-drive-resources.sql', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/patches/2026-12-04-ods-jury-report-titles.sql', import.meta.url), 'utf8'),
     readFile(new URL('../app/ods-resources.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/ods-module1.js', import.meta.url), 'utf8'),
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../app/styles.css', import.meta.url), 'utf8'),
-    readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8')
+    readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
+    readFile(new URL('../supabase/patches/2026-12-11-ods-exercise-order.sql', import.meta.url), 'utf8')
 ]);
 
 test('les ressources ODS restantes sont structurées par module et inscrites dans la liste blanche Drive', () => {
@@ -129,20 +130,20 @@ test('le module 5 ODS sépare le RAEP du CV en deux cartes assorties au portail'
     assert.match(script, /if \(moduleNum !== 1 && !container\.dataset\.odsFolder\)/);
 });
 
-test('les annales et l’entraînement ODS du module 3 sont regroupés dans une carte', () => {
+test('les dix dossiers et exercices ODS sont présentés dans l’ordre demandé', () => {
     const odsModule3Start = html.indexOf('<section class="ods-content" data-ods-module="3"');
     const odsModule3End = html.indexOf('</section>', odsModule3Start);
     const odsModule3 = html.slice(odsModule3Start, odsModule3End);
     assert.ok(odsModule3Start >= 0 && odsModule3End > odsModule3Start);
-    assert.match(odsModule3, /<article class="dossier-item ods-module3-card">[\s\S]*Annales et entraînement écrit ODS[\s\S]*campagnes 2023 à 2026[\s\S]*for="odsWritingDraft"[\s\S]*id="odsWritingDraft"[\s\S]*id="odsWordCount"/);
-    const exerciseIds = ["1x7lTzTprROxBdRRpOVpWHlDFirKCuR9Q","16rKjOssco9EB3Z3f56eoI3Weg0vKWF0z","1TjpVZoEecb0hMON_EjysNNIYdTpGckKO","1zTWMcwcrrQUxq9yrIf7hk7QwXjKoeqSH","1X9HprxhvyXnBtn-EIw1AshJ9YyuPpVJh","1UEb-mJzzPxN9FTSQiujpW2-yjyxPdOfa","1BCpHCBUGmqRlcrzoYYsTbApiJ3jDqIVB","1rYB1834cMCsznd6ytvsv3Fg7abW4zjHv","1QfiA5SNYJt4IL63OrCsv59zbMY7Zoq-5","15YdYtL3CU_IkdTv9TBPQAIjZdNCYPxp7"];
-    assert.equal((odsModule3.match(/class="btn-link" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir l’exercice ODS/g) || []).length, 10);
-    for (const [index, id] of exerciseIds.entries()) {
-        assert.match(odsModule3, new RegExp('href="https://drive\\.google\\.com/file/d/' + id + '/view\\?usp=drive_link"[^>]*>📄 Exercice ' + (index + 1)));
+    assert.match(odsModule3, /<article class="dossier-item ods-module3-card">[\s\S]*Dossiers et exercices écrits ODS[\s\S]*data-ods-exercise-folders[\s\S]*for="odsWritingDraft"[\s\S]*id="odsWritingDraft"[\s\S]*id="odsWordCount"/);
+    assert.match(multiContestScript, /source_kind=eq\.file/);
+    const names = ['01_Drones.pdf','02_EconomieGuerre.pdf','03_Information.pdf','04_Espace.pdf','05_Climat.pdf','06_GrandsFonds.pdf','07_IA.pdf','08_RH_Reserve.pdf','09_Indo_Pacifique.pdf','10_Defense_Europeenne.pdf'];
+    let previous = -1;
+    for (const name of names) {
+        const position = orderPatch.indexOf(name);
+        assert.ok(position > previous, 'Ordre ODS incorrect pour ' + name);
+        previous = position;
     }
-    assert.doesNotMatch(odsModule3, /Les dossiers officiels seront ajoutés aux quatre répertoires/);
-    assert.match(css, /\.modal-content \.ods-content \.ods-module3-card,/);
-    assert.match(css, /\.modal-content \.ods-module3-card > label\s*\{/);
 });
 
 test('le contenu et le dépôt des copies ODS du module 4 sont regroupés dans une carte', () => {
@@ -155,6 +156,16 @@ test('le contenu et le dépôt des copies ODS du module 4 sont regroupés dans u
     assert.match(odsModule4, /Dossier d’exercice correspondant au sujet[\s\S]*select name="dossier_ref"[\s\S]*Copie \(PDF, DOC ou DOCX, 20 Mo maximum\)[\s\S]*name="file"[\s\S]*Transmettre à mon Officier Guide/);
     assert.match(css, /\.modal-content \.ods-content \.ods-module4-card,/);
     assert.match(css, /\.modal-content \.ods-module4-card \.ods-submission-form,\s*\.modal-content \.ods-module5-card \.ods-submission-form\s*\{/);
+    assert.ok(odsModule4.indexOf('1Hy5_pjtHxxS1tY2BcTJQ75aG6Q9rRmn9') > -1, 'Ordre des corrections ODS incorrect : 1');
+    assert.ok(odsModule4.indexOf('1yu_dd_PErFEp6zOLJ2c9tqw_FTOe2Hf-') > odsModule4.indexOf('1Hy5_pjtHxxS1tY2BcTJQ75aG6Q9rRmn9'), 'Ordre des corrections ODS incorrect : 2');
+    assert.ok(odsModule4.indexOf('15upP58CUqSNpWYQtcbgEf7iLJqNr_V_v') > odsModule4.indexOf('1yu_dd_PErFEp6zOLJ2c9tqw_FTOe2Hf-'), 'Ordre des corrections ODS incorrect : 3');
+    assert.ok(odsModule4.indexOf('14r0WdcPTZQdeRCTFYJi9FgW9aJkFmyeD') > odsModule4.indexOf('15upP58CUqSNpWYQtcbgEf7iLJqNr_V_v'), 'Ordre des corrections ODS incorrect : 4');
+    assert.ok(odsModule4.indexOf('1P4ookDHzOThf0jEI-f2St01OHzPA52XC') > odsModule4.indexOf('14r0WdcPTZQdeRCTFYJi9FgW9aJkFmyeD'), 'Ordre des corrections ODS incorrect : 5');
+    assert.ok(odsModule4.indexOf('1njUciFhVbjgfWlRujaND8i6HSipN0Jlp') > odsModule4.indexOf('1P4ookDHzOThf0jEI-f2St01OHzPA52XC'), 'Ordre des corrections ODS incorrect : 6');
+    assert.ok(odsModule4.indexOf('1w34T7hTNbfKySE-lp4COrteYmb-rQ-Eb') > odsModule4.indexOf('1njUciFhVbjgfWlRujaND8i6HSipN0Jlp'), 'Ordre des corrections ODS incorrect : 7');
+    assert.ok(odsModule4.indexOf('12H8tndAHPik5VM_dNIjChHVcDJ78fRww') > odsModule4.indexOf('1w34T7hTNbfKySE-lp4COrteYmb-rQ-Eb'), 'Ordre des corrections ODS incorrect : 8');
+    assert.ok(odsModule4.indexOf('1LktPQ8W7uBQjdXFFWdp0rhf67hFcra0k') > odsModule4.indexOf('12H8tndAHPik5VM_dNIjChHVcDJ78fRww'), 'Ordre des corrections ODS incorrect : 9');
+    assert.ok(odsModule4.indexOf('1lVOD70U1Mc0C4AYDk2AQPDo9aZb_ys15') > odsModule4.indexOf('1LktPQ8W7uBQjdXFFWdp0rhf67hFcra0k'), 'Ordre des corrections ODS incorrect : 10');
     assert.match(odsModule4, /data-ods-complete="4"/);
 });
 
