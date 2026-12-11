@@ -116,7 +116,11 @@ test('le suivi QCM-MAJOR administrateur sépare les candidats par année de sess
 });
 test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parcourir la liste avec les flèches', () => {
     assert.ok(script.includes('function openGuideCandidates()'));
-    assert.ok(script.includes("'CANDIDATS 2027 — ' + currentYearCandidates.length + ' candidats'"));
+    assert.ok(script.includes("'CANDIDATS PAR CONCOURS — ' + regularCandidates.length + ' candidat(s)'"));
+    assert.ok(script.includes("title: 'CANDIDATS BM4'"));
+    assert.ok(script.includes("title: 'CANDIDATS ODS'"));
+    assert.ok(script.includes("title: 'CANDIDATS EMIA'"));
+    assert.ok(script.includes('function appendAdminContestGroups(container, candidateList, onSelect)'));
     assert.ok(script.includes('archiveYears'));
     assert.ok(script.includes('archiveGroups.forEach'));
     assert.ok(script.includes("'Candidat', 'Promotion ' + archiveGroup.year, archiveGroup.candidates, detail"));
