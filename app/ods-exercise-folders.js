@@ -56,7 +56,7 @@
         accordion.className = 'ods-exercise-folders-accordion';
         accordion.open = false;
         var heading = document.createElement('summary');
-        heading.textContent = 'Annales et entraînement écrit ODS';
+        heading.textContent = 'Dossier pour exercice de synthèse';
         accordion.appendChild(heading);
         var list = document.createElement('ul');
         rows.forEach(function (row) {
