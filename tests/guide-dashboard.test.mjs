@@ -1208,7 +1208,7 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
     assert.match(html, /guide-dashboard\.js\?v=20261210-LAST-ACTIVITY-AUTH-1/);
-    assert.match(serviceWorker, /bm4-shell-v225/);
+    assert.match(serviceWorker, /bm4-shell-v226/);
 });
 
 
@@ -1247,7 +1247,7 @@ test('le suivi ODS possède sa progression et ses six piliers sans modifier le s
     assert.doesNotMatch(migration, /disable row level security/i);
     assert.match(css, /\.og-ods-tracking/);
     assert.match(html, /guide-dashboard\.js\?v=20261210-LAST-ACTIVITY-AUTH-1/);
-    assert.match(serviceWorker, /bm4-shell-v225/);
+    assert.match(serviceWorker, /bm4-shell-v226/);
 });
 
 test('les niveaux de la bibliothèque OG utilisent un summary natif sans contrôle interactif imbriqué', () => {
@@ -1282,8 +1282,17 @@ test('les indicateurs et la file d’actions ODS sont calculés à partir des de
     assert.match(css, /\.og-ods-dashboard-indicators/);
     assert.match(css, /\.og-ods-indicator-grid/);
     assert.match(html, /guide-dashboard\.js\?v=20261210-LAST-ACTIVITY-AUTH-1/);
-    assert.match(serviceWorker, /bm4-shell-v225/);
+    assert.match(serviceWorker, /bm4-shell-v226/);
     assert.doesNotMatch(script, /disable row level security/i);
+});
+
+test('les candidats BM4 sont répartis par année dans des accordéons repliés par défaut', () => {
+    assert.match(script, /definition\.key === 'BM4'[\s\S]*?var years = Array\.from\(new Set\(matches\.map/);
+    assert.match(script, /var yearSection = node\('details', 'og-dashboard-candidate-group og-dashboard-admin-year-group'\)/);
+    assert.match(script, /yearSection\.open = false/);
+    assert.match(script, /section\.open = false/);
+    assert.match(script, /identity\.annee/);
+    assert.match(script, /candidate\.candidate && candidate\.candidate\.annee/);
 });
 
 test('les actions de pilotage Officier Guide restent visibles immédiatement avec une cohorte vide', () => {
