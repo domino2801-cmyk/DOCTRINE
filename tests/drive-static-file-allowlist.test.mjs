@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [html, patch, proxy, questionScript, questionPatch] = await Promise.all([
+const [html, patch, proxy, questionScript, questionPatch, correctionPatch] = await Promise.all([
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/patches/2026-12-01-drive-static-files-allowlist.sql', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/functions/drive-proxy/index.ts', import.meta.url), 'utf8'),
   readFile(new URL('../app/ods-exercise-folders.js', import.meta.url), 'utf8'),
-  readFile(new URL('../supabase/patches/2026-12-11-ods-open-questions-files.sql', import.meta.url), 'utf8')
+  readFile(new URL('../supabase/patches/2026-12-11-ods-open-questions-files.sql', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/patches/2026-12-11-ods-open-questions-corrections.sql', import.meta.url), 'utf8')
 ]);
 
 test('tous les fichiers Drive individuels affichés aux candidats sont dans la liste blanche', () => {
@@ -32,5 +33,14 @@ test('les dix PDF Questions ouvertes ODS sont autorisés dans la liste blanche D
   for (const id of ids) {
     assert.ok(questionScript.includes(id), 'Lien candidat manquant : ' + id);
     assert.ok(questionPatch.includes("('" + id + "',"), 'PDF non inscrit dans la liste blanche : ' + id);
+  }
+});
+
+
+test('les dix corrigés ODS de questions ouvertes sont autorisés dans la liste blanche Drive', () => {
+  const ids = ["1TnzNiPePyJl1IMO7EKjx9ycvy0u9BkZq","1jMMe-JZ1pSnC37bSmZKitz0OhJ48jsMO","1pzCfi7ZlnTmtSL74HSQ2Y1u5MbNW2iX3","1rL2FXzlv1As5YIq1W8QN0AutF7QZaKdf","1KjdOQvYukmoPALpUvg_f10SjKpEK6ysE","17ysMasDRWyoEvYroPnt6wVKUT-VvuMS7","1Ut6ATF9Mxr_JwZhPhK_aWF0ComcJpWZh","19t67PoJsL225pYU1VgH-d_cOHYQr90zJ","1vpacks6eheOCTEH2R5QyyKQTX8XQxj-d","1BXyNUJIaCUDgraQ5c22ehV20Q95Q3xgl"];
+  for (const id of ids) {
+    assert.ok(html.includes(id), 'Lien de correction manquant : ' + id);
+    assert.ok(correctionPatch.includes("('" + id + "',"), 'Corrigé non inscrit dans la liste blanche : ' + id);
   }
 });
