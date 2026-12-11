@@ -1286,6 +1286,11 @@ test('les indicateurs et la file d’actions ODS sont calculés à partir des de
     assert.doesNotMatch(script, /disable row level security/i);
 });
 
+test('le compteur administrateur par concours ne compte que les candidats 2027', () => {
+    assert.match(script, /var latestYearCandidateCount = regularCandidates\.filter\(function \(candidate\) \{[\s\S]*?Number\(candidate\.candidate && candidate\.candidate\.annee\) === 2027/);
+    assert.match(script, /CANDIDATS PAR CONCOURS — ' \+ latestYearCandidateCount \+ ' candidat\(s\) en 2027/);
+});
+
 test('les candidats BM4 sont répartis par année dans des accordéons repliés par défaut', () => {
     assert.match(script, /definition\.key === 'BM4'[\s\S]*?var years = Array\.from\(new Set\(matches\.map/);
     assert.match(script, /var yearSection = node\('details', 'og-dashboard-candidate-group og-dashboard-admin-year-group'\)/);
