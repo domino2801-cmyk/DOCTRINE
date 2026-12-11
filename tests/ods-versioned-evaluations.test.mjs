@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction, viewerScript, guideDashboardCss, odsProxy, appMain] = await Promise.all([
+const [migration, multiContest, guideDashboard, html, serviceWorker, correctionFunction, viewerScript, guideDashboardCss, odsProxy, appMain, styles] = await Promise.all([
     readFile(new URL('../supabase/patches/2026-12-08-ods-versioned-qualitative-evaluations.sql', import.meta.url), 'utf8'),
     readFile(new URL('../app/multi-contest.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.js', import.meta.url), 'utf8'),
@@ -12,7 +12,8 @@ const [migration, multiContest, guideDashboard, html, serviceWorker, correctionF
     readFile(new URL('../viewer/viewer.js', import.meta.url), 'utf8'),
     readFile(new URL('../app/guide-dashboard.css', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/functions/ods-document-proxy/index.ts', import.meta.url), 'utf8'),
-    readFile(new URL('../app/app.js', import.meta.url), 'utf8')
+    readFile(new URL('../app/app.js', import.meta.url), 'utf8'),
+    readFile(new URL('../app/styles.css', import.meta.url), 'utf8')
 ]);
 
 test('le patch ODS est additif, réutilise doctrine_submissions et conserve RLS', () => {
@@ -197,11 +198,11 @@ test('les dix dossiers PDF ODS sont dans un accordéon replié par défaut et s�
     assert.ok(folders.includes('1kTAigAzUtp95uUlVlPsxJwx27f7DkkxC'));
     assert.ok(folders.includes('1DlpgQcoaYpmjVLpeUlx1wjLkh9jJwMl_'));
     assert.ok(folders.includes('1cmclIWyLEDmVfByGClqjZO4wiXLetFQs'));
-    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-CORRECTIONS-1/);
-    assert.match(html, /styles\.css\?v=20261211-ODS-QO-CORRECTIONS-1/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
+    assert.match(html, /styles\.css\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
     assert.match(serviceWorker, /bm4-shell-v233/);
-    assert.match(serviceWorker, /ods-exercise-folders\.js\?v=20261211-ODS-QO-CORRECTIONS-1/);
-    assert.match(serviceWorker, /styles\.css\?v=20261211-ODS-QO-CORRECTIONS-1/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-CORRECTIONS-1/);
+    assert.match(serviceWorker, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
+    assert.match(serviceWorker, /styles\.css\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
     assert.match(serviceWorker, /bm4-shell-v233/);
 });
