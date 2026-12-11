@@ -1574,7 +1574,7 @@
                 });
             });
             blockButton.classList.toggle('is-blocked', Boolean(identity.blocked));
-            var removeCacheButton = node('button', 'admin-delete-btn admin-cache-remove-btn', 'Retirer du cache');
+            var removeCacheButton = node('button', 'admin-delete-btn admin-cache-remove-btn', 'Supprimer le compte');
             removeCacheButton.type = 'button';
             removeCacheButton.setAttribute('aria-label', 'Supprimer définitivement le compte ' + (identity.pseudo || identity.name || identity.email || 'candidat'));
             removeCacheButton.addEventListener('click', function () {
