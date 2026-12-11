@@ -20,6 +20,6 @@ test('tous les fichiers Drive individuels affichés aux candidats sont dans la l
 test('la liste blanche continue de contrôler les ressources par identifiant exact et ses parents', () => {
   assert.ok(proxy.includes('const chemin = await chaineParentsDrive'));
   assert.ok(proxy.includes('const supportHistorique = await supportsHistoriquesAutorises(chemin)'));
-  assert.ok(proxy.includes('if (!supportHistorique && accesBibliotheque !== true && requis === null)'));
+  assert.ok(proxy.includes('if (!supportHistorique && accesBibliotheque !== true && !accesCorrectionOds && requis === null)'));
   assert.ok(patch.includes('ON CONFLICT (drive_folder_id) DO UPDATE'));
 });
