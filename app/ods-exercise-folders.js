@@ -88,7 +88,7 @@
         var profile = window.ANC_PROFILE;
         if (!profile || profile.concours !== 'ODS') { containers.forEach(function (c) { c.replaceChildren(); }); return; }
         Promise.all([
-            api('ods_exercise_folders?select=id,folder_number,title,description,drive_folder_id,is_published,created_at&is_published=eq.true&order=folder_number.asc.nullslast,created_at.asc'),
+            api('ods_exercise_folders?select=id,folder_number,title,description,drive_folder_id,is_published,created_at&is_published=eq.true&source_kind=eq.file&order=folder_number.asc.nullslast,created_at.asc'),
             isAdministrator()
         ]).then(function (result) {
             containers.forEach(function (container) { render(container, result[0], result[1]); });
