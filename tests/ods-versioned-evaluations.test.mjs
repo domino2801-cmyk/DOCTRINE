@@ -175,7 +175,7 @@ test('les dix dossiers PDF ODS sont dans un accordéon replié par défaut et s�
     assert.match(folders, /accordion\.className = 'ods-exercise-folders-accordion'/);
     assert.match(folders, /accordion\.open = false/);
     assert.match(folders, /createElement\('summary'\)/);
-    assert.match(folders, /Dossiers ODS — référentiel des 10 thèmes/);
+    assert.match(folders, /Annales et entraînement écrit ODS/);
     assert.match(folders, /source_kind=eq.file/);
     assert.match(folders, /drive_folder_id,source_kind,is_published/);
     assert.match(folders, /row.source_kind === 'file'/);
