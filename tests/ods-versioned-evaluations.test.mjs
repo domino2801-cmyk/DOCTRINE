@@ -129,8 +129,11 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /multi-contest\.js\?v=20261211-ODS-ORDER-1/);
     assert.match(html, /guide-dashboard\.js\?v=20261211-ADMIN-ACCOUNT-DELETE-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
-    assert.match(serviceWorker, /bm4-shell-v233/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-CORRECTIONS-1/);
+    assert.match(serviceWorker, /bm4-shell-v234/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
+    assert.match(styles, /#modal-module3 \.ods-exercise-folders-accordion > summary/);
+    assert.match(styles, /#modal-module3 \.ods-exercise-folders-accordion > summary::after/);
+    assert.match(styles, /#modal-module3 \.ods-question-open-folders-accordion > summary/);
 });
 
 test('le menu OG Cours et Corrections reste masqué dans la navigation principale', () => {
