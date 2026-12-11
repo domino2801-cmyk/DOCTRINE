@@ -186,6 +186,7 @@
 
         var isOds = contest === 'ODS';
         var isEmia = contest === 'EMIA';
+        document.body.dataset.concoursStatus = isOds ? 'in-progress' : (isEmia ? 'pending' : 'active');
         var corpus = document.getElementById('corpusPreface');
         var odsPreface = document.getElementById('odsPreface');
         var emiaPending = document.getElementById('emiaPending');
@@ -581,6 +582,7 @@
         window.ANC_CONCOURS = 'BM4';
         window.ANC_VOIE = null;
         document.body.dataset.concours = 'BM4';
+        document.body.dataset.concoursStatus = 'active';
         setStatus('');
     });
     observeModule2Content();
