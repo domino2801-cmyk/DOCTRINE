@@ -129,8 +129,8 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /multi-contest\.js\?v=20261211-ODS-ORDER-1/);
     assert.match(html, /guide-dashboard\.js\?v=20261211-ADMIN-ACCOUNT-DELETE-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
-    assert.match(serviceWorker, /bm4-shell-v232/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-ACCORDION-2/);
+    assert.match(serviceWorker, /bm4-shell-v233/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-CORRECTIONS-1/);
 });
 
 test('le menu OG Cours et Corrections reste masqué dans la navigation principale', () => {
@@ -194,11 +194,11 @@ test('les dix dossiers PDF ODS sont dans un accordéon replié par défaut et s�
     assert.ok(folders.includes('1kTAigAzUtp95uUlVlPsxJwx27f7DkkxC'));
     assert.ok(folders.includes('1DlpgQcoaYpmjVLpeUlx1wjLkh9jJwMl_'));
     assert.ok(folders.includes('1cmclIWyLEDmVfByGClqjZO4wiXLetFQs'));
-    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-ACCORDION-2/);
-    assert.match(html, /styles\.css\?v=20261211-ODS-QO-ACCORDION-2/);
-    assert.match(serviceWorker, /bm4-shell-v232/);
-    assert.match(serviceWorker, /ods-exercise-folders\.js\?v=20261211-ODS-QO-ACCORDION-2/);
-    assert.match(serviceWorker, /styles\.css\?v=20261211-ODS-QO-ACCORDION-2/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-ACCORDION-2/);
-    assert.match(serviceWorker, /bm4-shell-v232/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-CORRECTIONS-1/);
+    assert.match(html, /styles\.css\?v=20261211-ODS-QO-CORRECTIONS-1/);
+    assert.match(serviceWorker, /bm4-shell-v233/);
+    assert.match(serviceWorker, /ods-exercise-folders\.js\?v=20261211-ODS-QO-CORRECTIONS-1/);
+    assert.match(serviceWorker, /styles\.css\?v=20261211-ODS-QO-CORRECTIONS-1/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-CORRECTIONS-1/);
+    assert.match(serviceWorker, /bm4-shell-v233/);
 });
