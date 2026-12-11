@@ -129,7 +129,7 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /multi-contest\.js\?v=20261211-ODS-ORDER-1/);
     assert.match(html, /guide-dashboard\.js\?v=20261211-ADMIN-ACCOUNT-DELETE-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
-    assert.match(serviceWorker, /bm4-shell-v230/);
+    assert.match(serviceWorker, /bm4-shell-v231/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-TITLE-4/);
 });
 
@@ -180,6 +180,25 @@ test('les dix dossiers PDF ODS sont dans un accordéon replié par défaut et s�
     assert.match(folders, /drive_folder_id,source_kind,is_published/);
     assert.match(folders, /row.source_kind === 'file'/);
     assert.match(folders, /accordion\.appendChild\(list\)/);
+    assert.match(folders, /ods-question-open-folders-accordion/);
+    assert.match(folders, /Dossier pour exercice Questions ouvertes/);
+    assert.match(folders, /questionAccordion\.open = false/);
+    assert.match(folders, /openDrive\(url, folder\.label, '3'\)/);
+    assert.ok(folders.includes('1pSltMHPx2X8dtVqiEhEq-Hc0ESp7Gtks'));
+    assert.ok(folders.includes('1LFDdpKE9ei3TYrto-iBavRy67NdLMoCx'));
+    assert.ok(folders.includes('17S1RBFZRGPcDHIhq4HNjqYHNb4rzHxIC'));
+    assert.ok(folders.includes('1CIrp2NbTfnlaFOeCsBPBayMwjI7G6Rsl'));
+    assert.ok(folders.includes('1V42ZCQu3fkR2ta4T6mF1f1vGpJbazEHR'));
+    assert.ok(folders.includes('1hEvIKFoCUKd_zMEuc4_5cHimon8MhNL8'));
+    assert.ok(folders.includes('1rTpja6AESgFBt65HgB0OGvLeK5ShtWUp'));
+    assert.ok(folders.includes('1kTAigAzUtp95uUlVlPsxJwx27f7DkkxC'));
+    assert.ok(folders.includes('1DlpgQcoaYpmjVLpeUlx1wjLkh9jJwMl_'));
+    assert.ok(folders.includes('1cmclIWyLEDmVfByGClqjZO4wiXLetFQs'));
+    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-ACCORDION-1/);
+    assert.match(html, /styles\.css\?v=20261211-ODS-QO-ACCORDION-1/);
+    assert.match(serviceWorker, /bm4-shell-v231/);
+    assert.match(serviceWorker, /ods-exercise-folders\.js\?v=20261211-ODS-QO-ACCORDION-1/);
+    assert.match(serviceWorker, /styles\.css\?v=20261211-ODS-QO-ACCORDION-1/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-TITLE-4/);
-    assert.match(serviceWorker, /bm4-shell-v230/);
+    assert.match(serviceWorker, /bm4-shell-v231/);
 });
