@@ -178,7 +178,9 @@ test('la fiche de chaque candidat administrateur permet de modifier son année d
     assert.match(script, /identity\.annee = newYear/);
     assert.match(script, /profiles\?select=id,annee/);
     assert.ok(script.includes('archiveGroups.forEach'));
-    assert.match(script, /'CANDIDATS 2027 — ' \+ currentYearCandidates\.length \+ ' candidats'/);
+    assert.ok(script.includes("title: 'CANDIDATS BM4'"));
+    assert.ok(script.includes("title: 'CANDIDATS ODS'"));
+    assert.ok(script.includes("title: 'CANDIDATS EMIA'"));
 });
 
 test('le suivi global administrateur permet de retirer un candidat du cache local', () => {
