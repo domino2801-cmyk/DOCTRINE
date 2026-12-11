@@ -216,7 +216,7 @@
         });
     }
     function appendAdminContestGroups(container, candidateList, onSelect) {
-        function appendCandidateRows(target, matches, title) {
+        function appendCandidateRows(target, matches, title, onCandidateSelect) {
             var list = node('nav', 'og-qcm-candidate-list');
             list.setAttribute('aria-label', title);
             if (!matches.length) list.append(node('p', 'og-qcm-empty', 'Aucun candidat dans cette catégorie.'));
@@ -228,7 +228,7 @@
                 button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
                 appendCandidateCvBadge(button, candidate);
                 button.append(node('span', '', [identity.email, identity.grade].filter(Boolean).join(' · ') || title));
-                button.addEventListener('click', function () { onSelect(matches, index); });
+                button.addEventListener('click', function () { if (onCandidateSelect) onCandidateSelect(index); else onSelect(matches, index); });
                 list.append(button);
             });
             target.append(list);
@@ -271,7 +271,41 @@
                     yearSection.append(node('summary', 'og-dashboard-candidate-group-heading',
                         'ANNÉE ' + (year === 'Année non renseignée' ? year.toUpperCase() : year) +
                         ' — ' + yearCandidates.length + ' candidat(s)'));
-                    appendCandidateRows(yearSection, yearCandidates, 'Candidats BM4 — ' + year);
+                    var yearNavigator = node('div', 'og-candidate-stepper og-admin-year-stepper');
+                    yearNavigator.setAttribute('aria-label', 'Navigation des candidats BM4 ' + year);
+                    var yearPrevious = node('button', 'og-candidate-stepper-arrow', '‹');
+                    yearPrevious.type = 'button';
+                    yearPrevious.setAttribute('aria-label', 'Candidat précédent — ' + year);
+                    var yearCurrent = node('div', 'og-candidate-stepper-current');
+                    var yearName = node('strong', 'og-candidate-stepper-name', 'Aucun candidat');
+                    var yearPosition = node('span', 'og-candidate-stepper-position', 'Candidat 0 / 0');
+                    yearCurrent.append(yearName, yearPosition);
+                    var yearNext = node('button', 'og-candidate-stepper-arrow', '›');
+                    yearNext.type = 'button';
+                    yearNext.setAttribute('aria-label', 'Candidat suivant — ' + year);
+                    yearNavigator.append(yearPrevious, yearCurrent, yearNext);
+                    var yearIndex = 0;
+                    function selectYearCandidate(index) {
+                        if (!yearCandidates.length) {
+                            yearName.textContent = 'Aucun candidat';
+                            yearPosition.textContent = 'Candidat 0 / 0';
+                            yearPrevious.disabled = true;
+                            yearNext.disabled = true;
+                            return;
+                        }
+                        yearIndex = Math.max(0, Math.min(index, yearCandidates.length - 1));
+                        var selectedIdentity = yearCandidates[yearIndex].candidate || {};
+                        yearName.textContent = selectedIdentity.pseudo || selectedIdentity.name ||
+                            selectedIdentity.email || 'Pseudo non renseigné';
+                        yearPosition.textContent = 'Candidat ' + (yearIndex + 1) + ' / ' + yearCandidates.length;
+                        yearPrevious.disabled = yearIndex === 0;
+                        yearNext.disabled = yearIndex === yearCandidates.length - 1;
+                        onSelect(yearCandidates, yearIndex);
+                    }
+                    yearPrevious.addEventListener('click', function () { selectYearCandidate(yearIndex - 1); });
+                    yearNext.addEventListener('click', function () { selectYearCandidate(yearIndex + 1); });
+                    yearSection.append(yearNavigator);
+                    appendCandidateRows(yearSection, yearCandidates, 'Candidats BM4 — ' + year, selectYearCandidate);
                     section.append(yearSection);
                 });
             } else {
