@@ -30,6 +30,25 @@
         var p = document.createElement('p'); p.className = 'ods-resource-status' + (error ? ' ods-resource-error' : '');
         p.setAttribute('role', 'status'); p.textContent = value; container.replaceChildren(p);
     }
+    var officialOdsTitles = {
+        1: 'Drones',
+        2: 'Économie de guerre',
+        3: 'Information',
+        4: 'Espace',
+        5: 'Climat',
+        6: 'Grands fonds',
+        7: 'Intelligence artificielle',
+        8: 'Ressources humaines et réserve',
+        9: 'Indo-Pacifique',
+        10: 'Défense européenne'
+    };
+    function exerciseLabel(row) {
+        var number = Number(row.folder_number);
+        var title = officialOdsTitles[number] || String(row.title || '').replace(/^Exercice\\s+\\d+\\s*[-—:]?\\s*/i, '').replace(/^\\d{2}[_ -]+/, '').replace(/\\.pdf$/i, '').replace(/_/g, ' ');
+        return Number.isInteger(number) && number > 0
+            ? 'ODS ' + String(number).padStart(2, '0') + ' — ' + title
+            : title;
+    }
     function render(container, rows, canAdd) {
         container.replaceChildren();
         var section = document.createElement('section'); section.className = 'ods-resource-group ods-exercise-folder-group';
@@ -37,17 +56,17 @@
         accordion.className = 'ods-exercise-folders-accordion';
         accordion.open = false;
         var heading = document.createElement('summary');
-        heading.textContent = 'Dossiers ODS — référentiel des 10 thèmes';
+        heading.textContent = 'Annales et entraînement écrit ODS';
         accordion.appendChild(heading);
         var list = document.createElement('ul');
         rows.forEach(function (row) {
             var item = document.createElement('li'), button = document.createElement('button');
             button.type = 'button'; button.className = 'ods-resource-button';
-            button.textContent = row.title;
+            var label = exerciseLabel(row);\n            button.textContent = label;
             button.addEventListener('click', function () {
                 var viewer = window.DoctrineViewer;
                 var url = row.source_kind === 'file' ? 'https://drive.google.com/file/d/' + row.drive_folder_id + '/view' : 'https://drive.google.com/drive/folders/' + row.drive_folder_id;
-                if (!viewer || typeof viewer.openDrive !== 'function' || !viewer.openDrive(url, row.title, '3')) {
+                if (!viewer || typeof viewer.openDrive !== 'function' || !viewer.openDrive(url, label, '3')) {
                     message(container, 'Visionneuse sécurisée indisponible. Actualisez la page.', true);
                 }
             });
