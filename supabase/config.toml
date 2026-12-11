@@ -21,3 +21,6 @@ verify_jwt = false
 
 [functions.diagnose-ods-submission]
 verify_jwt = true
+
+[functions.admin-delete-account]
+verify_jwt = true
