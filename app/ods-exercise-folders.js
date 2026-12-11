@@ -62,7 +62,8 @@
         rows.forEach(function (row) {
             var item = document.createElement('li'), button = document.createElement('button');
             button.type = 'button'; button.className = 'ods-resource-button';
-            var label = exerciseLabel(row);\n            button.textContent = label;
+            var label = exerciseLabel(row);
+            button.textContent = label;
             button.addEventListener('click', function () {
                 var viewer = window.DoctrineViewer;
                 var url = row.source_kind === 'file' ? 'https://drive.google.com/file/d/' + row.drive_folder_id + '/view' : 'https://drive.google.com/drive/folders/' + row.drive_folder_id;
