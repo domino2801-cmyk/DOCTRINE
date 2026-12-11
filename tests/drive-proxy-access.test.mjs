@@ -10,17 +10,17 @@ test('Officier Guide conserve l’accès aux corrigés sans soumission', () => {
   assert.ok(proxy.includes('Les corrigés conservent leur contrôle dédié'));
 });
 test('les chemins parents et publications sont contrôlés pour tous les profils', () => {
-  for (const fragment of ['const chemin = await chaineParentsDrive','const accesBibliotheque = await accesBibliothequePubliee(chemin, candidat.admin, candidat.officierGuide)','if (accesBibliotheque === false && !supportHistorique)','const supportHistorique = await supportsHistoriquesAutorises(chemin)']) assert.ok(proxy.includes(fragment), fragment);
+  for (const fragment of ['const chemin = await chaineParentsDrive','const accesBibliotheque = await accesBibliothequePubliee(chemin, candidat.admin, candidat.officierGuide)','if (accesBibliotheque === false && !supportHistorique && !accesCorrectionOds)','const supportHistorique = await supportsHistoriquesAutorises(chemin)']) assert.ok(proxy.includes(fragment), fragment);
 });
 test('un dossier historique en liste blanche reste accessible aux candidats même s’il est aussi référencé dans la bibliothèque OG', () => {
-  assert.ok(proxy.includes('if (accesBibliotheque === false && !supportHistorique)'));
+  assert.ok(proxy.includes('if (accesBibliotheque === false && !supportHistorique && !accesCorrectionOds)'));
   assert.ok(proxy.includes('Les dossiers historiques explicitement publiés dans la liste blanche restent accessibles'));
 });
 test('les candidats conservent le contrôle de transmission préalable', () => {
   for (const fragment of ['const requis = await dossierRequis(id, fichier.parents || [], jeton)','fichesTransmises(candidat.id)','Transmettez votre fiche du dossier']) assert.ok(proxy.includes(fragment), fragment);
 });
 test('le proxy refuse les ressources Drive non enregistrées', () => {
-  assert.ok(proxy.includes('if (!supportHistorique && accesBibliotheque !== true && requis === null)'));
+  assert.ok(proxy.includes('if (!supportHistorique && accesBibliotheque !== true && !accesCorrectionOds && requis === null)'));
   assert.ok(proxy.includes("return erreur(403, 'Ressource Drive non autorisée')"));
 });
 
@@ -53,4 +53,13 @@ test('les candidats conservent leur accès conditionnel aux corrigés BM4 histor
   assert.ok(proxy.includes('fichesTransmises(candidat.id)'));
   assert.ok(proxy.includes('supportHistorique'));
   assert.ok(proxy.includes('const requis = await dossierRequis(id, fichier.parents || [], jeton)'));
+});
+
+test('un candidat ODS accède au corrigé publié après dépôt de la synthèse du même sujet', () => {
+  assert.ok(proxy.includes('async function accesCorrectionOdsCandidat(id: string, candidatId: string): Promise<boolean>'));
+  assert.ok(proxy.includes("exercise.category !== 'ODS' || !exercise.is_published"));
+  assert.ok(proxy.includes('concours=eq.ODS&type_document=eq.synthese'));
+  assert.ok(proxy.includes('dossier_ref=eq.'));
+  assert.ok(proxy.includes('await accesCorrectionOdsCandidat(id, candidat.id)'));
+  assert.ok(proxy.includes('!supportHistorique && !accesCorrectionOds'));
 });
