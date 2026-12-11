@@ -107,6 +107,7 @@
     function messageErreur(r) {
         if (r.status === 401) return 'Session expirée : reconnectez-vous.';
         if (r.status === 404) return 'Document introuvable ou non partagé avec l\u2019application.';
+        if (r.status === 403) return 'Accès réservé : transmettez d’abord la note de synthèse associée à ce sujet. Si elle a déjà été transmise, contactez votre Officier Guide.';
         return 'Impossible d\u2019ouvrir ce document pour le moment.';
     }
 
