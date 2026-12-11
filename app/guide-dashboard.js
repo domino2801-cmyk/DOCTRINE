@@ -215,6 +215,42 @@
             container.append(details);
         });
     }
+    function appendAdminContestGroups(container, candidateList, onSelect) {
+        [
+            { key: 'BM4', title: 'CANDIDATS BM4' },
+            { key: 'ODS', title: 'CANDIDATS ODS' },
+            { key: 'EMIA', title: 'CANDIDATS EMIA' }
+        ].forEach(function (definition) {
+            var matches = candidateList.filter(function (candidate) {
+                return candidateContestInfo(candidate && candidate.candidate || {}).key === definition.key;
+            });
+            matches.sort(function (first, second) {
+                var a = first.candidate || {}; var b = second.candidate || {};
+                return String(a.pseudo || a.name || a.email || '').localeCompare(
+                    String(b.pseudo || b.name || b.email || ''), 'fr', { sensitivity: 'base' });
+            });
+            var section = node('details', 'og-dashboard-candidate-group og-dashboard-admin-cohort-contest');
+            section.open = definition.key === 'BM4';
+            section.append(node('summary', 'og-dashboard-candidate-group-heading',
+                definition.title + ' — ' + matches.length + ' candidat(s)'));
+            var list = node('nav', 'og-qcm-candidate-list');
+            list.setAttribute('aria-label', definition.title);
+            if (!matches.length) list.append(node('p', 'og-qcm-empty', 'Aucun candidat dans cette catégorie.'));
+            matches.forEach(function (candidate, index) {
+                var identity = candidate.candidate || {};
+                var button = node('button', 'og-qcm-candidate-button');
+                button.type = 'button';
+                button.dataset.candidateId = String(identity.id || '');
+                button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
+                appendCandidateCvBadge(button, candidate);
+                button.append(node('span', '', [identity.email, identity.grade].filter(Boolean).join(' · ') || definition.key));
+                button.addEventListener('click', function () { onSelect(matches, index); });
+                list.append(button);
+            });
+            section.append(list);
+            container.append(section);
+        });
+    }
     function dashboardScope() {
         return dashboardMode === 'admin' ? 'tous les candidats' : 'votre cohorte';
     }
@@ -1726,30 +1762,18 @@
             var a = first.candidate || {}; var b = second.candidate || {};
             return String(a.pseudo || a.name || a.email || '').localeCompare(String(b.pseudo || b.name || b.email || ''), 'fr', { sensitivity: 'base' });
         });
-        var currentYearCandidates = dashboardMode === 'admin'
-            ? regularCandidates.filter(function (candidate) { return Number(candidate.candidate && candidate.candidate.annee) === 2027; })
-            : regularCandidates.slice();
-        var archiveYears = dashboardMode === 'admin'
-            ? Array.from(new Set(regularCandidates.map(function (candidate) {
-                var year = Number(candidate.candidate && candidate.candidate.annee);
-                return Number.isInteger(year) && year >= 2000 && year < 2027 ? year : null;
-            }).filter(function (year) { return year !== null; }))).sort(function (a, b) { return b - a; })
-            : [];
+        var currentYearCandidates = regularCandidates.slice();
+        var archiveYears = [];
         var archiveGroups = archiveYears.map(function (year) {
             return { year: year, candidates: regularCandidates.filter(function (candidate) {
                 return Number(candidate.candidate && candidate.candidate.annee) === year;
             }) };
         });
-        var unassignedYearCandidates = dashboardMode === 'admin'
-            ? regularCandidates.filter(function (candidate) {
-                var year = Number(candidate.candidate && candidate.candidate.annee);
-                return !Number.isInteger(year) || year < 2000 || year > 2100;
-            })
-            : [];
+        var unassignedYearCandidates = [];
         var group = node('section', 'og-dashboard-candidate-group og-dashboard-admin-candidate-group');
         group.append(node('div', 'og-dashboard-candidate-group-heading',
             dashboardMode === 'admin'
-                ? 'CANDIDATS 2027 — ' + currentYearCandidates.length + ' candidats'
+                ? 'CANDIDATS PAR CONCOURS — ' + regularCandidates.length + ' candidat(s)'
                 : 'CANDIDATS DE LA COHORTE — ' + regularCandidates.length + ' candidat(s)'));
         var detail = node('section', 'og-qcm-candidate-detail og-candidate-profile-detail');
         detail.setAttribute('aria-live', 'polite');
@@ -1763,7 +1787,8 @@
         current.append(currentName, currentStatus, currentPosition);
         var nextButton = node('button', 'og-candidate-stepper-arrow', '›');
         nextButton.type = 'button'; nextButton.setAttribute('aria-label', 'Candidat suivant');
-        navigator.append(previousButton, current, nextButton); group.append(navigator);
+        navigator.append(previousButton, current, nextButton);
+        if (dashboardMode !== 'admin') group.append(navigator);
         var activeCandidates = currentYearCandidates.slice();
         if (dashboardMode !== 'admin') {
             var guideContestGroups = node('div', 'og-dashboard-cohort-contest-groups');
@@ -1795,6 +1820,12 @@
         }
         previousButton.addEventListener('click', function () { showCandidate(selectedIndex - 1); });
         nextButton.addEventListener('click', function () { showCandidate(selectedIndex + 1); });
+        if (dashboardMode === 'admin') {
+            appendAdminContestGroups(group, regularCandidates, function (contestCandidates, index) {
+                activeCandidates = contestCandidates;
+                showCandidate(index);
+            });
+        }
         if (candidateSearchInput && candidateSearchResults) {
             function renderSearchResults() {
                 var term = candidateSearchInput.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr');
