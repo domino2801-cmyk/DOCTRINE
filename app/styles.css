@@ -3746,3 +3746,54 @@ body[data-concours="ODS"] #modal-module4 [name="dossier_search"]:invalid:not(:pl
     border-color: #d79b72;
 }
 
+
+
+/* Module 4 ODS — corrections regroupées dans un accordéon replié par défaut. */
+body[data-concours="ODS"] #modal-module4 .ods-corrections-accordion {
+    margin: 14px 0 16px;
+    border: 1px solid rgba(216, 184, 91, 0.34);
+    border-radius: 9px;
+    background: rgba(5, 12, 9, 0.62);
+    overflow: hidden;
+}
+body[data-concours="ODS"] #modal-module4 .ods-corrections-accordion > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    color: #f0d98f;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+body[data-concours="ODS"] #modal-module4 .ods-corrections-accordion > summary::-webkit-details-marker {
+    display: none;
+}
+body[data-concours="ODS"] #modal-module4 .ods-corrections-accordion > summary::after {
+    content: "+";
+    color: #e7c56e;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+body[data-concours="ODS"] #modal-module4 .ods-corrections-accordion[open] > summary::after {
+    content: "−";
+}
+body[data-concours="ODS"] #modal-module4 .ods-corrections-accordion > .ods-writing-corrections {
+    padding: 0 14px 14px;
+}
+body[data-concours="ODS"] #modal-module4 .ods-writing-corrections .btn-link {
+    display: block;
+    padding: 11px 13px;
+    border: 1px solid rgba(180, 207, 184, 0.24);
+    border-radius: 7px;
+    background: rgba(44, 78, 57, 0.72);
+    color: #f0f3ed;
+    text-decoration: none;
+    font-weight: 650;
+}
+body[data-concours="ODS"] #modal-module4 .ods-writing-corrections .btn-link:hover,
+body[data-concours="ODS"] #modal-module4 .ods-writing-corrections .btn-link:focus-visible {
+    border-color: #d8b85b;
+    background: rgba(57, 93, 67, 0.92);
+}
