@@ -216,6 +216,23 @@
         });
     }
     function appendAdminContestGroups(container, candidateList, onSelect) {
+        function appendCandidateRows(target, matches, title) {
+            var list = node('nav', 'og-qcm-candidate-list');
+            list.setAttribute('aria-label', title);
+            if (!matches.length) list.append(node('p', 'og-qcm-empty', 'Aucun candidat dans cette catégorie.'));
+            matches.forEach(function (candidate, index) {
+                var identity = candidate.candidate || {};
+                var button = node('button', 'og-qcm-candidate-button');
+                button.type = 'button';
+                button.dataset.candidateId = String(identity.id || '');
+                button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
+                appendCandidateCvBadge(button, candidate);
+                button.append(node('span', '', [identity.email, identity.grade].filter(Boolean).join(' · ') || title));
+                button.addEventListener('click', function () { onSelect(matches, index); });
+                list.append(button);
+            });
+            target.append(list);
+        }
         [
             { key: 'BM4', title: 'CANDIDATS BM4' },
             { key: 'ODS', title: 'CANDIDATS ODS' },
@@ -230,24 +247,36 @@
                     String(b.pseudo || b.name || b.email || ''), 'fr', { sensitivity: 'base' });
             });
             var section = node('details', 'og-dashboard-candidate-group og-dashboard-admin-cohort-contest');
-            section.open = definition.key === 'BM4';
+            section.open = false;
             section.append(node('summary', 'og-dashboard-candidate-group-heading',
                 definition.title + ' — ' + matches.length + ' candidat(s)'));
-            var list = node('nav', 'og-qcm-candidate-list');
-            list.setAttribute('aria-label', definition.title);
-            if (!matches.length) list.append(node('p', 'og-qcm-empty', 'Aucun candidat dans cette catégorie.'));
-            matches.forEach(function (candidate, index) {
-                var identity = candidate.candidate || {};
-                var button = node('button', 'og-qcm-candidate-button');
-                button.type = 'button';
-                button.dataset.candidateId = String(identity.id || '');
-                button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
-                appendCandidateCvBadge(button, candidate);
-                button.append(node('span', '', [identity.email, identity.grade].filter(Boolean).join(' · ') || definition.key));
-                button.addEventListener('click', function () { onSelect(matches, index); });
-                list.append(button);
-            });
-            section.append(list);
+            if (definition.key === 'BM4') {
+                var years = Array.from(new Set(matches.map(function (candidate) {
+                    var year = Number(candidate.candidate && candidate.candidate.annee);
+                    return Number.isInteger(year) && year >= 2000 && year <= 2100 ? String(year) : 'Année non renseignée';
+                }))).sort(function (a, b) {
+                    if (a === 'Année non renseignée') return 1;
+                    if (b === 'Année non renseignée') return -1;
+                    return Number(b) - Number(a);
+                });
+                years.forEach(function (year) {
+                    var yearCandidates = matches.filter(function (candidate) {
+                        var value = Number(candidate.candidate && candidate.candidate.annee);
+                        var candidateYear = Number.isInteger(value) && value >= 2000 && value <= 2100
+                            ? String(value) : 'Année non renseignée';
+                        return candidateYear === year;
+                    });
+                    var yearSection = node('details', 'og-dashboard-candidate-group og-dashboard-admin-year-group');
+                    yearSection.open = false;
+                    yearSection.append(node('summary', 'og-dashboard-candidate-group-heading',
+                        'ANNÉE ' + (year === 'Année non renseignée' ? year.toUpperCase() : year) +
+                        ' — ' + yearCandidates.length + ' candidat(s)'));
+                    appendCandidateRows(yearSection, yearCandidates, 'Candidats BM4 — ' + year);
+                    section.append(yearSection);
+                });
+            } else {
+                appendCandidateRows(section, matches, definition.title);
+            }
             container.append(section);
         });
     }
