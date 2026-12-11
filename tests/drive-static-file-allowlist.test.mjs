@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [html, patch, proxy] = await Promise.all([
+const [html, patch, proxy, questionScript, questionPatch] = await Promise.all([
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/patches/2026-12-01-drive-static-files-allowlist.sql', import.meta.url), 'utf8'),
-  readFile(new URL('../supabase/functions/drive-proxy/index.ts', import.meta.url), 'utf8')
+  readFile(new URL('../supabase/functions/drive-proxy/index.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../app/ods-exercise-folders.js', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/patches/2026-12-11-ods-open-questions-files.sql', import.meta.url), 'utf8')
 ]);
 
 test('tous les fichiers Drive individuels affichés aux candidats sont dans la liste blanche', () => {
@@ -22,4 +24,13 @@ test('la liste blanche continue de contrôler les ressources par identifiant exa
   assert.ok(proxy.includes('const supportHistorique = await supportsHistoriquesAutorises(chemin)'));
   assert.ok(proxy.includes('if (!supportHistorique && accesBibliotheque !== true && !accesCorrectionOds && requis === null)'));
   assert.ok(patch.includes('ON CONFLICT (drive_folder_id) DO UPDATE'));
+});
+
+
+test('les dix PDF Questions ouvertes ODS sont autorisés dans la liste blanche Drive', () => {
+  const ids = ['1pSltMHPx2X8dtVqiEhEq-Hc0ESp7Gtks','1LFDdpKE9ei3TYrto-iBavRy67NdLMoCx','17S1RBFZRGPcDHIhq4HNjqYHNb4rzHxIC','1CIrp2NbTfnlaFOeCsBPBayMwjI7G6Rsl','1V42ZCQu3fkR2ta4T6mF1f1vGpJbazEHR','1hEvIKFoCUKd_zMEuc4_5cHimon8MhNL8','1rTpja6AESgFBt65HgB0OGvLeK5ShtWUp','1kTAigAzUtp95uUlVlPsxJwx27f7DkkxC','1DlpgQcoaYpmjVLpeUlx1wjLkh9jJwMl_','1cmclIWyLEDmVfByGClqjZO4wiXLetFQs'];
+  for (const id of ids) {
+    assert.ok(questionScript.includes(id), 'Lien candidat manquant : ' + id);
+    assert.ok(questionPatch.includes("('" + id + "',"), 'PDF non inscrit dans la liste blanche : ' + id);
+  }
 });
