@@ -173,6 +173,44 @@ async function accesBibliothequePubliee(ids: string[], admin: boolean, officierG
   return null;
 }
 
+// Accès candidat aux corrigés ODS : uniquement après dépôt de la note de synthèse
+// rattachée au sujet exact. Les droits OG/admin restent gérés par la bibliothèque publiée.
+async function accesCorrectionOdsCandidat(id: string, candidatId: string): Promise<boolean> {
+  const url = Deno.env.get('SUPABASE_URL');
+  const cle = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !cle) throw new Error('Configuration Supabase manquante');
+  const headers = { apikey: cle, Authorization: `Bearer ${cle}` };
+  const filtre = encodeURIComponent(`*${id}*`);
+  const correctionsResponse = await fetch(
+    `${url}/rest/v1/guide_correction_library?drive_url=like.${filtre}&select=exercise_id,is_published`,
+    { headers },
+  );
+  if (!correctionsResponse.ok) throw new Error('Vérification du corrigé ODS impossible');
+  const corrections: { exercise_id: string; is_published: boolean }[] = await correctionsResponse.json();
+  for (const correction of corrections) {
+    if (!correction.is_published) continue;
+    const exerciseResponse = await fetch(
+      `${url}/rest/v1/guide_exercise_library?id=eq.${encodeURIComponent(correction.exercise_id)}&select=category,drive_url,is_published`,
+      { headers },
+    );
+    if (!exerciseResponse.ok) throw new Error('Vérification du sujet ODS associé impossible');
+    const exercises: { category: string; drive_url: string; is_published: boolean }[] = await exerciseResponse.json();
+    for (const exercise of exercises) {
+      if (exercise.category !== 'ODS' || !exercise.is_published) continue;
+      const exerciseId = exercise.drive_url.match(/\/d\/([\\w-]{10,80})/i)?.[1];
+      if (!exerciseId) continue;
+      const submissionResponse = await fetch(
+        `${url}/rest/v1/doctrine_submissions?user_id=eq.${encodeURIComponent(candidatId)}&concours=eq.ODS&type_document=eq.synthese&dossier_ref=eq.${encodeURIComponent(exerciseId)}&select=id&limit=1`,
+        { headers },
+      );
+      if (!submissionResponse.ok) throw new Error('Vérification du dépôt de synthèse ODS impossible');
+      const submissions: { id: string }[] = await submissionResponse.json();
+      if (submissions.length) return true;
+    }
+  }
+  return false;
+}
+
 // Autorisation explicite des dossiers documentaires historiques enregistrés en base.
 async function supportsHistoriquesAutorises(ids: string[]): Promise<boolean> {
   const url = Deno.env.get('SUPABASE_URL');
@@ -246,18 +284,21 @@ Deno.serve(async (req) => {
 
     const chemin = await chaineParentsDrive(id, fichier.parents || [], jeton);
     const supportHistorique = await supportsHistoriquesAutorises(chemin);
+    const accesCorrectionOds = !candidat.admin && !candidat.officierGuide
+      ? await accesCorrectionOdsCandidat(id, candidat.id)
+      : false;
     const accesBibliotheque = await accesBibliothequePubliee(chemin, candidat.admin, candidat.officierGuide);
     // Les dossiers historiques explicitement publiés dans la liste blanche restent accessibles
     // aux candidats, même si le même Drive ID apparaît aussi dans la bibliothèque OG/BM4.
     // La restriction OG/admin ne s'applique qu'aux ressources propres à cette bibliothèque.
-    if (accesBibliotheque === false && !supportHistorique) {
+    if (accesBibliotheque === false && !supportHistorique && !accesCorrectionOds) {
       return erreur(403, 'Ce dossier ou document n’est pas publié pour les Officiers Guides');
     }
 
     // Les corrigés conservent leur contrôle dédié : candidat après transmission,
     // Officier Guide et administrateur selon leurs droits habituels.
     const requis = await dossierRequis(id, fichier.parents || [], jeton);
-    if (!supportHistorique && accesBibliotheque !== true && requis === null) {
+    if (!supportHistorique && accesBibliotheque !== true && !accesCorrectionOds && requis === null) {
       return erreur(403, 'Ressource Drive non autorisée');
     }
     if (!candidat.admin && !candidat.officierGuide && requis !== null) {
