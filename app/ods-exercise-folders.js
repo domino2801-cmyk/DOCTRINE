@@ -63,7 +63,7 @@
             input.placeholder = placeholder; if (max) input.maxLength = max; label.appendChild(input); form.appendChild(label); return input;
         }
         var title = field('Nom du nouveau dossier', 'text', 'Intitulé du dossier', 180);
-        var link = field('Lien du dossier Google Drive', 'url', 'https://drive.google.com/file/d/…/view', 1000);
+        var link = field('Lien du fichier PDF Google Drive', 'url', 'https://drive.google.com/file/d/…/view', 1000);
         var description = field('Description facultative', 'text', 'Description', 1000); description.required = false;
         var submit = document.createElement('button'); submit.type = 'submit'; submit.textContent = 'Ajouter ce dossier';
         var status = document.createElement('p'); status.className = 'ods-resource-status'; status.setAttribute('role', 'status');
