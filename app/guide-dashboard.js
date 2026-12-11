@@ -1800,9 +1800,12 @@
         });
         var unassignedYearCandidates = [];
         var group = node('section', 'og-dashboard-candidate-group og-dashboard-admin-candidate-group');
+        var latestYearCandidateCount = regularCandidates.filter(function (candidate) {
+            return Number(candidate.candidate && candidate.candidate.annee) === 2027;
+        }).length;
         group.append(node('div', 'og-dashboard-candidate-group-heading',
             dashboardMode === 'admin'
-                ? 'CANDIDATS PAR CONCOURS — ' + regularCandidates.length + ' candidat(s)'
+                ? 'CANDIDATS PAR CONCOURS — ' + latestYearCandidateCount + ' candidat(s) en 2027'
                 : 'CANDIDATS DE LA COHORTE — ' + regularCandidates.length + ' candidat(s)'));
         var detail = node('section', 'og-qcm-candidate-detail og-candidate-profile-detail');
         detail.setAttribute('aria-live', 'polite');
