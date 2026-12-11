@@ -130,7 +130,7 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /guide-dashboard\.js\?v=20261211-ADMIN-ACCOUNT-DELETE-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
     assert.match(serviceWorker, /bm4-shell-v231/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-TITLE-4/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-ACCORDION-1/);
 });
 
 test('le menu OG Cours et Corrections reste masqué dans la navigation principale', () => {
@@ -199,6 +199,6 @@ test('les dix dossiers PDF ODS sont dans un accordéon replié par défaut et s�
     assert.match(serviceWorker, /bm4-shell-v231/);
     assert.match(serviceWorker, /ods-exercise-folders\.js\?v=20261211-ODS-QO-ACCORDION-1/);
     assert.match(serviceWorker, /styles\.css\?v=20261211-ODS-QO-ACCORDION-1/);
-    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-TITLE-4/);
+    assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-QO-ACCORDION-1/);
     assert.match(serviceWorker, /bm4-shell-v231/);
 });
