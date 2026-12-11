@@ -74,7 +74,31 @@
             item.appendChild(button); list.appendChild(item);
         });
         if (!rows.length) { var empty = document.createElement('li'); empty.textContent = 'Aucun dossier publié.'; list.appendChild(empty); }
-        accordion.appendChild(list); section.appendChild(accordion); container.appendChild(section);
+        accordion.appendChild(list); section.appendChild(accordion);
+        var questionAccordion = document.createElement('details');
+        questionAccordion.className = 'ods-question-open-folders-accordion';
+        questionAccordion.open = false;
+        var questionHeading = document.createElement('summary');
+        questionHeading.textContent = 'Dossier pour exercice Questions ouvertes';
+        questionAccordion.appendChild(questionHeading);
+        var questionList = document.createElement('ul');
+        var questionFolders = [{"id":"1pSltMHPx2X8dtVqiEhEq-Hc0ESp7Gtks","label":"Questions ouvertes — Dossier 01"},{"id":"1LFDdpKE9ei3TYrto-iBavRy67NdLMoCx","label":"Questions ouvertes — Dossier 02"},{"id":"17S1RBFZRGPcDHIhq4HNjqYHNb4rzHxIC","label":"Questions ouvertes — Dossier 03"},{"id":"1CIrp2NbTfnlaFOeCsBPBayMwjI7G6Rsl","label":"Questions ouvertes — Dossier 04"},{"id":"1V42ZCQu3fkR2ta4T6mF1f1vGpJbazEHR","label":"Questions ouvertes — Dossier 05"},{"id":"1hEvIKFoCUKd_zMEuc4_5cHimon8MhNL8","label":"Questions ouvertes — Dossier 06"},{"id":"1rTpja6AESgFBt65HgB0OGvLeK5ShtWUp","label":"Questions ouvertes — Dossier 07"},{"id":"1kTAigAzUtp95uUlVlPsxJwx27f7DkkxC","label":"Questions ouvertes — Dossier 08"},{"id":"1DlpgQcoaYpmjVLpeUlx1wjLkh9jJwMl_","label":"Questions ouvertes — Dossier 09"},{"id":"1cmclIWyLEDmVfByGClqjZO4wiXLetFQs","label":"Questions ouvertes — Dossier 10"}];
+        questionFolders.forEach(function (folder) {
+            var item = document.createElement('li'), button = document.createElement('button');
+            button.type = 'button'; button.className = 'ods-resource-button';
+            button.textContent = folder.label;
+            button.addEventListener('click', function () {
+                var viewer = window.DoctrineViewer;
+                var url = 'https://drive.google.com/file/d/' + folder.id + '/view?usp=drive_link';
+                if (!viewer || typeof viewer.openDrive !== 'function' || !viewer.openDrive(url, folder.label, '3')) {
+                    message(container, 'Visionneuse sécurisée indisponible. Actualisez la page.', true);
+                }
+            });
+            item.appendChild(button); questionList.appendChild(item);
+        });
+        questionAccordion.appendChild(questionList);
+        section.appendChild(questionAccordion);
+        container.appendChild(section);
         if (!canAdd) return;
         var form = document.createElement('form'); form.className = 'ods-exercise-folder-add';
         function field(labelText, type, placeholder, max) {
