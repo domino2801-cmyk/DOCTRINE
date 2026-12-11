@@ -197,7 +197,7 @@ async function accesCorrectionOdsCandidat(id: string, candidatId: string): Promi
     const exercises: { category: string; drive_url: string; is_published: boolean }[] = await exerciseResponse.json();
     for (const exercise of exercises) {
       if (exercise.category !== 'ODS' || !exercise.is_published) continue;
-      const exerciseId = exercise.drive_url.match(/\/d\/([\\w-]{10,80})/i)?.[1];
+      const exerciseId = exercise.drive_url.match(/\/d\/([\w-]{10,80})/i)?.[1];
       if (!exerciseId) continue;
       const submissionResponse = await fetch(
         `${url}/rest/v1/doctrine_submissions?user_id=eq.${encodeURIComponent(candidatId)}&concours=eq.ODS&type_document=eq.synthese&dossier_ref=eq.${encodeURIComponent(exerciseId)}&select=id&limit=1`,
