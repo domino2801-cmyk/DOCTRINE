@@ -127,9 +127,9 @@ test('le diagnostic ODS reste intégralement lisible avec un fond gris et une é
 
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => {
     assert.match(html, /multi-contest\.js\?v=20261211-CONTEST-ACCESS-1/);
-    assert.match(html, /guide-dashboard\.js\?v=20261211-TOTAL-CANDIDATS-2027-1/);
+    assert.match(html, /guide-dashboard\.js\?v=20261211-BM4-YEAR-ARROWS-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
-    assert.match(serviceWorker, /bm4-shell-v227/);
+    assert.match(serviceWorker, /bm4-shell-v228/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-4/);
 });
 
@@ -178,5 +178,5 @@ test('les dossiers documentaires communs ODS 1 à 16 sont dans un accordéon rep
     assert.match(folders, /Dossiers documentaires — référentiel commun 1 à 16/);
     assert.match(folders, /accordion\.appendChild\(list\)/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261208-ODS-EXERCISE-FOLDERS-4/);
-    assert.match(serviceWorker, /bm4-shell-v227/);
+    assert.match(serviceWorker, /bm4-shell-v228/);
 });
