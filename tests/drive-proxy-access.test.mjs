@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const proxy = await readFile(new URL('../supabase/functions/drive-proxy/index.ts', import.meta.url), 'utf8');
+const viewer = await readFile(new URL('../viewer/viewer.js', import.meta.url), 'utf8');
 test('identité Officier Guide sécurisée', () => {
   for (const fragment of ['type Candidat = { id: string; admin: boolean; officierGuide: boolean }',"const role = String(meta.role || '').trim().toLowerCase()","role === 'guide' || role === 'officier_guide'",'profiles?id=eq.','&select=speciality',"p.speciality === 'OG'",'return { id: u.id, admin, officierGuide }']) assert.ok(proxy.includes(fragment), fragment);
 });
@@ -62,4 +63,9 @@ test('un candidat ODS accède au corrigé publié après dépôt de la synthèse
   assert.ok(proxy.includes('dossier_ref=eq.'));
   assert.ok(proxy.includes('await accesCorrectionOdsCandidat(id, candidat.id)'));
   assert.ok(proxy.includes('!supportHistorique && !accesCorrectionOds'));
+});
+
+test('la visionneuse explique le dépôt requis avant ouverture d’un corrigé', () => {
+  assert.ok(viewer.includes("r.status === 403"));
+  assert.ok(viewer.includes("transmettez d’abord la note de synthèse associée à ce sujet"));
 });
