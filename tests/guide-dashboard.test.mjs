@@ -1337,3 +1337,19 @@ test('le suivi global distingue visuellement les cohortes, leurs parcours et la 
     assert.match(css, /\.og-candidate-list-dialog \.og-candidate-admin-code/);
     assert.match(css, /@media\(max-width:520px\)[\s\S]*?\.og-dashboard-admin-cohort \.og-admin-cohort-candidate-row/);
 });
+
+
+test('la suppression administrateur du compte exige confirmation et contrôle serveur', async () => {
+    const deletion = await readFile(new URL('../supabase/functions/admin-delete-account/index.ts', import.meta.url), 'utf8');
+    const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
+    assert.match(script, /ATTENTION — SUPPRESSION DÉFINITIVE/);
+    assert.match(script, /functionsApi\('\/functions\/v1\/admin-delete-account'/);
+    assert.match(script, /result\.deleted !== true/);
+    assert.match(script, /Aucun retrait du candidat de la liste n’a été effectué/);
+    assert.match(deletion, /callerClient\.rpc\("doctrine_is_admin"\)/);
+    assert.match(deletion, /auth\.admin\.deleteUser\(targetId, false\)/);
+    assert.match(deletion, /caller\.id === targetId/);
+    assert.match(deletion, /SUPABASE_SERVICE_ROLE_KEY/);
+    assert.match(config, /\[functions\.admin-delete-account\]\s+verify_jwt = true/);
+    assert.doesNotMatch(deletion, /Access-Control-Allow-Origin["']?,\s*["']\*["']/);
+});
