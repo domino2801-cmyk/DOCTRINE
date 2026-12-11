@@ -121,6 +121,9 @@ test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parc
     assert.ok(script.includes("title: 'CANDIDATS ODS'"));
     assert.ok(script.includes("title: 'CANDIDATS EMIA'"));
     assert.ok(script.includes('function appendAdminContestGroups(container, candidateList, onSelect)'));
+    assert.ok(script.includes("'og-candidate-stepper og-admin-year-stepper'"));
+    assert.ok(script.includes("'Candidat précédent — ' + year"));
+    assert.ok(script.includes("'Candidat suivant — ' + year"));
     assert.ok(script.includes('archiveYears'));
     assert.ok(script.includes('archiveGroups.forEach'));
     assert.ok(script.includes("'Candidat', 'Promotion ' + archiveGroup.year, archiveGroup.candidates, detail"));
