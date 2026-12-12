@@ -1382,6 +1382,52 @@
                     diagnostic.open = true;
                     diagnostic.append(node('summary', '', 'Diagnostic qualitatif IA — consulter le compte rendu'));
                     diagnostic.append(renderOdsDiagnostic(record.ai_diagnostic));
+                    if (record.type_document === 'cv') {
+                        var pdfActions = node('div', 'og-dashboard-ai-actions');
+                        var downloadOdsCvPdf = node('button', 'og-dashboard-ai-action is-primary', 'Télécharger le diagnostic CV ODS (PDF)');
+                        downloadOdsCvPdf.type = 'button';
+                        var pdfStatus = node('p', 'og-dashboard-cv-ai-status');
+                        pdfStatus.setAttribute('role', 'status');
+                        pdfStatus.setAttribute('aria-live', 'polite');
+                        downloadOdsCvPdf.addEventListener('click', async function () {
+                            downloadOdsCvPdf.disabled = true;
+                            var originalLabel = downloadOdsCvPdf.textContent;
+                            downloadOdsCvPdf.textContent = 'Génération du PDF…';
+                            pdfStatus.textContent = 'Préparation du compte rendu qualitatif complet…';
+                            pdfStatus.classList.remove('is-error');
+                            try {
+                                var pdfModule = await import('./cv-ai-report-pdf.mjs');
+                                var report = Object.assign({}, record.ai_diagnostic, {
+                                    contest_type: 'ODS',
+                                    candidateName: 'Candidat ODS',
+                                    generatedAt: record.ai_diagnostic.generated_at || record.created_at || new Date().toISOString(),
+                                    overall_comment: record.ai_diagnostic.overall_diagnostic || '',
+                                    priority_actions: record.ai_diagnostic.priority_actions || [],
+                                    soft_skills: record.ai_diagnostic.strengths || [],
+                                    missing_data_questions: record.ai_diagnostic.questions_to_candidate || []
+                                });
+                                var blob = await pdfModule.createCvAiReportPdf(report, { PDFLib: window.PDFLib });
+                                var url = URL.createObjectURL(blob);
+                                var link = node('a');
+                                link.href = url;
+                                link.download = 'Diagnostic_CV_ODS_V' + record.version_number + '.pdf';
+                                link.hidden = true;
+                                document.body.append(link);
+                                link.click();
+                                link.remove();
+                                window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                                pdfStatus.textContent = 'Compte rendu PDF téléchargé.';
+                            } catch (error) {
+                                pdfStatus.textContent = 'Génération du PDF impossible : ' + (error.message || error);
+                                pdfStatus.classList.add('is-error');
+                            } finally {
+                                downloadOdsCvPdf.disabled = false;
+                                downloadOdsCvPdf.textContent = originalLabel;
+                            }
+                        });
+                        pdfActions.append(downloadOdsCvPdf);
+                        diagnostic.append(pdfActions, pdfStatus);
+                    }
                     item.append(diagnostic);
                 } else {
                     item.append(node('p', 'og-dashboard-muted', 'Aucun diagnostic IA enregistré pour cette version.'));
