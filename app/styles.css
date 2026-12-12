@@ -3983,3 +3983,18 @@ body[data-concours="ODS"] #modal-module3 .ods-exercise-folders-accordion .ods-re
     border-color: #d8b85b;
     background: rgba(57, 93, 67, 0.92);
 }
+
+/* Navigation du parcours candidat : libellés lisibles sans perdre le format mobile. */
+.module-nav-button > span { display: inline; }
+.module-nav-button.module-nav-previous,
+.module-nav-button.module-nav-next {
+    width: auto;
+    min-width: max-content;
+    padding-inline: 10px;
+}
+@media (max-width: 520px) {
+    .module-nav-button.module-nav-previous > span { display: none; }
+    .module-nav-button.module-nav-previous,
+    .module-nav-button.module-nav-next { padding-inline: 7px; }
+    .modal-toolbar { gap: 8px; padding-inline: 10px; }
+}
