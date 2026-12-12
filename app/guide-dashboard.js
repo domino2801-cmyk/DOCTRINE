@@ -1906,14 +1906,17 @@
             }) };
         });
         var unassignedYearCandidates = [];
-        var group = node('section', 'og-dashboard-candidate-group og-dashboard-admin-candidate-group');
+        var group = dashboardMode === 'admin'
+            ? node('details', 'og-dashboard-candidate-group og-dashboard-admin-candidate-group')
+            : node('section', 'og-dashboard-candidate-group og-dashboard-admin-candidate-group');
+        if (dashboardMode === 'admin') group.open = false;
         var latestYearCandidateCount = regularCandidates.filter(function (candidate) {
             return Number(candidate.candidate && candidate.candidate.annee) === 2027;
         }).length;
-        group.append(node('div', 'og-dashboard-candidate-group-heading',
-            dashboardMode === 'admin'
-                ? 'TOTAL CANDIDATS 2027 — ' + latestYearCandidateCount + ' candidat(s)'
-                : 'CANDIDATS DE LA COHORTE — ' + regularCandidates.length + ' candidat(s)'));
+        var groupHeading = dashboardMode === 'admin'
+            ? node('summary', 'og-dashboard-candidate-group-heading', 'TOTAL CANDIDATS 2027 — ' + latestYearCandidateCount + ' candidat(s)')
+            : node('div', 'og-dashboard-candidate-group-heading', 'CANDIDATS DE LA COHORTE — ' + regularCandidates.length + ' candidat(s)');
+        group.append(groupHeading);
         var detail = node('section', 'og-qcm-candidate-detail og-candidate-profile-detail');
         detail.setAttribute('aria-live', 'polite');
         var navigator = node('div', 'og-candidate-stepper');
