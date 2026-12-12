@@ -129,6 +129,7 @@ function contestStorageKey(key) {
 
         return auth.jeton().then(function(token) {
             if (!token) throw new Error('Session authentifiée indisponible.');
+            const isCompletion = typeEvenement === 'module_completed';
             const event = {
                 event_type: typeEvenement,
                 module_id: moduleId,
@@ -136,22 +137,27 @@ function contestStorageKey(key) {
                 voie: window.ANC_VOIE || null
             };
             if (dossierId !== undefined && dossierId !== null) event.dossier = Number(dossierId);
-            return fetch(auth.url + '/rest/v1/doctrine_progress_events', {
+            const baseUrl = auth.url.replace(/\\/$/, '');
+            const endpoint = isCompletion
+                ? baseUrl + '/rest/v1/rpc/verify_doctrine_module_completion'
+                : baseUrl + '/rest/v1/doctrine_progress_events';
+            return fetch(endpoint, {
                 method: 'POST',
                 headers: {
                     apikey: auth.key,
                     Authorization: 'Bearer ' + token,
                     'Content-Type': 'application/json',
-                    Prefer: 'return=minimal'
+                    ...(isCompletion ? {} : { Prefer: 'return=minimal' })
                 },
-                body: JSON.stringify(event),
-                keepalive: true
+                body: JSON.stringify(isCompletion ? { p_module_id: String(moduleId) } : event),
+                keepalive: !isCompletion
             }).then(function(response) {
                 if (!response.ok) {
                     return response.text().then(function(detail) {
                         throw new Error('HTTP ' + response.status + (detail ? ' : ' + detail : ''));
                     });
                 }
+                if (isCompletion) return response.json().then(function(result) { return result === true; });
                 return true;
             });
         }).catch(function(error) {
