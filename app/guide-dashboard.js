@@ -4891,6 +4891,7 @@
                             setExerciseLibraryPublished('exercise', exercise, !exercise.is_published);
                         });
                         var deleteExercise = node('button', 'og-dashboard-download', 'Supprimer');
+                        deleteExercise.classList.add('og-dashboard-library-action-danger');
                         deleteExercise.type = 'button';
                         deleteExercise.addEventListener('click', function () { deleteExerciseLibraryItem('exercise', exercise); });
                         var addRelatedCorrection = node('button', 'og-dashboard-download', '+ Ajouter une correction');
@@ -4936,6 +4937,7 @@
                                     setExerciseLibraryPublished('correction', correction, !correction.is_published);
                                 });
                                 var deleteCorrection = node('button', 'og-dashboard-download', 'Supprimer');
+                                deleteCorrection.classList.add('og-dashboard-library-action-danger');
                                 deleteCorrection.type = 'button';
                                 deleteCorrection.addEventListener('click', function () { deleteExerciseLibraryItem('correction', correction); });
                                 correctionActions.append(editCorrection, publishCorrection, deleteCorrection);
