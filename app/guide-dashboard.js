@@ -1856,6 +1856,7 @@
         var header = node('header', 'og-qcm-tracking-header');
         var heading = node('div');
         heading.append(node('p', 'og-dashboard-kicker', dashboardMode === 'admin' ? 'ESPACE ADMINISTRATEUR / SUIVI GLOBAL' : 'ESPACE OFFICIER GUIDE / COHORTE'));
+        if (dashboardMode === 'admin') heading.append(node('h2', '', 'Comptes candidats'));
         if (dashboardMode !== 'admin') {
             heading.append(node('h2', '', 'CANDIDATS — COHORTE RATTACHÉE'));
             heading.append(node('p', 'og-dashboard-muted', 'Utilisez les flèches pour passer d’un candidat à l’autre et afficher sa fiche individuelle.'));
@@ -1882,6 +1883,14 @@
         }
         var workspace = node('div', 'og-candidate-workspace og-admin-users-layout');
         var sidebar = node('div', 'og-admin-users-sidebar');
+        var adminMoreDetails = null;
+        var adminMoreContent = null;
+        if (dashboardMode === 'admin') {
+            adminMoreDetails = node('details', 'og-dashboard-candidate-group og-admin-candidate-more');
+            adminMoreDetails.append(node('summary', 'og-dashboard-candidate-group-heading', 'Autres listes et rattachements'));
+            adminMoreContent = node('div', 'og-admin-candidate-more-content');
+            adminMoreDetails.append(adminMoreContent);
+        }
         if (candidateSearchInput && candidateSearchResults) sidebar.append(searchLabel, candidateSearchResults);
         var regularCandidates = dashboardMode === 'admin' ? candidates.filter(function (candidate) { return !isOgCandidate(candidate); }) : candidates.slice();
         var ogCandidates = dashboardMode === 'admin' ? candidates.filter(isOgCandidate) : [];
@@ -1921,7 +1930,64 @@
         if (dashboardMode !== 'admin') group.append(navigator);
         var detailShell = dashboardMode === 'admin' ? node('section', 'og-admin-candidate-detail-shell') : null;
         if (detailShell) detailShell.append(navigator, detail);
-        var activeCandidates = currentYearCandidates.slice();
+        var overviewCandidates = currentYearCandidates.slice();
+        overviewCandidates.sort(function (first, second) {
+            var firstStatus = candidateFollowUpStatus(first);
+            var secondStatus = candidateFollowUpStatus(second);
+            var priority = { 'is-danger': 0, 'is-warning': 1, 'is-ok': 2 };
+            var difference = (priority[firstStatus.className] || 9) - (priority[secondStatus.className] || 9);
+            if (difference) return difference;
+            var firstActivity = Date.parse(candidateLastActivity(first) || '') || 0;
+            var secondActivity = Date.parse(candidateLastActivity(second) || '') || 0;
+            if (firstActivity !== secondActivity) return firstActivity - secondActivity;
+            var firstName = first.candidate || {};
+            var secondName = second.candidate || {};
+            return String(firstName.pseudo || firstName.name || '').localeCompare(
+                String(secondName.pseudo || secondName.name || ''), 'fr', { sensitivity: 'base' });
+        });
+        var activeCandidates = dashboardMode === 'admin' ? overviewCandidates : currentYearCandidates.slice();
+        if (dashboardMode === 'admin') {
+            var overviewList = node('nav', 'og-admin-candidate-followup-list');
+            overviewList.setAttribute('aria-label', 'Candidats classés par priorité de suivi');
+            overviewCandidates.forEach(function (candidate, index) {
+                var identity = candidate.candidate || {};
+                var status = candidateFollowUpStatus(candidate);
+                var records = submissions(candidate);
+                var validated = validSubmissions(candidate);
+                var lastActivity = candidateLastActivity(candidate);
+                var row = node('button', 'og-admin-candidate-overview-row');
+                row.type = 'button';
+                row.dataset.candidateId = String(identity.id || '');
+                var rowHeading = node('span', 'og-admin-candidate-overview-heading');
+                var name = node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné');
+                var contest = candidateContestInfo(identity);
+                rowHeading.append(name, node('span', 'og-candidate-follow-up-status ' + status.className, status.label));
+                var context = node('span', 'og-admin-candidate-overview-context',
+                    [contest.label, identity.specialty].filter(Boolean).join(' · ') || 'Parcours non renseigné');
+                var rowMeta = node('span', 'og-admin-candidate-overview-meta');
+                rowMeta.append(
+                    node('span', '', records.length + ' fiche(s) soumise(s)'),
+                    node('span', '', validated + ' validée(s)')
+                );
+                var activity = lastActivity && Number.isFinite(Date.parse(lastActivity))
+                    ? new Date(lastActivity).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
+                    : 'Non renseignée';
+                var rowActivity = node('span', 'og-admin-candidate-overview-activity', 'Dernière activité · ' + activity);
+                row.append(rowHeading, context, rowMeta, rowActivity);
+                row.setAttribute('aria-pressed', 'false');
+                row.addEventListener('click', function () {
+                    activeCandidates = overviewCandidates;
+                    overviewList.querySelectorAll('.og-admin-candidate-overview-row').forEach(function (item) {
+                        var selected = item === row;
+                        item.classList.toggle('is-selected', selected);
+                        item.setAttribute('aria-pressed', String(selected));
+                    });
+                    showCandidate(index);
+                });
+                overviewList.append(row);
+            });
+            group.append(overviewList);
+        }
         if (dashboardMode !== 'admin') {
             var guideContestGroups = node('div', 'og-dashboard-cohort-contest-groups');
             appendCandidateContestGroups(guideContestGroups, regularCandidates, function (contestCandidates, index) {
@@ -1931,6 +1997,7 @@
             group.append(guideContestGroups);
         }
         sidebar.append(group);
+        if (dashboardMode === 'admin') sidebar.append(adminMoreDetails);
         var selectedIndex = 0;
         function showCandidate(index) {
             if (!activeCandidates.length) {
@@ -1953,7 +2020,7 @@
         previousButton.addEventListener('click', function () { showCandidate(selectedIndex - 1); });
         nextButton.addEventListener('click', function () { showCandidate(selectedIndex + 1); });
         if (dashboardMode === 'admin') {
-            appendAdminContestGroups(group, regularCandidates, function (contestCandidates, index) {
+            appendAdminContestGroups(adminMoreContent, regularCandidates, function (contestCandidates, index) {
                 activeCandidates = contestCandidates;
                 showCandidate(index);
             });
@@ -2060,7 +2127,7 @@
                 archiveSection.append(createAccountProfileNavigator(
                     'Candidat', 'Promotion ' + archiveGroup.year, archiveGroup.candidates, detail
                 ));
-                sidebar.append(archiveSection);
+                adminMoreContent.append(archiveSection);
             });
 
             if (unassignedYearCandidates.length) {
@@ -2082,7 +2149,7 @@
                     unassignedYearList.append(button);
                 });
                 unassignedYearSection.append(unassignedYearList);
-                sidebar.append(unassignedYearSection);
+                adminMoreContent.append(unassignedYearSection);
             }
         }
         if (dashboardMode === 'admin') {
@@ -2149,7 +2216,7 @@
             });
             if (!cohortGroups.length) cohortSection.append(node('p', 'og-qcm-empty',
                 'Aucun candidat n’est actuellement rattaché à un Officier Guide.'));
-            sidebar.append(cohortSection);
+            adminMoreContent.append(cohortSection);
         }
         if (dashboardMode === 'admin') {
             var ogGroup = node('details', 'og-dashboard-candidate-group og-dashboard-admin-og-group');
@@ -2158,7 +2225,7 @@
             ogGroupItems.append(createAccountProfileNavigator(
                 'Officier Guide', 'Comptes', ogCandidates, detail
             ));
-            ogGroup.append(ogGroupItems); sidebar.append(ogGroup);
+            ogGroup.append(ogGroupItems); adminMoreContent.append(ogGroup);
         }
         workspace.append(sidebar, detailShell || detail); panel.append(workspace); showCandidate(0);
         dialog.append(panel);
