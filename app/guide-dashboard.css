@@ -2916,3 +2916,190 @@ body.og-guide-entry-only #guideDashboardNav > button {
     border-top:1px solid rgba(183,207,185,.16);
   }
 }
+
+
+/* Bibliothèque administrateur : cartes d'exercices compactes et actions lisibles. */
+.og-dashboard-library-grid { grid-template-columns:minmax(0,1fr); gap:10px; }
+.og-dashboard-library-card {
+  position:relative;
+  gap:12px;
+  padding:16px 18px;
+  border-color:rgba(183,207,185,.25);
+  border-left:4px solid #d8b85b;
+  background:linear-gradient(110deg,rgba(255,255,255,.045),rgba(255,255,255,.02));
+  box-shadow:0 5px 16px rgba(0,0,0,.12);
+}
+.og-dashboard-library-card-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  min-width:0;
+}
+.og-dashboard-library-card-identity {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.og-dashboard-library-card-identity > .og-dashboard-library-stars { flex:0 0 auto; }
+.og-dashboard-library-card-identity > h4 { min-width:0; font-size:17px; }
+.og-dashboard-library-card-meta {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:7px;
+  flex:0 0 auto;
+}
+.og-dashboard-library-card-meta .og-dashboard-library-category {
+  padding:5px 8px;
+  border:1px solid rgba(183,207,185,.2);
+  border-radius:999px;
+  background:rgba(0,0,0,.12);
+}
+.og-dashboard-library-status.is-published,
+.og-dashboard-library-card-meta .og-dashboard-library-status.is-disabled {
+  display:inline-flex;
+  align-items:center;
+  min-height:25px;
+  box-sizing:border-box;
+  padding:4px 9px;
+  border:1px solid rgba(126,190,135,.4);
+  border-radius:999px;
+  background:rgba(69,139,79,.14);
+  color:#b8e4bd;
+  font-size:11px;
+  font-weight:750;
+}
+.og-dashboard-library-card-meta .og-dashboard-library-status.is-disabled,
+.og-dashboard-library-status-note {
+  border-color:rgba(226,177,89,.38);
+  background:rgba(159,112,37,.14);
+  color:#efd293;
+}
+.og-dashboard-library-status-note { margin:0; padding:7px 10px; border:1px solid; border-radius:7px; font-size:12px; }
+.og-dashboard-library-card > p { line-height:1.55; }
+.og-dashboard-library-corrections {
+  margin-top:1px;
+  padding:10px 12px;
+  border:1px solid rgba(216,184,91,.2);
+  border-left:3px solid rgba(216,184,91,.55);
+  border-radius:8px;
+  background:rgba(0,0,0,.13);
+}
+.og-dashboard-library-corrections summary {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:28px;
+  color:#e6c96f;
+  font-size:13px;
+}
+.og-dashboard-library-corrections summary::-webkit-details-marker { display:none; }
+.og-dashboard-library-corrections summary::before { content:'＋'; font-size:16px; line-height:1; }
+.og-dashboard-library-corrections[open] > summary::before { content:'−'; }
+.og-dashboard-library-correction {
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"badge actions" "title actions" "description actions";
+  align-items:center;
+  gap:5px 16px;
+  padding:12px 0 2px;
+  border:0;
+}
+.og-dashboard-library-correction-stars { grid-area:badge; }
+.og-dashboard-library-correction > strong { grid-area:title; }
+.og-dashboard-library-correction > p { grid-area:description; }
+.og-dashboard-library-correction > .og-dashboard-library-actions { grid-area:actions; align-self:center; justify-content:flex-end; }
+.og-dashboard-library-actions {
+  align-items:center;
+  gap:8px;
+}
+.og-dashboard-library-card > .og-dashboard-library-actions {
+  justify-content:flex-start;
+  margin-top:1px;
+  padding-top:12px;
+  border-top:1px solid rgba(183,207,185,.16);
+}
+.og-dashboard-library-card .og-dashboard-library-action-primary {
+  min-width:170px;
+  min-height:42px;
+  padding:9px 16px;
+}
+.og-dashboard-library-action-secondary {
+  min-height:42px;
+  padding:9px 13px;
+  border-color:rgba(183,207,185,.28);
+  background:#293a31;
+  color:#e8efe8;
+}
+.og-dashboard-library-menu {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+.og-dashboard-library-menu > summary {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:42px;
+  min-height:42px;
+  box-sizing:border-box;
+  border:1px solid rgba(183,207,185,.28);
+  border-radius:8px;
+  background:#293a31;
+  color:#f2f5ee;
+  cursor:pointer;
+  font-size:22px;
+  font-weight:800;
+  line-height:1;
+  list-style:none;
+}
+.og-dashboard-library-menu > summary::-webkit-details-marker { display:none; }
+.og-dashboard-library-menu > summary:hover,
+.og-dashboard-library-menu > summary:focus-visible { border-color:#d8b85b; outline:2px solid rgba(216,184,91,.35); outline-offset:2px; }
+.og-dashboard-library-menu-items { display:none; }
+.og-dashboard-library-menu[open] { flex:1 0 100%; }
+.og-dashboard-library-menu[open] > summary { width:auto; min-width:42px; padding:0 12px; }
+.og-dashboard-library-menu[open] .og-dashboard-library-menu-items {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  flex:1 0 100%;
+  padding:9px;
+  border:1px solid rgba(183,207,185,.18);
+  border-radius:8px;
+  background:rgba(0,0,0,.14);
+}
+.og-dashboard-library-menu-items > button {
+  min-height:36px;
+  padding:7px 12px;
+  border-color:rgba(183,207,185,.27);
+  background:#26372e;
+  color:#e8efe8;
+  font-size:12px;
+}
+.og-dashboard-library-menu-items > .og-dashboard-library-action-danger {
+  border-color:rgba(235,127,117,.42);
+  background:rgba(145,55,50,.16);
+  color:#ffaaa0;
+}
+@media(max-width:760px) {
+  .og-dashboard-library-card-header { align-items:flex-start; flex-direction:column; gap:8px; }
+  .og-dashboard-library-card-meta { justify-content:flex-start; }
+  .og-dashboard-library-correction { grid-template-columns:minmax(0,1fr); grid-template-areas:"badge" "title" "description" "actions"; }
+  .og-dashboard-library-correction > .og-dashboard-library-actions { justify-content:flex-start; }
+}
+@media(max-width:600px) {
+  .og-dashboard-library-card { padding:12px; }
+  .og-dashboard-library-card-identity { align-items:flex-start; flex-direction:column; gap:7px; }
+  .og-dashboard-library-card-identity > h4 { font-size:16px; }
+  .og-dashboard-library-card .og-dashboard-library-actions > .og-dashboard-library-action-primary { min-width:0; }
+  .og-dashboard-library-menu { align-items:stretch; }
+  .og-dashboard-library-menu > summary { width:100%; min-height:42px; font-size:14px; }
+  .og-dashboard-library-menu[open] > summary { width:100%; }
+  .og-dashboard-library-menu-items { display:grid !important; grid-template-columns:1fr; }
+  .og-dashboard-library-menu-items > button { width:100%; }
+}
