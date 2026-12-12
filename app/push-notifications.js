@@ -121,7 +121,16 @@
         8000,
         'Le navigateur ne répond pas à la vérification des notifications.'
       ).then(function (sub) {
-        return sub ? saveSubscription(sub) : createSubscription(registration);
+        if (!sub) return createSubscription(registration);
+        return saveSubscription(sub).catch(function (error) {
+          // A stale or malformed browser subscription cannot be repaired server-side.
+          // Replace it once, then let the existing error UI handle any remaining failure.
+          if (error.status !== 400 || !/invalid subscription/i.test(error.message || '')) throw error;
+          return withTimeout(sub.unsubscribe(), 8000,
+            'L’ancien abonnement de notifications ne peut pas être remplacé.').then(function () {
+            return createSubscription(registration);
+          });
+        });
       });
     });
     authorizedConnection = connection.then(function (result) {
