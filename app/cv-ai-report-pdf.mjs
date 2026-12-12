@@ -186,8 +186,13 @@ export async function createCvProposalPdf(report, options = {}) {
     const contestType = String(report?.contest_type || 'BM4').toUpperCase() === 'ODS' ? 'ODS' : 'BM4';
     const draft = String(report?.proposed_cv_text || '').trim();
     if (!report?.readable || !draft) throw new Error('Aucune proposition de CV exploitable n’est disponible.');
-    if (contestType === 'ODS' && /(?:\b(?:né\s*e?\s*le|date de naissance|situation familiale|adresse personnelle|téléphone personnel|courriel personnel)\b)/i.test(draft)) {
-        throw new Error('La proposition contient un élément personnel à contrôler. Le PDF ODS n’a pas été généré.');
+    if (contestType === 'ODS' && (
+        /(?:\b(?:né\s*e?\s*le|date de naissance|situation familiale|adresse personnelle|téléphone personnel|courriel personnel|nom prénom|adresse électronique|adresse mail|numéro de téléphone)\b)/i.test(draft) ||
+        /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(draft) ||
+        /(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}/.test(draft) ||
+        /\b\d{1,4}\s+(?:rue|avenue|boulevard|impasse|allée|chemin)\b/i.test(draft)
+    )) {
+        throw new Error('La proposition contient une donnée personnelle à contrôler. Le PDF ODS n’a pas été généré.');
     }
     const pdf = await PDFLib.PDFDocument.create();
     const regular = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
