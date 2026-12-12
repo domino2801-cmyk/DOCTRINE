@@ -2229,8 +2229,21 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .og-admin-candidate-search-result span { color:#b8c8bb; font-size:12px; overflow-wrap:anywhere; }
 .og-admin-candidate-search-result:hover,
 .og-admin-candidate-search-result:focus-visible { border-color:#d8b85b; outline:2px solid rgba(216,184,91,.35); }
-.og-dashboard-course-proposals-empty { display:grid; gap:5px; }
+.og-dashboard-course-proposals-empty {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  padding:11px 12px;
+  border:1px solid rgba(142,190,148,.24);
+  border-radius:8px;
+  background:rgba(95,150,105,.045);
+}
 .og-dashboard-course-proposals-empty p { margin:0; }
+.og-dashboard-course-proposals-empty-count { color:#9ed4a6; font-size:25px; line-height:1; }
+.og-dashboard-course-proposals-empty-text { display:grid; gap:4px; }
+.og-dashboard-course-proposals-empty-text p:first-child { color:#e8efe8; font-weight:750; }
+.og-dashboard-course-proposals-empty-text p:last-child { font-size:12px; }
 
 @media (max-width:1000px) {
   .og-dashboard-admin-queue-items { grid-template-columns:repeat(3,minmax(0,1fr)); }
