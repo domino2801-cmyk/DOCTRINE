@@ -5120,7 +5120,7 @@
                     empty.setAttribute('role', 'status');
                     empty.append(node('strong', 'og-dashboard-course-proposals-empty-count', '0'));
                     var emptyText = node('div', 'og-dashboard-course-proposals-empty-text');
-                    emptyText.append(node('p', 'og-dashboard-muted', 'Aucune proposition en attente.'));
+                    emptyText.append(node('p', 'og-dashboard-muted', 'Aucune proposition reçue pour le moment.'));
                     emptyText.append(node('p', 'og-dashboard-muted', 'Les prochaines demandes des Officiers Guides apparaîtront ici.'));
                     empty.append(emptyText);
                     courseProposalList.append(empty);
