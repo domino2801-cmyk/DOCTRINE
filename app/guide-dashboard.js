@@ -745,9 +745,9 @@
             ogDetails = node('details', 'og-dashboard-candidate-group og-dashboard-admin-og-group');
             ogDetails.open = !window.matchMedia || window.matchMedia('(min-width: 901px)').matches;
             var ogSummary = node('summary', 'og-dashboard-candidate-group-heading',
-                'CANDIDATS QCM-MAJOR — ' + qcmCandidates.filter(function (candidate) {
+                'CANDIDATS 2027 — ' + qcmCandidates.filter(function (candidate) {
                     return Number(candidate.candidate && candidate.candidate.annee) === 2027;
-                }).length + ' candidat(s) 2027');
+                }).length + ' candidat(s)');
             ogDetails.append(ogSummary);
             ogList = node('div', 'og-dashboard-candidate-group-items');
             ogDetails.append(ogList);
