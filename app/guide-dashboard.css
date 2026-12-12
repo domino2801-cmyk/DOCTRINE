@@ -2763,3 +2763,79 @@ body.og-guide-entry-only #guideDashboardNav > button {
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+
+/* Présentation pleine largeur et actions compactes des bibliothèques. */
+.og-dashboard-pedagogical-libraries {
+  grid-template-columns:minmax(0,1fr);
+}
+.og-dashboard-course {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(280px,auto);
+  align-items:center;
+  gap:14px;
+}
+.og-dashboard-course-copy { min-width:0; }
+.og-dashboard-course-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  min-width:0;
+}
+.og-dashboard-course-admin-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.og-dashboard-course-actions > .og-dashboard-course-download,
+.og-dashboard-course-admin-action {
+  min-height:42px;
+  width:auto;
+  box-sizing:border-box;
+}
+.og-dashboard-course-admin-action {
+  border-color:rgba(183,207,185,.3);
+  background:rgba(255,255,255,.045);
+  color:#e8efe8;
+}
+.og-dashboard-library-actions > .og-dashboard-library-action-primary {
+  flex:1 1 100%;
+}
+.og-dashboard-library-actions .og-dashboard-download {
+  min-height:42px;
+  box-sizing:border-box;
+}
+@media(max-width:760px) {
+  .og-dashboard-course { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .og-dashboard-course-actions { justify-content:stretch; }
+}
+@media(max-width:600px) {
+  .og-dashboard-course-actions {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+  }
+  .og-dashboard-course-admin-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .og-dashboard-course-actions > .og-dashboard-course-download,
+  .og-dashboard-course-admin-action {
+    width:100%;
+    min-height:44px;
+  }
+  .og-dashboard-library-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+  }
+  .og-dashboard-library-actions > .og-dashboard-library-action-primary {
+    grid-column:1/-1;
+  }
+  .og-dashboard-library-actions > .og-dashboard-download {
+    width:100%;
+    min-height:44px;
+    box-sizing:border-box;
+  }
+}
