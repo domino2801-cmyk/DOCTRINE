@@ -697,6 +697,7 @@
         var header = node('header', 'og-qcm-tracking-header');
         var heading = node('div');
         heading.append(node('p', 'og-dashboard-kicker', dashboardMode === 'admin' ? 'ESPACE ADMINISTRATEUR / SUIVI GLOBAL' : 'ESPACE OFFICIER GUIDE / COHORTE'));
+        if (dashboardMode === 'admin') heading.append(node('h2', '', 'Comptes candidats'));
         heading.append(node('h2', '', 'Suivi QCM-MAJOR'));
         heading.append(node('p', 'og-dashboard-muted', qcmCandidates.length + ' candidat(s) dans ' + dashboardScope()));
         var closeButton = node('button', 'og-dashboard-close', 'Fermer');
@@ -1878,10 +1879,10 @@
             candidateSearchResults = node('div', 'og-admin-candidate-search-results');
             candidateSearchResults.hidden = true;
             candidateSearchResults.setAttribute('aria-live', 'polite');
-            panel.append(searchLabel, candidateSearchResults);
         }
         var workspace = node('div', 'og-candidate-workspace og-admin-users-layout');
         var sidebar = node('div', 'og-admin-users-sidebar');
+        if (candidateSearchInput && candidateSearchResults) sidebar.append(searchLabel, candidateSearchResults);
         var regularCandidates = dashboardMode === 'admin' ? candidates.filter(function (candidate) { return !isOgCandidate(candidate); }) : candidates.slice();
         var ogCandidates = dashboardMode === 'admin' ? candidates.filter(isOgCandidate) : [];
         regularCandidates.sort(function (first, second) {
@@ -1918,6 +1919,8 @@
         nextButton.type = 'button'; nextButton.setAttribute('aria-label', 'Candidat suivant');
         navigator.append(previousButton, current, nextButton);
         if (dashboardMode !== 'admin') group.append(navigator);
+        var detailShell = dashboardMode === 'admin' ? node('section', 'og-admin-candidate-detail-shell') : null;
+        if (detailShell) detailShell.append(navigator, detail);
         var activeCandidates = currentYearCandidates.slice();
         if (dashboardMode !== 'admin') {
             var guideContestGroups = node('div', 'og-dashboard-cohort-contest-groups');
@@ -2157,7 +2160,7 @@
             ));
             ogGroup.append(ogGroupItems); sidebar.append(ogGroup);
         }
-        workspace.append(sidebar, detail); panel.append(workspace); showCandidate(0);
+        workspace.append(sidebar, detailShell || detail); panel.append(workspace); showCandidate(0);
         dialog.append(panel);
         dialog.addEventListener('click', function (event) { if (event.target === dialog) { dialog.close(); dialog.remove(); } });
         document.body.append(dialog); dialog.showModal();
