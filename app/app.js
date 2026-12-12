@@ -978,7 +978,30 @@ function contestStorageKey(key) {
         description.textContent = id === 'module1' && !getModule1State() && !qcmModuleAccess
             ? 'Commencez par le module 1 pour débloquer la suite.'
             : 'Votre dernier module consulté : module ' + number + '.';
+        updateNextModuleButton(id);
     }
+
+    function updateNextModuleButton(id) {
+        const button = document.getElementById('nextModuleButton');
+        if (!button) return;
+        const index = moduleOrder.indexOf(id);
+        const nextId = index >= 0 ? neighborModule(index, 1) : null;
+        if (!nextId || !canOpenModule(nextId)) {
+            button.hidden = true;
+            return;
+        }
+        const navButton = document.getElementById(moduleButtonMap[nextId]);
+        const label = (navButton?.textContent || ('Module ' + nextId.replace('module', ''))).trim().replace(/\\s+/g, ' ');
+        button.textContent = 'Accéder au ' + label + ' →';
+        button.setAttribute('aria-label', 'Accéder au prochain module : ' + label);
+        button.hidden = false;
+    }
+
+    window.openNextModule = function() {
+        const index = moduleOrder.indexOf(getLastModule());
+        const nextId = index >= 0 ? neighborModule(index, 1) : null;
+        if (nextId && canOpenModule(nextId)) openModal(nextId);
+    };
 
     function resumeLastModule() {
         let id = getLastModule();
