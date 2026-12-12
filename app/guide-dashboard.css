@@ -3322,3 +3322,38 @@ body.og-guide-entry-only #guideDashboardNav > button {
   .og-qcm-detail-summary { grid-template-columns:minmax(0,1fr); }
   .og-qcm-summary-item { min-height:54px; }
 }
+
+
+/* Fiche des comptes candidats : hiérarchie claire sur ordinateur et téléphone. */
+.og-candidate-list-dialog { width:min(1440px,calc(100vw - 48px)); max-width:1440px; }
+.og-candidate-list-dialog .og-qcm-tracking-panel { padding:clamp(20px,2.4vw,34px); }
+.og-candidate-list-dialog .og-qcm-tracking-header { margin-bottom:18px; }
+.og-candidate-list-dialog .og-qcm-tracking-header h2 { margin:3px 0 0; font-size:clamp(24px,2.2vw,32px); letter-spacing:-.025em; }
+.og-candidate-list-dialog .og-admin-users-layout { grid-template-columns:minmax(275px,320px) minmax(0,1fr); align-items:start; gap:22px; }
+.og-candidate-list-dialog .og-admin-users-sidebar { position:sticky; top:0; max-height:min(76vh,850px); overflow:auto; padding:14px; border:1px solid rgba(183,207,185,.2); border-radius:14px; background:rgba(7,18,12,.34); }
+.og-candidate-list-dialog .og-admin-candidate-search-label { margin:0; }
+.og-candidate-list-dialog .og-admin-candidate-search-results { margin:0; }
+.og-candidate-list-dialog .og-admin-candidate-detail-shell { display:grid; gap:16px; min-width:0; }
+.og-candidate-list-dialog .og-admin-candidate-detail-shell > .og-candidate-stepper { position:sticky; top:0; z-index:2; box-shadow:0 10px 24px rgba(0,0,0,.2); }
+.og-candidate-list-dialog .og-admin-candidate-detail-shell > .og-candidate-profile-detail { display:grid; gap:15px; min-width:0; }
+.og-candidate-list-dialog .og-candidate-profile-hero { gap:16px; }
+.og-candidate-list-dialog .og-candidate-profile-identity { padding:clamp(17px,2vw,25px); }
+.og-candidate-list-dialog .og-candidate-profile-summary-card { gap:12px; }
+.og-candidate-list-dialog .og-candidate-profile-summary-item { min-height:94px; padding:16px; }
+.og-candidate-list-dialog .og-candidate-profile-accordion > summary { min-height:54px; }
+@media(max-width:900px) {
+  .og-candidate-list-dialog { width:calc(100vw - 24px); max-width:calc(100vw - 24px); }
+  .og-candidate-list-dialog .og-admin-users-layout { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .og-candidate-list-dialog .og-admin-users-sidebar { position:static; max-height:34vh; padding:11px; }
+  .og-candidate-list-dialog .og-admin-candidate-detail-shell > .og-candidate-stepper { position:static; }
+}
+@media(max-width:560px) {
+  .og-candidate-list-dialog .og-qcm-tracking-panel { padding:12px; }
+  .og-candidate-list-dialog .og-admin-users-sidebar { max-height:30vh; }
+  .og-candidate-list-dialog .og-admin-candidate-detail-shell { gap:10px; }
+  .og-candidate-list-dialog .og-admin-candidate-detail-shell > .og-candidate-stepper { grid-template-columns:42px minmax(0,1fr) 42px; gap:8px; padding:10px; }
+  .og-candidate-list-dialog .og-candidate-stepper-name { font-size:16px; }
+  .og-candidate-list-dialog .og-candidate-profile-identity { padding:14px; }
+  .og-candidate-list-dialog .og-candidate-profile-summary-card { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .og-candidate-list-dialog .og-candidate-profile-summary-item { min-height:72px; padding:10px; }
+}
