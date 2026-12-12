@@ -2839,3 +2839,80 @@ body.og-guide-entry-only #guideDashboardNav > button {
     box-sizing:border-box;
   }
 }
+
+
+/* Desktop: différencier le support de ses corrections associées. */
+@media(min-width:601px) {
+  .og-dashboard-library-corrections {
+    margin-top:5px;
+    padding:11px 13px;
+    border:1px solid rgba(216,184,91,.22);
+    border-left:3px solid rgba(216,184,91,.62);
+    border-radius:8px;
+    background:rgba(0,0,0,.14);
+  }
+  .og-dashboard-library-corrections summary {
+    display:flex;
+    align-items:center;
+    min-height:34px;
+    color:#e6c96f;
+    font-size:12px;
+    letter-spacing:.02em;
+  }
+  .og-dashboard-library-corrections summary::marker { color:#e6c96f; }
+  .og-dashboard-library-correction {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:
+      "badge actions"
+      "title actions"
+      "description actions";
+    align-items:center;
+    gap:4px 14px;
+    padding:12px 0 2px;
+    border-bottom:0;
+  }
+  .og-dashboard-library-correction-stars { grid-area:badge; }
+  .og-dashboard-library-correction > strong { grid-area:title; }
+  .og-dashboard-library-correction > p { grid-area:description; }
+  .og-dashboard-library-correction > .og-dashboard-library-actions {
+    grid-area:actions;
+    align-self:center;
+    justify-content:flex-end;
+  }
+  .og-dashboard-library-actions {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:flex-start;
+    gap:7px;
+  }
+  .og-dashboard-library-actions > .og-dashboard-library-action-primary {
+    flex:0 0 auto;
+    min-width:128px;
+    width:auto;
+    min-height:40px;
+    padding:8px 13px;
+  }
+  .og-dashboard-library-actions > .og-dashboard-download:not(.og-dashboard-library-action-primary) {
+    flex:0 0 auto;
+    min-width:82px;
+    width:auto;
+    min-height:40px;
+    padding:8px 11px;
+    border-color:rgba(183,207,185,.3);
+    background:#293a31;
+    color:#e8efe8;
+  }
+  .og-dashboard-library-actions > .og-dashboard-library-action-danger {
+    border-color:rgba(235,127,117,.42) !important;
+    background:rgba(145,55,50,.16) !important;
+    color:#ffaaa0 !important;
+  }
+  .og-dashboard-library-card > .og-dashboard-library-actions {
+    justify-content:flex-start;
+    margin-top:2px;
+    padding-top:11px;
+    border-top:1px solid rgba(183,207,185,.16);
+  }
+}
