@@ -80,7 +80,36 @@ Deno.serve(async request => {
         error: "Supabase a refusé la suppression. Vérifiez notamment si le compte possède encore des fichiers Storage."
       }, 409);
     }
-    return json(request, { deleted: true, user_id: targetId });
+
+    // The QCM-MAJOR signup function rate-limits attempts by a hash of the
+    // normalized email. Clear that one key only after Auth deletion succeeds,
+    // so an administrator-approved recreation is not blocked for 15 minutes.
+    const email = String(targetData.user.email || "").trim().toLowerCase();
+    let recreationReady = false;
+    if (email) {
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode("email:" + email)
+      );
+      const emailHash = Array.from(new Uint8Array(digest), byte =>
+        byte.toString(16).padStart(2, "0")
+      ).join("");
+      const { error: rateLimitError } = await adminClient
+        .from("qcm_major_signup_rate_limits")
+        .delete()
+        .eq("key_hash", emailHash);
+      if (rateLimitError) {
+        console.error("Admin account signup rate-limit cleanup failed:", rateLimitError.message);
+      } else {
+        recreationReady = true;
+      }
+    }
+
+    return json(request, {
+      deleted: true,
+      user_id: targetId,
+      recreation_ready: recreationReady
+    });
   } catch (error) {
     console.error("Admin account deletion error:", error instanceof Error ? error.message : "unknown");
     return json(request, { error: "Erreur serveur pendant la suppression du compte." }, 500);
