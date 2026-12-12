@@ -1597,6 +1597,12 @@
                     target.dispatchEvent(new CustomEvent('og-admin-remove-candidate-cache', {
                         detail: { id: identity.id }
                     }));
+                    // Recharger les données serveur après suppression : compteurs,
+                    // listes par concours/année et vues administrateur restent synchronisés.
+                    if (dashboardMode === 'admin' && root && !root.hidden) {
+                        setStatus('Compte supprimé. Actualisation de l’espace administrateur…');
+                        load();
+                    }
                     window.alert(result.recreation_ready === true
                         ? 'Le compte ' + accountName + ' a été supprimé définitivement. L’adresse e-mail est libérée : le même compte peut être recréé immédiatement.'
                         : 'Le compte ' + accountName + ' a été supprimé définitivement. La remise à zéro du délai anti-abus n’a pas été confirmée ; attendez 15 minutes avant de recréer ce compte ou contactez le support.');
