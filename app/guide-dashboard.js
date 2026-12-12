@@ -1935,7 +1935,7 @@
             var firstStatus = candidateFollowUpStatus(first);
             var secondStatus = candidateFollowUpStatus(second);
             var priority = { 'is-danger': 0, 'is-warning': 1, 'is-ok': 2 };
-            var difference = (priority[firstStatus.className] || 9) - (priority[secondStatus.className] || 9);
+            var difference = (Object.prototype.hasOwnProperty.call(priority, firstStatus.className) ? priority[firstStatus.className] : 9) - (Object.prototype.hasOwnProperty.call(priority, secondStatus.className) ? priority[secondStatus.className] : 9);
             if (difference) return difference;
             var firstActivity = Date.parse(candidateLastActivity(first) || '') || 0;
             var secondActivity = Date.parse(candidateLastActivity(second) || '') || 0;
