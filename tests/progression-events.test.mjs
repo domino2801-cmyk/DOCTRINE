@@ -31,13 +31,13 @@ test("progress event table accepts only candidate-owned events with server times
 
 test("module completion requests are verified by the server RPC", () => {
     const start = app.indexOf("    function enregistrerEvenementProgression");
-    const end = app.indexOf("\\n    let module3AutoValidationRequest", start);
+    const end = app.indexOf("\n    let module3AutoValidationRequest", start);
     assert.ok(start >= 0 && end > start, "Fonction de synchronisation de progression introuvable");
     const recorder = app.slice(start, end);
     assert.match(recorder, /typeEvenement === 'module_completed'/);
-    assert.match(recorder, /rpc\\/verify_doctrine_module_completion/);
-    assert.match(recorder, /p_module_id: String\\(moduleId\\)/);
-    assert.match(recorder, /if \\(isCompletion\\) return response\\.json\\(\\)\\.then\\(function\\(result\\) \\{ return result === true; \\}\\)/);
+    assert.match(recorder, /rpc\/verify_doctrine_module_completion/);
+    assert.match(recorder, /p_module_id: String\(moduleId\)/);
+    assert.match(recorder, /if \(isCompletion\) return response\.json\(\)\.then\(function\(result\) \{ return result === true; \}\)/);
 });
 
 test("DOCTRINE emits progress transitions separately from document clicks", () => {
