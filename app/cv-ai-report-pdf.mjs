@@ -85,6 +85,36 @@ export async function createCvAiReportPdf(report, options = {}) {
     if (report.limitations) add('Limites de l’analyse : ' + report.limitations);
 
     addChecks('1. Contrôles formels', report.formal_checks);
+    list('Points forts relevés', report.strengths);
+    list('Points de vigilance', report.vigilance_points);
+    addChecks('2. Vérifications de conformité méthodologique', (report.methodology_alignment || []).map((entry) => ({
+        item: entry.requirement || 'Exigence méthodologique',
+        status: entry.status === 'conforme' ? 'valide' : entry.status === 'partiel' ? 'a_ameliorer' : entry.status === 'a_travailler' ? 'critique' : 'non_verifiable',
+        observation: [entry.observation, entry.evidence ? 'Élément relevé : ' + entry.evidence : ''].filter(Boolean).join(' — ')
+    })));
+    addChecks('3. Vérification des sources', (report.source_checks || []).map((entry) => ({
+        item: entry.source || 'Source',
+        status: entry.reliability === 'corrobore' ? 'valide' : entry.reliability === 'contradictoire' ? 'critique' : 'a_ameliorer',
+        observation: entry.finding || ''
+    })));
+    if (Array.isArray(report.anonymity_alerts) && report.anonymity_alerts.length) {
+        section('Alertes relatives à l’anonymat');
+        report.anonymity_alerts.forEach((entry) => add(
+            (entry.severity === 'critique' ? 'CRITIQUE' : 'À VÉRIFIER') + ' — ' +
+            (entry.nature || 'Point à contrôler') + (entry.emplacement ? ' (' + entry.emplacement + ')' : ''),
+            { before: 3 }
+        ));
+    }
+    if (Array.isArray(report.six_pillars) && report.six_pillars.length) {
+        section('Évaluation qualitative des six piliers ODS');
+        report.six_pillars.forEach((entry) => {
+            add((entry.pillar || 'Pilier') + ' — Niveau de preuve : ' + (entry.proof_level || 'non précisé'), { bold: true, before: 3 });
+            add('Élément du CV : ' + (entry.evidence || 'Aucun élément explicite'), { indent: 10 });
+            add('Recommandation : ' + (entry.recommendation || 'À préciser'), { indent: 10 });
+        });
+    }
+    if (report.career_coherence) add('Cohérence du parcours : ' + report.career_coherence);
+    if (report.visual_readability) add('Lisibilité visuelle : ' + report.visual_readability);
     addChecks('2. Impact visuel - lecture en trois secondes', report.visual_checks);
     if (Array.isArray(report.proof_levels) && report.proof_levels.length) {
         section(contestType === 'ODS' ? '3. Evaluation des six piliers ODS' : '3. Echelle de la preuve');
