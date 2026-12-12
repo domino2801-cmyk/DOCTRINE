@@ -1218,7 +1218,7 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
     assert.match(html, /guide-dashboard\.js\?v=20261212-ADMIN-ACCOUNT-RECREATE-1/);
-    assert.match(serviceWorker, /bm4-shell-v237/);
+    assert.match(serviceWorker, /bm4-shell-v238/);
 });
 
 
@@ -1257,7 +1257,7 @@ test('le suivi ODS possède sa progression et ses six piliers sans modifier le s
     assert.doesNotMatch(migration, /disable row level security/i);
     assert.match(css, /\.og-ods-tracking/);
     assert.match(html, /guide-dashboard\.js\?v=20261212-ADMIN-ACCOUNT-RECREATE-1/);
-    assert.match(serviceWorker, /bm4-shell-v237/);
+    assert.match(serviceWorker, /bm4-shell-v238/);
 });
 
 test('les niveaux de la bibliothèque OG utilisent un summary natif sans contrôle interactif imbriqué', () => {
@@ -1292,7 +1292,7 @@ test('les indicateurs et la file d’actions ODS sont calculés à partir des de
     assert.match(css, /\.og-ods-dashboard-indicators/);
     assert.match(css, /\.og-ods-indicator-grid/);
     assert.match(html, /guide-dashboard\.js\?v=20261212-ADMIN-ACCOUNT-RECREATE-1/);
-    assert.match(serviceWorker, /bm4-shell-v237/);
+    assert.match(serviceWorker, /bm4-shell-v238/);
     assert.doesNotMatch(script, /disable row level security/i);
 });
 
