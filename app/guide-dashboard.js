@@ -2225,7 +2225,7 @@
             ogGroupItems.append(createAccountProfileNavigator(
                 'Officier Guide', 'Comptes', ogCandidates, detail
             ));
-            ogGroup.append(ogGroupItems); adminMoreContent.append(ogGroup);
+            ogGroup.append(ogGroupItems); sidebar.append(ogGroup); adminMoreContent.append(ogGroup);
         }
         workspace.append(sidebar, detailShell || detail); panel.append(workspace); showCandidate(0);
         dialog.append(panel);
