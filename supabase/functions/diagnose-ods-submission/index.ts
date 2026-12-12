@@ -330,7 +330,18 @@ const QUESTION_SCHEMA = { ...WRITTEN_SCHEMA, properties: { ...WRITTEN_SCHEMA.pro
   idees_secondaires: { type: "array", minItems: 4, maxItems: 4, items: { type: "string" } },
   thesis_antithesis: { type: "string" }, examples_analysis: { type: "string" }
 }, required: [...WRITTEN_SCHEMA.required, "critical_thinking", "ideas_directrices", "idees_secondaires", "thesis_antithesis", "examples_analysis"] };
-function promptFor(type: string, sourceAvailable: boolean, sourcePrompt: string, docxTextExtracted: boolean) {
+function promptFor(type: string, sourceAvailable: boolean, sourcePrompt: string, docxTextExtracted: boolean, rewriteAudit?: unknown) {
+  if (type === "cv" && rewriteAudit) return [
+    "PROMPT 3 — ASSISTANCE DE RÉÉCRITURE INTÉGRALE DU CV ODS.",
+    "Tu reçois le CV original et son audit IA. Réécris intégralement le CV en appliquant les corrections pertinentes de l’audit. Le CV original est la seule source des faits ; l’audit est un guide de correction, jamais une source de faits supplémentaires.",
+    "Anonymat absolu : aucune photo, aucun nom, aucune donnée d’état civil, situation familiale, adresse, téléphone, courriel ou autre donnée identifiante. Ne crée aucun emplacement pour les réintroduire.",
+    "Structure complète prête à copier-coller, titre explicite ODS, accroche stratégique de 3 à 4 lignes, expériences sélectionnées et orientées résultats, verbes d’action, phrases courtes, langage universel sans jargon militaire, mots-clés stratégiques en gras dans le corps du texte uniquement (jamais les titres), rubrique « Mais aussi... », mise en page aérée d’une page A4 maximum.",
+    "Valorise explicitement les six piliers : accomplissements marquants, résolution de problèmes, analyse de situations, commandement et encadrement, travail en équipe, expertise. Exploite les rapports officiels des jurys ODS joints sans inventer de règle, de citation ou de page.",
+    "N’invente aucun chiffre, volume, budget, effectif, diplôme, responsabilité, compétence ou résultat. Toute donnée chiffrée absente doit être indiquée par [À compléter : chiffre/volume]. N’ajoute aucune expérience absente du CV original.",
+    "Termine par exactement trois questions précises portant sur les données manquantes nécessaires à la finalisation. Retourne uniquement un JSON valide avec readable (booléen), proposed_cv_text (texte complet), missing_data_questions (tableau de trois questions) et limitations (texte). Si le CV est illisible, readable=false et ne fabrique pas de CV.",
+    "AUDIT IA À PRENDRE EN COMPTE :",
+    JSON.stringify(rewriteAudit)
+  ].join("\\n");
   const sourceNotice = type === "cv" ? "Pour ce CV, les rapports officiels des jurys ODS joints constituent les seules références externes." :
     sourceAvailable
       ? "Le dossier source de référence est fourni : confronte les faits et exemples à cette source."
@@ -368,6 +379,10 @@ Deno.serve(async (req) => {
     const speciality = String(profile.speciality || "");
     if (!["guide", "officier_guide"].includes(role) || speciality !== "OG") return json({ error: "Accès réservé aux comptes Officier Guide de spécialité OG." }, 403);
     const body = await req.json().catch(() => null);
+    const isCvRewrite = isRecord(body) && body.task === "cv_rewrite";
+    if (isCvRewrite && (!isRecord(body.audit) || JSON.stringify(body.audit).length > 60000)) {
+      return json({ error: "Le rapport d’audit ODS est absent ou trop volumineux." }, 400);
+    }
     const id = isRecord(body) ? String(body.submission_id || "") : "";
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "Identifiant de version invalide." }, 400);
     const { data: submission, error: submissionError } = await db.from("doctrine_submissions")
@@ -429,8 +444,17 @@ Deno.serve(async (req) => {
     try {
       for (const doc of allDocs) uploaded.push(await uploadGemini(apiKey, doc));
       const input = [...uploaded.map(f => ({ type: "document", uri: f.uri, mime_type: f.mimeType })),
-        { type: "text", text: promptFor(type, sourceAvailable, sourcePrompt, docxTextExtracted) }];
-      const schema = type === "cv" ? CV_SCHEMA : type === "synthese" ? SYNTHESE_SCHEMA : QUESTION_SCHEMA;
+        { type: "text", text: promptFor(type, sourceAvailable, sourcePrompt, docxTextExtracted, isCvRewrite ? body.audit : undefined) }];
+      const schema = isCvRewrite ? {
+        type: "object",
+        properties: {
+          readable: { type: "boolean" },
+          proposed_cv_text: { type: "string" },
+          missing_data_questions: { type: "array", items: { type: "string" } },
+          limitations: { type: "string" }
+        },
+        required: ["readable", "proposed_cv_text", "missing_data_questions", "limitations"]
+      } : type === "cv" ? CV_SCHEMA : type === "synthese" ? SYNTHESE_SCHEMA : QUESTION_SCHEMA;
       const call = async (model: string) => {
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey, "Api-Revision": "2026-05-20" },
@@ -446,6 +470,22 @@ Deno.serve(async (req) => {
       }
     } finally { await deleteGemini(apiKey, uploaded); }
     const diagnostic = JSON.parse(output);
+    if (isCvRewrite) {
+      if (!isRecord(diagnostic) || typeof diagnostic.readable !== "boolean" ||
+        typeof diagnostic.proposed_cv_text !== "string" ||
+        !Array.isArray(diagnostic.missing_data_questions) || diagnostic.missing_data_questions.length !== 3) {
+        return json({ error: "La réécriture ODS doit contenir un CV exploitable et exactement trois questions." }, 502);
+      }
+      return json({
+        success: true,
+        task: "cv_rewrite",
+        contest_type: "ODS",
+        readable: diagnostic.readable,
+        proposed_cv_text: diagnostic.proposed_cv_text,
+        missing_data_questions: diagnostic.missing_data_questions,
+        limitations: String(diagnostic.limitations || "")
+      });
+    }
     if (!isRecord(diagnostic) || typeof diagnostic.readable !== "boolean" ||
       !Array.isArray(diagnostic.methodology_alignment) || !Array.isArray(diagnostic.source_checks) ||
       !Array.isArray(diagnostic.strengths) || !Array.isArray(diagnostic.vigilance_points) ||
