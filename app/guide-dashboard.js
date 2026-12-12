@@ -1476,7 +1476,7 @@
                         });
                         pdfActions.append(downloadOdsCvPdf);
                         if (record.ai_diagnostic.readable) {
-                            var downloadOdsProposal = node('button', 'og-dashboard-ai-action', '2. Proposition de correction ODS — lancer le prompt 3');
+                            var downloadOdsProposal = node('button', 'og-dashboard-ai-action', 'Corriger et télécharger la proposition de CV ODS (PDF)');
                             downloadOdsProposal.type = 'button';
                             downloadOdsProposal.addEventListener('click', async function () {
                                 var original = downloadOdsProposal.textContent;
