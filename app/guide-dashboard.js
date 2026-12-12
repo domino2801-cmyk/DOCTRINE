@@ -1597,7 +1597,9 @@
                     target.dispatchEvent(new CustomEvent('og-admin-remove-candidate-cache', {
                         detail: { id: identity.id }
                     }));
-                    window.alert('Le compte ' + accountName + ' a été supprimé définitivement.');
+                    window.alert(result.recreation_ready === true
+                        ? 'Le compte ' + accountName + ' a été supprimé définitivement. L’adresse e-mail est libérée : le même compte peut être recréé immédiatement.'
+                        : 'Le compte ' + accountName + ' a été supprimé définitivement. La remise à zéro du délai anti-abus n’a pas été confirmée ; attendez 15 minutes avant de recréer ce compte ou contactez le support.');
                 }).catch(function (error) {
                     window.alert('Suppression impossible : ' + (error.message || 'Erreur inconnue') +
                         '\n\nAucun retrait du candidat de la liste n’a été effectué.');
