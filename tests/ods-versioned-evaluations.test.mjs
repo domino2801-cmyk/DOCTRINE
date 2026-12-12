@@ -130,7 +130,7 @@ test('les changements d’interface sont cache-bustés et le cache PWA est renou
     assert.match(html, /multi-contest\.js\?v=20261211-ODS-ORDER-1/);
     assert.match(html, /guide-dashboard\.js\?v=20261212-ADMIN-ACCOUNT-RECREATE-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
-    assert.match(serviceWorker, /bm4-shell-v236/);
+    assert.match(serviceWorker, /bm4-shell-v237/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
     assert.match(styles, /#modal-module3 \.ods-exercise-folders-accordion > summary/);
     assert.match(styles, /#modal-module3 \.ods-exercise-folders-accordion > summary::after/);
@@ -199,10 +199,10 @@ test('les dix dossiers PDF ODS sont dans un accordéon replié par défaut et s�
     assert.ok(folders.includes('1DlpgQcoaYpmjVLpeUlx1wjLkh9jJwMl_'));
     assert.ok(folders.includes('1cmclIWyLEDmVfByGClqjZO4wiXLetFQs'));
     assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
-    assert.match(html, /styles\.css\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
-    assert.match(serviceWorker, /bm4-shell-v236/);
+    assert.match(html, /styles\.css\?v=20261212-CANDIDATE-HOME-1/);
+    assert.match(serviceWorker, /bm4-shell-v237/);
     assert.match(serviceWorker, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
-    assert.match(serviceWorker, /styles\.css\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
+    assert.match(serviceWorker, /styles\.css\?v=20261212-CANDIDATE-HOME-1/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
-    assert.match(serviceWorker, /bm4-shell-v236/);
+    assert.match(serviceWorker, /bm4-shell-v237/);
 });
