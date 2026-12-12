@@ -86,3 +86,35 @@ test('refuse une proposition ODS qui réintroduit des données personnelles expl
         proposed_cv_text: 'CV ODS\\nAdresse personnelle : 12 rue exemple'
     }, { PDFLib }), /élément personnel/);
 });
+
+
+test('ajoute les informations restant à compléter dans une annexe distincte du CV', async () => {
+    const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
+    const blob = await createCvProposalPdf({
+        contest_type: 'BM4',
+        readable: true,
+        proposed_cv_text: 'BREVET MILITAIRE DE 4E NIVEAU\\n\\nEXPÉRIENCES\\nConduite de missions.',
+        missing_data_questions: [
+            'Quel effectif avez-vous encadré ?',
+            'Quel volume d’activité avez-vous suivi ?',
+            'Quel résultat mesurable avez-vous obtenu ?'
+        ]
+    }, { PDFLib });
+    const pdf = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+    assert.equal(pdf.getPageCount(), 2);
+});
+
+test('bloque aussi les coordonnées personnelles explicites dans un CV ODS', async () => {
+    const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
+    for (const proposed_cv_text of [
+        'CV ODS\\ncontact@example.fr',
+        'CV ODS\\nTéléphone : 0612345678',
+        'CV ODS\\n12 rue des Lilas'
+    ]) {
+        await assert.rejects(() => createCvProposalPdf({
+            contest_type: 'ODS',
+            readable: true,
+            proposed_cv_text
+        }, { PDFLib }), /donnée personnelle/);
+    }
+});
