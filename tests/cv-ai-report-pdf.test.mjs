@@ -84,7 +84,7 @@ test('refuse une proposition ODS qui réintroduit des données personnelles expl
         contest_type: 'ODS',
         readable: true,
         proposed_cv_text: 'CV ODS\\nAdresse personnelle : 12 rue exemple'
-    }, { PDFLib }), /élément personnel/);
+    }, { PDFLib }), /donnée personnelle/);
 });
 
 
