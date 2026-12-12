@@ -4874,7 +4874,8 @@
                     if (exercise.category) card.append(node('span', 'og-dashboard-library-category', exercise.category));
                     if (exercise.description) card.append(node('p', '', exercise.description));
                     var actions = node('div', 'og-dashboard-library-actions');
-                    var open = node('button', 'og-dashboard-download og-dashboard-library-action-primary', 'Télécharger');
+                    var open = node('button', 'og-dashboard-download', 'Télécharger');
+                    open.classList.add('og-dashboard-library-action-primary');
                     open.type = 'button';
                     open.addEventListener('click', function () {
                         openDriveInViewer(exercise.drive_url, exercise.title);
@@ -4918,7 +4919,8 @@
                                 title.append(node('span', 'og-dashboard-library-status is-disabled', ' · Désactivée'));
                             }
                             var correctionActions = node('div', 'og-dashboard-library-actions');
-                            var link = node('button', 'og-dashboard-download og-dashboard-library-action-primary', 'Télécharger');
+                            var link = node('button', 'og-dashboard-download', 'Télécharger');
+                            link.classList.add('og-dashboard-library-action-primary');
                             link.type = 'button';
                             link.addEventListener('click', function () {
                                 openDriveInViewer(correction.drive_url, correction.title);
