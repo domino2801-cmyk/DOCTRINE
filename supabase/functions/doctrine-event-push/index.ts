@@ -15,14 +15,34 @@ const secret = (key: string) => {
   return value;
 };
 const allowedHosts = ["fcm.googleapis.com", "updates.push.services.mozilla.com", "web.push.apple.com"];
+function endpointRejectionReason(value: unknown): string | null {
+  if (typeof value !== "string") return "endpoint_missing";
+  if (value.length > 2048) return "endpoint_too_long";
+  let u: URL;
+  try { u = new URL(value); } catch { return "endpoint_invalid_url"; }
+  if (u.protocol !== "https:") return "endpoint_not_https";
+  if (u.port) return "endpoint_nonstandard_port";
+  if (u.username || u.password) return "endpoint_has_credentials";
+  if (!(allowedHosts.includes(u.hostname) || u.hostname.endsWith(".push.apple.com") ||
+       u.hostname.endsWith(".push.services.mozilla.com") || u.hostname.endsWith(".notify.windows.com")))
+    return "endpoint_host_not_allowed";
+  return null;
+}
 function validEndpoint(value: unknown): value is string {
-  if (typeof value !== "string" || value.length > 2048) return false;
-  try {
-    const u = new URL(value);
-    return u.protocol === "https:" && !u.port && !u.username && !u.password &&
-      (allowedHosts.includes(u.hostname) || u.hostname.endsWith(".push.apple.com") ||
-       u.hostname.endsWith(".push.services.mozilla.com") || u.hostname.endsWith(".notify.windows.com"));
-  } catch { return false; }
+  return endpointRejectionReason(value) === null;
+}
+function subscriptionRejectionReason(value: unknown): string | null {
+  if (!value || typeof value !== "object") return "subscription_missing";
+  const sub = value as Record<string, unknown>;
+  const endpointReason = endpointRejectionReason(sub.endpoint);
+  if (endpointReason) return endpointReason;
+  if (!sub.keys || typeof sub.keys !== "object") return "keys_missing";
+  const keys = sub.keys as Record<string, unknown>;
+  if (typeof keys.p256dh !== "string") return "p256dh_missing";
+  if (keys.p256dh.length < 80 || keys.p256dh.length > 200) return "p256dh_length_invalid";
+  if (typeof keys.auth !== "string") return "auth_missing";
+  if (keys.auth.length < 20 || keys.auth.length > 100) return "auth_length_invalid";
+  return null;
 }
 function isAdmin(meta: Record<string, unknown>) {
   return meta.role === "admin" || meta.bm4_admin === true || meta.bm4_admin === "true" || meta.bm4_admin === "1";
@@ -97,10 +117,11 @@ Deno.serve(async request => {
       const body = await request.json();
       if (body.type === "subscribe") {
         const sub = body.subscription;
-        if (!sub || !validEndpoint(sub.endpoint) || typeof sub.keys?.p256dh !== "string" ||
-            sub.keys.p256dh.length < 80 || sub.keys.p256dh.length > 200 ||
-            typeof sub.keys.auth !== "string" || sub.keys.auth.length < 20 || sub.keys.auth.length > 100)
-          return json({ error: "Invalid subscription" }, 400);
+        const rejectionReason = subscriptionRejectionReason(sub);
+        if (rejectionReason) {
+          console.warn("Push subscription rejected by validation:", rejectionReason);
+          return json({ error: "Invalid subscription", reason: rejectionReason }, 400);
+        }
         const { error: saveError } = await db.from("doctrine_push_subscriptions").upsert({
           user_id: data.user.id, endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth
         }, { onConflict: "user_id,endpoint" });
