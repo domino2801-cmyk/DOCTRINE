@@ -5116,6 +5116,7 @@
                 heading.tabIndex = -1;
                 courseProposalList.append(heading);
                 if (!rows.length) {
+                    if (courseProposalArea) courseProposalArea.hidden = true;
                     var empty = node('div', 'og-dashboard-course-proposals-empty');
                     empty.setAttribute('role', 'status');
                     empty.append(node('strong', 'og-dashboard-course-proposals-empty-count', '0'));
@@ -5126,6 +5127,7 @@
                     courseProposalList.append(empty);
                     return;
                 }
+                if (courseProposalArea) courseProposalArea.hidden = false;
                 rows.forEach(function (proposal) {
                     var card = node('article', 'og-dashboard-course-proposal');
                     var proposedDescription = String(proposal.description || '');
@@ -5197,6 +5199,7 @@
                 });
             }).catch(function (error) {
                 setAdminQueueCount('propositions', null);
+                if (courseProposalArea) courseProposalArea.hidden = false;
                 courseProposalList.replaceChildren();
                 courseProposalList.append(node('h3', '', 'Propositions de cours des Officiers Guides'));
                 courseProposalList.append(node('p', 'og-dashboard-muted',
@@ -5844,7 +5847,7 @@
 
         panel.append(libraryGrid);
         courseProposalArea = dashboardMode === 'admin' ? node('div', 'og-dashboard-course-proposal-area') : null;
-        if (courseProposalArea) courseProposalArea.id = 'ogAdminProposals';
+        if (courseProposalArea) { courseProposalArea.id = 'ogAdminProposals'; courseProposalArea.hidden = true; }
         if (courseProposalArea) panel.append(courseProposalArea);
         statusNode = node('p', 'og-dashboard-status');
         statusNode.setAttribute('role', 'status');
