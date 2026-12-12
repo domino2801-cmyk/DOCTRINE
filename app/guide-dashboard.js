@@ -1007,6 +1007,38 @@
             downloadCandidateCvAiReport(candidate, review, downloadReport, reportStatus);
         });
         reportActions.append(downloadReport);
+        if (review.readable && review.proposed_cv_text) {
+            var downloadProposal = node('button', 'og-dashboard-ai-action', 'Corriger et télécharger la proposition de CV (PDF)');
+            downloadProposal.type = 'button';
+            downloadProposal.addEventListener('click', async function () {
+                var original = downloadProposal.textContent;
+                downloadProposal.disabled = true;
+                downloadProposal.textContent = 'Préparation du CV corrigé…';
+                reportStatus.textContent = 'Génération du CV proposé à partir de l’audit IA…';
+                reportStatus.classList.remove('is-error');
+                try {
+                    var pdfModule = await import('./cv-ai-report-pdf.mjs');
+                    var blob = await pdfModule.createCvProposalPdf(review, { PDFLib: window.PDFLib });
+                    var url = URL.createObjectURL(blob);
+                    var link = node('a');
+                    link.href = url;
+                    link.download = 'Proposition_CV_' + (review.contest_type === 'ODS' ? 'ODS' : 'BM4') + '.pdf';
+                    link.hidden = true;
+                    document.body.append(link);
+                    link.click();
+                    link.remove();
+                    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                    reportStatus.textContent = 'Proposition de CV PDF téléchargée. Vérification humaine nécessaire avant transmission.';
+                } catch (error) {
+                    reportStatus.textContent = 'Génération de la proposition PDF impossible : ' + (error.message || error);
+                    reportStatus.classList.add('is-error');
+                } finally {
+                    downloadProposal.disabled = false;
+                    downloadProposal.textContent = original;
+                }
+            });
+            reportActions.append(downloadProposal);
+        }
         target.append(reportActions, reportStatus);
         function appendChecks(title, checks) {
             if (!Array.isArray(checks) || !checks.length) return;
@@ -1427,6 +1459,38 @@
                             }
                         });
                         pdfActions.append(downloadOdsCvPdf);
+                        if (record.ai_diagnostic.readable && record.ai_diagnostic.proposed_cv_text) {
+                            var downloadOdsProposal = node('button', 'og-dashboard-ai-action', 'Corriger et télécharger la proposition de CV ODS (PDF)');
+                            downloadOdsProposal.type = 'button';
+                            downloadOdsProposal.addEventListener('click', async function () {
+                                var original = downloadOdsProposal.textContent;
+                                downloadOdsProposal.disabled = true;
+                                downloadOdsProposal.textContent = 'Préparation du CV corrigé…';
+                                pdfStatus.textContent = 'Génération du CV ODS anonymisé proposé par l’IA…';
+                                pdfStatus.classList.remove('is-error');
+                                try {
+                                    var pdfModule = await import('./cv-ai-report-pdf.mjs');
+                                    var blob = await pdfModule.createCvProposalPdf(Object.assign({}, record.ai_diagnostic, { contest_type: 'ODS' }), { PDFLib: window.PDFLib });
+                                    var url = URL.createObjectURL(blob);
+                                    var link = node('a');
+                                    link.href = url;
+                                    link.download = 'Proposition_CV_ODS_V' + record.version_number + '.pdf';
+                                    link.hidden = true;
+                                    document.body.append(link);
+                                    link.click();
+                                    link.remove();
+                                    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                                    pdfStatus.textContent = 'Proposition de CV ODS téléchargée. Vérifier impérativement l’anonymat et les faits avant validation.';
+                                } catch (error) {
+                                    pdfStatus.textContent = 'Génération de la proposition PDF impossible : ' + (error.message || error);
+                                    pdfStatus.classList.add('is-error');
+                                } finally {
+                                    downloadOdsProposal.disabled = false;
+                                    downloadOdsProposal.textContent = original;
+                                }
+                            });
+                            pdfActions.append(downloadOdsProposal);
+                        }
                         diagnostic.append(pdfActions, pdfStatus);
                     }
                     item.append(diagnostic);
