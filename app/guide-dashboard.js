@@ -2410,13 +2410,14 @@
             adminQueueValues.attention = candidates.length - ready;
             adminQueueValues.ai = pendingAiCount;
             adminQueueValues.cv = pendingCvCount;
-            metricsNode.append(node('h3', 'og-dashboard-metrics-heading', 'PILOTAGE'));
+            var pilotageHeading = node('h3', 'og-dashboard-metrics-heading og-dashboard-admin-pilotage-heading', 'PILOTAGE');
+            metricsNode.append(pilotageHeading);
             renderAdminQueue();
         }
         [
             ['COMPTES UTILISATEURS', candidates.length, dashboardMode === 'admin' ? 'candidats et Officiers Guides' : 'cohorte rattachée']
         ].forEach(function (metric) {
-            var card = node('button', 'og-dashboard-metric og-dashboard-metric-action og-dashboard-candidates-tracking');
+            var card = node('button', 'og-dashboard-metric og-dashboard-metric-action og-dashboard-candidates-tracking og-dashboard-admin-overview-card');
             card.type = 'button';
             card.dataset.guideAction = 'candidates-tracking';
             card.addEventListener('click', openGuideCandidates);
@@ -2446,7 +2447,7 @@
         });
 
         if (dashboardMode === 'admin') {
-            var questionBankCard = node('button', 'og-dashboard-metric og-dashboard-metric-action og-dashboard-qcm-questions');
+            var questionBankCard = node('button', 'og-dashboard-metric og-dashboard-metric-action og-dashboard-qcm-questions og-dashboard-admin-overview-card');
             questionBankCard.type = 'button';
             questionBankCard.dataset.guideAction = 'qcm-major-questions';
             questionBankCard.append(node('span', 'og-dashboard-metric-label', 'GESTION DES QUESTIONS QCM-MAJOR'));
@@ -2477,7 +2478,7 @@
             metricsNode.append(attentionCard);
         }
 
-        var qcmTrackingCard = node('button', 'og-dashboard-metric og-dashboard-metric-action og-dashboard-qcm-tracking');
+        var qcmTrackingCard = node('button', 'og-dashboard-metric og-dashboard-metric-action og-dashboard-qcm-tracking' + (dashboardMode === 'admin' ? ' og-dashboard-admin-overview-card' : ''));
         qcmTrackingCard.type = 'button';
         qcmTrackingCard.dataset.guideAction = 'qcm-major-tracking';
         qcmTrackingCard.append(node('span', 'og-dashboard-metric-label', 'SUIVI QCM-MAJOR'));
@@ -2490,9 +2491,9 @@
         renderOdsIndicators();
 
         if (dashboardMode === 'admin') {
-            metricsNode.append(node('h3', 'og-dashboard-metrics-heading', 'ACTIONS RAPIDES'));
+            metricsNode.append(node('h3', 'og-dashboard-metrics-heading og-dashboard-admin-actions-heading', 'ACTIONS RAPIDES'));
         }
-        var assignCard = node('button', 'og-dashboard-metric og-dashboard-metric-action');
+        var assignCard = node('button', 'og-dashboard-metric og-dashboard-metric-action og-dashboard-admin-quick-action-card');
         assignCard.type = 'button';
         assignCard.append(node('span', 'og-dashboard-metric-label', 'RATTACHER UN CANDIDAT'));
         assignCard.append(node('strong', 'og-dashboard-metric-value', '+'));
@@ -2506,7 +2507,7 @@
             { kind: 'retex', title: 'RETOUR D’EXPÉRIENCE OFFICIER GUIDE', subtitle: 'Analyser une situation et partager les enseignements', symbol: '↗' },
             { kind: 'signalement', title: 'SIGNALEMENT OFFICIER GUIDE', subtitle: 'Déclarer une difficulté et demander une intervention', symbol: '!' }
         ].forEach(function (definition) {
-            var card = node('button', 'og-dashboard-metric og-dashboard-metric-action');
+            var card = node('button', 'og-dashboard-metric og-dashboard-metric-action' + (dashboardMode === 'admin' ? ' og-dashboard-admin-quick-action-card' : ''));
             card.type = 'button';
             card.dataset.guideFeedback = definition.kind;
             card.append(node('span', 'og-dashboard-metric-label', definition.title));
