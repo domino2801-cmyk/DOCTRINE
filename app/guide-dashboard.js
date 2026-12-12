@@ -4866,16 +4866,25 @@
                             node('span', 'og-dashboard-library-stars-label', EXERCISE_LEVELS[difficulty - 1].name)
                         );
                     }
-                    card.append(starsBadge);
-                    card.append(node('h4', '', exercise.title));
-                    if (dashboardMode === 'admin' && !exercise.is_published) {
-                        card.append(node('span', 'og-dashboard-library-status is-disabled', 'Désactivé — non visible par les Officiers Guides'));
+                    var cardHeader = node('div', 'og-dashboard-library-card-header');
+                    var identity = node('div', 'og-dashboard-library-card-identity');
+                    var title = node('h4', '', exercise.title);
+                    identity.append(starsBadge, title);
+                    cardHeader.append(identity);
+                    var metadata = node('div', 'og-dashboard-library-card-meta');
+                    if (exercise.category) metadata.append(node('span', 'og-dashboard-library-category', exercise.category));
+                    if (dashboardMode === 'admin') {
+                        metadata.append(node('span', 'og-dashboard-library-status' + (exercise.is_published ? ' is-published' : ' is-disabled'),
+                            exercise.is_published ? 'Publié' : 'Désactivé'));
                     }
-                    if (exercise.category) card.append(node('span', 'og-dashboard-library-category', exercise.category));
+                    if (metadata.childNodes.length) cardHeader.append(metadata);
+                    card.append(cardHeader);
+                    if (dashboardMode === 'admin' && !exercise.is_published) {
+                        card.append(node('span', 'og-dashboard-library-status is-disabled og-dashboard-library-status-note', 'Non visible par les Officiers Guides'));
+                    }
                     if (exercise.description) card.append(node('p', '', exercise.description));
                     var actions = node('div', 'og-dashboard-library-actions');
-                    var open = node('button', 'og-dashboard-download', 'Télécharger');
-                    open.classList.add('og-dashboard-library-action-primary');
+                    var open = node('button', 'og-dashboard-download og-dashboard-library-action-primary', 'Télécharger');
                     open.type = 'button';
                     open.addEventListener('click', function () {
                         openDriveInViewer(exercise.drive_url, exercise.title);
@@ -4890,17 +4899,22 @@
                         publishExercise.addEventListener('click', function () {
                             setExerciseLibraryPublished('exercise', exercise, !exercise.is_published);
                         });
-                        var deleteExercise = node('button', 'og-dashboard-download', 'Supprimer');
-                        deleteExercise.classList.add('og-dashboard-library-action-danger');
+                        var deleteExercise = node('button', 'og-dashboard-download og-dashboard-library-action-danger', 'Supprimer');
                         deleteExercise.type = 'button';
                         deleteExercise.addEventListener('click', function () { deleteExerciseLibraryItem('exercise', exercise); });
-                        var addRelatedCorrection = node('button', 'og-dashboard-download', '+ Ajouter une correction');
+                        var addRelatedCorrection = node('button', 'og-dashboard-download og-dashboard-library-action-secondary', '+ Ajouter une correction');
                         addRelatedCorrection.type = 'button';
                         addRelatedCorrection.addEventListener('click', function () {
                             exerciseLibrarySelectedId = exercise.id;
                             exerciseLibraryAdminForm('correction', null);
                         });
-                        actions.append(editExercise, publishExercise, deleteExercise, addRelatedCorrection);
+                        var exerciseMenu = node('details', 'og-dashboard-library-menu');
+                        var exerciseMenuSummary = node('summary', '', '⋯');
+                        exerciseMenuSummary.setAttribute('aria-label', 'Autres actions pour ' + exercise.title);
+                        var exerciseMenuItems = node('div', 'og-dashboard-library-menu-items');
+                        exerciseMenuItems.append(editExercise, publishExercise, deleteExercise);
+                        exerciseMenu.append(exerciseMenuSummary, exerciseMenuItems);
+                        actions.append(addRelatedCorrection, exerciseMenu);
                     }
                     var related = correctionLibraryItems.filter(function (correction) {
                         return correction.exercise_id === exercise.id;
@@ -4915,13 +4929,12 @@
                             line.append(node('span', 'og-dashboard-library-correction-stars',
                                 level.value === 'ODS' ? 'ODS · Correction associée' :
                                     '★'.repeat(correctionLevel) + ' · ' + EXERCISE_LEVELS[correctionLevel - 1].name));
-                            var title = node('strong', '', correction.title);
+                            var correctionTitle = node('strong', '', correction.title);
                             if (dashboardMode === 'admin' && !correction.is_published) {
-                                title.append(node('span', 'og-dashboard-library-status is-disabled', ' · Désactivée'));
+                                correctionTitle.append(node('span', 'og-dashboard-library-status is-disabled', ' · Désactivée'));
                             }
                             var correctionActions = node('div', 'og-dashboard-library-actions');
-                            var link = node('button', 'og-dashboard-download', 'Télécharger');
-                            link.classList.add('og-dashboard-library-action-primary');
+                            var link = node('button', 'og-dashboard-download og-dashboard-library-action-primary', 'Télécharger');
                             link.type = 'button';
                             link.addEventListener('click', function () {
                                 openDriveInViewer(correction.drive_url, correction.title);
@@ -4936,13 +4949,18 @@
                                 publishCorrection.addEventListener('click', function () {
                                     setExerciseLibraryPublished('correction', correction, !correction.is_published);
                                 });
-                                var deleteCorrection = node('button', 'og-dashboard-download', 'Supprimer');
-                                deleteCorrection.classList.add('og-dashboard-library-action-danger');
+                                var deleteCorrection = node('button', 'og-dashboard-download og-dashboard-library-action-danger', 'Supprimer');
                                 deleteCorrection.type = 'button';
                                 deleteCorrection.addEventListener('click', function () { deleteExerciseLibraryItem('correction', correction); });
-                                correctionActions.append(editCorrection, publishCorrection, deleteCorrection);
+                                var correctionMenu = node('details', 'og-dashboard-library-menu');
+                                var correctionMenuSummary = node('summary', '', '⋯');
+                                correctionMenuSummary.setAttribute('aria-label', 'Autres actions pour la correction ' + correction.title);
+                                var correctionMenuItems = node('div', 'og-dashboard-library-menu-items');
+                                correctionMenuItems.append(editCorrection, publishCorrection, deleteCorrection);
+                                correctionMenu.append(correctionMenuSummary, correctionMenuItems);
+                                correctionActions.append(correctionMenu);
                             }
-                            line.append(title, correctionActions);
+                            line.append(correctionTitle, correctionActions);
                             if (correction.description) line.append(node('p', '', correction.description));
                             details.append(line);
                         });
