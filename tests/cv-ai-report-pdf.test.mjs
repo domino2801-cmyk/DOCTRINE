@@ -62,3 +62,27 @@ test('le rapport reste exportable si le CV est illisible', async () => {
     assert.equal(blob.type, 'application/pdf');
     assert.ok(blob.size > 0);
 });
+
+
+test('génère un PDF autonome d’une page pour une proposition de CV BM4 et ODS', async () => {
+    const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
+    for (const contest_type of ['BM4', 'ODS']) {
+        const blob = await createCvProposalPdf({
+            contest_type,
+            readable: true,
+            proposed_cv_text: 'TITRE DU CONCOURS\\n\\nAccroche professionnelle.\\n\\nEXPÉRIENCES\\nConduite de missions et **coordination** de [À compléter : effectif].\\n\\nMais aussi...\\nEngagement associatif.'
+        }, { PDFLib });
+        const pdf = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+        assert.equal(blob.type, 'application/pdf');
+        assert.equal(pdf.getPageCount(), 1);
+    }
+});
+
+test('refuse une proposition ODS qui réintroduit des données personnelles explicites', async () => {
+    const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
+    await assert.rejects(() => createCvProposalPdf({
+        contest_type: 'ODS',
+        readable: true,
+        proposed_cv_text: 'CV ODS\\nAdresse personnelle : 12 rue exemple'
+    }, { PDFLib }), /élément personnel/);
+});
