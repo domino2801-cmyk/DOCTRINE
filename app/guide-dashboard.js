@@ -647,8 +647,8 @@
         themes.forEach(function (theme) {
             var row = node('article', 'og-qcm-theme-row');
             var heading = node('div', 'og-qcm-theme-heading');
-            heading.append(node('strong', '', theme.theme),
-                node('span', '', theme.average === null ? 'Aucune note' : theme.average.toFixed(2) + ' / 20'));
+            heading.append(node('strong', '', theme.theme));
+            var score = node('span', 'og-qcm-theme-score', theme.average === null ? 'Aucune note' : theme.average.toFixed(2) + ' / 20');
             var track = node('div', 'og-qcm-bar-track');
             track.setAttribute('role', 'img');
             track.setAttribute('aria-label', theme.theme + ' : ' +
@@ -656,7 +656,7 @@
             var bar = node('span', 'og-qcm-bar');
             bar.style.width = theme.average === null ? '0%' : Math.max(0, Math.min(100, theme.average / 20 * 100)) + '%';
             track.append(bar);
-            row.append(heading, track, node('small', 'og-qcm-theme-meta',
+            row.append(heading, track, score, node('small', 'og-qcm-theme-meta',
                 theme.count + ' QCM enregistré(s)'));
             chart.append(row);
         });
@@ -708,7 +708,10 @@
         var list = node('nav', 'og-qcm-candidate-list');
         list.setAttribute('aria-label', dashboardMode === 'admin' ? 'Tous les candidats' : 'Candidats de ma cohorte');
         var detail = node('section', 'og-qcm-candidate-detail');
+        if (dashboardMode === 'admin') detail.classList.add('is-admin');
         detail.setAttribute('aria-live', 'polite');
+        var detailContent = node('div', 'og-qcm-candidate-content');
+        detail.append(detailContent);
         detail.addEventListener('og-admin-remove-candidate-cache', function (event) {
             if (dashboardMode !== 'admin' || !event.detail || !event.detail.id) return;
             var removedId = String(event.detail.id);
@@ -732,15 +735,15 @@
             if (adminOgIndex >= adminOgCandidates.length) adminOgIndex = Math.max(0, adminOgCandidates.length - 1);
             renderAdminOgNavigator();
             if (adminOgCandidates.length) selectQcmCandidate(adminOgCandidates[adminOgIndex]);
-            else if (removedIndex >= 0) detail.replaceChildren(node('p', 'og-qcm-empty', 'Aucun candidat QCM-MAJOR disponible.'));
+            else if (removedIndex >= 0) detailContent.replaceChildren(node('p', 'og-qcm-empty', 'Aucun candidat QCM-MAJOR disponible.'));
             if (typeof load === 'function') load();
         });
-        detail.append(node('p', 'og-qcm-empty', 'Sélectionnez le nom d’un candidat pour afficher ses notes par thème et son historique.'));
+        detailContent.append(node('p', 'og-qcm-empty', 'Sélectionnez le nom d’un candidat pour afficher ses notes par thème et son historique.'));
         var ogDetails = null;
         var ogList = null;
         if (dashboardMode === 'admin') {
             ogDetails = node('details', 'og-dashboard-candidate-group og-dashboard-admin-og-group');
-            ogDetails.open = true;
+            ogDetails.open = !window.matchMedia || window.matchMedia('(min-width: 901px)').matches;
             var ogSummary = node('summary', 'og-dashboard-candidate-group-heading',
                 'CANDIDATS QCM-MAJOR — ' + qcmCandidates.filter(function (candidate) {
                     return Number(candidate.candidate && candidate.candidate.annee) === 2027;
@@ -784,7 +787,14 @@
                 selectedButton.classList.add('is-selected');
                 selectedButton.setAttribute('aria-pressed', 'true');
             }
-            renderQcmCandidateDetail(detail, candidate);
+            var selectedId = String((candidate.candidate || {}).id || '');
+            list.querySelectorAll('.og-qcm-candidate-button').forEach(function (item) {
+                var selected = selectedButton ? item === selectedButton :
+                    !!selectedId && item.getAttribute('data-admin-candidate-id') === selectedId;
+                item.classList.toggle('is-selected', selected);
+                item.setAttribute('aria-pressed', String(selected));
+            });
+            renderQcmCandidateDetail(detailContent, candidate);
         }
 
         function renderAdminOgNavigator() {
@@ -836,24 +846,32 @@
             if (items.length) selectQcmCandidate(items[adminOgIndex]);
         }
 
+        function appendAdminQcmCandidateButtons(items, itemsList) {
+            items.forEach(function (candidate, index) {
+                var identity = candidate.candidate || {};
+                var average = qcmAverage(candidate);
+                var resultCount = qcmResults(candidate).length;
+                var button = node('button', 'og-qcm-candidate-button');
+                button.type = 'button';
+                button.setAttribute('data-admin-candidate-id', String(identity.id || ''));
+                button.setAttribute('aria-pressed', 'false');
+                button.append(node('strong', '', candidateName(candidate)));
+                button.append(node('span', '', (average === null ? 'Aucune note' : average.toFixed(2) + ' / 20') +
+                    ' · ' + resultCount + ' résultat(s)'));
+                button.addEventListener('click', function () {
+                    activateAdminQcmGroup(items, index);
+                });
+                itemsList.append(button);
+            });
+        }
+
         function appendAdminQcmYearGroup(title, items, ariaLabel) {
             var section = node('details', 'og-dashboard-candidate-group og-dashboard-admin-archive');
             section.append(node('summary', 'og-dashboard-candidate-group-heading', title + ' — ' + items.length + ' candidat(s)'));
             var itemsList = node('nav', 'og-qcm-candidate-list');
             itemsList.setAttribute('aria-label', ariaLabel);
             if (!items.length) itemsList.append(node('p', 'og-qcm-empty', 'Aucun candidat dans cette catégorie.'));
-            items.forEach(function (candidate, index) {
-                var identity = candidate.candidate || {};
-                var button = node('button', 'og-qcm-candidate-button');
-                button.type = 'button';
-                button.setAttribute('data-admin-candidate-id', String(identity.id || ''));
-                button.append(node('strong', '', candidateName(candidate)));
-                button.append(node('span', '', identity.email || identity.grade || 'Candidat'));
-                button.addEventListener('click', function () {
-                    activateAdminQcmGroup(items, index);
-                });
-                itemsList.append(button);
-            });
+            appendAdminQcmCandidateButtons(items, itemsList);
             section.append(itemsList);
             list.append(section);
         }
@@ -877,8 +895,9 @@
 
         if (dashboardMode === 'admin' && ogList) {
             adminOgNavigator = node('div', 'og-qcm-og-navigator');
-            ogList.append(adminOgNavigator);
+            detail.prepend(adminOgNavigator);
             renderAdminOgNavigator();
+            appendAdminQcmCandidateButtons(adminOgCandidates, ogList);
             if (adminOgCandidates.length) selectQcmCandidate(adminOgCandidates[0]);
             adminArchiveQcmGroups.forEach(function (group) {
                 appendAdminQcmYearGroup('CANDIDATS ' + group.year, group.candidates,
@@ -894,7 +913,7 @@
         }
         if (!qcmCandidates.length) list.append(node('p', 'og-qcm-empty', 'Aucun candidat QCM-MAJOR disponible.'));
         if (dashboardMode === 'admin' && !adminOgCandidates.length && (adminArchiveQcmGroups.length || adminUnassignedYearQcmCandidates.length)) {
-            detail.replaceChildren(node('p', 'og-qcm-empty', 'Sélectionnez un candidat d’une promotion archivée ou renseignez son année de session pour afficher ses résultats.'));
+            detailContent.replaceChildren(node('p', 'og-qcm-empty', 'Sélectionnez un candidat d’une promotion archivée ou renseignez son année de session pour afficher ses résultats.'));
         }
         if (dashboardMode === 'admin' && !firstVisibleQcmButton && adminOgCandidates.length) {
             selectQcmCandidate(adminOgCandidates[0]);
