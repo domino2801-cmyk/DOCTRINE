@@ -4874,7 +4874,7 @@
                     if (exercise.category) card.append(node('span', 'og-dashboard-library-category', exercise.category));
                     if (exercise.description) card.append(node('p', '', exercise.description));
                     var actions = node('div', 'og-dashboard-library-actions');
-                    var open = node('button', 'og-dashboard-download', 'Télécharger');
+                    var open = node('button', 'og-dashboard-download og-dashboard-library-action-primary', 'Télécharger');
                     open.type = 'button';
                     open.addEventListener('click', function () {
                         openDriveInViewer(exercise.drive_url, exercise.title);
@@ -4918,7 +4918,7 @@
                                 title.append(node('span', 'og-dashboard-library-status is-disabled', ' · Désactivée'));
                             }
                             var correctionActions = node('div', 'og-dashboard-library-actions');
-                            var link = node('button', 'og-dashboard-download', 'Télécharger');
+                            var link = node('button', 'og-dashboard-download og-dashboard-library-action-primary', 'Télécharger');
                             link.type = 'button';
                             link.addEventListener('click', function () {
                                 openDriveInViewer(correction.drive_url, correction.title);
@@ -5230,20 +5230,23 @@
                 var copy = node('div', 'og-dashboard-course-copy');
                 copy.append(node('h4', '', course.title || 'Support sans titre'));
                 if (course.description) copy.append(node('p', '', course.description));
-                item.append(copy);
-                if (dashboardMode === 'admin') {
-                    var edit = node('button', 'og-dashboard-download', 'Modifier'); edit.type = 'button';
-                    edit.addEventListener('click', function () { openCourseAdminForm(course); });
-                    var remove = node('button', 'og-dashboard-download', 'Supprimer'); remove.type = 'button';
-                    remove.addEventListener('click', function () { deleteCourseAdmin(course); });
-                    item.append(edit, remove);
-                }
+                var actions = node('div', 'og-dashboard-course-actions');
                 var isFolder = isDriveFolderUrl(course.drive_url);
-                var link = node('a', 'og-dashboard-download', isFolder ? 'Ouvrir le dossier' : 'Télécharger');
+                var link = node('a', 'og-dashboard-download og-dashboard-course-download', isFolder ? 'Ouvrir le dossier' : 'Télécharger');
                 link.href = isFolder ? safeDriveUrl(course.drive_url) : driveDownload(course.drive_url);
                 link.target = '_blank'; link.rel = 'noopener noreferrer';
                 if (!link.href || !safeDriveUrl(course.drive_url)) { link.removeAttribute('href'); link.setAttribute('aria-disabled', 'true'); link.textContent = 'Lien indisponible'; }
-                item.append(link); group.append(item);
+                actions.append(link);
+                if (dashboardMode === 'admin') {
+                    var adminActions = node('div', 'og-dashboard-course-admin-actions');
+                    var edit = node('button', 'og-dashboard-download og-dashboard-course-admin-action', 'Modifier'); edit.type = 'button';
+                    edit.addEventListener('click', function () { openCourseAdminForm(course); });
+                    var remove = node('button', 'og-dashboard-download og-dashboard-course-admin-action', 'Supprimer'); remove.type = 'button';
+                    remove.addEventListener('click', function () { deleteCourseAdmin(course); });
+                    adminActions.append(edit, remove);
+                    actions.append(adminActions);
+                }
+                item.append(copy, actions); group.append(item);
             });
             coursesNode.append(group);
         });
@@ -5612,6 +5615,10 @@
             var expanded = courseToggle.getAttribute('aria-expanded') !== 'true';
             courseToggle.setAttribute('aria-expanded', String(expanded));
             courseContent.hidden = !expanded;
+            if (expanded) {
+                exerciseToggle.setAttribute('aria-expanded', 'false');
+                exerciseContent.hidden = true;
+            }
         });
         courseSection.append(courseToggle,
             node('p', 'og-dashboard-muted', '7 catégories · Supports consultables et téléchargeables.'));
@@ -5631,6 +5638,10 @@
             var expanded = exerciseToggle.getAttribute('aria-expanded') !== 'true';
             exerciseToggle.setAttribute('aria-expanded', String(expanded));
             exerciseContent.hidden = !expanded;
+            if (expanded) {
+                courseToggle.setAttribute('aria-expanded', 'false');
+                courseContent.hidden = true;
+            }
         });
         exerciseSection.append(exerciseToggle,
             node('p', 'og-dashboard-muted', '4 niveaux BM4 · Parcours ODS distinct · Exercices et corrections publiés, consultables et téléchargeables.'));
