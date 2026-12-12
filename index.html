@@ -35,7 +35,7 @@
     <script src="viewer/retex-signalements.js" defer></script>
     <script src="viewer/module6-cv.js" defer></script>
     <title>Corpus de Préparation au BM4 - Édition 2027</title>
-    <link rel="stylesheet" href="app/styles.css?v=20261211-ODS-ACCORDIONS-STYLE-2">
+    <link rel="stylesheet" href="app/styles.css?v=20261212-CANDIDATE-HOME-1">
 
 </head>
 
@@ -84,7 +84,10 @@
                     <h2 id="study-dashboard-title">Votre progression</h2>
                     <p id="resumeModuleDescription">Reprenez votre préparation là où vous l’avez laissée.</p>
                 </div>
-                <button id="resumeModuleButton" class="resume-button" type="button" onclick="resumeLastModule()">Commencer le module 1</button>
+                <div class="study-dashboard-actions">
+                    <button id="resumeModuleButton" class="resume-button" type="button" onclick="resumeLastModule()">Commencer le module 1</button>
+                    <button id="nextModuleButton" class="next-module-button" type="button" onclick="openNextModule()" hidden>Module suivant</button>
+                </div>
             </div>
             <label class="study-progress-label" for="overallProgress">Dossiers commencés</label>
             <progress id="overallProgress" max="1" value="0"></progress>
@@ -107,21 +110,22 @@
             </div>
         </section>
 
-<section id="corpusPreface" class="preface-section">
-    <h2 class="preface-title">À propos du corpus</h2>
+<section id="corpusPreface" class="preface-section" aria-labelledby="corpusPrefaceTitle">
+    <h2 id="corpusPrefaceTitle" class="preface-title">Votre parcours BM4</h2>
     <div class="preface-box">
-                <p>Le Brevet Militaire de 4e niveau ne représente pas seulement un concours, il est le grand filtre académique destiné à sélectionner l'élite de l'encadrement de l'Armée de Terre, le vivier exclusif des futurs Majors et des Officiers des rangs. Réussir cette épreuve exige bien plus que de simples révisions de dernière minute, il impose une planification rigoureuse, une force d'analyse méthodique et une préparation physique sans faille.</p>
-                <p>Ce recueil a été conçu comme un véritable couteau suisse de la préparation. À travers ses fiches méthodologiques, ses études de cas pratiques et ses entraînements intensifs, il vous astreint à développer le triptyque essentiel du futur Major :</p>
-                <ul>
-                    <li><strong>La rigueur analytique</strong>, pour extraire la substance tactique de dossiers complexes.</li>
-                    <li><strong>La précision doctrinale</strong>, indispensable pour dompter la mécanique exigeante du QCM.</li>
-                    <li><strong>La puissance personnelle</strong>, afin de défendre avec clarté votre parcours devant le jury.</li>
-                </ul>
-                <p>Appropriez-vous ses concepts, testez vos limites réglementaires, et rappelez-vous toujours la règle d’or de notre réussite commune :</p>
-                <p style="text-align: center; font-size: 1.1rem; color: var(--accent-red);"><strong>« Le Brevet Militaire de 4e niveau ne se tente pas, il se planifie. »</strong></p>
-                <p>Bon travail, bonne révision et succès à tous.</p>
-                <p style="text-align: right; margin-top: 20px;"><em>Major Dominique<br>Lauréat du BM4 2025 spécialité « RHL »</em></p>
-
+        <p>Retrouvez ici les ressources pour préparer les épreuves du BM4 : doctrine, dossiers, QCM et oral.</p>
+        <details>
+            <summary>Voir les objectifs et la présentation du corpus</summary>
+            <p>Le Brevet Militaire de 4e niveau demande une préparation structurée, une analyse rigoureuse et une bonne maîtrise doctrinale.</p>
+            <p>Ce parcours vous accompagne autour de trois objectifs :</p>
+            <ul>
+                <li><strong>La rigueur analytique</strong>, pour exploiter les dossiers complexes.</li>
+                <li><strong>La précision doctrinale</strong>, pour aborder le QCM avec méthode.</li>
+                <li><strong>La préparation à l’oral</strong>, pour présenter clairement votre parcours devant le jury.</li>
+            </ul>
+            <p>« Le Brevet Militaire de 4e niveau ne se tente pas, il se planifie. »</p>
+            <p style="text-align: right;"><em>Major Dominique<br>Lauréat du BM4 2025, spécialité « RHL »</em></p>
+        </details>
     </div>
 </section>
 </div>
