@@ -5,10 +5,14 @@
     font: 14px 'Helvetica Neue', Arial, sans-serif;
 }
 .og-dashboard-overlay[hidden] { display: none !important; }
+html:has(#guideDashboard:not([hidden])),
+body:has(#guideDashboard:not([hidden])) { overflow:hidden; }
+.og-dashboard-overlay { overscroll-behavior:contain; }
 .og-dashboard-panel {
     width: min(1240px, 100%); max-height: min(94vh, 1100px); overflow: auto;
     padding: clamp(16px, 2.8vw, 30px); border: 1px solid rgba(183, 207, 185, .28);
     border-radius: 12px; background: #101c17; box-shadow: 0 24px 80px rgba(0,0,0,.48);
+    overscroll-behavior:contain; scrollbar-gutter:stable;
 }
 .og-dashboard-header { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; padding-bottom:18px; border-bottom:1px solid rgba(183,207,185,.2); }
 .og-dashboard-kicker { margin:0 0 7px; color:#d8b85b; font-size:11px; font-weight:800; letter-spacing:.13em; }
@@ -2135,6 +2139,8 @@ body.og-guide-entry-only #guideDashboardNav > button {
 }
 .og-dashboard-admin-queue h3 { margin:0 0 3px; color:#f2f5ee; font-size:17px; }
 .og-dashboard-admin-queue > p { margin:0 0 10px; font-size:12px; }
+.og-dashboard-admin-queue:not(.is-clear) { border-left-color:#e3bc59; background:rgba(216,184,91,.075); }
+.og-dashboard-admin-queue.is-clear { border-color:rgba(142,190,148,.24); border-left-color:#77ad82; background:rgba(95,150,105,.045); }
 .og-dashboard-admin-queue-items {
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));
@@ -2156,6 +2162,8 @@ body.og-guide-entry-only #guideDashboardNav > button {
   font:inherit;
   cursor:pointer;
 }
+.og-dashboard-admin-queue-item:not(.is-clear) { border-color:rgba(216,184,91,.34); background:rgba(216,184,91,.075); }
+.og-dashboard-admin-queue-item.is-clear { opacity:.72; border-color:rgba(183,207,185,.13); background:rgba(0,0,0,.08); }
 .og-dashboard-admin-queue-item:hover,
 .og-dashboard-admin-queue-item:focus-visible {
   border-color:#d8b85b;
@@ -2165,6 +2173,11 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .og-dashboard-admin-queue-count { color:#f0c95e; font-size:21px; line-height:1; }
 .og-dashboard-admin-queue-title { min-width:0; color:#c8d5ca; font-size:11px; line-height:1.3; overflow-wrap:anywhere; }
 .og-dashboard-admin-queue-item.is-clear .og-dashboard-admin-queue-count { color:#9ed4a6; }
+#ogAdminOverview .og-dashboard-admin-pilotage-heading { margin-top:2px; padding-bottom:7px; border-bottom:1px solid rgba(216,184,91,.22); }
+#ogAdminOverview .og-dashboard-admin-actions-heading { margin-top:8px; padding-top:13px; border-top:1px solid rgba(183,207,185,.18); color:#b8c8bb; }
+#ogAdminOverview .og-dashboard-admin-overview-card { border-left:3px solid rgba(216,184,91,.72); background:linear-gradient(145deg,rgba(216,184,91,.055),rgba(255,255,255,.025)); }
+#ogAdminOverview .og-dashboard-admin-quick-action-card { border-style:dashed; border-color:rgba(183,207,185,.2); background:rgba(255,255,255,.018); }
+#ogAdminOverview .og-dashboard-admin-quick-action-card .og-dashboard-metric-label { color:#c6d1c6; }
 .og-dashboard-metrics-heading {
   grid-column:1 / -1;
   margin:3px 0 -3px;
