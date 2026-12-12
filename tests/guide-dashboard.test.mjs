@@ -186,7 +186,7 @@ test('la fiche de chaque candidat administrateur permet de modifier son année d
     assert.ok(script.includes("title: 'CANDIDATS EMIA'"));
 });
 
-test('le suivi global administrateur propose une suppression définitive avec avertissement', () => {
+test('le suivi global administrateur propose une suppression définitive avec avertissement', async () => {
     assert.match(script, /var removeCacheButton = node\('button', 'admin-delete-btn admin-cache-remove-btn', 'Supprimer le compte'\)/);
     assert.match(css, /\.og-candidate-profile-identity > \.admin-edit-btn,[\s\S]*?\.og-candidate-profile-identity > \.admin-delete-btn \{[\s\S]*?width:170px[\s\S]*?min-height:40px/);
     assert.match(css, /@media\(max-width:520px\)[\s\S]*?\.og-candidate-profile-identity > \.admin-delete-btn \{[\s\S]*?width:100%/);
@@ -197,6 +197,11 @@ test('le suivi global administrateur propose une suppression définitive avec av
     assert.match(script, /adminOgCandidates\.findIndex\(function \(item\)/);
     assert.match(script, /renderAdminOgNavigator\(\)/);
     assert.match(script, /Aucun candidat QCM-MAJOR disponible\./);
+    assert.match(script, /result\.recreation_ready === true/);
+    const deletionFunction = await readFile(new URL('../supabase/functions/admin-delete-account/index.ts', import.meta.url), 'utf8');
+    assert.match(deletionFunction, /qcm_major_signup_rate_limits/);
+    assert.match(deletionFunction, /SHA-256/);
+    assert.match(deletionFunction, /recreation_ready: recreationReady/);
 });
 
 test('la fiche de chaque candidat de la vue administrateur permet de bloquer ou débloquer son compte', () => {
