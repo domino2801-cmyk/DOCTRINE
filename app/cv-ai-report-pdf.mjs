@@ -129,10 +129,6 @@ export async function createCvAiReportPdf(report, options = {}) {
     list('4. Expériences à transformer', report.linear_experiences);
     list('5. Savoir-être et engagements', report.soft_skills);
     list('6. Actions prioritaires', report.priority_actions);
-    if (report.readable && report.proposed_cv_text) {
-        section('7. Proposition de CV à vérifier et mettre en page');
-        String(report.proposed_cv_text).split(/\r?\n/).forEach((line) => add(line));
-    }
     list('Questions pour compléter les données', report.missing_data_questions);
     list('Rapports du jury transmis à Gemini', (report.reference_sources || []).map((reference) =>
         (reference.category ? reference.category + ' - ' : '') + reference.name));
@@ -173,6 +169,77 @@ export async function createCvAiReportPdf(report, options = {}) {
             font: regular,
             color: PDFLib.rgb(0.35, 0.39, 0.36)
         });
+    });
+    return new Blob([await pdf.save({ useObjectStreams: false })], { type: 'application/pdf' });
+}
+
+
+/**
+ * Produit un PDF autonome contenant uniquement la proposition de CV.
+ * Le contenu est issu du brouillon IA de l'audit et doit être vérifié avant usage.
+ */
+export async function createCvProposalPdf(report, options = {}) {
+    const PDFLib = options.PDFLib || globalThis.PDFLib;
+    if (!PDFLib?.PDFDocument || !PDFLib?.StandardFonts) {
+        throw new Error('La bibliothèque PDF n’est pas chargée. Rechargez la page puis réessayez.');
+    }
+    const contestType = String(report?.contest_type || 'BM4').toUpperCase() === 'ODS' ? 'ODS' : 'BM4';
+    const draft = String(report?.proposed_cv_text || '').trim();
+    if (!report?.readable || !draft) throw new Error('Aucune proposition de CV exploitable n’est disponible.');
+    if (contestType === 'ODS' && /(?:\b(?:né\s*e?\s*le|date de naissance|situation familiale|adresse personnelle|téléphone personnel|courriel personnel)\b)/i.test(draft)) {
+        throw new Error('La proposition contient un élément personnel à contrôler. Le PDF ODS n’a pas été généré.');
+    }
+    const pdf = await PDFLib.PDFDocument.create();
+    const regular = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    const pageSize = PDFLib.PageSizes.A4;
+    const margin = 38;
+    const titleSize = 13;
+    const lineHeight = 11;
+    const maxWidth = pageSize[0] - margin * 2;
+    const lines = [];
+    const normalized = draft
+        .replace(/\*\*/g, '')
+        .replace(/[\t ]+$/gm, '')
+        .replace(/\r/g, '');
+    normalized.split('\n').forEach((raw) => {
+        const text = raw.trim();
+        if (!text) { lines.push({ text: '', heading: false }); return; }
+        const heading = /^(#{1,3}\s|[A-ZÀ-Ü][A-ZÀ-Ü0-9 &'’.-]{2,}$|Mais aussi\.\.\.$)/.test(text);
+        const clean = text.replace(/^#{1,3}\s*/, '').replace(/^[-•]\s*/, '• ');
+        wrapText(clean, heading ? bold : regular, 8.3, maxWidth).forEach((line) => lines.push({ text: line, heading }));
+    });
+    let fontSize = 8.3;
+    let usedHeight = lines.reduce((height, line) => height + (line.heading ? 12 : line.text ? lineHeight : 5), 0);
+    const availableHeight = pageSize[1] - margin * 2 - 46;
+    while (usedHeight > availableHeight && fontSize > 6.2) {
+        fontSize -= 0.3;
+        usedHeight = lines.reduce((height, line) => height + (line.heading ? fontSize + 4 : line.text ? fontSize + 2.2 : 4), 0);
+    }
+    if (usedHeight > availableHeight) {
+        throw new Error('La proposition dépasse une page A4 même après ajustement. Le CV doit être davantage synthétisé.');
+    }
+    const page = pdf.addPage(pageSize);
+    page.drawText('PROPOSITION DE CV — CONCOURS ' + contestType, {
+        x: margin, y: pageSize[1] - margin - titleSize, size: titleSize, font: bold,
+        color: PDFLib.rgb(0.10, 0.16, 0.14)
+    });
+    page.drawText('Brouillon généré par IA — à vérifier et valider avec le candidat', {
+        x: margin, y: pageSize[1] - margin - 30, size: 7.5, font: regular,
+        color: PDFLib.rgb(0.38, 0.40, 0.39)
+    });
+    let y = pageSize[1] - margin - 48;
+    lines.forEach((line) => {
+        if (!line.text) { y -= 4; return; }
+        const size = line.heading ? fontSize + 0.7 : fontSize;
+        page.drawText(line.text, {
+            x: margin, y, size, font: line.heading ? bold : regular,
+            color: PDFLib.rgb(0.12, 0.15, 0.14)
+        });
+        y -= line.heading ? size + 4 : size + 2.2;
+    });
+    page.drawText('DOCTRINE — Proposition non officielle — validation humaine obligatoire', {
+        x: margin, y: 20, size: 7, font: regular, color: PDFLib.rgb(0.40, 0.42, 0.41)
     });
     return new Blob([await pdf.save({ useObjectStreams: false })], { type: 'application/pdf' });
 }
