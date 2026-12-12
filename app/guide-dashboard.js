@@ -2165,7 +2165,8 @@
             { key: 'ai', title: 'Corrections IA en attente', action: openGuideCandidates },
             { key: 'cv', title: 'CV à télécharger', action: openGuideCandidates },
             { key: 'retex', title: 'RETEX non lus', action: openAdminRetex },
-            { key: 'signalements', title: 'Signalements à traiter', action: openAdminSignalements }
+            { key: 'signalements', title: 'Signalements à traiter', action: openAdminSignalements },
+            { key: 'propositions', title: 'Propositions de cours à traiter', action: openAdminCourseProposals }
         ];
         adminQueueNode.replaceChildren();
         adminQueueNode.append(node('h3', '', 'À traiter'));
@@ -2191,6 +2192,13 @@
         } else {
             adminQueueNode.classList.remove('is-clear');
         }
+    }
+
+    function openAdminCourseProposals() {
+        if (!courseProposalArea) return;
+        courseProposalArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var heading = courseProposalArea.querySelector('.og-dashboard-course-proposals h3');
+        if (heading) heading.focus({ preventScroll: true });
     }
 
     function setAdminQueueCount(key, count) {
@@ -5101,11 +5109,20 @@
         if (!courseProposalList || dashboardMode !== 'admin') return;
         api('guide_document_proposals?select=id,title,category,description,status,admin_note,created_at,uploaded_file_path,original_filename,file_size&category=in.%28%22Cours%20Officier%20Guide%22%2C%22Proposition%20Officier%20Guide%22%29&order=created_at.asc')
             .then(function (rows) {
-                courseProposalList.replaceChildren(node('h3', '', 'Propositions de cours des Officiers Guides'));
+                var pendingCount = rows.filter(function (proposal) { return proposal.status === 'pending'; }).length;
+                setAdminQueueCount('propositions', pendingCount);
+                courseProposalList.replaceChildren();
+                var heading = node('h3', '', 'Propositions de cours des Officiers Guides');
+                heading.tabIndex = -1;
+                courseProposalList.append(heading);
                 if (!rows.length) {
                     var empty = node('div', 'og-dashboard-course-proposals-empty');
-                    empty.append(node('p', 'og-dashboard-muted', 'Aucune proposition reçue pour le moment.'));
-                    empty.append(node('p', 'og-dashboard-muted', 'Les prochaines demandes des Officiers Guides apparaîtront ici.'));
+                    empty.setAttribute('role', 'status');
+                    empty.append(node('strong', 'og-dashboard-course-proposals-empty-count', '0'));
+                    var emptyText = node('div', 'og-dashboard-course-proposals-empty-text');
+                    emptyText.append(node('p', 'og-dashboard-muted', 'Aucune proposition en attente.'));
+                    emptyText.append(node('p', 'og-dashboard-muted', 'Les prochaines demandes des Officiers Guides apparaîtront ici.'));
+                    empty.append(emptyText);
                     courseProposalList.append(empty);
                     return;
                 }
@@ -5178,7 +5195,13 @@
                     } else if (proposal.admin_note) card.append(node('p', '', proposal.admin_note));
                     courseProposalList.append(card);
                 });
-            }).catch(function (error) { courseProposalList.append(node('p', 'og-dashboard-muted', error.message || 'Chargement impossible.')); });
+            }).catch(function (error) {
+                setAdminQueueCount('propositions', null);
+                courseProposalList.replaceChildren();
+                courseProposalList.append(node('h3', '', 'Propositions de cours des Officiers Guides'));
+                courseProposalList.append(node('p', 'og-dashboard-muted',
+                    'Lecture indisponible : ' + (error.message || 'vérifiez la connexion.')));
+            });
     }
     function renderCourses() {
         coursesNode.replaceChildren();
@@ -5565,7 +5588,7 @@
         adminQueueValues = Object.create(null);
         var libraryGrid;
         if (dashboardMode === 'admin') {
-            adminQueueValues = { attention: null, ai: null, cv: null, retex: null, signalements: null };
+            adminQueueValues = { attention: null, ai: null, cv: null, retex: null, signalements: null, propositions: null };
             adminQueueNode = node('section', 'og-dashboard-admin-queue');
             adminQueueNode.setAttribute('aria-label', 'Actions administrateur à traiter');
             panel.append(adminQueueNode);
