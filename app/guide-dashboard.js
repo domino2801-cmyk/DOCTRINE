@@ -1404,7 +1404,8 @@
                                     overall_comment: record.ai_diagnostic.overall_diagnostic || '',
                                     priority_actions: record.ai_diagnostic.priority_actions || [],
                                     soft_skills: record.ai_diagnostic.strengths || [],
-                                    missing_data_questions: record.ai_diagnostic.questions_to_candidate || []
+                                    missing_data_questions: record.ai_diagnostic.questions_to_candidate || [],
+                                    reference_sources: (record.ai_diagnostic.references || []).map(function (name) { return { category: 'Référence ODS', name: name }; })
                                 });
                                 var blob = await pdfModule.createCvAiReportPdf(report, { PDFLib: window.PDFLib });
                                 var url = URL.createObjectURL(blob);
