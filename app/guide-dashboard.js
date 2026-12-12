@@ -1898,7 +1898,11 @@
             var a = first.candidate || {}; var b = second.candidate || {};
             return String(a.pseudo || a.name || a.email || '').localeCompare(String(b.pseudo || b.name || b.email || ''), 'fr', { sensitivity: 'base' });
         });
-        var currentYearCandidates = regularCandidates.slice();
+        var currentYearCandidates = dashboardMode === 'admin'
+            ? regularCandidates.filter(function (candidate) {
+                return Number(candidate.candidate && candidate.candidate.annee) === 2027;
+            })
+            : regularCandidates.slice();
         var archiveYears = [];
         var archiveGroups = archiveYears.map(function (year) {
             return { year: year, candidates: regularCandidates.filter(function (candidate) {
