@@ -53,7 +53,10 @@ test("l'interface permet d'activer ou désactiver les notifications sur chaque a
   assert.match(client, /Enregistrement sécurisé de l’appareil/);
   assert.match(client, /Notification\.permission === 'granted'/);
   assert.match(client, /function connectAuthorizedDevice\(\)/);
-  assert.match(client, /sub \? saveSubscription\(sub\) : createSubscription\(registration\)/);
+  assert.match(client, /if \(!sub\) return createSubscription\(registration\)/);
+  assert.match(client, /saveSubscription\(sub\)\.catch/);
+  assert.match(client, /invalid subscription/i);
+  assert.match(client, /sub\.unsubscribe\(\)/);
   assert.match(client, /function connectForCurrentSession\(\)/);
   assert.match(client, /connectAuthorizedDevice\(\)\.then/);
   assert.match(client, /document\.addEventListener\('doctrine:login', connectForCurrentSession\)/);
@@ -63,8 +66,8 @@ test("l'interface permet d'activer ou désactiver les notifications sur chaque a
   assert.match(client, /hideWhenActivated\(\);/);
   assert.match(client, /pushManager\.getSubscription\(\)/);
   assert.match(html, /app\/push-notifications\.js/);
-  assert.match(html, /PUSH-AUTO-CONNECT-14/);
-  assert.match(worker, /PUSH-AUTO-CONNECT-14/);
+  assert.match(html, /PUSH-SUBSCRIPTION-RECOVERY-1/);
+  assert.match(worker, /PUSH-SUBSCRIPTION-RECOVERY-1/);
   assert.match(worker, /addEventListener\('push'/);
   assert.match(worker, /notificationclick/);
   assert.match(config, /\[functions\.doctrine-event-push\]/);
