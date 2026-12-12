@@ -1007,18 +1007,32 @@
             downloadCandidateCvAiReport(candidate, review, downloadReport, reportStatus);
         });
         reportActions.append(downloadReport);
-        if (review.readable && review.proposed_cv_text) {
-            var downloadProposal = node('button', 'og-dashboard-ai-action', 'Corriger et télécharger la proposition de CV (PDF)');
+        if (review.readable) {
+            var downloadProposal = node('button', 'og-dashboard-ai-action', '2. Proposition de correction — lancer le prompt 3');
             downloadProposal.type = 'button';
             downloadProposal.addEventListener('click', async function () {
                 var original = downloadProposal.textContent;
                 downloadProposal.disabled = true;
-                downloadProposal.textContent = 'Préparation du CV corrigé…';
-                reportStatus.textContent = 'Génération du CV proposé à partir de l’audit IA…';
+                downloadProposal.textContent = 'Réécriture IA du CV en cours…';
+                reportStatus.textContent = 'Le prompt 3 analyse le CV original et le rapport d’audit pour produire une nouvelle version…';
                 reportStatus.classList.remove('is-error');
                 try {
+                    var identity = candidate && candidate.candidate || {};
+                    var rewritten = await functionsApi('/functions/v1/correct-fiche-ai', {
+                        body: {
+                            document_type: 'candidate_cv',
+                            candidate_id: String(identity.id || ''),
+                            contest_type: review.contest_type === 'ODS' ? 'ODS' : 'BM4',
+                            task: 'cv_rewrite',
+                            audit: review
+                        }
+                    });
+                    if (!rewritten || rewritten.task !== 'cv_rewrite' || !rewritten.readable || !rewritten.proposed_cv_text) {
+                        throw new Error(rewritten && rewritten.limitations || 'Le prompt 3 n’a pas produit de CV exploitable.');
+                    }
                     var pdfModule = await import('./cv-ai-report-pdf.mjs');
-                    var blob = await pdfModule.createCvProposalPdf(review, { PDFLib: window.PDFLib });
+                    var proposal = Object.assign({}, rewritten, { contest_type: review.contest_type });
+                    var blob = await pdfModule.createCvProposalPdf(proposal, { PDFLib: window.PDFLib });
                     var url = URL.createObjectURL(blob);
                     var link = node('a');
                     link.href = url;
@@ -1028,9 +1042,11 @@
                     link.click();
                     link.remove();
                     window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-                    reportStatus.textContent = 'Proposition de CV PDF téléchargée. Vérification humaine nécessaire avant transmission.';
+                    reportStatus.textContent = 'Réécriture IA terminée : PDF téléchargé. ' +
+                        (Array.isArray(rewritten.missing_data_questions) ? rewritten.missing_data_questions.join(' | ') : '') +
+                        ' Validation humaine obligatoire avant transmission.';
                 } catch (error) {
-                    reportStatus.textContent = 'Génération de la proposition PDF impossible : ' + (error.message || error);
+                    reportStatus.textContent = 'Réécriture IA ou génération du PDF impossible : ' + (error.message || error);
                     reportStatus.classList.add('is-error');
                 } finally {
                     downloadProposal.disabled = false;
