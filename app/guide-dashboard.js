@@ -4884,7 +4884,8 @@
                     }
                     if (exercise.description) card.append(node('p', '', exercise.description));
                     var actions = node('div', 'og-dashboard-library-actions');
-                    var open = node('button', 'og-dashboard-download og-dashboard-library-action-primary', 'Télécharger');
+                    var open = node('button', 'og-dashboard-download', 'Télécharger');
+                    open.classList.add('og-dashboard-library-action-primary');
                     open.type = 'button';
                     open.addEventListener('click', function () {
                         openDriveInViewer(exercise.drive_url, exercise.title);
@@ -4899,10 +4900,12 @@
                         publishExercise.addEventListener('click', function () {
                             setExerciseLibraryPublished('exercise', exercise, !exercise.is_published);
                         });
-                        var deleteExercise = node('button', 'og-dashboard-download og-dashboard-library-action-danger', 'Supprimer');
+                        var deleteExercise = node('button', 'og-dashboard-download', 'Supprimer');
+                        deleteExercise.classList.add('og-dashboard-library-action-danger');
                         deleteExercise.type = 'button';
                         deleteExercise.addEventListener('click', function () { deleteExerciseLibraryItem('exercise', exercise); });
-                        var addRelatedCorrection = node('button', 'og-dashboard-download og-dashboard-library-action-secondary', '+ Ajouter une correction');
+                        var addRelatedCorrection = node('button', 'og-dashboard-download', '+ Ajouter une correction');
+                        addRelatedCorrection.classList.add('og-dashboard-library-action-secondary');
                         addRelatedCorrection.type = 'button';
                         addRelatedCorrection.addEventListener('click', function () {
                             exerciseLibrarySelectedId = exercise.id;
@@ -4934,7 +4937,8 @@
                                 correctionTitle.append(node('span', 'og-dashboard-library-status is-disabled', ' · Désactivée'));
                             }
                             var correctionActions = node('div', 'og-dashboard-library-actions');
-                            var link = node('button', 'og-dashboard-download og-dashboard-library-action-primary', 'Télécharger');
+                            var link = node('button', 'og-dashboard-download', 'Télécharger');
+                            link.classList.add('og-dashboard-library-action-primary');
                             link.type = 'button';
                             link.addEventListener('click', function () {
                                 openDriveInViewer(correction.drive_url, correction.title);
@@ -4949,7 +4953,8 @@
                                 publishCorrection.addEventListener('click', function () {
                                     setExerciseLibraryPublished('correction', correction, !correction.is_published);
                                 });
-                                var deleteCorrection = node('button', 'og-dashboard-download og-dashboard-library-action-danger', 'Supprimer');
+                                var deleteCorrection = node('button', 'og-dashboard-download', 'Supprimer');
+                                deleteCorrection.classList.add('og-dashboard-library-action-danger');
                                 deleteCorrection.type = 'button';
                                 deleteCorrection.addEventListener('click', function () { deleteExerciseLibraryItem('correction', correction); });
                                 var correctionMenu = node('details', 'og-dashboard-library-menu');
