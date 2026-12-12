@@ -198,6 +198,7 @@ test('le suivi global administrateur propose une suppression définitive avec av
     assert.match(script, /renderAdminOgNavigator\(\)/);
     assert.match(script, /Aucun candidat QCM-MAJOR disponible\./);
     assert.match(script, /result\.recreation_ready === true/);
+    assert.match(script, /Compte supprimé\. Actualisation de l’espace administrateur…'[\s\S]*?load\(\);/);
     const deletionFunction = await readFile(new URL('../supabase/functions/admin-delete-account/index.ts', import.meta.url), 'utf8');
     assert.match(deletionFunction, /qcm_major_signup_rate_limits/);
     assert.match(deletionFunction, /SHA-256/);
