@@ -3998,3 +3998,29 @@ body[data-concours="ODS"] #modal-module3 .ods-exercise-folders-accordion .ods-re
     .module-nav-button.module-nav-next { padding-inline: 7px; }
     .modal-toolbar { gap: 8px; padding-inline: 10px; }
 }
+
+/* Module 2: repères visuels pour parcourir la bibliothèque. */
+.dossier-list .dossier-category-label {
+    grid-column: 1 / -1;
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 4px 2px 0;
+    border: 0;
+    background: transparent;
+}
+.dossier-category-label h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    padding: 0 0 6px;
+    border-bottom: 1px solid rgba(200, 178, 96, .4);
+    color: #e7d28b;
+    font-size: .9rem;
+    line-height: 1.35;
+}
+.dossier-category-label h3 span {
+    color: #b6c0b9;
+    font-size: .78rem;
+    font-weight: 500;
+}
