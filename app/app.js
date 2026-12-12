@@ -991,7 +991,7 @@ function contestStorageKey(key) {
             return;
         }
         const navButton = document.getElementById(moduleButtonMap[nextId]);
-        const label = (navButton?.textContent || ('Module ' + nextId.replace('module', ''))).trim().replace(/\\s+/g, ' ');
+        const label = (navButton?.textContent || ('Module ' + nextId.replace('module', ''))).trim().replace(/\s+/g, ' ');
         button.textContent = 'Accéder au ' + label + ' →';
         button.setAttribute('aria-label', 'Accéder au prochain module : ' + label);
         button.hidden = false;
