@@ -341,7 +341,7 @@ function promptFor(type: string, sourceAvailable: boolean, sourcePrompt: string,
     "Termine par exactement trois questions précises portant sur les données manquantes nécessaires à la finalisation. Retourne uniquement un JSON valide avec readable (booléen), proposed_cv_text (texte complet), missing_data_questions (tableau de trois questions) et limitations (texte). Si le CV est illisible, readable=false et ne fabrique pas de CV.",
     "AUDIT IA À PRENDRE EN COMPTE :",
     JSON.stringify(rewriteAudit)
-  ].join("\\n");
+  ].join("\n");
   const sourceNotice = type === "cv" ? "Pour ce CV, les rapports officiels des jurys ODS joints constituent les seules références externes." :
     sourceAvailable
       ? "Le dossier source de référence est fourni : confronte les faits et exemples à cette source."
@@ -391,6 +391,7 @@ Deno.serve(async (req) => {
     if (submissionError || !submission) return json({ error: "Version ODS introuvable." }, 404);
     const type = String(submission.type_document || "");
     if (submission.concours !== "ODS" || !["cv","synthese","question_associee"].includes(type)) return json({ error: "Cette fonction est réservée aux trois travaux ODS." }, 400);
+    if (isCvRewrite && type !== "cv") return json({ error: "La réécriture prompt 3 est réservée au CV ODS." }, 400);
     if (type !== "cv" && !String(submission.dossier_ref || "").trim()) return json({ error: "Aucun dossier d’exercice n’est associé à cette note ou à cette question. Le candidat doit sélectionner le dossier correspondant au sujet." }, 409);
     if (submission.evaluation_status === "valide_og") return json({ error: "Cette version est déjà validée par l’Officier Guide ; son diagnostic est verrouillé." }, 409);
     const { data: assignment, error: assignmentError } = await db.from("guide_candidates").select("id")
