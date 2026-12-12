@@ -241,5 +241,34 @@ export async function createCvProposalPdf(report, options = {}) {
     page.drawText('DOCTRINE — Proposition non officielle — validation humaine obligatoire', {
         x: margin, y: 20, size: 7, font: regular, color: PDFLib.rgb(0.40, 0.42, 0.41)
     });
+    const questions = Array.isArray(report?.missing_data_questions)
+        ? report.missing_data_questions.filter((question) => typeof question === 'string' && question.trim()).slice(0, 3)
+        : [];
+    if (questions.length) {
+        const questionsPage = pdf.addPage(pageSize);
+        questionsPage.drawText('INFORMATIONS RESTANT À COMPLÉTER — CONCOURS ' + contestType, {
+            x: margin, y: pageSize[1] - margin - titleSize, size: titleSize, font: bold,
+            color: PDFLib.rgb(0.10, 0.16, 0.14)
+        });
+        questionsPage.drawText('Éléments à confirmer avec le candidat — aucune donnée ne doit être inventée', {
+            x: margin, y: pageSize[1] - margin - 30, size: 7.5, font: regular,
+            color: PDFLib.rgb(0.38, 0.40, 0.39)
+        });
+        let questionY = pageSize[1] - margin - 58;
+        questions.forEach((question, index) => {
+            const wrapped = wrapText((index + 1) + '. ' + question, regular, 10, maxWidth);
+            wrapped.forEach((line) => {
+                questionsPage.drawText(line, {
+                    x: margin, y: questionY, size: 10, font: regular,
+                    color: PDFLib.rgb(0.12, 0.15, 0.14)
+                });
+                questionY -= 15;
+            });
+            questionY -= 10;
+        });
+        questionsPage.drawText('DOCTRINE — Informations à compléter — validation humaine obligatoire', {
+            x: margin, y: 20, size: 7, font: regular, color: PDFLib.rgb(0.40, 0.42, 0.41)
+        });
+    }
     return new Blob([await pdf.save({ useObjectStreams: false })], { type: 'application/pdf' });
 }
