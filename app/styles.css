@@ -3999,28 +3999,65 @@ body[data-concours="ODS"] #modal-module3 .ods-exercise-folders-accordion .ods-re
     .modal-toolbar { gap: 8px; padding-inline: 10px; }
 }
 
-/* Module 2: repères visuels pour parcourir la bibliothèque. */
-.dossier-list .dossier-category-label {
-    grid-column: 1 / -1;
+/* Module 2.1: catégories repliables avec un indicateur d'ouverture. */
+.dossier-category-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    width: 100%;
+    margin: 0 0 20px;
+    padding: 0;
     list-style: none;
-    margin: 8px 0 0;
-    padding: 4px 2px 0;
-    border: 0;
-    background: transparent;
 }
-.dossier-category-label h3 {
+.dossier-category-group { min-width: 0; list-style: none; }
+.dossier-category-accordion {
+    overflow: hidden;
+    border: 1px solid rgba(200, 178, 96, .35);
+    border-left: 3px solid var(--accent-red);
+    border-radius: 8px;
+    background: rgba(8, 18, 17, .55);
+}
+.dossier-category-summary {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin: 0;
-    padding: 0 0 6px;
-    border-bottom: 1px solid rgba(200, 178, 96, .4);
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 46px;
+    padding: 10px 14px;
     color: #e7d28b;
-    font-size: .9rem;
+    font-weight: 700;
     line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
 }
-.dossier-category-label h3 span {
-    color: #b6c0b9;
-    font-size: .78rem;
-    font-weight: 500;
+.dossier-category-summary::-webkit-details-marker { display: none; }
+.dossier-category-summary::marker { content: ""; }
+.dossier-category-summary::after {
+    content: "+";
+    display: inline-grid;
+    flex: 0 0 25px;
+    width: 25px;
+    height: 25px;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: #e7d28b;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+.dossier-category-accordion[open] > .dossier-category-summary::after { content: "−"; }
+.dossier-category-summary:hover { background: rgba(255, 255, 255, .04); }
+.dossier-category-summary:focus-visible {
+    outline: 2px solid #e7d28b;
+    outline-offset: -3px;
+}
+.dossier-category-resources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: auto;
+    margin: 0;
+    padding: 0 12px 12px;
+}
+@media (max-width: 600px) {
+    .dossier-category-resources { grid-template-columns: minmax(0, 1fr); }
 }
