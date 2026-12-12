@@ -828,6 +828,7 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .og-dashboard-course-admin-field { display:grid; gap:6px; color:#e3ebe4; font-size:13px; font-weight:700; }
 .og-dashboard-course-admin-field input,.og-dashboard-course-admin-field textarea { width:100%; min-width:0; box-sizing:border-box; padding:10px; border:1px solid #607667; border-radius:6px; background:#26392f; color:#f2f5ee; color-scheme:dark; font:inherit; }
 .og-dashboard-course-admin-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; }
+#ogAdminProposals[hidden] { display:none !important; }
 .og-dashboard-course-proposals { display:grid; gap:10px; margin-top:16px; padding:14px; border:1px solid rgba(216,184,91,.38); border-radius:9px; background:rgba(0,0,0,.12); }
 .og-dashboard-course-proposals h3 { margin:0; color:#e6c96f; }
 .og-dashboard-course-proposal { display:grid; gap:8px; padding:12px; border:1px solid rgba(183,207,185,.2); border-radius:8px; }
