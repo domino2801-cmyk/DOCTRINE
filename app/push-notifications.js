@@ -172,7 +172,13 @@
     button.textContent = 'Autoriser les notifications';
     button.disabled = false;
     button.style.cssText = 'display:block;width:100%;min-height:52px;padding:14px 16px;border:1px solid rgba(216,184,91,.7);border-radius:7px;background:linear-gradient(145deg,#385640,#243c30);color:#f1f5ed;font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:rgba(216,184,91,.2);';
-    panel.append(heading, status, button);
+    var closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.textContent = 'Fermer';
+    closeButton.setAttribute('aria-label', 'Fermer le message des notifications');
+    closeButton.style.cssText = 'display:block;min-height:44px;margin:8px 0 0 auto;padding:8px 12px;border:1px solid rgba(255,255,255,.25);border-radius:7px;background:transparent;color:#f1f5ed;font:inherit;cursor:pointer;touch-action:manipulation;';
+    closeButton.addEventListener('click', hideWhenActivated);
+    panel.append(heading, status, button, closeButton);
     document.body.appendChild(panel);
 
     function showError(error) {
