@@ -137,7 +137,7 @@ function contestStorageKey(key) {
                 voie: window.ANC_VOIE || null
             };
             if (dossierId !== undefined && dossierId !== null) event.dossier = Number(dossierId);
-            const baseUrl = auth.url.replace(/\\/$/, '');
+            const baseUrl = auth.url.replace(/\/$/, '');
             const endpoint = isCompletion
                 ? baseUrl + '/rest/v1/rpc/verify_doctrine_module_completion'
                 : baseUrl + '/rest/v1/doctrine_progress_events';
