@@ -1299,6 +1299,7 @@ test('les indicateurs et la file d’actions ODS sont calculés à partir des de
 test('le compteur administrateur par concours ne compte que les candidats 2027', () => {
     assert.match(script, /var latestYearCandidateCount = regularCandidates\.filter\(function \(candidate\) \{[\s\S]*?Number\(candidate\.candidate && candidate\.candidate\.annee\) === 2027/);
     assert.match(script, /TOTAL CANDIDATS 2027 — ' \+ latestYearCandidateCount \+ ' candidat\(s\)/);
+    assert.match(script, /var currentYearCandidates = dashboardMode === 'admin'[\s\S]*?annee\) === 2027/);
 });
 
 test('les candidats BM4 sont répartis par année dans des accordéons repliés par défaut', () => {
