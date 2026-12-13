@@ -49,7 +49,17 @@ test('le CV ODS exploite uniquement les rapports de jury ODS et ses six piliers'
   assert.match(engine, /six_pillars/);
   assert.match(engine, /TRAVAIL : CV ODS/);
   assert.match(engine, /exactly three questions|exactement trois questions/i);
-  assert.match(engine, /N'utilise aucun référentiel BM4/);
+  assert.match(engine, /N['’]utilise aucun référentiel BM4/);
+  assert.match(engine, /TEST DES 40 SECONDES ET ARCHITECTURE VISUELLE/);
+  assert.match(engine, /FIL ROUGE ET COHÉRENCE DU PARCOURS/);
+  assert.match(engine, /POTENTIEL D’OFFICIER/);
+  assert.match(engine, /COMPÉTENCES, FORMATION ET « MAIS AUSSI/);
+  assert.match(engine, /aucune note sur 20, aucun score, aucune moyenne/);
+  assert.match(engine, /adresse électronique personnelle ou professionnelle/);
+  assert.match(engine, /exactement trois questions utiles/);
+  assert.match(engine, /Ne transforme jamais une responsabilité collective en réussite individuelle/);
+  assert.match(engine, /Évalue la mise en page seulement si le fichier original permet réellement de la voir/);
+
 });
 
 test('une référence méthodologique ODS en doublon est ignorée si son fichier Drive ne fournit pas un PDF', () => {
