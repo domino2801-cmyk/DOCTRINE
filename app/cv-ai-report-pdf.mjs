@@ -232,7 +232,7 @@ async function createOdsCvAuditPdf(report, PDFLib) {
         if (report.visual_readability) panel('Lisibilité et première lecture du CV', report.visual_readability);
     }
     if (Array.isArray(report.anonymity_alerts) && report.anonymity_alerts.length) {
-        section('Vérification de l’anonymat');
+        section('Contrôle de l’identité et des coordonnées');
         bulletList(report.anonymity_alerts.map((alert) => [alert.nature, alert.emplacement ? 'Emplacement : ' + alert.emplacement : ''].filter(Boolean).join(' — ')));
     }
     section('Préparation de l’échange oral');
