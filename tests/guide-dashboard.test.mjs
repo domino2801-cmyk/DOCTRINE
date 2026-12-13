@@ -42,7 +42,7 @@ test('l’espace Officier Guide est chargé séparément des modules existants',
     assert.match(script, /item\.hidden = !isOG/);
     assert.match(script, /if \(isOG && \(!root \|\| root\.hidden\)\)/);
     assert.match(script, /launchButton\.click\(\)/);
-    assert.match(html, /guide-dashboard\.js\?v=20261213-ODS-CV-STANDARD-1/);
+    assert.match(html, /guide-dashboard\.js\?v=20261213-ODS-CV-PREVIEW-EDIT-1/);
     assert.ok(script.includes('item.hidden = true;'));
     assert.ok(script.includes('if (root && !root.hidden) close()'));
     assert.match(script, /var hidden = !!isGuide \|\| \(!isGuide && match\[1\] === '8'\)/);
@@ -1217,8 +1217,8 @@ test('le contrôle CV distingue strictement les référentiels BM4 et ODS', () =
     assert.match(correctionFunction, /contest_type: contestType/);
     assert.match(cvReportPdf, /RAPPORT DE CONTROLE DU CV - ' \+ contestType/);
     assert.match(cvReportPdf, /Evaluation des six piliers ODS/);
-    assert.match(html, /guide-dashboard\.js\?v=20261213-ODS-CV-STANDARD-1/);
-    assert.match(serviceWorker, /bm4-shell-v244/);
+    assert.match(html, /guide-dashboard\.js\?v=20261213-ODS-CV-PREVIEW-EDIT-1/);
+    assert.match(serviceWorker, /bm4-shell-v245/);
 });
 
 
@@ -1256,8 +1256,8 @@ test('le suivi ODS possède sa progression et ses six piliers sans modifier le s
     assert.match(migration, /politiques RLS existantes[\s\S]*?conservées/);
     assert.doesNotMatch(migration, /disable row level security/i);
     assert.match(css, /\.og-ods-tracking/);
-    assert.match(html, /guide-dashboard\.js\?v=20261213-ODS-CV-STANDARD-1/);
-    assert.match(serviceWorker, /bm4-shell-v244/);
+    assert.match(html, /guide-dashboard\.js\?v=20261213-ODS-CV-PREVIEW-EDIT-1/);
+    assert.match(serviceWorker, /bm4-shell-v245/);
 });
 
 test('les niveaux de la bibliothèque OG utilisent un summary natif sans contrôle interactif imbriqué', () => {
@@ -1291,8 +1291,8 @@ test('les indicateurs et la file d’actions ODS sont calculés à partir des de
     assert.match(script, /a_revoir_og/);
     assert.match(css, /\.og-ods-dashboard-indicators/);
     assert.match(css, /\.og-ods-indicator-grid/);
-    assert.match(html, /guide-dashboard\.js\?v=20261213-ODS-CV-STANDARD-1/);
-    assert.match(serviceWorker, /bm4-shell-v244/);
+    assert.match(html, /guide-dashboard\.js\?v=20261213-ODS-CV-PREVIEW-EDIT-1/);
+    assert.match(serviceWorker, /bm4-shell-v245/);
     assert.doesNotMatch(script, /disable row level security/i);
 });
 
@@ -1360,4 +1360,17 @@ test('la suppression administrateur du compte exige confirmation et contrôle se
     assert.match(deletion, /SUPABASE_SERVICE_ROLE_KEY/);
     assert.match(config, /\[functions\.admin-delete-account\]\s+verify_jwt = true/);
     assert.doesNotMatch(deletion, /Access-Control-Allow-Origin["']?,\s*["']\*["']/);
+});
+
+
+test('le parcours CV ODS compare l’original, permet la modification et impose une prévisualisation avant téléchargement', () => {
+    assert.match(script, /ods-document-proxy\?submission_id=/);
+    assert.match(script, /CV original — lecture seule/);
+    assert.match(script, /Proposition corrigée — aperçu PDF/);
+    assert.match(script, /Texte modifiable de la proposition de CV ODS/);
+    assert.match(script, /Actualiser la prévisualisation/);
+    assert.match(script, /Modifications non encore prévisualisées : actualisez l’aperçu avant de télécharger/);
+    assert.match(script, /Télécharger le CV ODS corrigé \(PDF\)/);
+    assert.match(css, /\.og-ods-cv-editor-dialog/);
+    assert.match(css, /\.og-ods-cv-editor-frame/);
 });
