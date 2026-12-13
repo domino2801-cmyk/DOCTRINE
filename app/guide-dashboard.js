@@ -1590,7 +1590,7 @@
                                 dialog.remove();
                             }, { once: true });
                             dialog.showModal();
-                            proposalStatus.textContent = 'CV original récupéré de manière sécurisée. Proposition prête : comparez les deux documents, modifiez le texte et téléchargez après validation.';
+                            proposalStatus.textContent = 'CV original récupéré de manière sécurisée. La proposition comprend une feuille distincte de préparation orale. Comparez les deux documents, modifiez le texte et téléchargez après validation.';
                         } catch (error) {
                             if (originalUrl) URL.revokeObjectURL(originalUrl);
                             if (proposalUrl) URL.revokeObjectURL(proposalUrl);
