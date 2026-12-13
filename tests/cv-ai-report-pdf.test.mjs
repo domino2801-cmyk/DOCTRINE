@@ -124,6 +124,17 @@ test('autorise identité, téléphone valide et courriel professionnel dans le C
     assert.equal(pdf.getPageCount(), 2);
 });
 
+test('refuse un numéro de téléphone ODS qui ne comporte pas dix chiffres', async () => {
+    const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
+    await assert.rejects(() => createCvProposalPdf({
+        contest_type: 'ODS',
+        readable: true,
+        proposed_cv_text: 'CV ODS\\nTéléphone : 061234567',
+        oral_pitfalls: ['Préparer un exemple concret.'],
+        missing_data_questions: ['Question 1 ?', 'Question 2 ?', 'Question 3 ?']
+    }, { PDFLib }), /exactement dix chiffres/);
+});
+
 test('refuse une adresse personnelle, un état civil ou un courriel non professionnel dans le CV ODS', async () => {
     const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
     for (const proposed_cv_text of [
