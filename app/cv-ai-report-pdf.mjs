@@ -431,6 +431,7 @@ async function createOdsStandardCvProposalPdf(report, PDFLib, draft) {
     const teal = PDFLib.rgb(0.13, 0.55, 0.57);
     const ink = PDFLib.rgb(0.15, 0.19, 0.23);
     const muted = PDFLib.rgb(0.39, 0.44, 0.49);
+    const line = PDFLib.rgb(0.83, 0.87, 0.90);
     const pale = PDFLib.rgb(0.93, 0.96, 0.97);
     const white = PDFLib.rgb(1, 1, 1);
     const normalized = draft.replace(/\*\*/g, '').replace(/^\s*#{1,3}\s*/gm, '').replace(/\r/g, '').trim();
