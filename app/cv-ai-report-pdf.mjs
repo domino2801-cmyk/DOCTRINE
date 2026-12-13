@@ -425,6 +425,7 @@ async function createOdsStandardCvProposalPdf(report, PDFLib, draft) {
     const pageWidth = pageSize[0];
     const pageHeight = pageSize[1];
     const margin = 32;
+    const maxWidth = pageWidth - margin * 2;
     const navy = PDFLib.rgb(0.075, 0.13, 0.22);
     const blue = PDFLib.rgb(0.16, 0.34, 0.49);
     const teal = PDFLib.rgb(0.13, 0.55, 0.57);
