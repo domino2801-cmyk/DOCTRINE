@@ -1534,6 +1534,12 @@
                             editorStatus.setAttribute('role', 'status');
                             editorStatus.setAttribute('aria-live', 'polite');
                             var currentBlob = initialPdf;
+                            editor.addEventListener('input', function () {
+                                currentBlob = null;
+                                downloadFinal.disabled = true;
+                                editorStatus.textContent = 'Modifications non encore prévisualisées : actualisez l’aperçu avant de télécharger.';
+                                editorStatus.classList.remove('is-error');
+                            });
                             var regenerate = async function () {
                                 refreshPreview.disabled = true;
                                 downloadFinal.disabled = true;
