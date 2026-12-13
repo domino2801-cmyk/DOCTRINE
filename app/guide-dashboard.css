@@ -3390,3 +3390,19 @@ body.og-guide-entry-only #guideDashboardNav > button {
   .og-candidate-list-dialog .og-admin-candidate-overview-context,
   .og-candidate-list-dialog .og-admin-candidate-overview-activity { font-size:11px; }
 }
+
+
+/* Atelier de prévisualisation et de modification des propositions de CV ODS. */
+.og-ods-cv-editor-dialog { width:min(1500px,calc(100vw - 24px)); max-width:1500px; max-height:94vh; padding:0; overflow:auto; border:1px solid rgba(183,207,185,.3); border-radius:12px; background:#142019; color:#f2f5ee; box-shadow:0 24px 80px rgba(0,0,0,.65); }
+.og-ods-cv-editor-dialog::backdrop { background:rgba(3,10,7,.82); backdrop-filter:blur(4px); }
+.og-ods-cv-editor-heading { position:sticky; top:0; z-index:3; display:flex; justify-content:space-between; align-items:flex-start; gap:18px; padding:16px 20px; border-bottom:1px solid rgba(183,207,185,.22); background:#1c2d24; }
+.og-ods-cv-editor-heading h2 { margin:0; color:#f5f7ef; font-size:19px; }
+.og-ods-cv-editor-heading .og-dashboard-cv-ai-status { margin:6px 0 0; }
+.og-ods-cv-editor-body { display:grid; gap:14px; padding:16px; }
+.og-ods-cv-editor-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.og-ods-cv-editor-panel,.og-ods-cv-editor-edit { display:grid; gap:9px; min-width:0; padding:12px; border:1px solid rgba(183,207,185,.2); border-radius:8px; background:rgba(255,255,255,.025); }
+.og-ods-cv-editor-panel h3,.og-ods-cv-editor-edit h3 { margin:0; color:#e6c96f; font-size:14px; }
+.og-ods-cv-editor-frame { display:block; width:100%; height:min(72vh,850px); border:1px solid rgba(183,207,185,.25); border-radius:6px; background:#f7f8f6; }
+.og-ods-cv-editor-text { box-sizing:border-box; width:100%; min-height:340px; padding:12px; border:1px solid rgba(183,207,185,.35); border-radius:7px; background:#0d1711; color:#f2f5ee; font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace; resize:vertical; }
+.og-ods-cv-editor-text:focus-visible { outline:2px solid #d8b85b; outline-offset:2px; }
+@media(max-width:850px) { .og-ods-cv-editor-columns { grid-template-columns:1fr; } .og-ods-cv-editor-frame { height:68vh; } }
