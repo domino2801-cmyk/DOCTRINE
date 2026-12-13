@@ -232,23 +232,28 @@ test('le Prompt 3 ODS complet autorise identité et coordonnées professionnelle
   const end = engine.indexOf('const sourceNotice', start);
   assert.ok(start >= 0 && end > start, 'Le Prompt 3 doit être identifiable séparément du diagnostic CV');
   const prompt3 = engine.slice(start, end);
-  assert.match(prompt3, /nom et le prénom peuvent figurer/);
-  assert.match(prompt3, /dix chiffres valides/);
-  assert.match(prompt3, /@intradef\\.gouv\\.fr/);
-  assert.match(prompt3, /AUCUNE PHOTOGRAPHIE/);
-  assert.match(prompt3, /40 secondes/);
-  assert.match(prompt3, /CONTEXTE[\\s\\S]*RESPONSABILITÉ[\\s\\S]*ACTION[\\s\\S]*RÉSULTAT[\\s\\S]*COMPÉTENCE/);
-  assert.match(prompt3, /six piliers/);
-  assert.match(prompt3, /PLS/);
-  assert.match(prompt3, /MAIS AUSSI/);
-  assert.match(prompt3, /oral_pitfalls/);
-  assert.match(prompt3, /exactement trois questions/);
-  assert.match(prompt3, /feuille PDF distincte réunira oral_pitfalls et missing_data_questions/);
-  assert.doesNotMatch(prompt3, /Anonymat absolu/);
-  assert.doesNotMatch(prompt3, /aucun nom, aucun prénom/);
-  assert.match(engine, /oral_pitfalls: \\{ type: "array"/);
-  assert.match(engine, /!Array\\.isArray\\(diagnostic\\.oral_pitfalls\\)/);
-  assert.match(engine, /oral_pitfalls: diagnostic\\.oral_pitfalls/);
-  assert.match(dashboard, /!Array\\.isArray\\(rewritten\\.oral_pitfalls\\)/);
-  assert.match(dashboard, /feuille distincte de préparation orale/);
+  for (const phrase of [
+    'nom et le prénom peuvent figurer',
+    'dix chiffres valides',
+    '@intradef.gouv.fr',
+    'AUCUNE PHOTOGRAPHIE',
+    '40 secondes',
+    'CONTEXTE (situation et environnement)',
+    'RESPONSABILITÉ (rôle personnel réel)',
+    'ACTION (décisions, initiatives et actions conduites)',
+    'RÉSULTAT (effets vérifiables)',
+    'COMPÉTENCE (aptitude utile à la fonction d’officier)',
+    'six piliers',
+    'PLS',
+    'MAIS AUSSI',
+    'oral_pitfalls',
+    'exactement trois questions',
+    'feuille PDF distincte réunira oral_pitfalls et missing_data_questions'
+  ]) assert.ok(prompt3.includes(phrase), 'Prompt 3 incomplet : ' + phrase);
+  assert.ok(!prompt3.includes('Anonymat absolu'));
+  assert.ok(!prompt3.includes('aucun nom, aucun prénom'));
+  assert.ok(engine.includes('oral_pitfalls: { type: "array", minItems: 1, maxItems: 6'));
+  assert.ok(engine.includes('oral_pitfalls: diagnostic.oral_pitfalls'));
+  assert.ok(dashboard.includes('!Array.isArray(rewritten.oral_pitfalls)'));
+  assert.ok(dashboard.includes('feuille distincte de préparation orale'));
 });
