@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapport d’audit CV – Concours ODS</title>
+  <style>
+    @page { size: A4; margin: 15mm; }
+    :root { --navy:#1b263b; --blue:#415a77; --ink:#212529; --muted:#555b6e; --line:#dee2e6; --soft:#f8f9fa; }
+    * { box-sizing:border-box; }
+    body { font-family:Arial,Helvetica,sans-serif; color:var(--ink); font-size:10pt; line-height:1.45; background:#fff; margin:0; padding:0; }
+    .header { width:100%; border-bottom:3px solid var(--navy); padding:0 0 10px; margin-bottom:16px; }
+    h1 { font-size:16pt; color:var(--navy); text-transform:uppercase; margin:0; }
+    .subtitle { font-size:9pt; color:var(--muted); margin:4px 0 0; }
+    .meta { font-size:8pt; color:var(--muted); margin-top:5px; }
+    .notice { background:var(--soft); border-left:4px solid var(--blue); padding:12px 15px; margin-bottom:16px; break-inside:avoid; }
+    .notice strong { color:var(--navy); display:block; margin-bottom:4px; }
+    h2 { font-size:11.5pt; color:var(--navy); border-bottom:1px solid var(--line); padding-bottom:4px; margin:16px 0 10px; text-transform:uppercase; break-after:avoid; }
+    .summary-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; break-inside:avoid; }
+    .summary-card { vertical-align:top; border:1px solid var(--line); border-radius:6px; padding:10px; }
+    .summary-card h3 { font-size:10pt; margin:0 0 6px; color:var(--navy); }
+    .summary-card ul,.axe-card ul { margin:0; padding-left:16px; }
+    li { margin-bottom:4px; }
+    .axe-card { border:1px solid var(--line); border-radius:6px; padding:10px 14px; margin-bottom:10px; break-inside:avoid; }
+    .axe-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:6px; }
+    .axe-title { font-weight:bold; font-size:10.5pt; color:var(--navy); }
+    .status { padding:3px 8px; border-radius:4px; font-size:8pt; font-weight:bold; text-transform:uppercase; background:#edf1f5; color:var(--navy); }
+    .actions { margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); font-size:9pt; color:#495057; }
+    .recommended-title { background:var(--navy); color:#fff; padding:8px 12px; border-radius:4px; font-weight:bold; margin-bottom:12px; text-align:center; break-inside:avoid; }
+    .reformulation { background:var(--soft); border:1px solid #e9ecef; padding:10px 12px; border-radius:6px; margin-bottom:10px; break-inside:avoid; }
+    .original { font-size:8.5pt; color:#6c757d; margin-bottom:4px; }
+    .proposal { font-weight:bold; color:var(--navy); }
+    footer { margin-top:18px; text-align:center; font-size:8pt; color:#6c757d; border-top:1px solid var(--line); padding-top:8px; }
+    @media print { .axe-card,.notice,.summary-grid,.reformulation { break-inside:avoid; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>Audit qualitatif de candidature – Concours ODS</h1>
+    <p class="subtitle">Diagnostic d’accompagnement du CV d’introduction RAEP</p>
+    <p class="meta">Version du CV : <span data-field="version">Non renseignée</span> · Date du diagnostic : <span data-field="date">Non renseignée</span></p>
+  </header>
+
+  <section class="notice">
+    <strong>Synthèse du diagnostic qualitatif</strong>
+    <span data-field="overall_diagnostic">Synthèse non renseignée.</span>
+    <p data-field="limitations"></p>
+  </section>
+
+  <section class="summary-grid">
+    <article class="summary-card">
+      <h3>Points forts à capitaliser</h3>
+      <ul data-list="strengths"><li>À compléter à partir du diagnostic.</li></ul>
+    </article>
+    <article class="summary-card">
+      <h3>Points de vigilance</h3>
+      <ul data-list="vigilance_points"><li>À compléter à partir du diagnostic.</li></ul>
+    </article>
+  </section>
+
+  <h2>Diagnostic détaillé par axe</h2>
+  <section data-list="methodology_alignment">
+    <article class="axe-card">
+      <div class="axe-head"><span class="axe-title" data-field="requirement">Axe à compléter</span><span class="status" data-field="status">Non vérifiable</span></div>
+      <div data-field="observation">Observation à compléter.</div>
+      <div class="actions"><strong>Éléments relevés :</strong> <span data-field="evidence"></span></div>
+    </article>
+  </section>
+
+  <h2>Analyse qualitative des six piliers</h2>
+  <section data-list="six_pillars">
+    <article class="axe-card">
+      <strong class="axe-title" data-field="pillar">Pilier</strong>
+      <p data-field="pillar_evidence">Éléments observés à compléter.</p>
+      <p data-field="proof_level">Niveau de preuve à préciser.</p>
+      <p data-field="recommendation">Piste de progression à compléter.</p>
+    </article>
+  </section>
+
+  <h2>Parcours, posture et lisibilité</h2>
+  <section class="axe-card">
+    <h3>Fil conducteur et posture d’officier en devenir</h3>
+    <p data-field="career_coherence"></p>
+    <h3>Lisibilité et première lecture du CV</h3>
+    <p data-field="visual_readability"></p>
+  </section>
+
+  <h2>Préparation de l’échange oral</h2>
+  <section class="axe-card">
+    <h3>Points à anticiper</h3>
+    <ul data-list="oral_pitfalls"></ul>
+    <h3>Questions à poser au candidat</h3>
+    <ol data-list="questions_to_candidate"></ol>
+  </section>
+
+  <h2>Plan d’action : propositions de reformulation</h2>
+  <div class="recommended-title" data-field="recommended_title">Titre recommandé à définir avec le candidat</div>
+  <section data-list="reformulation_proposals">
+    <article class="reformulation">
+      <div class="original" data-field="original">Formulation initiale à compléter.</div>
+      <div class="proposal" data-field="proposal">Proposition à confirmer avec le candidat.</div>
+      <p data-field="reason"></p>
+    </article>
+  </section>
+
+  <h2>Accompagnement et références</h2>
+  <section class="axe-card">
+    <h3>Actions prioritaires</h3>
+    <ul data-list="priority_actions"></ul>
+    <h3>Références documentaires effectivement consultées</h3>
+    <ul data-list="references"></ul>
+  </section>
+
+  <footer>
+    Document généré automatiquement par DOCTRINE – Usage strictement préparatoire.
+    Aucune note, aucun classement et aucune décision automatique. Validation humaine obligatoire par l’Officier Guide.
+  </footer>
+</body>
+</html>

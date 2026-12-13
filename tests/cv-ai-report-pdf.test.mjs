@@ -147,3 +147,17 @@ test('génère un rapport qualitatif ODS sans note ni statut de décision', asyn
     assert.ok(blob.size > 0);
 });
 
+
+
+test('le modèle HTML de référence ODS expose les rubriques qualitatives sans note ni verdict', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const template = await readFile(new URL('../app/templates/template_rapport_ods.html', import.meta.url), 'utf8');
+    assert.match(template, /Audit qualitatif de candidature/);
+    assert.match(template, /Points forts à capitaliser/);
+    assert.match(template, /Points de vigilance/);
+    assert.match(template, /Diagnostic détaillé par axe/);
+    assert.match(template, /Analyse qualitative des six piliers/);
+    assert.match(template, /Questions à poser au candidat/);
+    assert.match(template, /Références documentaires effectivement consultées/);
+    assert.doesNotMatch(template, /Note Jury|note_globale|éliminatoire|Président du Jury/i);
+});
