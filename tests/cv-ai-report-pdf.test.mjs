@@ -146,3 +146,4 @@ test('génère un rapport qualitatif ODS sans note ni statut de décision', asyn
     assert.ok(pdf.getPageCount() >= 1);
     assert.ok(blob.size > 0);
 });
+
