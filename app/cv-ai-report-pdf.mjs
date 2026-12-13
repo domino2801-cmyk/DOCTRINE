@@ -426,7 +426,7 @@ export async function createCvProposalPdf(report, options = {}) {
     if (!report?.readable || !draft) throw new Error('Aucune proposition de CV exploitable n’est disponible.');
     if (contestType === 'ODS' && (
         /\b(?:né\s*e?\s*le|date de naissance|situation familiale|adresse personnelle)\b/i.test(draft) ||
-        /[A-Z0-9._%+-]+@(?!intradef\.gouv\.fr)[A-Z0-9.-]+\.[A-Z]{2,}/i.test(draft) ||
+        /[A-Z0-9._%+-]+@(gmail\\.com|yahoo\\.[A-Z.]+|hotmail\\.com|outlook\\.com|live\\.com|icloud\\.com|orange\\.fr|laposte\\.(?:net|fr)|free\\.fr)/i.test(draft) ||
         /\b\d{1,4}\s+(?:rue|avenue|boulevard|impasse|allée|chemin)\b/i.test(draft)
     )) {
         throw new Error('La proposition contient une donnée personnelle non autorisée (adresse personnelle, état civil ou courriel non professionnel). Le PDF ODS n’a pas été généré.');
@@ -489,7 +489,7 @@ export async function createCvProposalPdf(report, options = {}) {
     if (contestType === 'ODS') {
         if (questions.length !== 3) throw new Error('La feuille de préparation ODS doit contenir exactement trois questions.');
         const oralPitfalls = Array.isArray(report?.oral_pitfalls)
-            ? report.oral_pitfalls.filter((entry) => typeof entry === 'string' && entry.trim()).slice(0, 8)
+            ? report.oral_pitfalls.filter((entry) => typeof entry === 'string' && entry.trim()).slice(0, 6)
             : [];
         if (!oralPitfalls.length) throw new Error('Les points de vigilance pour la préparation orale sont absents.');
         const annex = pdf.addPage(pageSize);
@@ -508,7 +508,7 @@ export async function createCvProposalPdf(report, options = {}) {
             annexY -= 17;
         };
         const drawItem = (label, index, size = 8.2) => {
-            const wrapped = wrapText((index + 1) + '. ' + label, regular, size, maxWidth - 8);
+            const wrapped = wrapText((index + 1) + '. ' + String(label).slice(0, 420), regular, size, maxWidth - 8);
             wrapped.forEach((line) => {
                 annex.drawText(line, { x: margin + 6, y: annexY, size, font: regular, color: ink });
                 annexY -= size + 3;
