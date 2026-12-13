@@ -48,82 +48,233 @@ async function createOdsCvAuditPdf(report, PDFLib) {
     const regular = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
     const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
     const pageSize = PDFLib.PageSizes.A4;
-    const margin = 42, maxWidth = pageSize[0] - margin * 2, lineHeight = 12;
+    const margin = 42;
+    const width = pageSize[0] - margin * 2;
     const navy = PDFLib.rgb(0.105, 0.149, 0.231);
     const blue = PDFLib.rgb(0.255, 0.353, 0.486);
-    const ink = PDFLib.rgb(0.16, 0.18, 0.21);
+    const ink = PDFLib.rgb(0.13, 0.15, 0.18);
     const muted = PDFLib.rgb(0.36, 0.39, 0.44);
-    const blocks = [];
-    const add = (text, style = {}) => blocks.push({ text: String(text ?? ''), ...style });
-    const section = (title) => add(title.toLocaleUpperCase('fr-FR'), { bold: true, size: 11, before: 10, after: 4, color: navy });
-    const list = (title, items) => {
-        if (!Array.isArray(items) || !items.length) return;
-        section(title);
-        items.forEach((item) => add('• ' + (typeof item === 'string' ? item : JSON.stringify(item)), { indent: 8 }));
-    };
+    const soft = PDFLib.rgb(0.973, 0.976, 0.980);
+    const line = PDFLib.rgb(0.87, 0.89, 0.91);
+    const greenSoft = PDFLib.rgb(0.94, 0.97, 0.95);
+    const amberSoft = PDFLib.rgb(0.99, 0.97, 0.91);
+    const neutralSoft = PDFLib.rgb(0.94, 0.95, 0.97);
+    let page;
+    let y;
+    const pages = [];
+    function newPage() {
+        page = pdf.addPage(pageSize);
+        pages.push(page);
+        y = pageSize[1] - margin;
+        page.drawRectangle({ x: margin, y: pageSize[1] - 25, width, height: 3, color: navy });
+    }
+    function wrapped(text, font, size, maxWidth) {
+        return wrapText(String(text ?? ''), font, size, maxWidth);
+    }
+    function ensure(height) {
+        if (y - height < margin + 18) newPage();
+    }
+    function paragraph(text, options = {}) {
+        if (text === undefined || text === null || String(text).trim() === '') return;
+        const size = options.size || 9;
+        const font = options.bold ? bold : regular;
+        const indent = options.indent || 0;
+        const lines = wrapped(text, font, size, width - indent - 4);
+        const height = lines.length * (size + 3) + (options.before || 0) + (options.after || 0);
+        ensure(Math.min(height, pageSize[1] - margin * 2));
+        y -= options.before || 0;
+        lines.forEach((value) => {
+            if (y < margin + 18) newPage();
+            page.drawText(value, { x: margin + indent, y, size, font, color: options.color || ink });
+            y -= size + 3;
+        });
+        y -= options.after || 0;
+    }
+    function section(title) {
+        ensure(29);
+        y -= 8;
+        page.drawText(pdfSafeText(String(title).toLocaleUpperCase('fr-FR')), {
+            x: margin, y, size: 10.5, font: bold, color: navy
+        });
+        y -= 6;
+        page.drawLine({ start: { x: margin, y }, end: { x: margin + width, y }, thickness: 0.7, color: line });
+        y -= 11;
+    }
+    function bulletList(items, opts = {}) {
+        if (!Array.isArray(items) || !items.length) {
+            paragraph(opts.empty || 'Aucun élément renseigné.', { size: 8, color: muted, indent: 5 });
+            return;
+        }
+        items.forEach((item) => {
+            const value = typeof item === 'string' ? item :
+                (item && typeof item === 'object' ? [item.name, item.title, item.category].filter(Boolean).join(' — ') : String(item));
+            paragraph('• ' + value, { size: opts.size || 8.5, indent: 5, after: 2 });
+        });
+    }
+    function panel(title, body, options = {}) {
+        const size = options.size || 8.5;
+        const titleLines = wrapped(title, bold, 9, width - 24);
+        const bodyLines = wrapped(body || 'Aucun élément renseigné.', regular, size, width - 24);
+        const height = 12 + titleLines.length * 12 + bodyLines.length * (size + 3) + 10;
+        ensure(height + 4);
+        const top = y + 4;
+        page.drawRectangle({ x: margin, y: top - height, width, height, color: options.background || soft, borderColor: options.border || line, borderWidth: 0.7 });
+        let textY = top - 15;
+        titleLines.forEach((value) => {
+            page.drawText(value, { x: margin + 12, y: textY, size: 9, font: bold, color: navy });
+            textY -= 12;
+        });
+        bodyLines.forEach((value) => {
+            page.drawText(value, { x: margin + 12, y: textY, size, font: regular, color: ink });
+            textY -= size + 3;
+        });
+        y = top - height - 8;
+    }
+    function twoColumnCards(leftTitle, leftItems, rightTitle, rightItems) {
+        const colGap = 10;
+        const colWidth = (width - colGap) / 2;
+        const makeLines = (items) => (Array.isArray(items) ? items : []).flatMap((item) =>
+            wrapped('• ' + (typeof item === 'string' ? item : String(item?.text || item?.name || '')), regular, 8, colWidth - 18));
+        const leftLines = makeLines(leftItems);
+        const rightLines = makeLines(rightItems);
+        const leftTitleLines = wrapped(leftTitle, bold, 8.5, colWidth - 18);
+        const rightTitleLines = wrapped(rightTitle, bold, 8.5, colWidth - 18);
+        const rows = Math.max(leftLines.length, rightLines.length, 1);
+        const height = 17 + Math.max(leftTitleLines.length, rightTitleLines.length) * 11 + rows * 11 + 10;
+        ensure(height + 4);
+        const top = y + 3;
+        [0, 1].forEach((index) => {
+            const x = margin + index * (colWidth + colGap);
+            page.drawRectangle({ x, y: top - height, width: colWidth, height, color: index ? amberSoft : greenSoft, borderColor: line, borderWidth: 0.7 });
+            const titleLines = index ? rightTitleLines : leftTitleLines;
+            const itemLines = index ? rightLines : leftLines;
+            let textY = top - 15;
+            titleLines.forEach((value) => {
+                page.drawText(value, { x: x + 9, y: textY, size: 8.5, font: bold, color: navy });
+                textY -= 11;
+            });
+            itemLines.forEach((value) => {
+                page.drawText(value, { x: x + 9, y: textY, size: 8, font: regular, color: ink });
+                textY -= 11;
+            });
+            if (!itemLines.length) page.drawText('Aucun élément renseigné.', { x: x + 9, y: textY, size: 8, font: regular, color: muted });
+        });
+        y = top - height - 8;
+    }
+
     const generated = report.generated_at || report.generatedAt || Date.now();
     const date = new Date(generated);
-    add('AUDIT QUALITATIF DU CV', { bold: true, size: 17, color: navy, after: 3 });
-    add('CONCOURS ODS — DOSSIER RAEP', { bold: true, size: 10, color: blue, after: 7 });
-    add('Diagnostic qualitatif assisté par IA', { bold: true, size: 10, after: 2 });
-    add('Date du diagnostic : ' + (Number.isNaN(date.getTime()) ? 'Non renseignée' : date.toLocaleDateString('fr-FR')), { size: 8, color: muted });
-    add('Document préparatoire — aucune note, aucun classement et aucune décision automatique. La décision et l’accompagnement relèvent de l’Officier Guide.', { before: 7, after: 7, size: 8, color: muted });
-    add(report.overall_diagnostic || report.overall_comment || 'Aucune synthèse générale renseignée.', { before: 2, after: 4, size: 9 });
-    if (report.limitations) add('Limites de l’analyse : ' + report.limitations, { size: 8, color: muted, after: 3 });
-    list('Points forts à capitaliser', report.strengths);
-    list('Points de vigilance', report.vigilance_points);
-    if (Array.isArray(report.methodology_alignment) && report.methodology_alignment.length) {
-        section('Diagnostic détaillé par axe');
-        report.methodology_alignment.forEach((axis, index) => {
-            add(axis.requirement || 'Axe ' + (index + 1), { bold: true, size: 9.5, before: 4, color: navy });
-            add(axis.observation || 'Aucune observation renseignée.', { indent: 8 });
-            if (axis.evidence) add('Éléments relevés : ' + axis.evidence, { indent: 8, size: 8, color: muted });
+    const dateLabel = Number.isNaN(date.getTime()) ? 'Non renseignée' : date.toLocaleDateString('fr-FR');
+    newPage();
+    page.drawText('AUDIT QUALITATIF DE CANDIDATURE', { x: margin, y, size: 16, font: bold, color: navy });
+    y -= 22;
+    page.drawText('CONCOURS ODS — CV D’INTRODUCTION RAEP', { x: margin, y, size: 9, font: bold, color: blue });
+    y -= 15;
+    page.drawText('Date du diagnostic : ' + dateLabel + '   |   Version : ' + pdfSafeText(report.version_label || report.version_number || 'Non renseignée'), {
+        x: margin, y, size: 7.5, font: regular, color: muted
+    });
+    y -= 15;
+    panel('Synthèse du diagnostic qualitatif', report.overall_diagnostic || report.overall_comment || 'Aucune synthèse générale renseignée.');
+    if (report.limitations) paragraph('Limites de l’analyse : ' + report.limitations, { size: 8, color: muted, after: 4 });
+    paragraph('Document préparatoire : aucune note, aucun classement et aucune décision automatique. La décision et l’accompagnement relèvent de l’Officier Guide.', {
+        size: 7.5, color: muted, after: 3
+    });
+    twoColumnCards('Points forts à capitaliser', report.strengths, 'Points de vigilance', report.vigilance_points);
+
+    section('Diagnostic détaillé par axe');
+    const axes = Array.isArray(report.methodology_alignment) ? report.methodology_alignment : [];
+    if (!axes.length) paragraph('Aucun axe de diagnostic renseigné.', { size: 8, color: muted });
+    axes.forEach((axis) => {
+        const status = ({ conforme: 'CONFORME', partiel: 'PARTIEL', a_travailler: 'À TRAVAILLER', non_verifiable: 'NON VÉRIFIABLE' })[axis.status] || 'NON VÉRIFIABLE';
+        const body = [axis.observation, axis.evidence ? 'Éléments relevés : ' + axis.evidence : ''].filter(Boolean).join('\n');
+        const lines = wrapped(body || 'Aucune observation renseignée.', regular, 8.3, width - 26);
+        const titleLines = wrapped(axis.requirement || 'Axe de diagnostic', bold, 9.2, width - 130);
+        const height = 12 + titleLines.length * 12 + lines.length * 11 + 12;
+        ensure(height + 3);
+        const top = y + 3;
+        page.drawRectangle({ x: margin, y: top - height, width, height, color: PDFLib.rgb(1, 1, 1), borderColor: line, borderWidth: 0.7 });
+        let textY = top - 15;
+        titleLines.forEach((value) => {
+            page.drawText(value, { x: margin + 11, y: textY, size: 9.2, font: bold, color: navy });
+            textY -= 12;
         });
-    }
-    if (Array.isArray(report.six_pillars) && report.six_pillars.length) {
-        section('Analyse qualitative des six piliers');
-        report.six_pillars.forEach((pillar) => {
-            add(pillar.pillar || 'Pilier', { bold: true, before: 4, color: navy });
-            add('Éléments observés : ' + (pillar.evidence || 'Aucun élément explicite relevé.'), { indent: 8 });
-            add('Appréciation des preuves : ' + (pillar.proof_level || 'Non précisée'), { indent: 8, size: 8 });
-            add('Piste de progression : ' + (pillar.recommendation || 'À préciser'), { indent: 8 });
+        const badgeWidth = Math.max(56, bold.widthOfTextAtSize(status, 7));
+        page.drawRectangle({ x: margin + width - badgeWidth - 18, y: top - 22, width: badgeWidth + 8, height: 13, color: neutralSoft });
+        page.drawText(status, { x: margin + width - badgeWidth - 14, y: top - 18, size: 7, font: bold, color: blue });
+        lines.forEach((value) => {
+            page.drawText(value, { x: margin + 11, y: textY, size: 8.3, font: regular, color: ink });
+            textY -= 11;
         });
+        if (Array.isArray(axis.actions) && axis.actions.length) {
+            textY -= 2;
+            page.drawText('Actions / vigilance :', { x: margin + 11, y: textY, size: 7.8, font: bold, color: muted });
+            textY -= 10;
+            axis.actions.forEach((action) => {
+                wrapped('• ' + action, regular, 7.8, width - 28).forEach((value) => {
+                    page.drawText(value, { x: margin + 15, y: textY, size: 7.8, font: regular, color: muted });
+                    textY -= 10;
+                });
+            });
+        }
+        y = top - height - 7;
+    });
+
+    section('Analyse qualitative des six piliers');
+    (Array.isArray(report.six_pillars) ? report.six_pillars : []).forEach((pillar) => {
+        paragraph(pillar.pillar || 'Pilier', { bold: true, color: navy, size: 9, before: 2 });
+        paragraph('Éléments observés : ' + (pillar.evidence || 'Aucun élément explicite relevé.'), { size: 8.2, indent: 8 });
+        paragraph('Appréciation des preuves : ' + (pillar.proof_level || 'Non précisée'), { size: 8, indent: 8, color: muted });
+        paragraph('Piste de progression : ' + (pillar.recommendation || 'À préciser'), { size: 8.2, indent: 8, after: 3 });
+    });
+    if (report.career_coherence || report.visual_readability) {
+        section('Parcours, posture et lisibilité');
+        if (report.career_coherence) panel('Fil conducteur et posture d’officier en devenir', report.career_coherence);
+        if (report.visual_readability) panel('Lisibilité et première lecture du CV', report.visual_readability);
     }
-    if (report.career_coherence) { section('Fil conducteur et posture d’officier en devenir'); add(report.career_coherence); }
-    if (report.visual_readability) { section('Lisibilité et première lecture du CV'); add(report.visual_readability); }
     if (Array.isArray(report.anonymity_alerts) && report.anonymity_alerts.length) {
         section('Vérification de l’anonymat');
-        report.anonymity_alerts.forEach((alert) => add((alert.nature || 'Point à contrôler') + (alert.emplacement ? ' — Emplacement : ' + alert.emplacement : ''), { before: 3 }));
+        bulletList(report.anonymity_alerts.map((alert) => [alert.nature, alert.emplacement ? 'Emplacement : ' + alert.emplacement : ''].filter(Boolean).join(' — ')));
     }
-    list('Pièges éventuels à anticiper à l’oral', report.oral_pitfalls);
-    if (Array.isArray(report.reformulation_proposals) && report.reformulation_proposals.length) {
-        section('Propositions de reformulation');
-        report.reformulation_proposals.forEach((entry) => {
-            if (entry.original) add('Formulation initiale : ' + entry.original, { size: 8, color: muted });
-            if (entry.proposal) add('Proposition : ' + entry.proposal, { bold: true, indent: 8 });
-            if (entry.reason) add('Intérêt : ' + entry.reason, { indent: 8, size: 8 });
-        });
+    section('Préparation de l’échange oral');
+    paragraph('Points à anticiper', { bold: true, color: navy, size: 9 });
+    bulletList(report.oral_pitfalls);
+    paragraph('Questions à poser au candidat', { bold: true, color: navy, size: 9, before: 4 });
+    bulletList((Array.isArray(report.questions_to_candidate) ? report.questions_to_candidate : []).slice(0, 3));
+
+    section('Plan d’action : propositions de reformulation');
+    const proposals = Array.isArray(report.reformulation_proposals) ? report.reformulation_proposals : [];
+    if (report.recommended_title || proposals.find((entry) => entry.type === 'title' || entry.original_title)) {
+        const titleProposal = report.recommended_title || proposals.find((entry) => entry.type === 'title' || entry.original_title)?.proposal;
+        if (titleProposal) {
+            ensure(34);
+            page.drawRectangle({ x: margin, y: y - 25, width, height: 25, color: navy });
+            const titleLines = wrapped('TITRE RECOMMANDÉ : ' + titleProposal, bold, 8.5, width - 20);
+            page.drawText(titleLines[0] || '', { x: margin + 10, y: y - 16, size: 8.5, font: bold, color: PDFLib.rgb(1, 1, 1) });
+            y -= 34;
+        }
     }
-    list('Données à confirmer avec le candidat', report.questions_to_candidate);
-    list('Actions prioritaires pour l’accompagnement', report.priority_actions);
-    list('Références documentaires effectivement consultées', (report.references || report.reference_sources || []).map((ref) => typeof ref === 'string' ? ref : [ref.category, ref.name].filter(Boolean).join(' — ')));
-    let page, y, pageNumber = 0;
-    function newPage() {
-        page = pdf.addPage(pageSize); pageNumber += 1; y = pageSize[1] - margin;
-        page.drawRectangle({ x: margin, y: pageSize[1] - 25, width: maxWidth, height: 3, color: navy });
-    }
-    newPage();
-    blocks.forEach((block) => {
-        const size = block.size || 9, font = block.bold ? bold : regular, indent = block.indent || 0;
-        const lines = wrapText(block.text, font, size, maxWidth - indent);
-        if (block.before) y -= block.before;
-        lines.forEach((line) => {
-            if (y < margin + lineHeight) newPage();
-            page.drawText(line, { x: margin + indent, y, size, font, color: block.color || ink }); y -= lineHeight;
-        });
-        if (block.after) y -= block.after;
+    proposals.forEach((entry) => {
+        const original = entry.original || entry.intitule_original || '';
+        const proposal = entry.proposal || entry.version_officier || '';
+        const reason = entry.reason || entry.justification || '';
+        if (original) paragraph('Formulation initiale : ' + original, { size: 7.8, color: muted });
+        if (proposal) paragraph('Proposition à examiner : ' + proposal, { size: 8.5, bold: true, color: navy, indent: 8 });
+        if (reason) paragraph('Intérêt : ' + reason, { size: 7.8, color: muted, indent: 8, after: 4 });
     });
-    pdf.getPages().forEach((currentPage, index) => currentPage.drawText('DOCTRINE — Audit qualitatif CV ODS | Page ' + (index + 1) + ' / ' + pageNumber, { x: margin, y: 20, size: 7, font: regular, color: muted }));
+    section('Accompagnement et références');
+    paragraph('Actions prioritaires', { bold: true, color: navy, size: 9 });
+    bulletList(report.priority_actions);
+    paragraph('Références documentaires effectivement consultées', { bold: true, color: navy, size: 9, before: 5 });
+    const references = report.references || report.reference_sources || [];
+    bulletList(references.map((ref) => typeof ref === 'string' ? ref :
+        [ref.category, ref.name, ref.year].filter(Boolean).join(' — ')));
+
+    pages.forEach((currentPage, index) => {
+        currentPage.drawLine({ start: { x: margin, y: 31 }, end: { x: margin + width, y: 31 }, thickness: 0.6, color: line });
+        currentPage.drawText('DOCTRINE — Audit qualitatif CV ODS | Page ' + (index + 1) + ' / ' + pages.length, {
+            x: margin, y: 19, size: 7, font: regular, color: muted
+        });
+    });
     return new Blob([await pdf.save({ useObjectStreams: false })], { type: 'application/pdf' });
 }
 
