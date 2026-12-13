@@ -437,7 +437,7 @@ async function createOdsStandardCvProposalPdf(report, PDFLib, draft) {
     const nonEmpty = sourceLines.filter(Boolean);
     const headerLines = nonEmpty.slice(0, 3);
     const bodyLines = sourceLines.slice(sourceLines.findIndex((value) => value.trim() === headerLines[headerLines.length - 1]) + 1);
-    const sectionPattern = /^(PROFIL|SYNTHÈSE|ACCROCHE|EXPÉRIENCES? PROFESSIONNELLES?|EXPÉRIENCES? OPÉRATIONNELLES?|COMPÉTENCES?(?: CLÉS)?|FORMATIONS?(?: MILITAIRES?)?|DIPLÔMES?(?: ET QUALIFICATIONS)?|LANGUES?|POTENTIEL D['’]OFFICIER|SIX PILIERS|QUALITÉS?(?: PROFESSIONNELLES?)?|MAIS AUSSI\.{0,3}|ENGAGEMENTS?|CENTRES D['’]INTÉRÊT)$/i;
+    const sectionPattern = /^(PROFIL|SYNTHÈSE|ACCROCHE|EXPÉRIENCES? PROFESSIONNELLES?|EXPÉRIENCES? OPÉRATIONNELLES?|COMPÉTENCES?(?: CLÉS)?|FORMATIONS?(?: MILITAIRES?)?(?: ET QUALIFICATIONS)?|DIPLÔMES?(?: ET QUALIFICATIONS)?|LANGUES?|POTENTIEL D['’]OFFICIER|SIX PILIERS|QUALITÉS?(?: PROFESSIONNELLES?)?|MAIS AUSSI(?:\.{0,3}|…)|ENGAGEMENTS?|CENTRES D['’]INTÉRÊT)$/i;
     const blocks = [];
     bodyLines.forEach((raw) => {
         const value = raw.replace(/\*\*/g, '').trim();
@@ -448,7 +448,7 @@ async function createOdsStandardCvProposalPdf(report, PDFLib, draft) {
         blocks.push({ kind: isSection ? 'section' : isRole ? 'role' : /^[-•]\s*/.test(value) ? 'bullet' : 'body', text: clean });
     });
     const page = pdf.addPage(pageSize);
-    const headerHeight = 91;
+    const headerHeight = 104;
     page.drawRectangle({ x: 0, y: pageHeight - headerHeight, width: pageWidth, height: headerHeight, color: navy });
     page.drawRectangle({ x: margin, y: pageHeight - headerHeight + 8, width: 3, height: headerHeight - 16, color: blue });
     let headerY = pageHeight - 32;
