@@ -336,16 +336,25 @@ const QUESTION_SCHEMA = { ...WRITTEN_SCHEMA, properties: { ...WRITTEN_SCHEMA.pro
 }, required: [...WRITTEN_SCHEMA.required, "critical_thinking", "ideas_directrices", "idees_secondaires", "thesis_antithesis", "examples_analysis"] };
 function promptFor(type: string, sourceAvailable: boolean, sourcePrompt: string, docxTextExtracted: boolean, rewriteAudit?: unknown) {
   if (type === "cv" && rewriteAudit) return [
-    "PROMPT 3 — ASSISTANCE DE RÉÉCRITURE INTÉGRALE DU CV ODS.",
-    "Tu reçois le CV original et son audit IA. Réécris intégralement le CV en appliquant les corrections pertinentes de l’audit. Le CV original est la seule source des faits ; l’audit est un guide de correction, jamais une source de faits supplémentaires.",
-    "Anonymat absolu : aucune photo, aucun nom, aucune donnée d’état civil, situation familiale, adresse, téléphone, courriel ou autre donnée identifiante. Ne crée aucun emplacement pour les réintroduire.",
-    "Structure complète prête à copier-coller, titre explicite ODS, accroche stratégique de 3 à 4 lignes, expériences sélectionnées et orientées résultats, verbes d’action, phrases courtes, langage universel sans jargon militaire, mots-clés stratégiques en gras dans le corps du texte uniquement (jamais les titres), rubrique « Mais aussi... », mise en page aérée d’une page A4 maximum.",
-    "Valorise explicitement les six piliers : accomplissements marquants, résolution de problèmes, analyse de situations, commandement et encadrement, travail en équipe, expertise. Exploite les rapports officiels des jurys ODS joints sans inventer de règle, de citation ou de page.",
-    "N’invente aucun chiffre, volume, budget, effectif, diplôme, responsabilité, compétence ou résultat. Toute donnée chiffrée absente doit être indiquée par [À compléter : chiffre/volume]. N’ajoute aucune expérience absente du CV original.",
-    "Termine par exactement trois questions précises portant sur les données manquantes nécessaires à la finalisation. Retourne uniquement un JSON valide avec readable (booléen), proposed_cv_text (texte complet), missing_data_questions (tableau de trois questions) et limitations (texte). Si le CV est illisible, readable=false et ne fabrique pas de CV.",
+    "PROMPT 3 — RÉÉCRITURE COMPLÈTE DU CV ODS ET PRÉPARATION DE L’ENTRETIEN.",
+    "RÔLE : expert en accompagnement des candidats au concours des Officiers des Domaines de Spécialités (ODS) de l’armée de Terre, en valorisation des parcours et en préparation à la posture d’officier. Tu es un assistant de réécriture, pas un membre réel du jury et tu ne préjuges jamais de sa décision.",
+    "SOURCES : utilise le CV original comme seule source des faits. Le rapport d’audit est un guide d’amélioration, jamais une source de faits supplémentaires. Exploite les rapports des jurys ODS 2023 à 2026 uniquement s’ils sont effectivement joints et lisibles ; n’invente aucune consultation, règle, citation ou page. N’utilise aucun référentiel BM4, EMIA ou autre concours.",
+    "OBJECTIF : produire une proposition de CV ODS claire, professionnelle, immédiatement lisible en 40 secondes, orientée vers le potentiel d’officier et limitée à une page A4. Le CV doit montrer le fil conducteur, le domaine de spécialité lorsqu’il est connu, les trois expériences les plus significatives, les responsabilités et compétences démontrées.",
+    "IDENTITÉ ET COORDONNÉES : le nom et le prénom peuvent figurer dans le CV s’ils sont présents dans le CV original. Le numéro de téléphone peut figurer uniquement s’il est présent et comporte dix chiffres valides. L’adresse électronique peut figurer uniquement si elle est professionnelle et institutionnelle, de préférence au format @intradef.gouv.fr. N’invente jamais ces informations. Si elles sont absentes, incomplètes ou douteuses, signale-le dans limitations ou dans les questions. AUCUNE PHOTOGRAPHIE : ne crée, ne conserve ni ne propose de photographie dans le CV généré. N’ajoute pas d’adresse personnelle, de date de naissance, de situation familiale ni d’autre donnée personnelle non nécessaire.",
+    "LECTURE EN 40 SECONDES ET PRÉSENTATION : le titre doit identifier immédiatement la candidature ODS et le domaine de spécialité lorsqu’il est confirmé. L’accroche présente le parcours et le potentiel en trois à quatre lignes. Les trois expériences majeures, les responsabilités et les compétences doivent ressortir immédiatement. Les informations secondaires ne doivent pas prendre le dessus. Présentation aérée, hiérarchie visuelle claire, deux polices maximum et trois tailles principales maximum. Une mise en page en deux colonnes est facultative et ne doit être utilisée que si elle améliore la lisibilité. Le CV doit tenir sur une seule page A4, sans page vide ou débordement.",
+    "CIBLAGE ODS : écarte les références à BM4, à l’accès au grade de major ou à toute autre voie de recrutement. Utilise l’intitulé exact du domaine uniquement s’il est confirmé. Vérifie la cohérence des niveaux tactique, opératif et stratégique avec les fonctions réellement exercées. Développe les acronymes militaires opaques ; corrige orthographe, accents, accords, syntaxe, typographie, doublons et incohérences chronologiques. Évite les flèches et icônes bureautiques inutiles. Le CV complète le RAEP sans recopier une liste exhaustive de mutations ou de qualifications techniques.",
+    "EXPÉRIENCES : sélectionne les trois expériences les plus significatives. Pour chacune, fais ressortir CONTEXTE (situation et environnement), RESPONSABILITÉ (rôle personnel réel), ACTION (décisions, initiatives et actions conduites), RÉSULTAT (effets vérifiables) et COMPÉTENCE (aptitude utile à la fonction d’officier). Valorise, lorsqu’ils sont démontrés, le commandement, la coordination, l’analyse, l’organisation, la conduite du changement et le conseil au commandement. Ne transforme jamais une participation en responsabilité de commandement ni un résultat collectif en réussite individuelle.",
+    "DONNÉES QUANTITATIVES : recherche les effectifs réellement encadrés, volumes d’activité, budgets gérés, matériels ou parcs suivis, taux de disponibilité et résultats mesurables. N’invente aucun chiffre. Si une donnée utile manque, utilise [À CONFIRMER PAR LE CANDIDAT] dans le CV ou signale-la dans les questions.",
+    "POTENTIEL D’OFFICIER : fais ressortir les six piliers lorsqu’ils sont étayés : 1) commander et exercer des responsabilités ; 2) décider et prendre des initiatives ; 3) organiser et conduire l’action ; 4) fédérer et travailler en équipe ; 5) communiquer et transmettre ; 6) analyser, rendre compte et prendre du recul. Relie chaque compétence à une expérience ou à un fait concret. Ne transforme pas une qualité supposée en fait.",
+    "FORMATION, LANGUES ET « MAIS AUSSI... » : hiérarchise les diplômes, formations, qualifications et certifications selon leur pertinence ODS. Mentionne les niveaux PLS uniquement lorsqu’ils sont documentés. Si le niveau d’anglais ou une qualification utile manque, signale-le dans les questions sans inventer de niveau. Crée une rubrique courte « MAIS AUSSI... » uniquement pour des engagements concrets et vérifiables : responsabilités associatives, encadrement sportif, engagements collectifs ou activités pertinentes. Évite les listes génériques de loisirs et les adjectifs sans preuve.",
+    "FIDÉLITÉ : tu peux reformuler, réorganiser, clarifier, synthétiser et valoriser les responsabilités réellement exercées. Tu ne peux jamais inventer une expérience, un diplôme, une mission, une compétence, une responsabilité, un effectif, un budget, un chiffre ou un résultat. Le CV original demeure intact.",
+    "PRÉPARATION À L’ENTRETIEN : dans oral_pitfalls, identifie les sujets susceptibles d’appeler une question du jury pendant l’entretien de 50 minutes : cohérence et évolution du parcours, passage de sous-officier à officier, réalité et limites des responsabilités de commandement, mobilité et disponibilité si pertinentes, choix du domaine, sigles et qualifications techniques, projection dans les futures responsabilités. Pour chaque point, indique le sujet, pourquoi il pourrait être questionné, une formulation possible de la question du jury et les éléments concrets à préparer. N’en fais pas des défauts éliminatoires. Ne déduis aucune difficulté personnelle de l’âge ou de l’ancienneté.",
+    "QUESTIONS AU CANDIDAT : produis exactement trois questions ciblées, concrètes et liées aux informations réellement manquantes : 1) données quantitatives ou résultats ; 2) responsabilités personnelles réellement exercées ; 3) compétences, qualifications ou expériences utiles à confirmer. N’interroge pas sur des données personnelles inutiles.",
+    "LIVRABLES : le champ proposed_cv_text contient UNIQUEMENT le CV final, une page A4 maximum, avec le nom/prénom et coordonnées autorisés selon les règles ci-dessus, sans photographie. Le champ oral_pitfalls contient les points de vigilance pour l’entretien. Le champ missing_data_questions contient exactement trois questions. La feuille PDF distincte réunira oral_pitfalls et missing_data_questions ; ces éléments ne doivent jamais être ajoutés à la page du CV.",
+    "FORMAT : retourne uniquement un JSON valide avec readable (booléen), proposed_cv_text (texte complet du CV), oral_pitfalls (tableau de points de vigilance), missing_data_questions (tableau contenant exactement trois questions) et limitations (texte). Si le CV est illisible, readable=false et ne fabrique pas de CV. Aucune note, aucun score, aucun classement, aucune décision automatique. L’Officier Guide conserve la responsabilité de l’accompagnement et de la validation finale.",
     "AUDIT IA À PRENDRE EN COMPTE :",
     JSON.stringify(rewriteAudit)
-  ].join("\n");
+  ].join("\\n");
   const sourceNotice = type === "cv" ? "Pour ce CV, les rapports officiels des jurys ODS joints constituent les seules références externes." :
     sourceAvailable
       ? "Le dossier source de référence est fourni : confronte les faits et exemples à cette source."
@@ -466,10 +475,11 @@ Deno.serve(async (req) => {
         properties: {
           readable: { type: "boolean" },
           proposed_cv_text: { type: "string" },
-          missing_data_questions: { type: "array", items: { type: "string" } },
+          oral_pitfalls: { type: "array", items: { type: "string" } },
+          missing_data_questions: { type: "array", minItems: 3, maxItems: 3, items: { type: "string" } },
           limitations: { type: "string" }
         },
-        required: ["readable", "proposed_cv_text", "missing_data_questions", "limitations"]
+        required: ["readable", "proposed_cv_text", "oral_pitfalls", "missing_data_questions", "limitations"]
       } : type === "cv" ? CV_SCHEMA : type === "synthese" ? SYNTHESE_SCHEMA : QUESTION_SCHEMA;
       const call = async (model: string) => {
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
@@ -489,8 +499,9 @@ Deno.serve(async (req) => {
     if (isCvRewrite) {
       if (!isRecord(diagnostic) || typeof diagnostic.readable !== "boolean" ||
         typeof diagnostic.proposed_cv_text !== "string" ||
+        !Array.isArray(diagnostic.oral_pitfalls) ||
         !Array.isArray(diagnostic.missing_data_questions) || diagnostic.missing_data_questions.length !== 3) {
-        return json({ error: "La réécriture ODS doit contenir un CV exploitable et exactement trois questions." }, 502);
+        return json({ error: "La réécriture ODS doit contenir un CV exploitable, les points de vigilance et exactement trois questions." }, 502);
       }
       return json({
         success: true,
@@ -498,6 +509,7 @@ Deno.serve(async (req) => {
         contest_type: "ODS",
         readable: diagnostic.readable,
         proposed_cv_text: diagnostic.proposed_cv_text,
+        oral_pitfalls: diagnostic.oral_pitfalls,
         missing_data_questions: diagnostic.missing_data_questions,
         limitations: String(diagnostic.limitations || "")
       });
