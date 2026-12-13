@@ -1361,3 +1361,16 @@ test('la suppression administrateur du compte exige confirmation et contrôle se
     assert.match(config, /\[functions\.admin-delete-account\]\s+verify_jwt = true/);
     assert.doesNotMatch(deletion, /Access-Control-Allow-Origin["']?,\s*["']\*["']/);
 });
+
+
+test('le parcours CV ODS compare l’original, permet la modification et impose une prévisualisation avant téléchargement', () => {
+    assert.match(script, /ods-document-proxy\?submission_id=/);
+    assert.match(script, /CV original — lecture seule/);
+    assert.match(script, /Proposition corrigée — aperçu PDF/);
+    assert.match(script, /Texte modifiable de la proposition de CV ODS/);
+    assert.match(script, /Actualiser la prévisualisation/);
+    assert.match(script, /Modifications non encore prévisualisées : actualisez l’aperçu avant de télécharger/);
+    assert.match(script, /Télécharger le CV ODS corrigé \(PDF\)/);
+    assert.match(css, /\.og-ods-cv-editor-dialog/);
+    assert.match(css, /\.og-ods-cv-editor-frame/);
+});
