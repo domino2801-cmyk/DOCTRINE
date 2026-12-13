@@ -416,6 +416,166 @@ export async function createCvAiReportPdf(report, options = {}) {
  * Produit un PDF autonome contenant uniquement la proposition de CV.
  * Le contenu est issu du brouillon IA de l'audit et doit être vérifié avant usage.
  */
+
+async function createOdsStandardCvProposalPdf(report, PDFLib, draft) {
+    const pdf = await PDFLib.PDFDocument.create();
+    const regular = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    const pageSize = PDFLib.PageSizes.A4;
+    const margin = 38;
+    const pageWidth = pageSize[0];
+    const pageHeight = pageSize[1];
+    const navy = PDFLib.rgb(0.105, 0.149, 0.231);
+    const blue = PDFLib.rgb(0.255, 0.353, 0.486);
+    const ink = PDFLib.rgb(0.13, 0.15, 0.18);
+    const muted = PDFLib.rgb(0.36, 0.39, 0.44);
+    const pale = PDFLib.rgb(0.94, 0.96, 0.98);
+    const line = PDFLib.rgb(0.85, 0.88, 0.91);
+    const maxWidth = pageWidth - margin * 2;
+    const normalized = draft.replace(/\*\*/g, '').replace(/^\s*#{1,3}\s*/gm, '').replace(/\r/g, '').trim();
+    const sourceLines = normalized.split('\n').map((value) => value.trim());
+    const nonEmpty = sourceLines.filter(Boolean);
+    const headerLines = nonEmpty.slice(0, 3);
+    const bodyLines = sourceLines.slice(sourceLines.findIndex((value) => value.trim() === headerLines[headerLines.length - 1]) + 1);
+    const sectionPattern = /^(PROFIL|SYNTHÈSE|ACCROCHE|EXPÉRIENCES? PROFESSIONNELLES?|EXPÉRIENCES? OPÉRATIONNELLES?|COMPÉTENCES?(?: CLÉS)?|FORMATIONS?(?: MILITAIRES?)?|DIPLÔMES?(?: ET QUALIFICATIONS)?|LANGUES?|POTENTIEL D['’]OFFICIER|SIX PILIERS|QUALITÉS?(?: PROFESSIONNELLES?)?|MAIS AUSSI\.{0,3}|ENGAGEMENTS?|CENTRES D['’]INTÉRÊT)$/i;
+    const blocks = [];
+    bodyLines.forEach((raw) => {
+        const value = raw.replace(/\*\*/g, '').trim();
+        if (!value) { blocks.push({ kind: 'gap' }); return; }
+        const clean = value.replace(/^[-•]\s*/, '');
+        const isSection = sectionPattern.test(clean) || /^[A-ZÀ-Ü0-9 &'’.,()/-]{4,}$/.test(clean);
+        const isRole = /^(?:Depuis\s+\d{4}|\d{4}\s*[-–—]\s*\d{4}|\d{4}\s*[-–—]\s*(?:Aujourd'hui|aujourd'hui)|\d{4}\s*—)/i.test(clean);
+        blocks.push({ kind: isSection ? 'section' : isRole ? 'role' : /^[-•]\s*/.test(value) ? 'bullet' : 'body', text: clean });
+    });
+    const page = pdf.addPage(pageSize);
+    const headerHeight = 91;
+    page.drawRectangle({ x: 0, y: pageHeight - headerHeight, width: pageWidth, height: headerHeight, color: navy });
+    page.drawRectangle({ x: margin, y: pageHeight - headerHeight + 8, width: 3, height: headerHeight - 16, color: blue });
+    let headerY = pageHeight - 32;
+    const headerName = headerLines[0] || 'Candidat ODS';
+    wrapText(headerName, bold, 18, maxWidth - 16).slice(0, 2).forEach((value) => {
+        page.drawText(value, { x: margin + 13, y: headerY, size: 18, font: bold, color: PDFLib.rgb(1, 1, 1) });
+        headerY -= 21;
+    });
+    headerLines.slice(1).forEach((value) => {
+        wrapText(value, regular, 8, maxWidth - 16).slice(0, 2).forEach((lineValue) => {
+            page.drawText(lineValue, { x: margin + 13, y: headerY, size: 8, font: regular, color: PDFLib.rgb(0.91, 0.94, 0.97) });
+            headerY -= 11;
+        });
+    });
+    const bodyTop = pageHeight - headerHeight - 20;
+    const footerY = 22;
+    let fontSize = 7.5;
+    let layout;
+    function buildLayout(size) {
+        const result = [];
+        blocks.forEach((block) => {
+            if (block.kind === 'gap') { result.push({ kind: 'gap', height: 3 }); return; }
+            const isSection = block.kind === 'section';
+            const isRole = block.kind === 'role';
+            const text = block.kind === 'bullet' ? '• ' + block.text : block.text;
+            const font = isSection || isRole ? bold : regular;
+            const currentSize = isSection ? size + 1.2 : isRole ? size + 0.4 : size;
+            const indent = block.kind === 'bullet' ? 8 : 0;
+            const wrapped = wrapText(text, font, currentSize, maxWidth - indent - 2);
+            result.push({ kind: block.kind, lines: wrapped, size: currentSize, font, indent,
+                height: wrapped.length * (currentSize + (isSection ? 4.5 : 2.2)) + (isSection ? 8 : isRole ? 2 : 0) });
+        });
+        return result;
+    }
+    let usedHeight = 0;
+    while (fontSize >= 5.8) {
+        layout = buildLayout(fontSize);
+        usedHeight = layout.reduce((sum, block) => sum + block.height, 0);
+        if (usedHeight <= bodyTop - footerY - 5) break;
+        fontSize -= 0.25;
+    }
+    if (usedHeight > bodyTop - footerY - 5) {
+        throw new Error('Le CV ODS est trop dense pour tenir sur une page A4. Le Prompt 3 doit le synthétiser sans supprimer de faits utiles.');
+    }
+    let y = bodyTop;
+    layout.forEach((block) => {
+        if (block.kind === 'gap') { y -= block.height; return; }
+        if (block.kind === 'section') {
+            y -= 3;
+            page.drawRectangle({ x: margin, y: y - 2, width: maxWidth, height: 13, color: pale });
+            page.drawText(block.lines[0] || '', { x: margin + 6, y: y + 1, size: block.size, font: bold, color: navy });
+            y -= block.height - 3;
+            return;
+        }
+        block.lines.forEach((lineValue) => {
+            page.drawText(lineValue, { x: margin + block.indent, y, size: block.size, font: block.font,
+                color: block.kind === 'role' ? navy : ink });
+            y -= block.size + (block.kind === 'role' ? 2.2 : 2.2);
+        });
+        y -= block.kind === 'role' ? 2 : 0;
+    });
+    page.drawLine({ start: { x: margin, y: 34 }, end: { x: pageWidth - margin, y: 34 }, thickness: 0.6, color: line });
+    page.drawText('DOCTRINE · CV ODS · Proposition de travail — validation humaine obligatoire', {
+        x: margin, y: footerY, size: 6.5, font: regular, color: muted
+    });
+
+    const questions = Array.isArray(report?.missing_data_questions)
+        ? report.missing_data_questions.filter((question) => typeof question === 'string' && question.trim())
+        : [];
+    if (questions.length !== 3) throw new Error('La feuille de préparation ODS doit contenir exactement trois questions.');
+    const oralPitfalls = Array.isArray(report?.oral_pitfalls)
+        ? report.oral_pitfalls.filter((entry) => typeof entry === 'string' && entry.trim())
+        : [];
+    if (!oralPitfalls.length) throw new Error('Les points de vigilance pour la préparation orale sont absents.');
+    const annex = pdf.addPage(pageSize);
+    annex.drawRectangle({ x: 0, y: pageHeight - 72, width: pageWidth, height: 72, color: navy });
+    annex.drawText('PRÉPARATION À L’ENTRETIEN ODS', {
+        x: margin, y: pageHeight - 34, size: 15, font: bold, color: PDFLib.rgb(1, 1, 1)
+    });
+    annex.drawText('Document distinct du CV · Support candidat / Officier Guide', {
+        x: margin, y: pageHeight - 51, size: 7.5, font: regular, color: PDFLib.rgb(0.91, 0.94, 0.97)
+    });
+    let annexY = pageHeight - 96;
+    const annexWidth = maxWidth - 12;
+    let annexSize = 8.1;
+    function annexLayout(size) {
+        const rows = [];
+        const addHeading = (label) => rows.push({ heading: label, height: 18 });
+        const addText = (value, index) => {
+            const wrapped = wrapText((index === null ? '' : (index + '. ')) + String(value).slice(0, 650), regular, size, annexWidth - 8);
+            rows.push({ lines: wrapped, height: wrapped.length * (size + 3) + 5 });
+        };
+        addHeading('A. POINTS DE VIGILANCE POUR L’ENTRETIEN');
+        oralPitfalls.forEach((entry, index) => addText(entry, index + 1));
+        addHeading('B. QUESTIONS CIBLÉES À TRAVAILLER');
+        questions.forEach((entry, index) => addText(entry, index + 1));
+        return rows;
+    }
+    let rows;
+    let annexHeight;
+    while (annexSize >= 6) {
+        rows = annexLayout(annexSize);
+        annexHeight = rows.reduce((sum, row) => sum + row.height, 0);
+        if (annexHeight <= annexY - 48) break;
+        annexSize -= 0.25;
+    }
+    if (annexHeight > annexY - 48) throw new Error('La feuille de préparation orale ODS dépasse une page A4. Réduisez les points de vigilance sans supprimer les trois questions.');
+    rows.forEach((row) => {
+        if (row.heading) {
+            annex.drawRectangle({ x: margin, y: annexY - 3, width: maxWidth, height: 14, color: pale });
+            annex.drawText(row.heading, { x: margin + 6, y: annexY, size: 9, font: bold, color: navy });
+            annexY -= row.height;
+        } else {
+            row.lines.forEach((lineValue) => {
+                annex.drawText(lineValue, { x: margin + 8, y: annexY, size: annexSize, font: regular, color: ink });
+                annexY -= annexSize + 3;
+            });
+            annexY -= 5;
+        }
+    });
+    annex.drawLine({ start: { x: margin, y: 34 }, end: { x: pageWidth - margin, y: 34 }, thickness: 0.6, color: line });
+    annex.drawText('DOCTRINE · Préparation orale ODS · Validation humaine obligatoire', {
+        x: margin, y: footerY, size: 6.5, font: regular, color: muted
+    });
+    return new Blob([await pdf.save({ useObjectStreams: false })], { type: 'application/pdf' });
+}
+
 export async function createCvProposalPdf(report, options = {}) {
     const PDFLib = options.PDFLib || globalThis.PDFLib;
     if (!PDFLib?.PDFDocument || !PDFLib?.StandardFonts) {
@@ -437,6 +597,7 @@ export async function createCvProposalPdf(report, options = {}) {
     )) {
         throw new Error('La proposition contient une donnée personnelle non autorisée (adresse personnelle, état civil ou courriel non professionnel). Le PDF ODS n’a pas été généré.');
     }
+    if (contestType === 'ODS') return createOdsStandardCvProposalPdf(report, PDFLib, draft);
     const pdf = await PDFLib.PDFDocument.create();
     const regular = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
     const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
