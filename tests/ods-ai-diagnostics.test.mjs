@@ -225,3 +225,30 @@ test('les dix exercices ODS individuels précèdent les seize dossiers BM4 et so
   assert.match(engine, /mime !== "application\/pdf" && !GOOGLE_EXPORTABLE\.has\(mime\)/);
   assert.match(engine, /loadExerciseSource\([\s\S]*exerciseFolder\.source_kind/);
 });
+
+
+test('le Prompt 3 ODS complet autorise identité et coordonnées professionnelles, interdit la photo et prépare une feuille orale distincte', () => {
+  const start = engine.indexOf('PROMPT 3 — RÉÉCRITURE COMPLÈTE DU CV ODS');
+  const end = engine.indexOf('const sourceNotice', start);
+  assert.ok(start >= 0 && end > start, 'Le Prompt 3 doit être identifiable séparément du diagnostic CV');
+  const prompt3 = engine.slice(start, end);
+  assert.match(prompt3, /nom et le prénom peuvent figurer/);
+  assert.match(prompt3, /dix chiffres valides/);
+  assert.match(prompt3, /@intradef\\.gouv\\.fr/);
+  assert.match(prompt3, /AUCUNE PHOTOGRAPHIE/);
+  assert.match(prompt3, /40 secondes/);
+  assert.match(prompt3, /CONTEXTE[\\s\\S]*RESPONSABILITÉ[\\s\\S]*ACTION[\\s\\S]*RÉSULTAT[\\s\\S]*COMPÉTENCE/);
+  assert.match(prompt3, /six piliers/);
+  assert.match(prompt3, /PLS/);
+  assert.match(prompt3, /MAIS AUSSI/);
+  assert.match(prompt3, /oral_pitfalls/);
+  assert.match(prompt3, /exactement trois questions/);
+  assert.match(prompt3, /feuille PDF distincte réunira oral_pitfalls et missing_data_questions/);
+  assert.doesNotMatch(prompt3, /Anonymat absolu/);
+  assert.doesNotMatch(prompt3, /aucun nom, aucun prénom/);
+  assert.match(engine, /oral_pitfalls: \\{ type: "array"/);
+  assert.match(engine, /!Array\\.isArray\\(diagnostic\\.oral_pitfalls\\)/);
+  assert.match(engine, /oral_pitfalls: diagnostic\\.oral_pitfalls/);
+  assert.match(dashboard, /!Array\\.isArray\\(rewritten\\.oral_pitfalls\\)/);
+  assert.match(dashboard, /feuille distincte de préparation orale/);
+});
