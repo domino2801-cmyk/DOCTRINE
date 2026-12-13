@@ -425,9 +425,9 @@ export async function createCvProposalPdf(report, options = {}) {
     const draft = String(report?.proposed_cv_text || '').trim();
     if (!report?.readable || !draft) throw new Error('Aucune proposition de CV exploitable n’est disponible.');
     const phoneMatch = contestType === 'ODS'
-        ? draft.match(/(?:téléphone|tél\\.?|portable|mobile)\\s*[:\\-]?\\s*([+0-9\\s().-]{8,})/i)
+        ? draft.match(/(?:téléphone|tél\.?|portable|mobile)\s*[:\-]?\s*([+0-9\s().-]{8,})/i)
         : null;
-    if (phoneMatch && phoneMatch[1].replace(/\\D/g, '').length !== 10) {
+    if (phoneMatch && phoneMatch[1].replace(/\D/g, '').length !== 10) {
         throw new Error('Le numéro de téléphone du CV ODS doit comporter exactement dix chiffres.');
     }
     if (contestType === 'ODS' && (
