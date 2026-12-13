@@ -118,3 +118,32 @@ test('bloque aussi les coordonnées personnelles explicites dans un CV ODS', asy
         }, { PDFLib }), /donnée personnelle/);
     }
 });
+
+
+test('génère un rapport qualitatif ODS sans note ni statut de décision', async () => {
+    const report = {
+        contest_type: 'ODS',
+        generated_at: '2026-12-13T08:00:00.000Z',
+        overall_diagnostic: 'Le CV présente un parcours cohérent et des responsabilités à mieux expliciter.',
+        limitations: 'La mise en page du document source n’était pas entièrement exploitable.',
+        strengths: ['Expérience de coordination décrite.'],
+        vigilance_points: ['Les résultats concrets restent insuffisamment documentés.'],
+        methodology_alignment: [
+            { requirement: 'Lecture en 40 secondes', observation: 'Le titre est explicite.', evidence: 'Titre en tête du CV.' },
+            { requirement: 'Fil conducteur', observation: 'Le lien entre deux expériences reste à clarifier.', evidence: 'Deux postes successifs.' }
+        ],
+        six_pillars: [{ pillar: 'Accomplissements', evidence: 'Conduite d’une activité.', proof_level: 'partiel', recommendation: 'Préciser le résultat réel.' }],
+        career_coherence: 'La progression des responsabilités mérite d’être explicitée.',
+        visual_readability: 'La hiérarchie des rubriques est lisible.',
+        oral_pitfalls: ['Pouvoir préciser les résultats réellement obtenus.'],
+        reformulation_proposals: [{ original: 'Participation à un projet.', proposal: 'Contribution à la coordination du projet.', reason: 'Précise le rôle sans inventer de résultat.' }],
+        questions_to_candidate: ['Quel résultat concret pouvez-vous confirmer ?'],
+        priority_actions: ['Préciser les résultats vérifiables.']
+    };
+    const blob = await createCvAiReportPdf(report, { PDFLib });
+    assert.equal(blob.type, 'application/pdf');
+    const pdf = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+    assert.ok(pdf.getPageCount() >= 1);
+    assert.ok(blob.size > 0);
+});
+
