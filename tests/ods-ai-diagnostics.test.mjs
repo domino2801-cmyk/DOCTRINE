@@ -257,3 +257,15 @@ test('le Prompt 3 ODS complet autorise identité et coordonnées professionnelle
   assert.ok(dashboard.includes('!Array.isArray(rewritten.oral_pitfalls)'));
   assert.ok(dashboard.includes('feuille distincte de préparation orale'));
 });
+
+
+test('le Prompt 3 impose une structure de rubriques commune à tous les CV ODS', () => {
+  const start = engine.indexOf('PROMPT 3 — RÉÉCRITURE COMPLÈTE DU CV ODS');
+  const end = engine.indexOf('const sourceNotice', start);
+  const prompt3 = engine.slice(start, end);
+  for (const heading of ['STRUCTURE GRAPHIQUE COMMUNE ODS', 'PROFIL', 'EXPÉRIENCES PROFESSIONNELLES',
+    'EXPÉRIENCES OPÉRATIONNELLES', 'COMPÉTENCES CLÉS', 'FORMATIONS MILITAIRES ET QUALIFICATIONS',
+    'QUALITÉS PROFESSIONNELLES', 'MAIS AUSSI']) {
+    assert.ok(prompt3.includes(heading), 'Rubrique commune absente : ' + heading);
+  }
+});
