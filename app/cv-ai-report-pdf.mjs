@@ -426,7 +426,7 @@ export async function createCvProposalPdf(report, options = {}) {
     if (!report?.readable || !draft) throw new Error('Aucune proposition de CV exploitable n’est disponible.');
     if (contestType === 'ODS' && (
         /\b(?:né\s*e?\s*le|date de naissance|situation familiale|adresse personnelle)\b/i.test(draft) ||
-        /[A-Z0-9._%+-]+@(gmail\\.com|yahoo\\.[A-Z.]+|hotmail\\.com|outlook\\.com|live\\.com|icloud\\.com|orange\\.fr|laposte\\.(?:net|fr)|free\\.fr)/i.test(draft) ||
+        /[A-Z0-9._%+-]+@(gmail\.com|yahoo\.[A-Z.]+|hotmail\.com|outlook\.com|live\.com|icloud\.com|orange\.fr|laposte\.(?:net|fr)|free\.fr)/i.test(draft) ||
         /\b\d{1,4}\s+(?:rue|avenue|boulevard|impasse|allée|chemin)\b/i.test(draft)
     )) {
         throw new Error('La proposition contient une donnée personnelle non autorisée (adresse personnelle, état civil ou courriel non professionnel). Le PDF ODS n’a pas été généré.');
