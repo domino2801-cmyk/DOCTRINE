@@ -233,7 +233,7 @@ test('tous les CV ODS utilisent le gabarit graphique commun A4 et une feuille or
             'Qualification professionnelle documentée.',
             'MAIS AUSSI…',
             'Engagement complémentaire vérifié.'
-        ].join('\\n'),
+        ].join('\n'),
         oral_pitfalls: ['Préciser le périmètre de responsabilité et les résultats effectivement obtenus.'],
         missing_data_questions: ['Quel effectif ?', 'Quel budget ?', 'Quel résultat vérifiable ?']
     }, { PDFLib });
