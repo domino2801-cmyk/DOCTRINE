@@ -1447,12 +1447,33 @@
                     proposalStatus.setAttribute('aria-live', 'polite');
                     downloadOdsProposal.addEventListener('click', async function () {
                         if (!record.ai_diagnostic || !record.ai_diagnostic.readable || record.evaluation_status === 'valide_og') return;
-                        var original = downloadOdsProposal.textContent;
+                        var originalLabel = downloadOdsProposal.textContent;
                         downloadOdsProposal.disabled = true;
-                        downloadOdsProposal.textContent = 'Réécriture IA du CV ODS en cours…';
-                        proposalStatus.textContent = 'Le prompt 3 réécrit le CV original à partir de son audit et des rapports des jurys ODS…';
+                        downloadOdsProposal.textContent = 'Préparation de la proposition ODS…';
+                        proposalStatus.textContent = 'Récupération sécurisée du CV original et préparation de la proposition modifiable…';
                         proposalStatus.classList.remove('is-error');
+                        var originalUrl = null;
+                        var proposalUrl = null;
+                        var dialog = null;
                         try {
+                            var token = await auth().jeton();
+                            if (!token) throw new Error('Session Officier Guide expirée. Reconnectez-vous.');
+                            var proxyUrl = auth().url.replace(/\\/$/, '') +
+                                '/functions/v1/ods-document-proxy?submission_id=' + encodeURIComponent(record.id);
+                            var originalResponse = await fetch(proxyUrl, {
+                                method: 'GET',
+                                headers: { apikey: auth().key, Authorization: 'Bearer ' + token },
+                                cache: 'no-store'
+                            });
+                            if (!originalResponse.ok) {
+                                var proxyError = await originalResponse.json().catch(function () { return {}; });
+                                throw new Error(proxyError.error || 'Lecture sécurisée du CV original refusée (HTTP ' + originalResponse.status + ').');
+                            }
+                            var originalBlob = await originalResponse.blob();
+                            if (originalBlob.type !== 'application/pdf' || !originalBlob.size) {
+                                throw new Error('Le document original récupéré n’est pas un PDF exploitable.');
+                            }
+                            originalUrl = URL.createObjectURL(originalBlob);
                             var rewritten = await functionsApi('/functions/v1/diagnose-ods-submission', {
                                 body: { submission_id: record.id, task: 'cv_rewrite', audit: record.ai_diagnostic }
                             });
@@ -1461,25 +1482,118 @@
                                 !Array.isArray(rewritten.missing_data_questions) || rewritten.missing_data_questions.length !== 3) {
                                 throw new Error(rewritten && rewritten.limitations || 'Le prompt 3 doit produire un CV, des points de vigilance et exactement trois questions.');
                             }
-                            var pdfModule = await import('./cv-ai-report-pdf.mjs?v=20261213-ODS-CV-STANDARD-1');
-                            var blob = await pdfModule.createCvProposalPdf(Object.assign({}, rewritten, { contest_type: 'ODS' }), { PDFLib: window.PDFLib });
-                            var url = URL.createObjectURL(blob);
-                            var link = node('a');
-                            link.href = url;
-                            link.download = 'Proposition_CV_ODS_V' + record.version_number + '.pdf';
-                            link.hidden = true;
-                            document.body.append(link);
-                            link.click();
-                            link.remove();
-                            window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-                            proposalStatus.textContent = 'CV ODS téléchargé sur une page, avec une feuille distincte de préparation orale et exactement trois questions. Vérifiez les coordonnées professionnelles, l’absence de photographie et tous les faits avec le candidat avant validation humaine.';
+                            var pdfModule = await import('./cv-ai-report-pdf.mjs?v=20261213-ODS-CV-PREVIEW-EDIT-1');
+                            var proposal = Object.assign({}, rewritten, { contest_type: 'ODS' });
+                            var buildProposal = async function (text) {
+                                var edited = Object.assign({}, proposal, { proposed_cv_text: text });
+                                return await pdfModule.createCvProposalPdf(edited, { PDFLib: window.PDFLib });
+                            };
+                            var initialPdf = await buildProposal(rewritten.proposed_cv_text);
+                            proposalUrl = URL.createObjectURL(initialPdf);
+
+                            dialog = node('dialog', 'og-ods-cv-editor-dialog');
+                            var heading = node('div', 'og-ods-cv-editor-heading');
+                            var headingCopy = node('div');
+                            headingCopy.append(node('p', 'og-dashboard-kicker', 'ACCOMPAGNEMENT ODS · CV'));
+                            headingCopy.append(node('h2', '', 'Prévisualiser et modifier la proposition'));
+                            headingCopy.append(node('p', 'og-dashboard-cv-ai-status',
+                                'Le CV original reste intact. Modifiez le texte, actualisez l’aperçu, puis téléchargez uniquement après vérification.'));
+                            var close = node('button', 'og-dashboard-review-close', 'Fermer');
+                            close.type = 'button';
+                            close.addEventListener('click', function () { dialog.close(); });
+                            heading.append(headingCopy, close);
+                            var body = node('div', 'og-ods-cv-editor-body');
+                            var columns = node('div', 'og-ods-cv-editor-columns');
+                            var originalPanel = node('section', 'og-ods-cv-editor-panel');
+                            originalPanel.append(node('h3', '', 'CV original — lecture seule'));
+                            var originalFrame = node('iframe', 'og-ods-cv-editor-frame');
+                            originalFrame.title = 'Prévisualisation du CV original du candidat';
+                            originalFrame.src = originalUrl;
+                            originalPanel.append(originalFrame);
+                            var proposalPanel = node('section', 'og-ods-cv-editor-panel');
+                            proposalPanel.append(node('h3', '', 'Proposition corrigée — aperçu PDF'));
+                            var proposalFrame = node('iframe', 'og-ods-cv-editor-frame');
+                            proposalFrame.title = 'Prévisualisation de la proposition de CV ODS';
+                            proposalFrame.src = proposalUrl;
+                            proposalPanel.append(proposalFrame);
+                            columns.append(originalPanel, proposalPanel);
+                            var editPanel = node('section', 'og-ods-cv-editor-edit');
+                            editPanel.append(node('h3', '', 'Modifier le contenu avant téléchargement'));
+                            var editor = node('textarea', 'og-ods-cv-editor-text');
+                            editor.value = rewritten.proposed_cv_text;
+                            editor.rows = 18;
+                            editor.setAttribute('aria-label', 'Texte modifiable de la proposition de CV ODS');
+                            var editHint = node('p', 'og-dashboard-cv-ai-status',
+                                'Les points de vigilance et les trois questions restent sur la feuille de préparation distincte. Toute modification doit rester fidèle aux faits du CV original.');
+                            var actions = node('div', 'og-dashboard-ai-actions');
+                            var refreshPreview = node('button', 'og-dashboard-ai-action', 'Actualiser la prévisualisation');
+                            refreshPreview.type = 'button';
+                            var downloadFinal = node('button', 'og-dashboard-ai-action is-primary', 'Télécharger le CV ODS corrigé (PDF)');
+                            downloadFinal.type = 'button';
+                            var editorStatus = node('p', 'og-dashboard-cv-ai-status');
+                            editorStatus.setAttribute('role', 'status');
+                            editorStatus.setAttribute('aria-live', 'polite');
+                            var currentBlob = initialPdf;
+                            var regenerate = async function () {
+                                refreshPreview.disabled = true;
+                                downloadFinal.disabled = true;
+                                editorStatus.textContent = 'Actualisation du PDF…';
+                                try {
+                                    var nextBlob = await buildProposal(editor.value);
+                                    var nextUrl = URL.createObjectURL(nextBlob);
+                                    proposalFrame.src = nextUrl;
+                                    if (proposalUrl) URL.revokeObjectURL(proposalUrl);
+                                    proposalUrl = nextUrl;
+                                    currentBlob = nextBlob;
+                                    editorStatus.textContent = 'Aperçu actualisé. Vérifiez le CV et la feuille de préparation orale avant téléchargement.';
+                                    downloadFinal.disabled = false;
+                                } catch (error) {
+                                    editorStatus.textContent = 'Prévisualisation impossible : ' + (error.message || error);
+                                    editorStatus.classList.add('is-error');
+                                } finally {
+                                    refreshPreview.disabled = false;
+                                }
+                            };
+                            refreshPreview.addEventListener('click', regenerate);
+                            downloadFinal.addEventListener('click', async function () {
+                                if (!currentBlob) return;
+                                downloadFinal.disabled = true;
+                                try {
+                                    var finalUrl = URL.createObjectURL(currentBlob);
+                                    var link = node('a');
+                                    link.href = finalUrl;
+                                    link.download = 'Proposition_CV_ODS_V' + record.version_number + '.pdf';
+                                    link.hidden = true;
+                                    document.body.append(link);
+                                    link.click();
+                                    link.remove();
+                                    window.setTimeout(function () { URL.revokeObjectURL(finalUrl); }, 1500);
+                                    editorStatus.textContent = 'PDF téléchargé. Le CV original et l’historique Supabase n’ont pas été modifiés.';
+                                } finally {
+                                    downloadFinal.disabled = false;
+                                }
+                            });
+                            actions.append(refreshPreview, downloadFinal);
+                            editPanel.append(editor, editHint, actions, editorStatus);
+                            body.append(columns, editPanel);
+                            dialog.append(heading, body);
+                            document.body.append(dialog);
+                            dialog.addEventListener('close', function () {
+                                if (originalUrl) URL.revokeObjectURL(originalUrl);
+                                if (proposalUrl) URL.revokeObjectURL(proposalUrl);
+                                dialog.remove();
+                            }, { once: true });
+                            dialog.showModal();
+                            proposalStatus.textContent = 'CV original récupéré de manière sécurisée. Proposition prête : comparez les deux documents, modifiez le texte et téléchargez après validation.';
                         } catch (error) {
-                            proposalStatus.textContent = 'Réécriture IA ou génération du PDF impossible : ' + (error.message || error);
+                            if (originalUrl) URL.revokeObjectURL(originalUrl);
+                            if (proposalUrl) URL.revokeObjectURL(proposalUrl);
+                            proposalStatus.textContent = 'Préparation de la proposition ODS impossible : ' + (error.message || error);
                             proposalStatus.classList.add('is-error');
                         } finally {
                             downloadOdsProposal.disabled = record.evaluation_status === 'valide_og' ||
                                 !(record.ai_diagnostic && record.ai_diagnostic.readable);
-                            downloadOdsProposal.textContent = original;
+                            downloadOdsProposal.textContent = originalLabel;
                         }
                     });
                     proposalActions.append(downloadOdsProposal);
