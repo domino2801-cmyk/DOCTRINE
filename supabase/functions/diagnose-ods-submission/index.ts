@@ -354,7 +354,7 @@ function promptFor(type: string, sourceAvailable: boolean, sourcePrompt: string,
     "FORMAT : retourne uniquement un JSON valide avec readable (booléen), proposed_cv_text (texte complet du CV), oral_pitfalls (tableau de points de vigilance), missing_data_questions (tableau contenant exactement trois questions) et limitations (texte). Si le CV est illisible, readable=false et ne fabrique pas de CV. Aucune note, aucun score, aucun classement, aucune décision automatique. L’Officier Guide conserve la responsabilité de l’accompagnement et de la validation finale.",
     "AUDIT IA À PRENDRE EN COMPTE :",
     JSON.stringify(rewriteAudit)
-  ].join("\\n");
+  ].join("\n");
   const sourceNotice = type === "cv" ? "Pour ce CV, les rapports officiels des jurys ODS joints constituent les seules références externes." :
     sourceAvailable
       ? "Le dossier source de référence est fourni : confronte les faits et exemples à cette source."
