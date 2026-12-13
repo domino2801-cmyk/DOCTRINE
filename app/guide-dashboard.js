@@ -1461,7 +1461,7 @@
                                 !Array.isArray(rewritten.missing_data_questions) || rewritten.missing_data_questions.length !== 3) {
                                 throw new Error(rewritten && rewritten.limitations || 'Le prompt 3 doit produire un CV, des points de vigilance et exactement trois questions.');
                             }
-                            var pdfModule = await import('./cv-ai-report-pdf.mjs');
+                            var pdfModule = await import('./cv-ai-report-pdf.mjs?v=20261213-ODS-CV-STANDARD-1');
                             var blob = await pdfModule.createCvProposalPdf(Object.assign({}, rewritten, { contest_type: 'ODS' }), { PDFLib: window.PDFLib });
                             var url = URL.createObjectURL(blob);
                             var link = node('a');
