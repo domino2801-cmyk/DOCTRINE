@@ -1425,6 +1425,66 @@
                 });
                 documentActions.append(runDiagnostic);
                 item.append(documentActions);
+                // Le bouton reste visible sur chaque version de CV ODS, même avant le diagnostic.
+                if (record.type_document === 'cv') {
+                    var proposalActions = node('div', 'og-dashboard-ai-actions');
+                    var canRewriteCv = !!(record.ai_diagnostic && record.ai_diagnostic.readable);
+                    var downloadOdsProposal = node('button', 'og-dashboard-ai-action is-primary', 'Corriger et télécharger la proposition de CV ODS (PDF)');
+                    downloadOdsProposal.type = 'button';
+                    downloadOdsProposal.disabled = !canRewriteCv || record.evaluation_status === 'valide_og';
+                    downloadOdsProposal.title = record.evaluation_status === 'valide_og'
+                        ? 'Cette version est validée : sa réécriture est verrouillée.'
+                        : canRewriteCv ? 'Réécrire le CV à partir de l’original et de son audit.' : 'Disponible après un diagnostic IA lisible.';
+                    var proposalStatus = node('p', 'og-dashboard-cv-ai-status',
+                        record.evaluation_status === 'valide_og'
+                            ? 'Cette version est validée par l’Officier Guide : la réécriture est verrouillée.'
+                            : canRewriteCv
+                                ? 'Le CV original et son audit sont prêts pour la réécriture assistée.'
+                                : record.ai_diagnostic
+                                    ? 'Réécriture indisponible : le CV original doit être lisible pour garantir une correction fiable.'
+                                    : 'Lancez d’abord le diagnostic IA de cette version ; le bouton sera activé dès que le CV sera déclaré lisible.');
+                    proposalStatus.setAttribute('role', 'status');
+                    proposalStatus.setAttribute('aria-live', 'polite');
+                    downloadOdsProposal.addEventListener('click', async function () {
+                        if (!record.ai_diagnostic || !record.ai_diagnostic.readable || record.evaluation_status === 'valide_og') return;
+                        var original = downloadOdsProposal.textContent;
+                        downloadOdsProposal.disabled = true;
+                        downloadOdsProposal.textContent = 'Réécriture IA du CV ODS en cours…';
+                        proposalStatus.textContent = 'Le prompt 3 réécrit le CV original à partir de son audit et des rapports des jurys ODS…';
+                        proposalStatus.classList.remove('is-error');
+                        try {
+                            var rewritten = await functionsApi('/functions/v1/diagnose-ods-submission', {
+                                body: { submission_id: record.id, task: 'cv_rewrite', audit: record.ai_diagnostic }
+                            });
+                            if (!rewritten || rewritten.task !== 'cv_rewrite' || !rewritten.readable || !rewritten.proposed_cv_text) {
+                                throw new Error(rewritten && rewritten.limitations || 'Le prompt 3 n’a pas produit de CV ODS exploitable.');
+                            }
+                            var pdfModule = await import('./cv-ai-report-pdf.mjs');
+                            var blob = await pdfModule.createCvProposalPdf(Object.assign({}, rewritten, { contest_type: 'ODS' }), { PDFLib: window.PDFLib });
+                            var url = URL.createObjectURL(blob);
+                            var link = node('a');
+                            link.href = url;
+                            link.download = 'Proposition_CV_ODS_V' + record.version_number + '.pdf';
+                            link.hidden = true;
+                            document.body.append(link);
+                            link.click();
+                            link.remove();
+                            window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                            proposalStatus.textContent = 'Proposition de CV ODS téléchargée. Questions à compléter : ' +
+                                rewritten.missing_data_questions.join(' | ') +
+                                ' Vérification de l’anonymat et validation humaine obligatoires.';
+                        } catch (error) {
+                            proposalStatus.textContent = 'Réécriture IA ou génération du PDF impossible : ' + (error.message || error);
+                            proposalStatus.classList.add('is-error');
+                        } finally {
+                            downloadOdsProposal.disabled = record.evaluation_status === 'valide_og' ||
+                                !(record.ai_diagnostic && record.ai_diagnostic.readable);
+                            downloadOdsProposal.textContent = original;
+                        }
+                    });
+                    proposalActions.append(downloadOdsProposal);
+                    item.append(proposalActions, proposalStatus);
+                }
                 if (record.ai_diagnostic) {
                     var diagnostic = node('details', 'og-ods-work-diagnostic');
                     diagnostic.open = true;
@@ -1475,46 +1535,6 @@
                             }
                         });
                         pdfActions.append(downloadOdsCvPdf);
-                        if (record.ai_diagnostic.readable) {
-                            var downloadOdsProposal = node('button', 'og-dashboard-ai-action', 'Corriger et télécharger la proposition de CV ODS (PDF)');
-                            downloadOdsProposal.type = 'button';
-                            downloadOdsProposal.addEventListener('click', async function () {
-                                var original = downloadOdsProposal.textContent;
-                                downloadOdsProposal.disabled = true;
-                                downloadOdsProposal.textContent = 'Réécriture IA du CV ODS en cours…';
-                                pdfStatus.textContent = 'Le prompt 3 réécrit le CV original à partir de son audit et des rapports des jurys ODS…';
-                                pdfStatus.classList.remove('is-error');
-                                try {
-                                    var rewritten = await functionsApi('/functions/v1/diagnose-ods-submission', {
-                                        body: { submission_id: record.id, task: 'cv_rewrite', audit: record.ai_diagnostic }
-                                    });
-                                    if (!rewritten || rewritten.task !== 'cv_rewrite' || !rewritten.readable || !rewritten.proposed_cv_text) {
-                                        throw new Error(rewritten && rewritten.limitations || 'Le prompt 3 n’a pas produit de CV ODS exploitable.');
-                                    }
-                                    var pdfModule = await import('./cv-ai-report-pdf.mjs');
-                                    var blob = await pdfModule.createCvProposalPdf(Object.assign({}, rewritten, { contest_type: 'ODS' }), { PDFLib: window.PDFLib });
-                                    var url = URL.createObjectURL(blob);
-                                    var link = node('a');
-                                    link.href = url;
-                                    link.download = 'Proposition_CV_ODS_V' + record.version_number + '.pdf';
-                                    link.hidden = true;
-                                    document.body.append(link);
-                                    link.click();
-                                    link.remove();
-                                    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-                                    pdfStatus.textContent = 'Réécriture ODS téléchargée. Questions à compléter : ' +
-                                        rewritten.missing_data_questions.join(' | ') +
-                                        ' Vérification de l’anonymat et validation humaine obligatoires.';
-                                } catch (error) {
-                                    pdfStatus.textContent = 'Réécriture IA ou génération du PDF impossible : ' + (error.message || error);
-                                    pdfStatus.classList.add('is-error');
-                                } finally {
-                                    downloadOdsProposal.disabled = false;
-                                    downloadOdsProposal.textContent = original;
-                                }
-                            });
-                            pdfActions.append(downloadOdsProposal);
-                        }
                         diagnostic.append(pdfActions, pdfStatus);
                     }
                     item.append(diagnostic);
@@ -1809,6 +1829,7 @@
                 odsWorkHistoryContent = content;
                 renderOdsWorkHistory(content, String(identity.id || ''));
             });
+            odsWorkHistorySection.open = true;
         } else {
             var progressSection = node('section', 'og-candidate-profile-progress-card');
             progressSection.append(node('h4', '', 'Progression des modules 1 à 7'));
