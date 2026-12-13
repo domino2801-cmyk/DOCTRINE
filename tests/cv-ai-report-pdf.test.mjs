@@ -211,3 +211,36 @@ test('le modèle HTML de référence ODS expose les rubriques qualitatives sans 
     assert.match(template, /Références documentaires effectivement consultées/);
     assert.doesNotMatch(template, /Note Jury|note_globale|éliminatoire|Président du Jury/i);
 });
+
+
+test('tous les CV ODS utilisent le gabarit graphique commun A4 et une feuille orale distincte', async () => {
+    const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
+    const blob = await createCvProposalPdf({
+        contest_type: 'ODS',
+        readable: true,
+        proposed_cv_text: [
+            'Camille MARTIN',
+            'Candidat ODS · Spécialité Restauration',
+            'Grade et affectation confirmés',
+            'PROFIL',
+            'Parcours professionnel dans le soutien et le management.',
+            'EXPÉRIENCES PROFESSIONNELLES',
+            'Depuis 2022 — Responsable de structure',
+            'Pilotage des activités et coordination des équipes.',
+            'COMPÉTENCES CLÉS',
+            'Management, organisation et suivi de la performance.',
+            'FORMATIONS MILITAIRES',
+            'Qualification professionnelle documentée.',
+            'MAIS AUSSI…',
+            'Engagement complémentaire vérifié.'
+        ].join('\\n'),
+        oral_pitfalls: ['Préciser le périmètre de responsabilité et les résultats effectivement obtenus.'],
+        missing_data_questions: ['Quel effectif ?', 'Quel budget ?', 'Quel résultat vérifiable ?']
+    }, { PDFLib });
+    const pdf = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+    assert.equal(pdf.getPageCount(), 2);
+    for (const page of pdf.getPages()) {
+        assert.equal(Math.round(page.getWidth()), Math.round(PDFLib.PageSizes.A4[0]));
+        assert.equal(Math.round(page.getHeight()), Math.round(PDFLib.PageSizes.A4[1]));
+    }
+});
