@@ -209,9 +209,9 @@ test('les dix dossiers PDF ODS sont dans un accordéon replié par défaut et s�
     assert.ok(folders.includes('1cmclIWyLEDmVfByGClqjZO4wiXLetFQs'));
     assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
     assert.match(html, /styles\.css\?v=20261212-CANDIDATE-M2-ACCORDION-1/);
-    assert.match(serviceWorker, /bm4-shell-v243/);
+    assert.match(serviceWorker, /bm4-shell-v244/);
     assert.match(serviceWorker, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
     assert.match(serviceWorker, /styles\.css\?v=20261212-CANDIDATE-M2-ACCORDION-1/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
-    assert.match(serviceWorker, /bm4-shell-v243/);
+    assert.match(serviceWorker, /bm4-shell-v244/);
 });
