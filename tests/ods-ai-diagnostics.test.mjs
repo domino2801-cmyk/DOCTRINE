@@ -49,7 +49,7 @@ test('le CV ODS exploite uniquement les rapports de jury ODS et ses six piliers'
   assert.match(engine, /six_pillars/);
   assert.match(engine, /TRAVAIL : CV ODS/);
   assert.match(engine, /exactly three questions|exactement trois questions/i);
-  assert.match(engine, /N'utilise aucun référentiel BM4/);
+  assert.match(engine, /N['’]utilise aucun référentiel BM4/);
   assert.match(engine, /TEST DES 40 SECONDES ET ARCHITECTURE VISUELLE/);
   assert.match(engine, /FIL ROUGE ET COHÉRENCE DU PARCOURS/);
   assert.match(engine, /POTENTIEL D’OFFICIER/);
