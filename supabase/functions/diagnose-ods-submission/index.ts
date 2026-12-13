@@ -312,7 +312,7 @@ const CV_SCHEMA = { type: "object", properties: { ...commonProperties,
     pillar: { type: "string" }, evidence: { type: "string" }, proof_level: { type: "string", enum: ["fort", "partiel", "faible", "absent"] }, recommendation: { type: "string" }
   }, required: ["pillar", "evidence", "proof_level", "recommendation"] } },
   career_coherence: { type: "string" }, visual_readability: { type: "string" }, proposed_cv_text: { type: "string" },
-  oral_pitfalls: { type: "array", items: { type: "string" } },
+  oral_pitfalls: { type: "array", minItems: 1, maxItems: 6, items: { type: "string" } },
   reformulation_proposals: { type: "array", items: { type: "object", properties: {
     original: { type: "string" }, proposal: { type: "string" }, reason: { type: "string" }
   }, required: ["original", "proposal", "reason"] } },
@@ -499,7 +499,7 @@ Deno.serve(async (req) => {
     if (isCvRewrite) {
       if (!isRecord(diagnostic) || typeof diagnostic.readable !== "boolean" ||
         typeof diagnostic.proposed_cv_text !== "string" ||
-        !Array.isArray(diagnostic.oral_pitfalls) ||
+        (!Array.isArray(diagnostic.oral_pitfalls) || diagnostic.oral_pitfalls.length < 1 || diagnostic.oral_pitfalls.length > 6) ||
         !Array.isArray(diagnostic.missing_data_questions) || diagnostic.missing_data_questions.length !== 3) {
         return json({ error: "La réécriture ODS doit contenir un CV exploitable, les points de vigilance et exactement trois questions." }, 502);
       }
