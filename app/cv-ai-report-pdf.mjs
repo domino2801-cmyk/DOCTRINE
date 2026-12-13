@@ -424,6 +424,12 @@ export async function createCvProposalPdf(report, options = {}) {
     const contestType = String(report?.contest_type || 'BM4').toUpperCase() === 'ODS' ? 'ODS' : 'BM4';
     const draft = String(report?.proposed_cv_text || '').trim();
     if (!report?.readable || !draft) throw new Error('Aucune proposition de CV exploitable n’est disponible.');
+    const phoneMatch = contestType === 'ODS'
+        ? draft.match(/(?:téléphone|tél\\.?|portable|mobile)\\s*[:\\-]?\\s*([+0-9\\s().-]{8,})/i)
+        : null;
+    if (phoneMatch && phoneMatch[1].replace(/\\D/g, '').length !== 10) {
+        throw new Error('Le numéro de téléphone du CV ODS doit comporter exactement dix chiffres.');
+    }
     if (contestType === 'ODS' && (
         /\b(?:né\s*e?\s*le|date de naissance|situation familiale|adresse personnelle)\b/i.test(draft) ||
         /[A-Z0-9._%+-]+@(gmail\.com|yahoo\.[A-Z.]+|hotmail\.com|outlook\.com|live\.com|icloud\.com|orange\.fr|laposte\.(?:net|fr)|free\.fr)/i.test(draft) ||
