@@ -42,11 +42,98 @@ function statusLabel(status) {
     return 'NON VERIFIABLE';
 }
 
+
+async function createOdsCvAuditPdf(report, PDFLib) {
+    const pdf = await PDFLib.PDFDocument.create();
+    const regular = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    const pageSize = PDFLib.PageSizes.A4;
+    const margin = 42, maxWidth = pageSize[0] - margin * 2, lineHeight = 12;
+    const navy = PDFLib.rgb(0.105, 0.149, 0.231);
+    const blue = PDFLib.rgb(0.255, 0.353, 0.486);
+    const ink = PDFLib.rgb(0.16, 0.18, 0.21);
+    const muted = PDFLib.rgb(0.36, 0.39, 0.44);
+    const blocks = [];
+    const add = (text, style = {}) => blocks.push({ text: String(text ?? ''), ...style });
+    const section = (title) => add(title.toLocaleUpperCase('fr-FR'), { bold: true, size: 11, before: 10, after: 4, color: navy });
+    const list = (title, items) => {
+        if (!Array.isArray(items) || !items.length) return;
+        section(title);
+        items.forEach((item) => add('• ' + (typeof item === 'string' ? item : JSON.stringify(item)), { indent: 8 }));
+    };
+    const generated = report.generated_at || report.generatedAt || Date.now();
+    const date = new Date(generated);
+    add('AUDIT QUALITATIF DU CV', { bold: true, size: 17, color: navy, after: 3 });
+    add('CONCOURS ODS — DOSSIER RAEP', { bold: true, size: 10, color: blue, after: 7 });
+    add('Diagnostic qualitatif assisté par IA', { bold: true, size: 10, after: 2 });
+    add('Date du diagnostic : ' + (Number.isNaN(date.getTime()) ? 'Non renseignée' : date.toLocaleDateString('fr-FR')), { size: 8, color: muted });
+    add('Document préparatoire — aucune note, aucun classement et aucune décision automatique. La décision et l’accompagnement relèvent de l’Officier Guide.', { before: 7, after: 7, size: 8, color: muted });
+    add(report.overall_diagnostic || report.overall_comment || 'Aucune synthèse générale renseignée.', { before: 2, after: 4, size: 9 });
+    if (report.limitations) add('Limites de l’analyse : ' + report.limitations, { size: 8, color: muted, after: 3 });
+    list('Points forts à capitaliser', report.strengths);
+    list('Points de vigilance', report.vigilance_points);
+    if (Array.isArray(report.methodology_alignment) && report.methodology_alignment.length) {
+        section('Diagnostic détaillé par axe');
+        report.methodology_alignment.forEach((axis, index) => {
+            add(axis.requirement || 'Axe ' + (index + 1), { bold: true, size: 9.5, before: 4, color: navy });
+            add(axis.observation || 'Aucune observation renseignée.', { indent: 8 });
+            if (axis.evidence) add('Éléments relevés : ' + axis.evidence, { indent: 8, size: 8, color: muted });
+        });
+    }
+    if (Array.isArray(report.six_pillars) && report.six_pillars.length) {
+        section('Analyse qualitative des six piliers');
+        report.six_pillars.forEach((pillar) => {
+            add(pillar.pillar || 'Pilier', { bold: true, before: 4, color: navy });
+            add('Éléments observés : ' + (pillar.evidence || 'Aucun élément explicite relevé.'), { indent: 8 });
+            add('Appréciation des preuves : ' + (pillar.proof_level || 'Non précisée'), { indent: 8, size: 8 });
+            add('Piste de progression : ' + (pillar.recommendation || 'À préciser'), { indent: 8 });
+        });
+    }
+    if (report.career_coherence) { section('Fil conducteur et posture d’officier en devenir'); add(report.career_coherence); }
+    if (report.visual_readability) { section('Lisibilité et première lecture du CV'); add(report.visual_readability); }
+    if (Array.isArray(report.anonymity_alerts) && report.anonymity_alerts.length) {
+        section('Vérification de l’anonymat');
+        report.anonymity_alerts.forEach((alert) => add((alert.nature || 'Point à contrôler') + (alert.emplacement ? ' — Emplacement : ' + alert.emplacement : ''), { before: 3 }));
+    }
+    list('Pièges éventuels à anticiper à l’oral', report.oral_pitfalls);
+    if (Array.isArray(report.reformulation_proposals) && report.reformulation_proposals.length) {
+        section('Propositions de reformulation');
+        report.reformulation_proposals.forEach((entry) => {
+            if (entry.original) add('Formulation initiale : ' + entry.original, { size: 8, color: muted });
+            if (entry.proposal) add('Proposition : ' + entry.proposal, { bold: true, indent: 8 });
+            if (entry.reason) add('Intérêt : ' + entry.reason, { indent: 8, size: 8 });
+        });
+    }
+    list('Données à confirmer avec le candidat', report.questions_to_candidate);
+    list('Actions prioritaires pour l’accompagnement', report.priority_actions);
+    list('Références documentaires effectivement consultées', (report.references || report.reference_sources || []).map((ref) => typeof ref === 'string' ? ref : [ref.category, ref.name].filter(Boolean).join(' — ')));
+    let page, y, pageNumber = 0;
+    function newPage() {
+        page = pdf.addPage(pageSize); pageNumber += 1; y = pageSize[1] - margin;
+        page.drawRectangle({ x: margin, y: pageSize[1] - 25, width: maxWidth, height: 3, color: navy });
+    }
+    newPage();
+    blocks.forEach((block) => {
+        const size = block.size || 9, font = block.bold ? bold : regular, indent = block.indent || 0;
+        const lines = wrapText(block.text, font, size, maxWidth - indent);
+        if (block.before) y -= block.before;
+        lines.forEach((line) => {
+            if (y < margin + lineHeight) newPage();
+            page.drawText(line, { x: margin + indent, y, size, font, color: block.color || ink }); y -= lineHeight;
+        });
+        if (block.after) y -= block.after;
+    });
+    pdf.getPages().forEach((currentPage, index) => currentPage.drawText('DOCTRINE — Audit qualitatif CV ODS | Page ' + (index + 1) + ' / ' + pageNumber, { x: margin, y: 20, size: 7, font: regular, color: muted }));
+    return new Blob([await pdf.save({ useObjectStreams: false })], { type: 'application/pdf' });
+}
+
 export async function createCvAiReportPdf(report, options = {}) {
     const PDFLib = options.PDFLib || globalThis.PDFLib;
     if (!PDFLib?.PDFDocument || !PDFLib?.StandardFonts) {
         throw new Error('La bibliothèque PDF n’est pas chargée. Rechargez la page puis réessayez.');
     }
+
+    if (report?.contest_type === 'ODS') return createOdsCvAuditPdf(report, PDFLib);
 
     const pdf = await PDFLib.PDFDocument.create();
     const regular = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
