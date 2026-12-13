@@ -422,97 +422,131 @@ async function createOdsStandardCvProposalPdf(report, PDFLib, draft) {
     const regular = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
     const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
     const pageSize = PDFLib.PageSizes.A4;
-    const margin = 38;
     const pageWidth = pageSize[0];
     const pageHeight = pageSize[1];
-    const navy = PDFLib.rgb(0.105, 0.149, 0.231);
-    const blue = PDFLib.rgb(0.255, 0.353, 0.486);
-    const ink = PDFLib.rgb(0.13, 0.15, 0.18);
-    const muted = PDFLib.rgb(0.36, 0.39, 0.44);
-    const pale = PDFLib.rgb(0.94, 0.96, 0.98);
-    const line = PDFLib.rgb(0.85, 0.88, 0.91);
-    const maxWidth = pageWidth - margin * 2;
+    const margin = 32;
+    const navy = PDFLib.rgb(0.075, 0.13, 0.22);
+    const blue = PDFLib.rgb(0.16, 0.34, 0.49);
+    const teal = PDFLib.rgb(0.13, 0.55, 0.57);
+    const ink = PDFLib.rgb(0.15, 0.19, 0.23);
+    const muted = PDFLib.rgb(0.39, 0.44, 0.49);
+    const pale = PDFLib.rgb(0.93, 0.96, 0.97);
+    const white = PDFLib.rgb(1, 1, 1);
     const normalized = draft.replace(/\*\*/g, '').replace(/^\s*#{1,3}\s*/gm, '').replace(/\r/g, '').trim();
     const sourceLines = normalized.split('\n').map((value) => value.trim());
     const nonEmpty = sourceLines.filter(Boolean);
     const headerLines = nonEmpty.slice(0, 3);
-    const bodyLines = sourceLines.slice(sourceLines.findIndex((value) => value.trim() === headerLines[headerLines.length - 1]) + 1);
+    const lastHeader = headerLines[headerLines.length - 1] || '';
+    const lastHeaderIndex = sourceLines.findIndex((value) => value === lastHeader);
+    const bodyLines = sourceLines.slice(lastHeaderIndex + 1);
     const sectionPattern = /^(PROFIL|SYNTHÈSE|ACCROCHE|EXPÉRIENCES? PROFESSIONNELLES?|EXPÉRIENCES? OPÉRATIONNELLES?|COMPÉTENCES?(?: CLÉS)?|FORMATIONS?(?: MILITAIRES?)?(?: ET QUALIFICATIONS)?|DIPLÔMES?(?: ET QUALIFICATIONS)?|LANGUES?|POTENTIEL D['’]OFFICIER|SIX PILIERS|QUALITÉS?(?: PROFESSIONNELLES?)?|MAIS AUSSI(?:\.{0,3}|…)|ENGAGEMENTS?|CENTRES D['’]INTÉRÊT)$/i;
-    const blocks = [];
+    const leftHeadings = /^(COMPÉTENCES?(?: CLÉS)?|FORMATIONS?(?: MILITAIRES?)?(?: ET QUALIFICATIONS)?|DIPLÔMES?(?: ET QUALIFICATIONS)?|LANGUES?|QUALITÉS?(?: PROFESSIONNELLES?)?|MAIS AUSSI(?:\.{0,3}|…)|ENGAGEMENTS?|CENTRES D['’]INTÉRÊT)$/i;
+    const columns = { left: [], right: [] };
+    let activeColumn = 'right';
+    let currentSection = null;
     bodyLines.forEach((raw) => {
         const value = raw.replace(/\*\*/g, '').trim();
-        if (!value) { blocks.push({ kind: 'gap' }); return; }
-        const clean = value.replace(/^[-•]\s*/, '');
-        const isSection = sectionPattern.test(clean) || /^[A-ZÀ-Ü0-9 &'’.,()/-]{4,}$/.test(clean);
-        const isRole = /^(?:Depuis\s+\d{4}|\d{4}\s*[-–—]\s*\d{4}|\d{4}\s*[-–—]\s*(?:Aujourd'hui|aujourd'hui)|\d{4}\s*—)/i.test(clean);
-        blocks.push({ kind: isSection ? 'section' : isRole ? 'role' : /^[-•]\s*/.test(value) ? 'bullet' : 'body', text: clean });
-    });
-    const page = pdf.addPage(pageSize);
-    const headerHeight = 104;
-    page.drawRectangle({ x: 0, y: pageHeight - headerHeight, width: pageWidth, height: headerHeight, color: navy });
-    page.drawRectangle({ x: margin, y: pageHeight - headerHeight + 8, width: 3, height: headerHeight - 16, color: blue });
-    let headerY = pageHeight - 32;
-    const headerName = headerLines[0] || 'Candidat ODS';
-    wrapText(headerName, bold, 18, maxWidth - 16).slice(0, 2).forEach((value) => {
-        page.drawText(value, { x: margin + 13, y: headerY, size: 18, font: bold, color: PDFLib.rgb(1, 1, 1) });
-        headerY -= 21;
-    });
-    headerLines.slice(1).forEach((value) => {
-        wrapText(value, regular, 8, maxWidth - 16).slice(0, 2).forEach((lineValue) => {
-            page.drawText(lineValue, { x: margin + 13, y: headerY, size: 8, font: regular, color: PDFLib.rgb(0.91, 0.94, 0.97) });
-            headerY -= 11;
-        });
-    });
-    const bodyTop = pageHeight - headerHeight - 20;
-    const footerY = 22;
-    let fontSize = 7.5;
-    let layout;
-    function buildLayout(size) {
-        const result = [];
-        blocks.forEach((block) => {
-            if (block.kind === 'gap') { result.push({ kind: 'gap', height: 3 }); return; }
-            const isSection = block.kind === 'section';
-            const isRole = block.kind === 'role';
-            const text = block.kind === 'bullet' ? '• ' + block.text : block.text;
-            const font = isSection || isRole ? bold : regular;
-            const currentSize = isSection ? size + 1.2 : isRole ? size + 0.4 : size;
-            const indent = block.kind === 'bullet' ? 8 : 0;
-            const wrapped = wrapText(text, font, currentSize, maxWidth - indent - 2);
-            result.push({ kind: block.kind, lines: wrapped, size: currentSize, font, indent,
-                height: wrapped.length * (currentSize + (isSection ? 4.5 : 2.2)) + (isSection ? 8 : isRole ? 2 : 0) });
-        });
-        return result;
-    }
-    let usedHeight = 0;
-    while (fontSize >= 5.8) {
-        layout = buildLayout(fontSize);
-        usedHeight = layout.reduce((sum, block) => sum + block.height, 0);
-        if (usedHeight <= bodyTop - footerY - 5) break;
-        fontSize -= 0.25;
-    }
-    if (usedHeight > bodyTop - footerY - 5) {
-        throw new Error('Le CV ODS est trop dense pour tenir sur une page A4. Le Prompt 3 doit le synthétiser sans supprimer de faits utiles.');
-    }
-    let y = bodyTop;
-    layout.forEach((block) => {
-        if (block.kind === 'gap') { y -= block.height; return; }
-        if (block.kind === 'section') {
-            y -= 3;
-            page.drawRectangle({ x: margin, y: y - 2, width: maxWidth, height: 13, color: pale });
-            page.drawText(block.lines[0] || '', { x: margin + 6, y: y + 1, size: block.size, font: bold, color: navy });
-            y -= block.height - 3;
+        if (!value) {
+            if (currentSection) currentSection.items.push({ kind: 'gap' });
             return;
         }
-        block.lines.forEach((lineValue) => {
-            page.drawText(lineValue, { x: margin + block.indent, y, size: block.size, font: block.font,
-                color: block.kind === 'role' ? navy : ink });
-            y -= block.size + (block.kind === 'role' ? 2.2 : 2.2);
-        });
-        y -= block.kind === 'role' ? 2 : 0;
+        const clean = value.replace(/^[-•]\s*/, '');
+        if (sectionPattern.test(clean)) {
+            activeColumn = leftHeadings.test(clean) ? 'left' : 'right';
+            currentSection = { kind: 'section', title: clean, items: [] };
+            columns[activeColumn].push(currentSection);
+            return;
+        }
+        if (!currentSection || columns[activeColumn].at(-1) !== currentSection) {
+            currentSection = { kind: 'section', title: activeColumn === 'left' ? 'INFORMATIONS CLÉS' : 'PARCOURS PROFESSIONNEL', items: [] };
+            columns[activeColumn].push(currentSection);
+        }
+        const isRole = /^(?:Depuis\s+\d{4}|\d{4}\s*[-–—]\s*\d{4}|\d{4}\s*[-–—]\s*(?:Aujourd'hui|aujourd'hui)|\d{4}\s*—)/i.test(clean);
+        currentSection.items.push({ kind: /^[-•]\s*/.test(value) ? 'bullet' : isRole ? 'role' : 'body', text: clean });
     });
-    page.drawLine({ start: { x: margin, y: 34 }, end: { x: pageWidth - margin, y: 34 }, thickness: 0.6, color: line });
-    page.drawText('DOCTRINE · CV ODS · Proposition de travail — validation humaine obligatoire', {
-        x: margin, y: footerY, size: 6.5, font: regular, color: muted
+    const page = pdf.addPage(pageSize);
+    const headerHeight = 106;
+    page.drawRectangle({ x: 0, y: pageHeight - headerHeight, width: pageWidth, height: headerHeight, color: navy });
+    page.drawRectangle({ x: margin, y: pageHeight - headerHeight + 13, width: 4, height: headerHeight - 26, color: teal });
+    let headerY = pageHeight - 39;
+    const headerName = headerLines[0] || 'Candidat ODS';
+    wrapText(headerName, bold, 21, pageWidth - margin * 2 - 22).slice(0, 2).forEach((lineValue) => {
+        page.drawText(lineValue, { x: margin + 15, y: headerY, size: 21, font: bold, color: white });
+        headerY -= 24;
+    });
+    headerLines.slice(1).forEach((value) => {
+        wrapText(value, regular, 8.5, pageWidth - margin * 2 - 22).slice(0, 2).forEach((lineValue) => {
+            page.drawText(lineValue, { x: margin + 15, y: headerY, size: 8.5, font: regular, color: PDFLib.rgb(0.87, 0.92, 0.95) });
+            headerY -= 12;
+        });
+    });
+    const bodyTop = pageHeight - headerHeight - 19;
+    const footerY = 19;
+    const gutter = 15;
+    const leftWidth = 158;
+    const rightWidth = pageWidth - margin * 2 - leftWidth - gutter;
+    const leftX = margin;
+    const rightX = margin + leftWidth + gutter;
+    const bottomY = 42;
+    function layoutColumn(sections, width, size) {
+        const rows = [];
+        sections.forEach((section) => {
+            rows.push({ kind: 'heading', text: section.title, height: 20 });
+            section.items.forEach((item) => {
+                if (item.kind === 'gap') { rows.push({ kind: 'gap', height: 3 }); return; }
+                const font = item.kind === 'role' ? bold : regular;
+                const currentSize = item.kind === 'role' ? size + 0.15 : size;
+                const prefix = item.kind === 'bullet' ? '• ' : '';
+                const lines = wrapText(prefix + item.text, font, currentSize, width - (item.kind === 'bullet' ? 5 : 0));
+                rows.push({ kind: item.kind, lines, font, size: currentSize,
+                    height: lines.length * (currentSize + 2.4) + (item.kind === 'role' ? 2 : 1) });
+            });
+            rows.push({ kind: 'gap', height: 5 });
+        });
+        return rows;
+    }
+    let chosenSize = 7.3;
+    let leftRows;
+    let rightRows;
+    while (chosenSize >= 5.8) {
+        leftRows = layoutColumn(columns.left, leftWidth, chosenSize);
+        rightRows = layoutColumn(columns.right, rightWidth, chosenSize);
+        const leftHeight = leftRows.reduce((sum, row) => sum + row.height, 0);
+        const rightHeight = rightRows.reduce((sum, row) => sum + row.height, 0);
+        if (Math.max(leftHeight, rightHeight) <= bodyTop - bottomY) break;
+        chosenSize -= 0.2;
+    }
+    const leftHeight = leftRows.reduce((sum, row) => sum + row.height, 0);
+    const rightHeight = rightRows.reduce((sum, row) => sum + row.height, 0);
+    if (Math.max(leftHeight, rightHeight) > bodyTop - bottomY) {
+        throw new Error('Le CV ODS est trop dense pour tenir sur une page A4. Le Prompt 3 doit le synthétiser sans supprimer de faits utiles.');
+    }
+    page.drawRectangle({ x: leftX, y: bottomY, width: leftWidth, height: bodyTop - bottomY, color: pale });
+    page.drawRectangle({ x: leftX, y: bottomY, width: 3, height: bodyTop - bottomY, color: teal });
+    page.drawLine({ start: { x: rightX - 8, y: bottomY }, end: { x: rightX - 8, y: bodyTop }, thickness: 0.6, color: PDFLib.rgb(0.85, 0.89, 0.92) });
+    function drawColumn(rows, x, width) {
+        let y = bodyTop - 8;
+        rows.forEach((row) => {
+            if (row.kind === 'gap') { y -= row.height; return; }
+            if (row.kind === 'heading') {
+                page.drawText(row.text.toUpperCase(), { x: x + 7, y: y - 1, size: 8.2, font: bold, color: blue });
+                page.drawRectangle({ x: x + 7, y: y - 5, width: Math.min(width - 14, 28), height: 2, color: teal });
+                y -= row.height;
+                return;
+            }
+            row.lines.forEach((lineValue) => {
+                page.drawText(lineValue, { x: x + 7, y, size: row.size, font: row.font,
+                    color: row.kind === 'role' ? blue : ink });
+                y -= row.size + 2.4;
+            });
+            y -= row.kind === 'role' ? 2 : 1;
+        });
+    }
+    drawColumn(leftRows, leftX, leftWidth);
+    drawColumn(rightRows, rightX, rightWidth);
+    page.drawLine({ start: { x: margin, y: 31 }, end: { x: pageWidth - margin, y: 31 }, thickness: 0.6, color: PDFLib.rgb(0.83, 0.87, 0.90) });
+    page.drawText('DOCTRINE  ·  CV ODS  ·  Proposition de travail — validation humaine obligatoire', {
+        x: margin, y: footerY, size: 6.2, font: regular, color: muted
     });
 
     const questions = Array.isArray(report?.missing_data_questions)
