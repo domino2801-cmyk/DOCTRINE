@@ -475,7 +475,7 @@ Deno.serve(async (req) => {
         properties: {
           readable: { type: "boolean" },
           proposed_cv_text: { type: "string" },
-          oral_pitfalls: { type: "array", items: { type: "string" } },
+          oral_pitfalls: { type: "array", minItems: 1, maxItems: 6, items: { type: "string" } },
           missing_data_questions: { type: "array", minItems: 3, maxItems: 3, items: { type: "string" } },
           limitations: { type: "string" }
         },
