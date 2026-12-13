@@ -1238,7 +1238,7 @@
                 panel.append(career);
             }
             if (Array.isArray(data.anonymity_alerts) && data.anonymity_alerts.length) {
-                addList(panel, 'Anonymat — éléments à vérifier', data.anonymity_alerts.map(function (alert) {
+                addList(panel, 'Identité, coordonnées et photographie — contrôles', data.anonymity_alerts.map(function (alert) {
                     return {
                         dimension: alert.nature || 'Alerte anonymat',
                         status: alert.severity || 'a_verifier',
