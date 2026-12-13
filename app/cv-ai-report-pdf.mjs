@@ -232,7 +232,7 @@ async function createOdsCvAuditPdf(report, PDFLib) {
         if (report.visual_readability) panel('Lisibilité et première lecture du CV', report.visual_readability);
     }
     if (Array.isArray(report.anonymity_alerts) && report.anonymity_alerts.length) {
-        section('Vérification de l’anonymat');
+        section('Contrôle de l’identité et des coordonnées');
         bulletList(report.anonymity_alerts.map((alert) => [alert.nature, alert.emplacement ? 'Emplacement : ' + alert.emplacement : ''].filter(Boolean).join(' — ')));
     }
     section('Préparation de l’échange oral');
@@ -424,13 +424,18 @@ export async function createCvProposalPdf(report, options = {}) {
     const contestType = String(report?.contest_type || 'BM4').toUpperCase() === 'ODS' ? 'ODS' : 'BM4';
     const draft = String(report?.proposed_cv_text || '').trim();
     if (!report?.readable || !draft) throw new Error('Aucune proposition de CV exploitable n’est disponible.');
+    const phoneMatch = contestType === 'ODS'
+        ? draft.match(/(?:téléphone|tél\.?|portable|mobile)\s*[:\-]?\s*([+0-9\s().-]{8,})/i)
+        : null;
+    if (phoneMatch && phoneMatch[1].replace(/\D/g, '').length !== 10) {
+        throw new Error('Le numéro de téléphone du CV ODS doit comporter exactement dix chiffres.');
+    }
     if (contestType === 'ODS' && (
-        /(?:\b(?:né\s*e?\s*le|date de naissance|situation familiale|adresse personnelle|téléphone personnel|courriel personnel|nom prénom|adresse électronique|adresse mail|numéro de téléphone)\b)/i.test(draft) ||
-        /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(draft) ||
-        /(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}/.test(draft) ||
+        /\b(?:né\s*e?\s*le|date de naissance|situation familiale|adresse personnelle)\b/i.test(draft) ||
+        /[A-Z0-9._%+-]+@(gmail\.com|yahoo\.[A-Z.]+|hotmail\.com|outlook\.com|live\.com|icloud\.com|orange\.fr|laposte\.(?:net|fr)|free\.fr)/i.test(draft) ||
         /\b\d{1,4}\s+(?:rue|avenue|boulevard|impasse|allée|chemin)\b/i.test(draft)
     )) {
-        throw new Error('La proposition contient une donnée personnelle à contrôler. Le PDF ODS n’a pas été généré.');
+        throw new Error('La proposition contient une donnée personnelle non autorisée (adresse personnelle, état civil ou courriel non professionnel). Le PDF ODS n’a pas été généré.');
     }
     const pdf = await PDFLib.PDFDocument.create();
     const regular = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
@@ -487,7 +492,46 @@ export async function createCvProposalPdf(report, options = {}) {
     const questions = Array.isArray(report?.missing_data_questions)
         ? report.missing_data_questions.filter((question) => typeof question === 'string' && question.trim()).slice(0, 3)
         : [];
-    if (questions.length) {
+    if (contestType === 'ODS') {
+        if (questions.length !== 3) throw new Error('La feuille de préparation ODS doit contenir exactement trois questions.');
+        const oralPitfalls = Array.isArray(report?.oral_pitfalls)
+            ? report.oral_pitfalls.filter((entry) => typeof entry === 'string' && entry.trim()).slice(0, 6)
+            : [];
+        if (!oralPitfalls.length) throw new Error('Les points de vigilance pour la préparation orale sont absents.');
+        const annex = pdf.addPage(pageSize);
+        const ink = PDFLib.rgb(0.12, 0.15, 0.14);
+        const muted = PDFLib.rgb(0.38, 0.40, 0.39);
+        const navy = PDFLib.rgb(0.10, 0.16, 0.14);
+        annex.drawText('PRÉPARATION À L’ENTRETIEN — CONCOURS ODS', {
+            x: margin, y: pageSize[1] - margin - titleSize, size: titleSize, font: bold, color: navy
+        });
+        annex.drawText('Document distinct du CV — support d’accompagnement candidat / Officier Guide', {
+            x: margin, y: pageSize[1] - margin - 30, size: 7.5, font: regular, color: muted
+        });
+        let annexY = pageSize[1] - margin - 58;
+        const drawSectionTitle = (label) => {
+            annex.drawText(label, { x: margin, y: annexY, size: 10, font: bold, color: navy });
+            annexY -= 17;
+        };
+        const drawItem = (label, index, size = 8.2) => {
+            const wrapped = wrapText((index + 1) + '. ' + String(label).slice(0, 420), regular, size, maxWidth - 8);
+            wrapped.forEach((line) => {
+                annex.drawText(line, { x: margin + 6, y: annexY, size, font: regular, color: ink });
+                annexY -= size + 3;
+            });
+            annexY -= 5;
+        };
+        drawSectionTitle('A. POINTS DE VIGILANCE POUR L’ENTRETIEN');
+        oralPitfalls.forEach((entry, index) => drawItem(entry, index));
+        annexY -= 4;
+        drawSectionTitle('B. QUESTIONS À POSER AU CANDIDAT');
+        questions.forEach((entry, index) => drawItem(entry, index, 8.5));
+        if (annexY < 48) throw new Error('La feuille de préparation orale dépasse une page A4. Réduisez le nombre ou la longueur des points de vigilance.');
+        annex.drawLine({ start: { x: margin, y: 31 }, end: { x: pageSize[0] - margin, y: 31 }, thickness: 0.6, color: PDFLib.rgb(0.87, 0.89, 0.91) });
+        annex.drawText('DOCTRINE — Préparation orale ODS — validation humaine obligatoire', {
+            x: margin, y: 20, size: 7, font: regular, color: muted
+        });
+    } else if (questions.length) {
         const questionsPage = pdf.addPage(pageSize);
         questionsPage.drawText('INFORMATIONS RESTANT À COMPLÉTER — CONCOURS ' + contestType, {
             x: margin, y: pageSize[1] - margin - titleSize, size: titleSize, font: bold,

@@ -1238,7 +1238,7 @@
                 panel.append(career);
             }
             if (Array.isArray(data.anonymity_alerts) && data.anonymity_alerts.length) {
-                addList(panel, 'Anonymat — éléments à vérifier', data.anonymity_alerts.map(function (alert) {
+                addList(panel, 'Identité, coordonnées et photographie — contrôles', data.anonymity_alerts.map(function (alert) {
                     return {
                         dimension: alert.nature || 'Alerte anonymat',
                         status: alert.severity || 'a_verifier',
@@ -1456,8 +1456,10 @@
                             var rewritten = await functionsApi('/functions/v1/diagnose-ods-submission', {
                                 body: { submission_id: record.id, task: 'cv_rewrite', audit: record.ai_diagnostic }
                             });
-                            if (!rewritten || rewritten.task !== 'cv_rewrite' || !rewritten.readable || !rewritten.proposed_cv_text) {
-                                throw new Error(rewritten && rewritten.limitations || 'Le prompt 3 n’a pas produit de CV ODS exploitable.');
+                            if (!rewritten || rewritten.task !== 'cv_rewrite' || !rewritten.readable || !rewritten.proposed_cv_text ||
+                                !Array.isArray(rewritten.oral_pitfalls) || !rewritten.oral_pitfalls.length ||
+                                !Array.isArray(rewritten.missing_data_questions) || rewritten.missing_data_questions.length !== 3) {
+                                throw new Error(rewritten && rewritten.limitations || 'Le prompt 3 doit produire un CV, des points de vigilance et exactement trois questions.');
                             }
                             var pdfModule = await import('./cv-ai-report-pdf.mjs');
                             var blob = await pdfModule.createCvProposalPdf(Object.assign({}, rewritten, { contest_type: 'ODS' }), { PDFLib: window.PDFLib });
@@ -1470,9 +1472,7 @@
                             link.click();
                             link.remove();
                             window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-                            proposalStatus.textContent = 'Proposition de CV ODS téléchargée. Questions à compléter : ' +
-                                rewritten.missing_data_questions.join(' | ') +
-                                ' Vérification de l’anonymat et validation humaine obligatoires.';
+                            proposalStatus.textContent = 'CV ODS téléchargé sur une page, avec une feuille distincte de préparation orale et exactement trois questions. Vérifiez les coordonnées professionnelles, l’absence de photographie et tous les faits avec le candidat avant validation humaine.';
                         } catch (error) {
                             proposalStatus.textContent = 'Réécriture IA ou génération du PDF impossible : ' + (error.message || error);
                             proposalStatus.classList.add('is-error');

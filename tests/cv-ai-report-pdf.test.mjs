@@ -64,18 +64,25 @@ test('le rapport reste exportable si le CV est illisible', async () => {
 });
 
 
-test('génère un PDF autonome d’une page pour une proposition de CV BM4 et ODS', async () => {
+test('génère un CV BM4 sur une page et un CV ODS accompagné de sa feuille orale distincte', async () => {
     const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
-    for (const contest_type of ['BM4', 'ODS']) {
-        const blob = await createCvProposalPdf({
-            contest_type,
-            readable: true,
-            proposed_cv_text: 'TITRE DU CONCOURS\\n\\nAccroche professionnelle.\\n\\nEXPÉRIENCES\\nConduite de missions et **coordination** de [À compléter : effectif].\\n\\nMais aussi...\\nEngagement associatif.'
-        }, { PDFLib });
-        const pdf = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
-        assert.equal(blob.type, 'application/pdf');
-        assert.equal(pdf.getPageCount(), 1);
-    }
+    const proposed_cv_text = 'TITRE DU CONCOURS\\n\\nAccroche professionnelle.\\n\\nEXPÉRIENCES\\nConduite de missions et **coordination** de [À CONFIRMER PAR LE CANDIDAT].\\n\\nMais aussi...\\nEngagement associatif.';
+    const bm4 = await createCvProposalPdf({ contest_type: 'BM4', readable: true, proposed_cv_text }, { PDFLib });
+    const bm4Pdf = await PDFDocument.load(new Uint8Array(await bm4.arrayBuffer()));
+    assert.equal(bm4Pdf.getPageCount(), 1);
+    const ods = await createCvProposalPdf({
+        contest_type: 'ODS',
+        readable: true,
+        proposed_cv_text,
+        oral_pitfalls: ['Préciser le rôle personnel exercé dans la conduite du projet et les résultats effectivement obtenus.'],
+        missing_data_questions: [
+            'Quel effectif avez-vous réellement encadré ?',
+            'Quelles décisions avez-vous personnellement prises ?',
+            'Quel résultat vérifiable pouvez-vous confirmer ?'
+        ]
+    }, { PDFLib });
+    const odsPdf = await PDFDocument.load(new Uint8Array(await ods.arrayBuffer()));
+    assert.equal(odsPdf.getPageCount(), 2);
 });
 
 test('refuse une proposition ODS qui réintroduit des données personnelles explicites', async () => {
@@ -104,21 +111,64 @@ test('ajoute les informations restant à compléter dans une annexe distincte du
     assert.equal(pdf.getPageCount(), 2);
 });
 
-test('bloque aussi les coordonnées personnelles explicites dans un CV ODS', async () => {
+test('autorise identité, téléphone valide et courriel professionnel dans le CV ODS sans photographie', async () => {
+    const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
+    const blob = await createCvProposalPdf({
+        contest_type: 'ODS',
+        readable: true,
+        proposed_cv_text: 'Jean DUPONT\\nTéléphone : 0612345678\\nCourriel : jean.dupont@intradef.gouv.fr\\nCandidat au concours ODS.',
+        oral_pitfalls: ['Préparer un exemple concret de commandement et de coordination.'],
+        missing_data_questions: ['Question 1 ?', 'Question 2 ?', 'Question 3 ?']
+    }, { PDFLib });
+    const pdf = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+    assert.equal(pdf.getPageCount(), 2);
+});
+
+test('refuse un numéro de téléphone ODS qui ne comporte pas dix chiffres', async () => {
+    const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
+    await assert.rejects(() => createCvProposalPdf({
+        contest_type: 'ODS',
+        readable: true,
+        proposed_cv_text: 'CV ODS\\nTéléphone : 061234567',
+        oral_pitfalls: ['Préparer un exemple concret.'],
+        missing_data_questions: ['Question 1 ?', 'Question 2 ?', 'Question 3 ?']
+    }, { PDFLib }), /exactement dix chiffres/);
+});
+
+test('refuse une adresse personnelle, un état civil ou un courriel non professionnel dans le CV ODS', async () => {
     const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
     for (const proposed_cv_text of [
-        'CV ODS\\ncontact@example.fr',
-        'CV ODS\\nTéléphone : 0612345678',
-        'CV ODS\\n12 rue des Lilas'
+        'CV ODS\\ncontact@gmail.com',
+        'CV ODS\\nAdresse personnelle : 12 rue des Lilas',
+        'CV ODS\\nDate de naissance : 12/03/1980'
     ]) {
         await assert.rejects(() => createCvProposalPdf({
             contest_type: 'ODS',
             readable: true,
-            proposed_cv_text
+            proposed_cv_text,
+            oral_pitfalls: ['Préparer un exemple concret.'],
+            missing_data_questions: ['Question 1 ?', 'Question 2 ?', 'Question 3 ?']
         }, { PDFLib }), /donnée personnelle/);
     }
 });
 
+test('exige les points de vigilance et exactement trois questions sur la feuille distincte ODS', async () => {
+    const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
+    await assert.rejects(() => createCvProposalPdf({
+        contest_type: 'ODS',
+        readable: true,
+        proposed_cv_text: 'CV ODS\\nExpériences.',
+        oral_pitfalls: [],
+        missing_data_questions: ['Question 1 ?', 'Question 2 ?', 'Question 3 ?']
+    }, { PDFLib }), /points de vigilance/);
+    await assert.rejects(() => createCvProposalPdf({
+        contest_type: 'ODS',
+        readable: true,
+        proposed_cv_text: 'CV ODS\\nExpériences.',
+        oral_pitfalls: ['Préparer un exemple.'],
+        missing_data_questions: ['Question unique ?']
+    }, { PDFLib }), /exactement trois questions/);
+});
 
 test('génère un rapport qualitatif ODS sans note ni statut de décision', async () => {
     const report = {

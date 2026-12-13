@@ -55,7 +55,7 @@ test('le CV ODS exploite uniquement les rapports de jury ODS et ses six piliers'
   assert.match(engine, /POTENTIEL D’OFFICIER/);
   assert.match(engine, /COMPÉTENCES, FORMATION ET « MAIS AUSSI/);
   assert.match(engine, /aucune note sur 20, aucun score, aucune moyenne/);
-  assert.match(engine, /adresse électronique personnelle ou professionnelle/);
+  assert.match(engine, /adresse électronique personnelle/);
   assert.match(engine, /exactement trois questions utiles/);
   assert.match(engine, /Ne transforme jamais une responsabilité collective en réussite individuelle/);
   assert.match(engine, /Évalue la mise en page seulement si le fichier original permet réellement de la voir/);
@@ -224,4 +224,36 @@ test('les dix exercices ODS individuels précèdent les seize dossiers BM4 et so
   assert.match(engine, /const actualName = String\(file\.name \|\| title\)/);
   assert.match(engine, /mime !== "application\/pdf" && !GOOGLE_EXPORTABLE\.has\(mime\)/);
   assert.match(engine, /loadExerciseSource\([\s\S]*exerciseFolder\.source_kind/);
+});
+
+
+test('le Prompt 3 ODS complet autorise identité et coordonnées professionnelles, interdit la photo et prépare une feuille orale distincte', () => {
+  const start = engine.indexOf('PROMPT 3 — RÉÉCRITURE COMPLÈTE DU CV ODS');
+  const end = engine.indexOf('const sourceNotice', start);
+  assert.ok(start >= 0 && end > start, 'Le Prompt 3 doit être identifiable séparément du diagnostic CV');
+  const prompt3 = engine.slice(start, end);
+  for (const phrase of [
+    'nom et le prénom peuvent figurer',
+    'dix chiffres valides',
+    '@intradef.gouv.fr',
+    'AUCUNE PHOTOGRAPHIE',
+    '40 secondes',
+    'CONTEXTE (situation et environnement)',
+    'RESPONSABILITÉ (rôle personnel réel)',
+    'ACTION (décisions, initiatives et actions conduites)',
+    'RÉSULTAT (effets vérifiables)',
+    'COMPÉTENCE (aptitude utile à la fonction d’officier)',
+    'six piliers',
+    'PLS',
+    'MAIS AUSSI',
+    'oral_pitfalls',
+    'exactement trois questions',
+    'feuille PDF distincte réunira oral_pitfalls et missing_data_questions'
+  ]) assert.ok(prompt3.includes(phrase), 'Prompt 3 incomplet : ' + phrase);
+  assert.ok(!prompt3.includes('Anonymat absolu'));
+  assert.ok(!prompt3.includes('aucun nom, aucun prénom'));
+  assert.ok(engine.includes('oral_pitfalls: { type: "array", minItems: 1, maxItems: 6'));
+  assert.ok(engine.includes('oral_pitfalls: diagnostic.oral_pitfalls'));
+  assert.ok(dashboard.includes('!Array.isArray(rewritten.oral_pitfalls)'));
+  assert.ok(dashboard.includes('feuille distincte de préparation orale'));
 });
