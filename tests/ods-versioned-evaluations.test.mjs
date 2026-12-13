@@ -102,6 +102,14 @@ test('la fiche Officier Guide affiche le diagnostic qualitatif ODS sans grille B
     assert.match(guideDashboard, /aucune note, aucun classement et aucune décision automatique/i);
     assert.match(guideDashboard, /fiche de proposition 70 %, fiche support oral 30 %/);
 });
+test('le bouton de réécriture du CV ODS reste visible avant audit et s’active après un diagnostic lisible', () => {
+    assert.ok(guideDashboard.includes('Corriger et télécharger la proposition de CV ODS (PDF)'));
+    assert.ok(guideDashboard.includes('var canRewriteCv = !!(record.ai_diagnostic && record.ai_diagnostic.readable)'));
+    assert.ok(guideDashboard.includes("downloadOdsProposal.disabled = !canRewriteCv || record.evaluation_status === 'valide_og'"));
+    assert.ok(guideDashboard.includes('odsWorkHistorySection.open = true'));
+    assert.ok(guideDashboard.includes("task: 'cv_rewrite', audit: record.ai_diagnostic"));
+});
+
 test('le diagnostic ODS reste intégralement lisible avec un fond gris et une écriture noire', () => {
     assert.match(guideDashboard, /renderOdsDiagnostic\(record\.ai_diagnostic\)/);
     assert.match(guideDashboard, /DIAGNOSTIC QUALITATIF · ODS/);
@@ -128,9 +136,9 @@ test('le diagnostic ODS reste intégralement lisible avec un fond gris et une é
 
 test('les changements d’interface sont cache-bustés et le cache PWA est renouvelé', () => { // ODS corrections QO
     assert.match(html, /multi-contest\.js\?v=20261211-ODS-ORDER-1/);
-    assert.match(html, /guide-dashboard\.js\?v=20261212-ADMIN-ACCOUNT-RECREATE-1/);
+    assert.match(html, /guide-dashboard\.js\?v=20261213-ODS-CV-REWRITE-CTA-1/);
     assert.match(html, /guide-dashboard\.css\?v=20261208-ODS-DASHBOARD-INDICATORS-1/);
-    assert.match(serviceWorker, /bm4-shell-v241/);
+    assert.match(serviceWorker, /bm4-shell-v242/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
     assert.match(styles, /#modal-module3 \.ods-exercise-folders-accordion > summary/);
     assert.match(styles, /#modal-module3 \.ods-exercise-folders-accordion > summary::after/);
@@ -200,9 +208,9 @@ test('les dix dossiers PDF ODS sont dans un accordéon replié par défaut et s�
     assert.ok(folders.includes('1cmclIWyLEDmVfByGClqjZO4wiXLetFQs'));
     assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
     assert.match(html, /styles\.css\?v=20261212-CANDIDATE-M2-ACCORDION-1/);
-    assert.match(serviceWorker, /bm4-shell-v241/);
+    assert.match(serviceWorker, /bm4-shell-v242/);
     assert.match(serviceWorker, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
     assert.match(serviceWorker, /styles\.css\?v=20261212-CANDIDATE-M2-ACCORDION-1/);
     assert.match(html, /ods-exercise-folders\.js\?v=20261211-ODS-ACCORDIONS-STYLE-2/);
-    assert.match(serviceWorker, /bm4-shell-v241/);
+    assert.match(serviceWorker, /bm4-shell-v242/);
 });
