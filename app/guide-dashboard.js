@@ -1458,7 +1458,7 @@
                         try {
                             var token = await auth().jeton();
                             if (!token) throw new Error('Session Officier Guide expirée. Reconnectez-vous.');
-                            var proxyUrl = auth().url.replace(/\\/$/, '') +
+                            var proxyUrl = auth().url.replace(/\/$/, '') +
                                 '/functions/v1/ods-document-proxy?submission_id=' + encodeURIComponent(record.id);
                             var originalResponse = await fetch(proxyUrl, {
                                 method: 'GET',
