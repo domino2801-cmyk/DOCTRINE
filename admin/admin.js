@@ -1190,6 +1190,12 @@ var titre =
     }
 
     function enregistrerEvenement(moduleId, titre, adresse, typeEvenement) {
+          console.log('DOCTRINE TRACKING', {
+    moduleId,
+    titre,
+    adresse,
+    typeEvenement
+  });
         api('doctrine_document_views', {
             methode: 'POST',
             corps: [{
