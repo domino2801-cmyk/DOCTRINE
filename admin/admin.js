@@ -1180,11 +1180,14 @@
         }
 var ligne = link.closest('.dossier-item');
 
+var ligne = link.closest('.dossier-item') || link.closest('li');
+
 var titre =
-    (ligne && ligne.querySelector('.dossier-text')?.textContent?.trim()) ||
-    (ligne && ligne.querySelector('label span:first-child')?.textContent?.trim()) ||
-    link.textContent.trim() ||
-    url.hostname;
+ (ligne && ligne.querySelector('.dossier-text')?.textContent?.trim()) ||
+ (ligne && ligne.querySelector('label span:first-child')?.textContent?.trim()) ||
+ (ligne && ligne.querySelector('strong')?.textContent?.trim()) ||
+ link.textContent.trim() ||
+ url.hostname;
         enregistrerEvenement(module.getAttribute('data-mod'), titre, url.origin + url.pathname,
             estLienTelechargement(link) ? 'download' : 'open');
     }
