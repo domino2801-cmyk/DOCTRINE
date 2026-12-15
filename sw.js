@@ -19,9 +19,16 @@ const SHELL_ASSETS = [
   new URL('./app/ods-resources.js?v=20261204-ODS-RESOURCES-8', self.location.href).toString(),
   new URL('./app/ods-exercise-folders.js?v=20261211-ODS-ACCORDIONS-STYLE-2', self.location.href).toString(),
   new URL('./app/ods-module1.js?v=20261204-ODS-MODULE1-1', self.location.href).toString(),
+<<<<<<< HEAD
   new URL('./app/push-notifications.js?v=20261212-PUSH-SUBSCRIPTION-RECOVERY-1', self.location.href).toString(),
   new URL('./app/guide-dashboard.css?v=20261208-ODS-DASHBOARD-INDICATORS-1&cache=20261212-SIMPLIFIED-CANDIDATE-FOLLOWUP-1', self.location.href).toString(),
   new URL('./app/guide-dashboard.js?v=20261213-ODS-CV-PREVIEW-EDIT-1', self.location.href).toString(),
+=======
+  new URL('./app/push-notifications.js', self.location.href).toString(),
+  new URL('./app/push-notifications.js?v=20261204-PUSH-AUTO-CONNECT-14', self.location.href).toString(),
+  new URL('./app/guide-dashboard.css?v=20261207-CONCOURS-COHORT-1', self.location.href).toString(),
+  new URL('./app/guide-dashboard.js?v=20261207-CONCOURS-COHORT-1', self.location.href).toString(),
+>>>>>>> 957a18d (Fix document title detection)
   new URL('./app/module2-documents.js?v=20261125-3', self.location.href).toString(),
   new URL('./app/guide-module8.html', self.location.href).toString(),
   new URL('./app/guide-module8.css', self.location.href).toString(),

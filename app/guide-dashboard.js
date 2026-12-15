@@ -583,6 +583,35 @@
         }
         return { label: 'PRÊT', className: 'is-ok', ready: true };
     }
+    function candidateContestCode(identity) {
+        var contest = String(identity && identity.concours || 'BM4').trim().toUpperCase();
+        return ['BM4', 'ODS', 'EMIA'].includes(contest) ? contest : 'AUTRE';
+    }
+    function candidateContestLabel(identity) {
+        var contest = candidateContestCode(identity);
+        if (contest === 'AUTRE') return 'Non renseigné';
+        var voie = String(identity && identity.voie || '').trim().toUpperCase();
+        var allowedPathways = contest === 'ODS' ? ['COA', 'CTA']
+            : contest === 'EMIA' ? ['EPREUVES', 'TITRES'] : [];
+        return contest + (allowedPathways.includes(voie) ? ' — voie ' + voie : '');
+    }
+    function candidateSessionYearLabel(identity) {
+        var contest = candidateContestCode(identity);
+        return 'Année de session' + (contest === 'AUTRE' ? '' : ' ' + contest);
+    }
+    function groupCandidatesByContest(candidateList) {
+        var grouped = new Map();
+        candidateList.forEach(function (candidate) {
+            var contest = candidateContestCode(candidate.candidate || {});
+            if (!grouped.has(contest)) grouped.set(contest, []);
+            grouped.get(contest).push(candidate);
+        });
+        return ['BM4', 'ODS', 'EMIA', 'AUTRE'].filter(function (contest) {
+            return grouped.has(contest);
+        }).map(function (contest) {
+            return { contest: contest, candidates: grouped.get(contest) };
+        });
+    }
     function attention(candidate) {
         return !candidateFollowUpStatus(candidate).ready;
     }
@@ -1760,11 +1789,20 @@
             pseudoNode.title = 'Rappel d’inactivité envoyé et aucune reprise depuis au moins 17 jours';
         }
         identityCopy.append(pseudoNode);
+<<<<<<< HEAD
         var contestInfo = candidateContestInfo(identity);
         identityCopy.append(node('p', 'og-candidate-profile-contest', 'Concours / parcours : ' + contestInfo.label));
         var specialtyLine = node('p', '', 'Spécialité : ' + (identity.specialty || 'Non renseignée'));
         identityCopy.append(specialtyLine);
         var yearLine = node('p', '', 'Année de session : ' + (identity.annee || 'Non renseignée'));
+=======
+        var contestLine = node('p', '', 'Concours : ' + candidateContestLabel(identity));
+        identityCopy.append(contestLine);
+        var specialtyLine = node('p', '', 'Spécialité : ' + (identity.specialty || 'Non renseignée'));
+        identityCopy.append(specialtyLine);
+        var yearLabel = candidateSessionYearLabel(identity);
+        var yearLine = node('p', '', yearLabel + ' : ' + (identity.annee || 'Non renseignée'));
+>>>>>>> 957a18d (Fix document title detection)
         identityCopy.append(yearLine);
         if (identity.email) identityCopy.append(node('p', '', 'E-mail : ' + identity.email));
         if (dashboardMode === 'admin') {
@@ -1815,11 +1853,15 @@
             identityPrimaryActions.append(specialtyButton);
             var yearButton = node('button', 'admin-edit-btn admin-year-btn', 'Année');
             yearButton.type = 'button';
-            yearButton.title = 'Modifier l’année de session BM4 du candidat';
+            yearButton.title = 'Modifier l’année de session du candidat';
             yearButton.disabled = !identity.id;
             yearButton.addEventListener('click', function () {
                 var candidateName = identity.pseudo || identity.name || identity.email || 'ce candidat';
+<<<<<<< HEAD
                 var newYearText = window.prompt('Année de session pour ' + candidateName + ' (ex. 2026 ou 2027) :',
+=======
+                var newYearText = window.prompt(yearLabel + ' pour ' + candidateName + ' (ex. 2026 ou 2027) :',
+>>>>>>> 957a18d (Fix document title detection)
                     String(identity.annee || '2027'));
                 if (newYearText === null) return;
                 var newYear = Number(String(newYearText).trim());
@@ -1835,7 +1877,11 @@
                 }).then(function (result) {
                     if (!result) throw new Error('La modification n’a pas été confirmée.');
                     identity.annee = newYear;
+<<<<<<< HEAD
                     yearLine.textContent = 'Année de session : ' + newYear;
+=======
+                    yearLine.textContent = yearLabel + ' : ' + newYear;
+>>>>>>> 957a18d (Fix document title detection)
                 }).catch(function (error) {
                     window.alert('Modification de l’année impossible : ' + (error.message || 'Erreur inconnue'));
                 }).finally(function () {
@@ -2209,6 +2255,7 @@
         current.append(currentName, currentStatus, currentPosition);
         var nextButton = node('button', 'og-candidate-stepper-arrow', '›');
         nextButton.type = 'button'; nextButton.setAttribute('aria-label', 'Candidat suivant');
+<<<<<<< HEAD
         navigator.append(previousButton, current, nextButton);
         if (dashboardMode !== 'admin') group.append(navigator);
         var detailShell = dashboardMode === 'admin' ? node('section', 'og-admin-candidate-detail-shell') : null;
@@ -2281,7 +2328,44 @@
         }
         sidebar.append(group);
         if (dashboardMode === 'admin') sidebar.append(adminMoreDetails);
+=======
+        navigator.append(previousButton, current, nextButton); group.append(navigator); sidebar.append(group);
+        var guideContestGroups = dashboardMode === 'admin' ? [] : groupCandidatesByContest(regularCandidates);
+        var activeCandidates = dashboardMode === 'admin'
+            ? currentYearCandidates.slice()
+            : (guideContestGroups[0] ? guideContestGroups[0].candidates : []);
+>>>>>>> 957a18d (Fix document title detection)
         var selectedIndex = 0;
+        if (dashboardMode !== 'admin') {
+            if (!guideContestGroups.length) {
+                group.append(node('p', 'og-qcm-empty', 'Aucun candidat n’est actuellement rattaché à votre cohorte.'));
+            }
+            guideContestGroups.forEach(function (contestGroup) {
+                var contestDetails = node('details', 'og-dashboard-cohort-contest');
+                contestDetails.open = contestGroup === guideContestGroups[0];
+                contestDetails.append(node('summary', 'og-dashboard-cohort-contest-summary',
+                    (contestGroup.contest === 'AUTRE' ? 'CONCOURS NON RENSEIGNÉ' : 'CONCOURS ' + contestGroup.contest) +
+                    ' — ' + contestGroup.candidates.length + ' candidat(s)'));
+                var contestList = node('nav', 'og-qcm-candidate-list');
+                contestList.setAttribute('aria-label', 'Candidats ' +
+                    (contestGroup.contest === 'AUTRE' ? 'sans concours renseigné' : contestGroup.contest));
+                contestGroup.candidates.forEach(function (candidate, index) {
+                    var identity = candidate.candidate || {};
+                    var button = node('button', 'og-qcm-candidate-button');
+                    button.type = 'button';
+                    button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
+                    appendCandidateCvBadge(button, candidate);
+                    button.append(node('span', '', [identity.email, candidateContestLabel(identity)].filter(Boolean).join(' · ')));
+                    button.addEventListener('click', function () {
+                        activeCandidates = contestGroup.candidates;
+                        showCandidate(index);
+                    });
+                    contestList.append(button);
+                });
+                contestDetails.append(contestList);
+                group.append(contestDetails);
+            });
+        }
         function showCandidate(index) {
             if (!activeCandidates.length) {
                 currentName.textContent = 'Aucun candidat'; currentStatus.textContent = 'Aucun compte à afficher'; currentPosition.textContent = 'Candidat 0 / 0';
@@ -2465,6 +2549,7 @@
                 var cohortDetails = node('details', 'og-dashboard-candidate-group og-dashboard-admin-cohort');
                 cohortDetails.append(node('summary', 'og-dashboard-candidate-group-heading',
                     'COHORTE — ' + cohort.pseudo + ' (' + cohort.candidates.length + ')'));
+<<<<<<< HEAD
                 var cohortList = node('nav', 'og-qcm-candidate-list');
                 cohortList.setAttribute('aria-label', 'Candidats de la cohorte ' + cohort.pseudo);
                 appendCandidateContestGroups(cohortList, cohort.candidates, function (contestCandidates, index) {
@@ -2493,8 +2578,33 @@
                         removeButton.textContent = 'Retirer';
                         window.alert('Impossible de retirer ce candidat : ' + error.message);
                     });
+=======
+                groupCandidatesByContest(cohort.candidates).forEach(function (contestGroup) {
+                    var contestDetails = node('details', 'og-dashboard-cohort-contest');
+                    contestDetails.append(node('summary', 'og-dashboard-cohort-contest-summary',
+                        (contestGroup.contest === 'AUTRE' ? 'CONCOURS NON RENSEIGNÉ' : 'CONCOURS ' + contestGroup.contest) +
+                        ' — ' + contestGroup.candidates.length + ' candidat(s)'));
+                    var cohortList = node('nav', 'og-qcm-candidate-list');
+                    cohortList.setAttribute('aria-label', 'Candidats ' +
+                        (contestGroup.contest === 'AUTRE' ? 'sans concours renseigné' : contestGroup.contest) +
+                        ' de la cohorte ' + cohort.pseudo);
+                    contestGroup.candidates.forEach(function (candidate, index) {
+                        var identity = candidate.candidate || {};
+                        var button = node('button', 'og-qcm-candidate-button');
+                        button.type = 'button';
+                        button.append(node('strong', '', identity.pseudo || identity.name || identity.email || 'Pseudo non renseigné'));
+                        appendCandidateCvBadge(button, candidate);
+                        button.append(node('span', '', [identity.email, candidateContestLabel(identity)].filter(Boolean).join(' · ') || identity.grade || 'Candidat'));
+                        button.addEventListener('click', function () {
+                            activeCandidates = contestGroup.candidates;
+                            showCandidate(index);
+                        });
+                        cohortList.append(button);
+                    });
+                    contestDetails.append(cohortList);
+                    cohortDetails.append(contestDetails);
+>>>>>>> 957a18d (Fix document title detection)
                 });
-                cohortDetails.append(cohortList);
                 cohortSection.append(cohortDetails);
             });
             if (!cohortGroups.length) cohortSection.append(node('p', 'og-qcm-empty',

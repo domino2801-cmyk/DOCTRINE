@@ -19,13 +19,13 @@ test("un signalement Officier Guide déclenche une notification push sécurisée
 });
 
 test("l'Edge Function accepte les signalements candidats et Officier Guide", () => {
-    assert.ok(push.includes('reportTable !== "doctrine_signalements" && reportTable !== "guide_signalements"'));
+    assert.ok(push.includes('const isGuideReport = reportTable === "guide_signalements"'));
+    assert.ok(push.includes('reportTable !== "doctrine_signalements" && !isGuideReport'));
     assert.ok(push.includes("from(reportTable)"));
     assert.ok(push.includes("typeof signalementId === \"string\""));
     assert.ok(push.includes("validSignalementId"));
     assert.ok(push.includes(".eq(\"id\", signalementId)"));
     assert.ok(push.includes('"doctrine-guide-signalement"'));
-    assert.ok(push.includes('from("guide_signalements")'));
     assert.ok(push.includes("return candidateCount + guideCount"));
 });
 
@@ -38,9 +38,10 @@ test("le compteur global inclut les dossiers candidats et Officier Guide encore 
 
 test("la notification Officier Guide ouvre directement sa file dans l'administration", () => {
     assert.ok(worker.includes("doctrine-guide-signalement"));
-    assert.ok(worker.includes("reportType: isGuideReport ? 'guide-signalements'"));
+    assert.ok(worker.includes("const reportType = legacyGuide ? 'guide-signalements' : 'signalements'"));
     assert.ok(worker.includes("doctrine-open-guide-signalements"));
-    assert.ok(admin.includes("admin-section', reportType"));
+    assert.ok(worker.includes("appUrl.searchParams.set('admin-section', reportType)"));
+    assert.ok(admin.includes("url.searchParams.get('admin-section')"));
     assert.ok(admin.includes("doctrine-open-guide-signalements"));
     assert.ok(admin.includes("detail: 'guide-signalements'"));
 });

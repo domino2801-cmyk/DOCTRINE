@@ -117,20 +117,36 @@ Deno.serve(async request => {
       const body = await request.json();
       if (body.type === "subscribe") {
         const sub = body.subscription;
+<<<<<<< HEAD
         const rejectionReason = subscriptionRejectionReason(sub);
         if (rejectionReason) {
           console.warn("Push subscription rejected by validation:", rejectionReason);
           return json({ error: "Invalid subscription", reason: rejectionReason }, 400);
         }
 // Nettoie toutes les anciennes références à cet endpoint
+=======
+        if (!sub || !validEndpoint(sub.endpoint) || typeof sub.keys?.p256dh !== "string" ||
+            sub.keys.p256dh.length < 80 || sub.keys.p256dh.length > 200 ||
+            typeof sub.keys.auth !== "string" || sub.keys.auth.length < 20 || sub.keys.auth.length > 100)
+          return json({ error: "Invalid subscription" }, 400);
+// Supprime toute ancienne affectation de cet endpoint
+>>>>>>> 957a18d (Fix document title detection)
 const { error: cleanupError } = await db
   .from("doctrine_push_subscriptions")
   .delete()
   .eq("endpoint", sub.endpoint);
 
+<<<<<<< HEAD
 if (cleanupError) throw cleanupError;
 
 // Réenregistre l'appareil pour l'utilisateur courant
+=======
+if (cleanupError) {
+  console.error("DELETE ERROR", cleanupError);
+  throw cleanupError;
+}
+
+>>>>>>> 957a18d (Fix document title detection)
 const { error: saveError } = await db
   .from("doctrine_push_subscriptions")
   .insert({
@@ -140,9 +156,25 @@ const { error: saveError } = await db
     auth: sub.keys.auth
   });
 
+<<<<<<< HEAD
 if (saveError) throw saveError;
 
 return json({ enabled: true });
+=======
+if (saveError) {
+  console.error("INSERT ERROR", saveError);
+  throw saveError;
+}
+
+return json({ enabled: true });
+      }
+      if (body.type === "unsubscribe") {
+        if (typeof body.endpoint !== "string") return json({ error: "Invalid endpoint" }, 400);
+        const { error: deleteError } = await db.from("doctrine_push_subscriptions")
+          .delete().eq("user_id", data.user.id).eq("endpoint", body.endpoint);
+        if (deleteError) throw deleteError;
+        return json({ enabled: false });
+>>>>>>> 957a18d (Fix document title detection)
       }
       return json({ error: "Invalid request" }, 400);
     }
@@ -156,8 +188,25 @@ return json({ enabled: true });
       type: body.event, title: target.title, body: target.body, url: target.url
     });
     return json(result, result.failed ? 502 : 200);
-  } catch (err) {
-    console.error("DOCTRINE event push failed", err instanceof Error ? err.message : "unknown");
-    return json({ error: "Push service unavailable" }, 500);
-  }
+} catch (err) {
+
+  console.error(
+    "DOCTRINE event push failed RAW:",
+    err
+  );
+
+  try {
+    console.error(
+      "DOCTRINE event push failed JSON:",
+      JSON.stringify(err, null, 2)
+    );
+  } catch (_) {}
+
+  return json(
+    {
+      error: "Push service unavailable"
+    },
+    500
+  );
+}
 });
