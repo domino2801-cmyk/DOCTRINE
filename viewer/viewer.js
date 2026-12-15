@@ -667,7 +667,18 @@
         if (!drive) return;
         e.preventDefault();
         var ligne = lien.closest('.dossier-item');
-        var libelle = ligne && (ligne.querySelector('label span:last-child') || ligne.querySelector('.dossier-text'));
+       var nomDocument =
+    (ligne && ligne.querySelector('.dossier-text')?.textContent?.trim()) ||
+    (ligne && ligne.querySelector('label span:first-child')?.textContent?.trim()) ||
+    lien.textContent.trim() ||
+    'Document';
+
+ouvrir(
+    drive,
+    nomDocument,
+    module ? module.getAttribute('data-mod') : '',
+    url.origin + url.pathname
+);
         var module = lien.closest('.mod-body[data-mod]');
         var url = new URL(lien.href);
         ouvrir(drive, (libelle && libelle.textContent.trim()) || lien.textContent.trim() || 'Document',
