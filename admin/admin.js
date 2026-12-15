@@ -1178,9 +1178,13 @@
         } catch (error) {
             return;
         }
-        var ligne = link.closest('.dossier-item');
-        var libelle = ligne && ligne.querySelector('label span:last-child');
-        var titre = (libelle && libelle.textContent.trim()) || link.textContent.trim() || url.hostname;
+var ligne = link.closest('.dossier-item');
+
+var titre =
+    (ligne && ligne.querySelector('.dossier-text')?.textContent?.trim()) ||
+    (ligne && ligne.querySelector('label span:first-child')?.textContent?.trim()) ||
+    link.textContent.trim() ||
+    url.hostname;
         enregistrerEvenement(module.getAttribute('data-mod'), titre, url.origin + url.pathname,
             estLienTelechargement(link) ? 'download' : 'open');
     }
