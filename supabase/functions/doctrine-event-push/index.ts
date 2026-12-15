@@ -122,18 +122,27 @@ Deno.serve(async request => {
           console.warn("Push subscription rejected by validation:", rejectionReason);
           return json({ error: "Invalid subscription", reason: rejectionReason }, 400);
         }
-        const { error: saveError } = await db.from("doctrine_push_subscriptions").upsert({
-          user_id: data.user.id, endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth
-        }, { onConflict: "user_id,endpoint" });
-        if (saveError) throw saveError;
-        return json({ enabled: true });
-      }
-      if (body.type === "unsubscribe") {
-        if (typeof body.endpoint !== "string") return json({ error: "Invalid endpoint" }, 400);
-        const { error: deleteError } = await db.from("doctrine_push_subscriptions")
-          .delete().eq("user_id", data.user.id).eq("endpoint", body.endpoint);
-        if (deleteError) throw deleteError;
-        return json({ enabled: false });
+// Nettoie toutes les anciennes références à cet endpoint
+const { error: cleanupError } = await db
+  .from("doctrine_push_subscriptions")
+  .delete()
+  .eq("endpoint", sub.endpoint);
+
+if (cleanupError) throw cleanupError;
+
+// Réenregistre l'appareil pour l'utilisateur courant
+const { error: saveError } = await db
+  .from("doctrine_push_subscriptions")
+  .insert({
+    user_id: data.user.id,
+    endpoint: sub.endpoint,
+    p256dh: sub.keys.p256dh,
+    auth: sub.keys.auth
+  });
+
+if (saveError) throw saveError;
+
+return json({ enabled: true });
       }
       return json({ error: "Invalid request" }, 400);
     }
