@@ -138,9 +138,9 @@ test('refuse un numéro de téléphone ODS qui ne comporte pas dix chiffres', as
 test('refuse une adresse personnelle, un état civil ou un courriel non professionnel dans le CV ODS', async () => {
     const { createCvProposalPdf } = await import('../app/cv-ai-report-pdf.mjs');
     for (const proposed_cv_text of [
-        'CV ODS\\ncontact@gmail.com',
-        'CV ODS\\nAdresse personnelle : 12 rue des Lilas',
-        'CV ODS\\nDate de naissance : 12/03/1980'
+        'CV ODS\ncontact@gmail.com',
+        'CV ODS\nAdresse personnelle : 12 rue des Lilas',
+        'CV ODS\nDate de naissance : 12/03/1980'
     ]) {
         await assert.rejects(() => createCvProposalPdf({
             contest_type: 'ODS',

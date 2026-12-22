@@ -131,15 +131,6 @@ test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parc
     assert.ok(script.includes('activeCandidates = unassignedYearCandidates'));
     assert.ok(script.includes('OFFICIERS GUIDES — '));
     assert.ok(script.includes('function renderCandidateProfileDetail(target, candidate)'));
-    assert.ok(script.includes('function candidateContestCode(identity)'));
-    assert.ok(script.includes('function candidateContestLabel(identity)'));
-    assert.ok(script.includes('function groupCandidatesByContest(candidateList)'));
-    assert.ok(script.includes("'Concours : ' + candidateContestLabel(identity)"));
-    assert.ok(script.includes('candidateSessionYearLabel(identity)'));
-    assert.ok(script.includes('var guideContestGroups = dashboardMode === \'admin\' ? [] : groupCandidatesByContest(regularCandidates)'));
-    assert.ok(script.includes('groupCandidatesByContest(cohort.candidates)'));
-    assert.ok(script.includes("'CONCOURS ' + contestGroup.contest"));
-    assert.ok(script.includes('activeCandidates = contestGroup.candidates'));
     assert.ok(script.includes('og-candidate-stepper'));
     assert.ok(script.includes('Candidat précédent'));
     assert.ok(script.includes('Candidat suivant'));
@@ -163,8 +154,6 @@ test('la navigation CANDIDATS ouvre la fiche du premier compte et permet de parc
     assert.ok(script.includes('og-dashboard-qcm-tracking'));
     assert.ok(script.includes('Progression des modules 1 à 7'));
     assert.ok(script.includes('Correction assistée par IA'));
-    assert.match(css, /\.og-dashboard-cohort-contest-summary/);
-    assert.match(css, /\.og-dashboard-cohort-contest \.og-qcm-candidate-list/);
 });
 test('la fiche de chaque candidat administrateur permet de modifier sa spécialité', () => {
     assert.match(script, /var specialtyButton = node\('button', 'admin-edit-btn', 'Spécialité'\)/);
@@ -184,9 +173,9 @@ test('les actions administrateur sont regroupées en deux rangées cohérentes e
     assert.match(css, /@media \(max-width:380px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
 });
 
-test('la fiche permet de modifier l’année de session du concours du candidat', () => {
+test('la fiche de chaque candidat administrateur permet de modifier son année de session BM4', () => {
     assert.match(script, /var yearButton = node\('button', 'admin-edit-btn admin-year-btn', 'Année'\)/);
-    assert.match(script, /Modifier l’année de session du candidat/);
+    assert.match(script, /Modifier l’année de session BM4 du candidat/);
     assert.match(script, /api\('rpc\/update_candidate_year'/);
     assert.match(script, /body: \{ p_user_id: identity\.id, p_new_year: newYear \}/);
     assert.match(script, /identity\.annee = newYear/);

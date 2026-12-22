@@ -4,20 +4,27 @@ import { readFile } from 'node:fs/promises';
 
 const [html, patch, proxy, questionScript, questionPatch, correctionPatch] = await Promise.all([
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
-  readFile(new URL('../supabase/patches/2026-12-01-drive-static-files-allowlist.sql', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/patches/2026-12-01-drive-static-file-allowlist.sql', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/functions/drive-proxy/index.ts', import.meta.url), 'utf8'),
   readFile(new URL('../app/ods-exercise-folders.js', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/patches/2026-12-11-ods-open-questions-files.sql', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/patches/2026-12-11-ods-open-questions-corrections.sql', import.meta.url), 'utf8')
 ]);
 
-test('tous les fichiers Drive individuels affichés aux candidats sont dans la liste blanche', () => {
+test('tous les fichiers Drive individuels affichés aux candidats sont autorisés ou contrôlés par la bibliothèque', async () => {
   const ids = [...html.matchAll(/https:\/\/(?:drive|docs)\.google\.com\/(?:file\/d|document\/d|spreadsheets\/d|presentation\/d)\/([A-Za-z0-9_-]{10,80})/g)]
     .map(match => match[1]);
   assert.ok(ids.length > 0);
+  // Liste blanche : patch statique, corrigés de questions ouvertes et ressources ODS.
+  const odsResources = await readFile(new URL('../supabase/ods-drive-resources.sql', import.meta.url), 'utf8');
+  // Les corrigés de synthèse ODS restent hors liste blanche : le proxy les ouvre
+  // via la bibliothèque des corrections, selon le rôle ou après dépôt de la synthèse.
+  const correctionLibrary = await readFile(new URL('../supabase/patches/2026-12-08-ods-exercise-correction-library.sql', import.meta.url), 'utf8');
   for (const id of ids) {
-    assert.ok(patch.includes("('" + id + "',"), 'Identifiant Drive non autorisé : ' + id);
+    const allowlisted = patch.includes("('" + id + "',") || correctionPatch.includes("('" + id + "',") || odsResources.includes(id);
+    assert.ok(allowlisted || correctionLibrary.includes(id), 'Identifiant Drive non autorisé : ' + id);
   }
+  assert.ok(proxy.includes('accesCorrectionOdsCandidat(id, candidat.id)'));
 });
 
 test('la liste blanche continue de contrôler les ressources par identifiant exact et ses parents', () => {
