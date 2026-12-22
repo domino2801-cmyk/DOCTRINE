@@ -372,6 +372,20 @@ export async function createCvAiReportPdf(report, options = {}) {
         section('7. Proposition de CV amélioré');
         report.proposed_cv_text.split(/\r?\n/).forEach(line => add(line.trim(), { indent: 8, after: 2 }));
     }
+
+list('Questions pour compléter les données', report.missing_data_questions);
+
+if (
+    typeof report.proposed_cv_text === 'string' &&
+    report.proposed_cv_text.trim()
+) {
+    section('7. Proposition de CV amélioré');
+
+    report.proposed_cv_text.split(/\r?\n/).forEach((line) => {
+        add(line.trim(), { indent: 8, after: 2 });
+    });
+}
+
     list('Rapports du jury transmis à Gemini', (report.reference_sources || []).map((reference) =>
         (reference.category ? reference.category + ' - ' : '') + reference.name));
 

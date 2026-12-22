@@ -1272,26 +1272,6 @@ body.og-guide-entry-only #guideDashboardNav > button {
 .og-dashboard-admin-unassigned .og-qcm-candidate-list {
     padding:6px;
 }
-.og-dashboard-cohort-contest {
-    margin:6px 8px;
-    border:1px solid rgba(183,207,185,.18);
-    border-radius:7px;
-    overflow:hidden;
-}
-.og-dashboard-cohort-contest-summary {
-    padding:9px 10px;
-    background:rgba(83,111,86,.12);
-    color:#e6c96f;
-    cursor:pointer;
-    font-size:12px;
-    font-weight:800;
-}
-.og-dashboard-cohort-contest-summary:hover {
-    background:rgba(83,111,86,.24);
-}
-.og-dashboard-cohort-contest .og-qcm-candidate-list {
-    padding:6px;
-}
 
 
 /* Bannière d'accès Officier Guide — dimensions de présentation précédentes sur ordinateur. */

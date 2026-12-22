@@ -16,7 +16,7 @@ test('les 16 supports historiques sont explicitement déclarés', () => {
  assert.ok(proxy.includes('doctrine_drive_resources?drive_folder_id=in.('));
 });
 test('un identifiant Drive non répertorié est refusé par défaut', () => {
- assert.ok(proxy.includes('if (!supportHistorique && accesBibliotheque !== true && requis === null)'));
+ assert.ok(proxy.includes('if (!supportHistorique && accesBibliotheque !== true && !accesCorrectionOds && requis === null)'));
  assert.ok(proxy.includes("return erreur(403, 'Ressource Drive non autorisée')"));
  assert.ok(!proxy.includes('null = document historique : conserver ses contrôles d’accès existants'));
 });

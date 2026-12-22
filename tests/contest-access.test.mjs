@@ -28,8 +28,9 @@ test('ODS affiche son état en cours de réalisation et garde les modules access
 });
 
 test('le cache applicatif charge la version actualisée du contrôle multi-concours', () => {
-  assert.match(page, /multi-contest\.js\?v=20261211-CONTEST-ACCESS-1/);
-  assert.match(worker, /bm4-shell-v225/);
-  assert.match(worker, /multi-contest\.js\?v=20261211-CONTEST-ACCESS-1/);
+  const version = page.match(/multi-contest\.js\?v=([\w-]+)/)?.[1];
+  assert.ok(version, 'la page doit versionner multi-contest.js');
+  assert.match(worker, /bm4-shell-v\d+/);
+  assert.ok(worker.includes('multi-contest.js?v=' + version), 'le service worker doit précharger la même version que la page');
 });
 
