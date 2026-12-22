@@ -1,4 +1,4 @@
-function pdfSafeText(value) {
+﻿function pdfSafeText(value) {
     return String(value ?? '')
         .replace(/[’‘]/g, "'")
         .replace(/[“”]/g, '"')
@@ -368,6 +368,10 @@ export async function createCvAiReportPdf(report, options = {}) {
     list('5. Savoir-être et engagements', report.soft_skills);
     list('6. Actions prioritaires', report.priority_actions);
     list('Questions pour compléter les données', report.missing_data_questions);
+    if (typeof report.proposed_cv_text === 'string' && report.proposed_cv_text.trim()) {
+        section('7. Proposition de CV amélioré');
+        report.proposed_cv_text.split(/\r?\n/).forEach(line => add(line.trim(), { indent: 8, after: 2 }));
+    }
     list('Rapports du jury transmis à Gemini', (report.reference_sources || []).map((reference) =>
         (reference.category ? reference.category + ' - ' : '') + reference.name));
 
@@ -618,7 +622,7 @@ export async function createCvProposalPdf(report, options = {}) {
         throw new Error('La bibliothèque PDF n’est pas chargée. Rechargez la page puis réessayez.');
     }
     const contestType = String(report?.contest_type || 'BM4').toUpperCase() === 'ODS' ? 'ODS' : 'BM4';
-    const draft = String(report?.proposed_cv_text || '').trim();
+    const draft = String(report?.proposed_cv_text || '').replace(/\\n/g, '\n').trim();
     if (!report?.readable || !draft) throw new Error('Aucune proposition de CV exploitable n’est disponible.');
     const phoneMatch = contestType === 'ODS'
         ? draft.match(/(?:téléphone|tél\.?|portable|mobile)\s*[:\-]?\s*([+0-9\s().-]{8,})/i)
@@ -756,3 +760,4 @@ export async function createCvProposalPdf(report, options = {}) {
     }
     return new Blob([await pdf.save({ useObjectStreams: false })], { type: 'application/pdf' });
 }
+
