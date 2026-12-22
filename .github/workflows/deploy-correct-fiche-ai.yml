@@ -1,0 +1,31 @@
+name: Deploy correct-fiche-ai Edge Function
+
+# Lancement manuel, ou lors d'une modification de ce fichier uniquement.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy-correct-fiche-ai.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Keep JWT verification enabled, as in production
+        run: |
+          sed -i '/^\[functions\.correct-fiche-ai\]/,/^verify_jwt/ s/^verify_jwt = false/verify_jwt = true/' supabase/config.toml
+          grep -A1 '^\[functions\.correct-fiche-ai\]' supabase/config.toml | grep -qx 'verify_jwt = true'
+      - name: Deploy correct-fiche-ai
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy correct-fiche-ai --project-ref beodiemzrunqjkvylffn --yes
